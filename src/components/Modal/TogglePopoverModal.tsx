@@ -1,14 +1,17 @@
+import { debugLog } from '@/logs';
 import { ReactNode, RefObject, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 const TogglePopoverModal = ({
   onClose,
+  toggleRef,
   triggerRef,
   content,
   settingsTriggerYPosition,
   theme,
 }: {
   onClose: () => void;
+  toggleRef: RefObject<HTMLDivElement | null>;
   triggerRef: RefObject<HTMLDivElement | null>;
   content: ReactNode;
   settingsTriggerYPosition: number;
@@ -24,9 +27,19 @@ const TogglePopoverModal = ({
 
       const target = e.target as Node;
 
-      if (modalRef.current?.contains(target)) return;
+      if (modalRef.current?.contains(target)) {
+        debugLog('handleMouseDownCapture: Modal contains target');
+        return;
+      }
 
       if (triggerRef.current?.contains(target)) {
+        debugLog('handleMouseDownCapture: Trigger contains target');
+        return;
+      }
+
+      if (toggleRef.current?.contains(target)) {
+        debugLog('handleMouseDownCapture: Toggle contains target');
+        onClose();
         return;
       }
 
@@ -68,7 +81,7 @@ const TogglePopoverModal = ({
       onClick={(e) => e.stopPropagation()}
     >
       <button
-        className={`sz:absolute sz:top-[8px] sz:right-[12px] hover:sz:text-black sz:cursor-pointer sz:bg-transparent ${
+        className={`sz:absolute sz:top-[8px] sz:right-[12px] hover:sz:text-black sz:cursor-pointer sz:bg-transparent sz:text-[12px] ${
           theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-400'
         }`}
         onClick={onClose}
