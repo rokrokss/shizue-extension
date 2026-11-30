@@ -2,7 +2,7 @@ import SidePanelFullModal from '@/components/Modal/SidePanelFullModal';
 import { DotCycle } from '@/components/Loader/DotCycle';
 import { useEffect, useState, type ComponentType } from 'react';
 
-let loadedContent: ComponentType | undefined;
+let loadedContent: ComponentType<{ tab?: string }> | undefined;
 let loading: Promise<typeof import('./SettingsModalContent')> | undefined;
 
 function loadSettings() {
@@ -20,7 +20,8 @@ export function preloadSettings() {
   void loadSettings().catch(() => { /* Opening settings can retry a failed preload. */ });
 }
 
-export default function SettingsModal({ onClose }: { onClose: () => void }) {
+// tab: the settings tab to open at ('models'); the first one when undefined.
+export default function SettingsModal({ onClose, tab }: { onClose: () => void; tab?: string }) {
   const [Content, setContent] = useState(() => loadedContent);
   const [error, setError] = useState<unknown>();
   useEffect(() => {
@@ -38,6 +39,6 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
   // Render as soon as the import resolves, including an early click before
   // preload. React.lazy would add a Suspense fallback delay to this code load.
   return <SidePanelFullModal onClose={onClose} size="base" minHeight="374px" content={
-    Content ? <Content /> : <div aria-busy="true"><DotCycle /></div>
+    Content ? <Content tab={tab} /> : <div aria-busy="true"><DotCycle /></div>
   } />;
 }

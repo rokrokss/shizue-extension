@@ -63,6 +63,8 @@ export interface Message {
   onInterrupt: boolean;
   stopped: boolean;
   errorMessage?: string;
+  // An error the panel shows in the user's language instead of errorMessage (CHATGPT_SIGN_IN_ENDED_ERROR).
+  errorCode?: string;
   // A long message was cut to fit the local model's context before this reply.
   contextTruncated?: boolean;
   // What the model showed of its thinking before it answered, and for how long it thought.

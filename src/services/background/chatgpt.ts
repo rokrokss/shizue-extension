@@ -1,5 +1,5 @@
 import { STORAGE_CHATGPT_CONNECTION, STORAGE_CHATGPT_CREDENTIALS } from '@/config/constants';
-import { ChatGPTConnection, ChatGPTSettingsResult } from '@/lib/chatgpt';
+import { ChatGPTConnection, ChatGPTSettingsResult, CHATGPT_SIGN_IN_ENDED_ERROR, chatGPTSignInEnded } from '@/lib/chatgpt';
 import { ChatGPTAuth, StorageVault, type Loopback } from '@/lib/chatgptAuth';
 import { ProviderError, requireOK, responseEvents, responseRequestBody, type ResponseRequest } from '@/lib/chatgptResponses';
 import { chatGPTSignOutUpdates } from './chatgptSignOut';
@@ -15,6 +15,9 @@ export class ChatGPTError extends Error {
     super(messages[code] || detail);
   }
 }
+// The errorCode a chat answer keeps for an error, so the panel can show it in the user's language.
+export const chatErrorCode = (error: unknown) =>
+  error instanceof ChatGPTError && chatGPTSignInEnded(error.code) ? CHATGPT_SIGN_IN_ENDED_ERROR : undefined;
 const toChatGPTError = (error: unknown) => error instanceof ProviderError ? new ChatGPTError(error.code, error.message) : error;
 
 // OpenAI's flow returns to http://127.0.0.1:<port>/auth/callback. Nothing listens there: a session

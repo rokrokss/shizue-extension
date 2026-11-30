@@ -45,10 +45,11 @@ test('OAuth callback binds state and the issued client ID, never the bootstrap I
   const url = new URL('http://127.0.0.1:1234/auth/callback?state=expected&code=code&client_id=oaiapp_new');
   assert.deepEqual(callbackResult(url, pending), { code: 'code', clientId: 'oaiapp_new' });
   assert.throws(() => callbackResult(url, { state: 'wrong' }), /state/);
-  assert.throws(() => callbackResult(url, { ...pending, clientId: 'oaiapp_old' }), /different/);
+  url.searchParams.set('client_id', 'dynamic_agent_client');
+  assert.throws(() => callbackResult(url, pending), /client ID/);
+  // Every sign-in is a new registration, so the callback must issue its client ID.
   url.searchParams.delete('client_id');
   assert.throws(() => callbackResult(url, pending), /client ID/);
-  assert.equal(callbackResult(url, { ...pending, clientId: 'oaiapp_old' }).clientId, 'oaiapp_old');
   url.searchParams.set('error', 'access_denied');
   assert.throws(() => callbackResult(url, pending), { code: 'access_denied' });
 });
@@ -96,6 +97,48 @@ test('rotating refresh tokens are serialized and saved; public status excludes c
   const publicStatus = JSON.stringify(await auth.status());
   assert.equal(publicStatus.includes('new-secret'), false);
   assert.equal(publicStatus.includes('new-refresh'), false);
+});
+
+test('a rotated refresh token is kept when the checks after the refresh fail', async () => {
+  const vault = memoryVault();
+  await vault.locked((data) => {
+    data.activeId = 'oaiapp_client';
+    data.accounts.push({ clientId: data.activeId, subject: 'user', label: 'Account', tokens: { accessToken: 'old', refreshToken: 'old-refresh', idToken: 'old-id', scope: 'chatgpt.tokens.use.direct', expiresAt: 0 } });
+  });
+  const sent = [];
+  let verifyFails = true;
+  const auth = new ChatGPTAuth(vault, {
+    verify: async () => {
+      if (verifyFails) throw new Error('JWKS unavailable');
+      return { payload: { sub: 'user' } };
+    },
+    fetch: async (url, options) => {
+      sent.push(options.body.get('refresh_token'));
+      return Response.json({ access_token: `access-${sent.length}`, refresh_token: `refresh-${sent.length}`, id_token: 'id', expires_in: 3600, scope: 'chatgpt.tokens.use.direct' });
+    },
+  });
+  auth.oidc = { issuer: 'https://auth.openai.com' };
+  await assert.rejects(auth.access(), /JWKS unavailable/);
+  const kept = (await vault.read()).accounts[0].tokens;
+  assert.equal(kept.refreshToken, 'refresh-1');
+  // The old expiry stays, so the next request refreshes again with the rotated token.
+  assert.equal(kept.expiresAt, 0);
+  verifyFails = false;
+  assert.equal((await auth.access()).accessToken, 'access-2');
+  assert.deepEqual(sent, ['old-refresh', 'refresh-1']);
+  assert.equal((await vault.read()).accounts[0].tokens.refreshToken, 'refresh-2');
+});
+
+test('a refresh that leaves out an unchanged scope keeps the plan scope', async () => {
+  const vault = memoryVault();
+  await vault.locked((data) => {
+    data.activeId = 'oaiapp_client';
+    data.accounts.push({ clientId: data.activeId, subject: 'user', label: 'Account', tokens: { accessToken: 'old', refreshToken: 'old-refresh', scope: 'openid chatgpt.tokens.use.direct', expiresAt: 0 } });
+  });
+  const auth = new ChatGPTAuth(vault, { fetch: async () => Response.json({ access_token: 'new', refresh_token: 'new-refresh', expires_in: 3600 }) });
+  auth.oidc = { issuer: 'https://auth.openai.com' };
+  assert.equal((await auth.access()).accessToken, 'new');
+  assert.equal((await vault.read()).accounts[0].tokens.scope, 'openid chatgpt.tokens.use.direct');
 });
 
 function streamOf(events, terminate = true) {
@@ -191,17 +234,18 @@ test('loopback login uses PKCE, a stable host ID and the callback-issued client 
   const vault = memoryVault();
   const loopback = testLoopback();
   let authorize;
+  let issued = 'oaiapp_issued';
   let exchanges = 0;
   const auth = new ChatGPTAuth(vault, {
     loopback,
     verify: async (_token, _keys, options) => {
-      assert.equal(options.audience, 'oaiapp_issued');
+      assert.equal(options.audience, issued);
       return { payload: { sub: 'user', email: 'same@example.com', nonce: authorize.searchParams.get('nonce') } };
     },
     fetch: async (url, options) => {
       if (String(url).endsWith('/oauth/token')) {
         exchanges++;
-        assert.equal(options.body.get('client_id'), 'oaiapp_issued');
+        assert.equal(options.body.get('client_id'), issued);
         assert.equal(options.body.get('redirect_uri'), authorize.searchParams.get('redirect_uri'));
         const { createHash } = await import('node:crypto');
         assert.equal(createHash('sha256').update(options.body.get('code_verifier')).digest('base64url'), authorize.searchParams.get('code_challenge'));
@@ -229,24 +273,29 @@ test('loopback login uses PKCE, a stable host ID and the callback-issued client 
   assert.equal(connection.activeId, 'oaiapp_issued');
   assert.equal((await vault.read()).hostId, authorize.searchParams.get('ext_agent_host_id'));
   assert.equal(JSON.stringify(connection).includes('login-secret'), false);
-  // Reconnect and sign in after sign-out both reuse the original registration.
+  // Reconnect and sign in after sign-out both register afresh with no account hint, so OpenAI
+  // offers every account, and the new registration takes the saved one's place.
   for (const retainedSession of [true, false]) {
     if (!retainedSession) await vault.locked((data) => {
       delete data.accounts[0].tokens;
       data.activeId = null;
     });
+    issued = `oaiapp_again_${retainedSession}`;
     const returning = await auth.signIn(undefined, (event) => {
       authorize = new URL(event.authorizationUrl);
-      assert.equal(authorize.searchParams.get('client_id'), 'oaiapp_issued');
-      assert.equal(authorize.searchParams.has('agent_name_hint'), false);
-      assert.equal(authorize.searchParams.has('id_token_hint'), retainedSession);
+      assert.equal(authorize.searchParams.get('client_id'), 'dynamic_agent_client');
+      assert.equal(authorize.searchParams.get('agent_name_hint'), 'Shizue');
+      assert.equal(authorize.searchParams.has('id_token_hint'), false);
+      assert.equal(authorize.searchParams.has('login_hint'), false);
       const callback = new URL(authorize.searchParams.get('redirect_uri'));
-      callback.search = new URLSearchParams({ state: authorize.searchParams.get('state'), code: 'returning-code' });
+      callback.search = new URLSearchParams({ state: authorize.searchParams.get('state'), code: 'returning-code', client_id: issued });
       loopback.deliver(callback);
     }, new AbortController().signal);
-    assert.equal(returning.activeId, 'oaiapp_issued');
+    assert.equal(returning.activeId, issued);
     assert.equal(returning.accounts.length, 1);
-    assert.equal((await vault.read()).hostId, authorize.searchParams.get('ext_agent_host_id'));
+    const saved = await vault.read();
+    assert.equal(saved.hostId, authorize.searchParams.get('ext_agent_host_id'));
+    assert.deepEqual(saved.accounts.map((a) => a.clientId), [issued]);
   }
   assert.equal(exchanges, 3);
 });
@@ -277,7 +326,7 @@ test('malformed JSON never echoes credential contents into error replies', async
   await assert.rejects(readJSON(new Response(malformed)), (error) => error.code === 'invalid_provider_response' && !error.message.includes('secret-value'));
 });
 
-async function withRegistrationFixture(run, accounts = [], revocationStatus = 200) {
+async function withRegistrationFixture(run, accounts = [], revocationStatus = 200, scope = 'openid chatgpt.tokens.use.direct') {
   const vault = memoryVault();
   await vault.locked((data) => { data.accounts = structuredClone(accounts); data.activeId = accounts[0]?.clientId ?? null; });
   const revoked = [], authorizations = [];
@@ -291,7 +340,7 @@ async function withRegistrationFixture(run, accounts = [], revocationStatus = 20
         return { payload: { sub: subject, email: 'same@example.com', nonce: authorize.searchParams.get('nonce') } };
       },
       fetch: async (url, options) => {
-        if (String(url).endsWith('/oauth/token')) return Response.json({ access_token: `access-${clientId}`, refresh_token: `refresh-${clientId}`, id_token: 'synthetic-id', expires_in: 3600, scope: 'openid chatgpt.tokens.use.direct' });
+        if (String(url).endsWith('/oauth/token')) return Response.json({ access_token: `access-${clientId}`, refresh_token: `refresh-${clientId}`, id_token: 'synthetic-id', expires_in: 3600, scope });
         if (String(url).endsWith('/oauth/revoke')) {
           revoked.push({ clientId: options.body.get('client_id'), token: options.body.get('token') });
           return new Response('', { status: revocationStatus });
@@ -316,29 +365,42 @@ const savedRegistration = {
   tokens: { accessToken: 'existing-access', refreshToken: 'existing-refresh', scope: 'chatgpt.tokens.use.direct', expiresAt: Date.now() + 3_600_000 },
 };
 
-test('default sign-in reuses the saved registration instead of adding an account', async () => {
+test('a returning sign-in registers afresh and replaces the saved registration instead of adding one', async () => {
   await withRegistrationFixture(async ({ vault, register, revoked, authorizations }) => {
     const hostId = (await vault.read()).hostId;
-    const result = await register(savedRegistration.clientId, savedRegistration.subject);
+    const result = await register('oaiapp_fresh', savedRegistration.subject);
     assert.equal(result.accounts.length, 1);
-    assert.equal(result.activeId, savedRegistration.clientId);
-    assert.equal(authorizations[0].searchParams.get('client_id'), savedRegistration.clientId);
+    assert.equal(result.activeId, 'oaiapp_fresh');
+    assert.equal(authorizations[0].searchParams.get('client_id'), 'dynamic_agent_client');
     assert.equal(authorizations[0].searchParams.get('ext_agent_host_id'), hostId);
-    assert.equal(authorizations[0].searchParams.has('agent_name_hint'), false);
-    assert.equal((await vault.read()).accounts.length, 1);
-    assert.equal((await vault.read()).preferredAccountId, savedRegistration.clientId);
+    assert.equal(authorizations[0].searchParams.get('agent_name_hint'), 'Shizue');
+    assert.equal(authorizations[0].searchParams.has('id_token_hint'), false);
+    const saved = await vault.read();
+    assert.deepEqual(saved.accounts.map((a) => a.clientId), ['oaiapp_fresh']);
+    assert.equal(saved.accounts[0].tokens.refreshToken, 'refresh-oaiapp_fresh');
+    assert.equal(saved.preferredAccountId, 'oaiapp_fresh');
     assert.deepEqual(revoked, []);
   }, [savedRegistration]);
 });
 
-test('returning login cannot replace the registration client or its verified user', async () => {
+test('a returning sign-in may pick another ChatGPT account', async () => {
   await withRegistrationFixture(async ({ vault, register, revoked }) => {
-    const before = await vault.read();
-    await assert.rejects(register('oaiapp_other', 'other-user'), /different application client ID/);
-    await assert.rejects(register(savedRegistration.clientId, 'other-user'), /account changed/);
-    assert.deepEqual(await vault.read(), before);
+    const result = await register('oaiapp_other', 'other-user');
+    assert.equal(result.activeId, 'oaiapp_other');
+    const saved = await vault.read();
+    assert.deepEqual(saved.accounts.map((a) => [a.clientId, a.subject]), [['oaiapp_other', 'other-user']]);
+    assert.equal(saved.activeId, 'oaiapp_other');
     assert.deepEqual(revoked, []);
   }, [savedRegistration]);
+});
+
+test('a sign-in without plan access revokes its grant and keeps the saved registration', async () => {
+  await withRegistrationFixture(async ({ vault, register, revoked }) => {
+    const before = await vault.read();
+    await assert.rejects(register('oaiapp_no_plan', 'saved-user'), { code: 'missing_plan_scope' });
+    assert.deepEqual(await vault.read(), before);
+    assert.deepEqual(revoked, [{ clientId: 'oaiapp_no_plan', token: 'refresh-oaiapp_no_plan' }]);
+  }, [savedRegistration], 200, 'openid');
 });
 
 for (const secondUser of ['same-user', 'different-user']) {
@@ -427,11 +489,15 @@ test('logout remembers the active registration and never activates another legac
     assert.deepEqual(revoked, [savedRegistration.clientId]);
     await assert.rejects(auth.access(), { code: 'login_required' });
     await assert.rejects(auth.access(newer.clientId), { code: 'login_required' });
-    const returning = await register(savedRegistration.clientId, savedRegistration.subject);
-    assert.equal(returning.activeId, savedRegistration.clientId);
+    const returning = await register('oaiapp_fresh', savedRegistration.subject);
+    assert.equal(returning.activeId, 'oaiapp_fresh');
     assert.equal(returning.accounts.length, 1);
-    assert.equal(authorizations[0].searchParams.get('client_id'), savedRegistration.clientId);
-    assert.equal((await vault.read()).accounts.length, 3);
+    assert.equal(authorizations[0].searchParams.get('client_id'), 'dynamic_agent_client');
+    // The new registration takes the remembered one's place; legacy ones stay as they were.
+    const after = await vault.read();
+    assert.deepEqual(after.accounts.map((a) => a.clientId), [older.clientId, 'oaiapp_fresh', newer.clientId]);
+    assert.deepEqual(after.accounts[0], older);
+    assert.deepEqual(after.accounts[2], newer);
   });
 });
 
@@ -447,18 +513,19 @@ test('unconfirmed logout clears local tokens and retains the registration for a 
   }, 400);
 });
 
-test('legacy installs without an active or remembered account reuse the last registration only on explicit login', async () => {
-  await withLegacyFixture(async ({ vault, auth, register, newer, authorizations }) => {
+test('legacy installs without an active or remembered account replace the last registration only on explicit login', async () => {
+  await withLegacyFixture(async ({ vault, auth, register, older, newer, authorizations }) => {
     await vault.locked(data => { data.activeId = null; });
     const status = await auth.status();
     assert.equal(status.connected, false);
     assert.equal(status.activeId, null);
     assert.deepEqual(status.accounts, [{ id: newer.clientId, label: newer.label, connected: false }]);
     await assert.rejects(auth.access(newer.clientId), { code: 'login_required' });
-    const result = await register(newer.clientId, newer.subject);
-    assert.equal(result.activeId, newer.clientId);
+    const result = await register('oaiapp_fresh', newer.subject);
+    assert.equal(result.activeId, 'oaiapp_fresh');
     assert.equal(result.accounts.length, 1);
-    assert.equal(authorizations[0].searchParams.get('client_id'), newer.clientId);
+    assert.equal(authorizations[0].searchParams.get('client_id'), 'dynamic_agent_client');
+    assert.deepEqual((await vault.read()).accounts.map((a) => a.clientId), [older.clientId, savedRegistration.clientId, 'oaiapp_fresh']);
   });
 });
 

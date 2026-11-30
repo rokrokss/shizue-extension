@@ -13,7 +13,8 @@ import { useCallback, useEffect, useRef } from 'react';
 interface StreamOptions {
   onDelta: (delta: string) => void;
   onDone: () => void;
-  onError?: (message: string) => void;
+  // code: an error the panel shows in the user's language (Message.errorCode).
+  onError?: (message: string, code?: string) => void;
   // The background cut a long message to fit a local model's context.
   onContextTruncated?: () => void;
   // The pages a web search answer drew on, sent once the answer is complete.
@@ -69,7 +70,7 @@ export const useChromePortStream = () => {
           opts.onContextUsage?.(msg.contextUsage, !!msg.contextCompacted);
         } else if ('error' in msg) {
           finished = true;
-          opts.onError?.(msg.message ?? msg.error);
+          opts.onError?.(msg.message ?? msg.error, msg.code);
           port.disconnect();
         } else if (msg.contextTruncated) {
           opts.onContextTruncated?.();

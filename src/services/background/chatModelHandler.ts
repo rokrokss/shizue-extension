@@ -64,6 +64,7 @@ import { trackStreamingTokenUsage, trackTokenUsage } from '@/lib/tokenUsageTrack
 import { collectWebSources, orderedWebSources, WebSource, webSearchTracker } from '@/lib/webSources';
 import { type AgentLabels, browserControlMarkSplitter } from '@/lib/browserAgent';
 import { runBrowserAgent } from '@/services/background/browserAgentHandler';
+import { chatErrorCode } from '@/services/background/chatgpt';
 import { debugLog, errorLog } from '@/logs';
 import {
   AIMessage,
@@ -307,12 +308,13 @@ export class ChatModelHandler {
       if (abortController.signal.aborted) return;
       errorLog('ChatModelHandler [runAgentAnswer] failed:', err);
       const errorMessage = (err as Error).message ?? String(err);
+      const errorCode = chatErrorCode(err);
       try {
-        port.postMessage({ error: 'stream_error', message: errorMessage });
+        port.postMessage({ error: 'stream_error', message: errorMessage, code: errorCode });
       } catch {
         // The panel is gone.
       }
-      await db.messages.update(messageId, { onInterrupt: true, errorMessage });
+      await db.messages.update(messageId, { onInterrupt: true, errorMessage, errorCode });
     } finally {
       await db.messages.update(messageId, abortController.signal.aborted ? { stopped: true } : { done: true });
     }
@@ -520,10 +522,12 @@ export class ChatModelHandler {
       if (!abortController.signal.aborted) {
         errorLog('ChatModelHandler [_executeStreamAndUpdate] Error during execution:', err);
         const errorMessage = (err as Error).message ?? String(err);
+        const errorCode = chatErrorCode(err);
         try {
           port.postMessage({
             error: 'stream_error',
             message: errorMessage,
+            code: errorCode,
           });
         } catch (postError) {
           errorLog(
@@ -535,6 +539,7 @@ export class ChatModelHandler {
             content: fullResponseContent,
             onInterrupt: true,
             errorMessage,
+            errorCode,
           });
         }
       }
@@ -609,7 +614,7 @@ export class ChatModelHandler {
     } catch (err) {
       errorLog(`ChatModelHandler [streamChat] error on setup (messageId: ${messageId}):`, err);
       try {
-        port.postMessage({ error: 'setup_error', message: (err as Error).message ?? String(err) });
+        port.postMessage({ error: 'setup_error', message: (err as Error).message ?? String(err), code: chatErrorCode(err) });
       } catch (postError) {
         errorLog(
           'ChatModelHandler [streamChat] Port already closed while attempting to send setup_error:',
@@ -871,6 +876,7 @@ export class ChatModelHandler {
         onInterrupt: false,
         stopped: false,
         errorMessage: undefined,
+        errorCode: undefined,
         contextTruncated: undefined,
         sources: undefined,
         reasoning: undefined,
@@ -926,7 +932,7 @@ export class ChatModelHandler {
         err
       );
       try {
-        port.postMessage({ error: 'setup_error', message: (err as Error).message ?? String(err) });
+        port.postMessage({ error: 'setup_error', message: (err as Error).message ?? String(err), code: chatErrorCode(err) });
       } catch (postError) {
         errorLog(
           'ChatModelHandler [retryStreamChat] Port already closed while attempting to send setup_error:',

@@ -68,12 +68,12 @@ export interface Loopback {
   open(receive: (url: URL) => boolean): Promise<{ redirectUri: string; close: () => Promise<void> }>;
 }
 
-export function callbackResult(url: URL, pending: { state: string; clientId?: string }) {
+// Every sign-in is a new registration, which learns its client ID here.
+export function callbackResult(url: URL, pending: { state: string }) {
   if (url.searchParams.get('state') !== pending.state) throw new Error('Invalid OAuth state.');
   if (url.searchParams.has('error')) throw new ProviderError(url.searchParams.get('error')!, 'ChatGPT sign-in was declined.');
-  const clientId = url.searchParams.get('client_id') || pending.clientId;
+  const clientId = url.searchParams.get('client_id');
   if (!clientId || clientId === 'dynamic_agent_client') throw new Error('ChatGPT did not issue an application client ID.');
-  if (pending.clientId && clientId !== pending.clientId) throw new Error('ChatGPT returned a different application client ID.');
   const code = url.searchParams.get('code');
   if (!code) throw new Error('ChatGPT did not return an authorization code.');
   return { code, clientId };
@@ -137,7 +137,7 @@ export class ChatGPTAuth {
       const account = savedAccount(data);
       if (accountId && accountId !== account?.clientId) throw new ProviderError('account_unavailable', 'The saved ChatGPT connection changed. Reopen settings to continue.');
       if (!this.loopback) throw new Error('ChatGPT sign-in is unavailable.');
-      const pending = { state: random(), nonce: random(), verifier: random(), clientId: account?.clientId, redirectUri: '' };
+      const pending = { state: random(), nonce: random(), verifier: random(), redirectUri: '' };
       let finish!: (value: { code: string; clientId: string }) => void;
       let fail!: (error: unknown) => void;
       const callback = new Promise<{ code: string; clientId: string }>((resolve, reject) => { finish = resolve; fail = reject; });
@@ -153,30 +153,40 @@ export class ChatGPTAuth {
       onAbort = () => fail(new ProviderError('cancelled', 'ChatGPT sign-in cancelled.'));
       signal?.addEventListener('abort', onAbort, { once: true });
       signal?.throwIfAborted();
+      // Always a new registration with no account hint. A client ID is bound to the account and
+      // workspace it was issued for, so reusing the saved one (with its ID token as a hint) went
+      // straight to that account and left no way to pick another (recly, 2026-11-30).
       const url = new URL(`${AUTH}/api/accounts/authorize`);
       const parameters: Record<string, string> = {
-        client_id: account?.clientId || 'dynamic_agent_client', response_type: 'code', resource: RESOURCE,
+        client_id: 'dynamic_agent_client', response_type: 'code', resource: RESOURCE,
         scope: SCOPE, redirect_uri: pending.redirectUri, state: pending.state, nonce: pending.nonce,
         code_challenge: await sha256(pending.verifier), code_challenge_method: 'S256',
-        ext_agent_host_id: data.hostId,
-        ...(account ? {} : { agent_name_hint: 'Shizue' }),
-        ...(account?.tokens?.idToken ? { id_token_hint: account.tokens.idToken } : {}),
+        ext_agent_host_id: data.hostId, agent_name_hint: 'Shizue',
       };
       url.search = new URLSearchParams(parameters).toString();
       emit({ authorizationUrl: url.href });
       const { code, clientId } = await callback;
       await listener.close();
       const tokens = await this.tokenRequest({ grant_type: 'authorization_code', client_id: clientId, code, code_verifier: pending.verifier, redirect_uri: pending.redirectUri });
-      const validated = await this.validatedTokens(tokens, clientId, pending.nonce, account?.subject);
-      if (!validated.tokens.refreshToken) throw new Error('ChatGPT did not grant offline access.');
+      let validated: Awaited<ReturnType<ChatGPTAuth['validatedTokens']>>;
+      try {
+        validated = await this.validatedTokens(tokens, clientId, pending.nonce);
+        if (!validated.tokens.refreshToken) throw new Error('ChatGPT did not grant offline access.');
+      } catch (error) {
+        // Nothing of this registration is kept, so its grant goes too.
+        if (typeof tokens.refresh_token === 'string') await this.revokeSession(clientId, tokens.refresh_token);
+        throw error;
+      }
       const duplicate = await this.vault.locked((current) => {
+        const saved = savedAccount(current);
+        // Another sign-in completed while this one was authorizing: keep that one.
+        if (saved?.clientId !== account?.clientId) return true;
         const updated = { clientId, subject: validated.identity!.sub!, label: (validated.identity!.email || validated.identity!.name || 'ChatGPT account') as string, tokens: validated.tokens };
-        const index = current.accounts.findIndex((a) => a.clientId === clientId);
-        // Another sign-in may have completed while this one was authorizing. Never add a
-        // second registration, even for a different user.
-        if (index === -1 && current.accounts.length > 0) return true;
-        if (index !== -1 && current.accounts[index].subject !== updated.subject) throw new Error('ChatGPT account changed during reconnect.');
+        // The new registration takes the saved one's place, whichever account it is for. Older
+        // legacy registrations stay as they are.
+        const index = saved ? current.accounts.indexOf(saved) : -1;
         if (index === -1) current.accounts.push(updated); else current.accounts[index] = updated;
+        current.accounts = current.accounts.filter((a) => a === updated || a.clientId !== clientId);
         current.activeId = clientId;
         current.preferredAccountId = clientId;
         return false;
@@ -196,19 +206,31 @@ export class ChatGPTAuth {
     }
   }
   async access(accountId?: string) {
-    return this.vault.locked(async (data) => {
+    const result = await this.vault.locked(async (data) => {
       if (accountId && accountId !== data.activeId) throw new ProviderError('login_required', 'Sign in to ChatGPT in Settings.');
       const account = data.accounts.find((a) => a.clientId === data.activeId);
       if (!account?.tokens) throw new ProviderError('login_required', 'Reconnect your ChatGPT account in Settings.');
       if (account.tokens.expiresAt < Date.now() + 60_000) {
         // Keep the registration for a deliberate reconnect; do not retry an invalid grant.
-        const result = await this.tokenRequest({ grant_type: 'refresh_token', client_id: account.clientId, refresh_token: account.tokens.refreshToken! });
-        const validated = await this.validatedTokens(result, account.clientId, undefined, account.subject);
-        account.tokens = { ...validated.tokens, refreshToken: validated.tokens.refreshToken || account.tokens.refreshToken, idToken: validated.tokens.idToken || account.tokens.idToken };
+        const previous = account.tokens;
+        const refreshed = await this.tokenRequest({ grant_type: 'refresh_token', client_id: account.clientId, refresh_token: previous.refreshToken! });
+        // Once OpenAI has the old refresh token, the rotated one is the only one that works. It is
+        // saved even when the checks below fail, with the old expiry, so the next request refreshes
+        // with it. The vault writes only when this callback returns, so a failure is returned.
+        if (typeof refreshed.refresh_token === 'string') account.tokens = { ...previous, refreshToken: refreshed.refresh_token };
+        try {
+          // A refresh may leave out a scope that did not change (RFC 6749 §5.1).
+          const validated = await this.validatedTokens({ ...refreshed, scope: refreshed.scope ?? previous.scope }, account.clientId, undefined, account.subject);
+          account.tokens = { ...validated.tokens, refreshToken: validated.tokens.refreshToken || previous.refreshToken, idToken: validated.tokens.idToken || previous.idToken };
+        } catch (error) {
+          return { error };
+        }
       }
       if (!hasDirectScope(account.tokens.scope)) throw new ProviderError('missing_plan_scope', 'Reconnect ChatGPT to grant plan access.');
       return { clientId: account.clientId, accessToken: account.tokens.accessToken };
     });
+    if ('error' in result) throw result.error;
+    return result;
   }
   async catalog(accountId?: string) {
     const session = await this.access(accountId);

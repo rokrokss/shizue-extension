@@ -6,6 +6,7 @@ import { chatStatusAtom, isChatIdle } from '@/hooks/chat';
 import { useThemeValue } from '@/hooks/layout';
 import { useChatModel } from '@/hooks/models';
 import useStreamText from '@/hooks/useStreamText';
+import { CHATGPT_SIGN_IN_ENDED_ERROR } from '@/lib/chatgpt';
 import { hashStringToIndex } from '@/lib/hash';
 import { modelSupportsWebSearch } from '@/lib/modelRegistry';
 import { hasPageLines } from '@/lib/pageLines';
@@ -20,6 +21,7 @@ import {
   HistoryOutlined,
   InfoCircleOutlined,
   LinkOutlined,
+  LoginOutlined,
   PlaySquareOutlined,
   SelectOutlined,
   SnippetsOutlined,
@@ -51,6 +53,7 @@ const ChatContainer = ({
   onAsk,
   onAgentApproval,
   onBrowserControl,
+  onChatGPTSignIn,
   scrollToBottom,
 }: {
   messages: Message[];
@@ -63,6 +66,8 @@ const ChatContainer = ({
   onAgentApproval: (stepId: string, approved: boolean | 'always') => void;
   // Turns browser control on and asks the question before this answer again with it.
   onBrowserControl: (answerIdx: number) => void;
+  // Opens the AI provider settings, where ChatGPT is signed in again.
+  onChatGPTSignIn: () => void;
   scrollToBottom: () => void;
 }) => {
   const { t } = useTranslation();
@@ -226,14 +231,31 @@ const ChatContainer = ({
                       />
                     ) : null}
                     {m.onInterrupt && !m.stopped ? (
-                      <>
-                        {t('chat.connectionError')}
-                        {m.errorMessage ? (
-                          <div className="sz:text-xs sz:text-gray-500 sz:pt-1 sz:break-words">
-                            {m.errorMessage}
+                      m.errorCode === CHATGPT_SIGN_IN_ENDED_ERROR ? (
+                        // Not a system error: OpenAI ended the sign-in, and signing in again restores it.
+                        <div
+                          className={`sz:flex sz:flex-col sz:items-start sz:gap-2 sz:px-3 sz:py-2.5 sz:rounded-lg sz:border ${
+                            theme == 'dark' ? 'sz:border-white/15' : 'sz:border-black/10'
+                          }`}
+                        >
+                          <div className="sz:flex sz:flex-row sz:items-start sz:gap-2">
+                            <LoginOutlined className="sz:pt-[3px] sz:text-sz-cyan" />
+                            <div className="sz:min-w-0 sz:text-[13px]">{t('chatgpt.signInRequired')}</div>
                           </div>
-                        ) : null}
-                      </>
+                          <Button color="cyan" variant="outlined" size="small" onClick={onChatGPTSignIn}>
+                            {t('chatgpt.reconnect')}
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          {t('chat.connectionError')}
+                          {m.errorMessage ? (
+                            <div className="sz:text-xs sz:text-gray-500 sz:pt-1 sz:break-words">
+                              {m.errorMessage}
+                            </div>
+                          ) : null}
+                        </>
+                      )
                     ) : idx === messages.length - 1 && !m.done ? (
                       m.content.trim() ? (
                         getMarkdownText(animatedText, true, answerContext(idx))

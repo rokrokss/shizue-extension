@@ -60,7 +60,7 @@ import { useTranslation } from 'react-i18next';
 // recharts loads only when the models tab first opens, not with the preloaded settings.
 const TokenUsageSettings = lazy(() => import('@/components/Setting/TokenUsageSettings'));
 
-const SettingsModalContent = () => {
+const SettingsModalContent = ({ tab }: { tab?: string }) => {
   const { t } = useTranslation();
   const { lang, setLang } = useLanguage();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -224,7 +224,7 @@ const SettingsModalContent = () => {
         {t('settings.title')}
       </div>
       <Tabs
-        defaultActiveKey="일반"
+        defaultActiveKey={tab ?? '일반'}
         centered
         className="sz:font-ycom"
         items={[

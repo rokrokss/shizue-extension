@@ -24,10 +24,19 @@ export interface ChatGPTSettingsResult extends ChatGPTConnection {
   requiresOnboarding?: boolean;
 }
 
+// Codes for a sign-in OpenAI ended (expired, revoked, or disconnected in ChatGPT settings), which
+// only signing in again restores. The refresh errors are OpenAI's "Refresh errors" (as in recly).
+const SIGN_IN_ENDED = new Set([
+  'invalid_grant', 'invalid_token', 'login_required', 'missing_plan_scope', 'http_401',
+  'invalid_refresh_token', 'token_expired', 'refresh_token_expired', 'refresh_token_invalidated', 'refresh_token_reused',
+]);
+export const chatGPTSignInEnded = (code: unknown): boolean => typeof code === 'string' && SIGN_IN_ENDED.has(code);
+
+// A chat answer's errorCode when its ChatGPT sign-in ended; the chat shows it in the user's language.
+export const CHATGPT_SIGN_IN_ENDED_ERROR = 'chatgpt_sign_in_ended';
+
 export const chatGPTNeedsSignIn = (connection: ChatGPTConnection): boolean =>
-  Boolean(connection.activeId && !connection.connected && connection.errorCode && [
-    'invalid_grant', 'invalid_token', 'login_required', 'missing_plan_scope', 'http_401',
-  ].includes(connection.errorCode));
+  Boolean(connection.activeId && !connection.connected && chatGPTSignInEnded(connection.errorCode));
 
 export type ChatGPTSettingsOperation = 'status' | 'signIn' | 'signOut';
 export class ChatGPTSettingsError extends Error {

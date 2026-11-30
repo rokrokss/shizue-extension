@@ -61,6 +61,7 @@ export interface Message {
   onInterrupt: boolean;
   stopped: boolean;
   errorMessage?: string;
+  errorCode?: string;
   contextTruncated?: boolean;
   reasoning?: string;
   thinkingMs?: number;
@@ -84,6 +85,8 @@ export type VideoMoment = { video: string; seconds: number };
 const Chat = () => {
   const theme = useThemeValue();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // The settings tab to open at; the first one when undefined.
+  const [settingsTab, setSettingsTab] = useState<string>();
   const [messages, setMessages] = useState<Message[]>([]);
   const [messagesThreadId, setMessagesThreadId] = useState<string>();
   const [chatStatus, setChatStatus] = useAtom(chatStatusAtom);
@@ -132,6 +135,12 @@ const Chat = () => {
   );
 
   const handleTopMenuSettingsClick = () => {
+    setSettingsTab(undefined);
+    setIsSettingsOpen(true);
+  };
+
+  const openChatGPTSettings = () => {
+    setSettingsTab('models');
     setIsSettingsOpen(true);
   };
 
@@ -292,13 +301,14 @@ const Chat = () => {
             scrollToBottomThrottled();
             if (requestedActionType === 'askForSummary') void requestSuggestions(tId);
           },
-          onError: (err) => {
+          onError: (err, errorCode) => {
             errorLog('Chat Stream error:', err);
             setMessages((cur) =>
               updateAIMessage(cur, {
                 done: false,
                 onInterrupt: true,
                 errorMessage: err,
+                errorCode,
               })
             );
             touchThread(tId);
@@ -669,11 +679,11 @@ const Chat = () => {
           setChatStatus('idle');
           scrollToBottomThrottled();
         },
-        onError: (err) => {
+        onError: (err, errorCode) => {
           errorLog('Chat Stream error:', err);
           setMessages((cur) =>
             // The AI slot may not exist yet if the request fails before the first delta.
-            updateAIMessage(cur, { done: false, onInterrupt: true, errorMessage: err })
+            updateAIMessage(cur, { done: false, onInterrupt: true, errorMessage: err, errorCode })
           );
           touchThread(tId);
           setChatStatus('idle');
@@ -700,6 +710,7 @@ const Chat = () => {
       onInterrupt: false,
       stopped: false,
       errorMessage: undefined,
+      errorCode: undefined,
       contextTruncated: undefined,
       sources: undefined,
       reasoning: undefined,
@@ -744,12 +755,13 @@ const Chat = () => {
             touchThread(threadId);
             setChatStatus('idle');
           },
-          onError: (err) => {
+          onError: (err, errorCode) => {
             errorLog('Chat Stream error:', err);
             setMessages((cur) => updateAIMessage(cur, {
               done: false,
               onInterrupt: true,
               errorMessage: err,
+              errorCode,
             }));
             touchThread(threadId);
             setChatStatus('idle');
@@ -884,11 +896,11 @@ const Chat = () => {
           setChatStatus('idle');
           scrollToBottomThrottled();
         },
-        onError: (err) => {
+        onError: (err, errorCode) => {
           errorLog('Chat Stream error:', err);
           setMessages((cur) =>
             // The AI slot may not exist yet if the request fails before the first delta.
-            updateAIMessage(cur, { done: false, onInterrupt: true, errorMessage: err })
+            updateAIMessage(cur, { done: false, onInterrupt: true, errorMessage: err, errorCode })
           );
           touchThread(tId);
           setChatStatus('idle');
@@ -936,6 +948,7 @@ const Chat = () => {
               onAsk={(question) => void handleSubmit(question)}
               onAgentApproval={answerAgentApproval}
               onBrowserControl={(answerIdx) => void handleBrowserControlRetry(answerIdx)}
+              onChatGPTSignIn={openChatGPTSettings}
               scrollToBottom={scrollToBottomThrottled}
             />
           </Suspense>
@@ -965,7 +978,7 @@ const Chat = () => {
         />
       </div>
       {isSettingsOpen && (
-        <SettingsModal onClose={closeSettings} />
+        <SettingsModal onClose={closeSettings} tab={settingsTab} />
       )}
       {isHistoryOpen && (
         <SidePanelFullModal
