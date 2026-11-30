@@ -3,7 +3,7 @@
 ## v0.5.10
 
 - Signing in with ChatGPT again lets you pick any account: each sign-in starts fresh instead of going straight to the account saved before, so a sign-in OpenAI ended no longer leaves you stuck on that account
-- When OpenAI ends your ChatGPT sign-in, the chat says so in your language with a button that opens the AI provider settings, instead of a system error with an English line under it
+- When OpenAI ends your ChatGPT sign-in, the chat says so in your language with a button that opens the AI provider settings, instead of a system error with an English line under it. Once you sign in again, it says you're signed in and Retry gets the answer
 - Fix a ChatGPT sign-in that could end for good when the checks after a token refresh failed
 
 ## v0.5.9
