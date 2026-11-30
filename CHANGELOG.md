@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.10
+
+- Signing in with ChatGPT again lets you pick any account: each sign-in starts fresh instead of going straight to the account saved before, so a sign-in OpenAI ended no longer leaves you stuck on that account
+- When OpenAI ends your ChatGPT sign-in, the chat says so in your language with a button that opens the AI provider settings, instead of a system error with an English line under it
+- Fix a ChatGPT sign-in that could end for good when the checks after a token refresh failed
+
 ## v0.5.9
 
 - A new lock button at the top of the floating button's menu lifts a page's blocks on selecting and dragging text, right-clicking, and copying and pasting, in the page and its frames, until the page reloads. While it is on, the lock opens and shows a check; press it again to put the page's blocks back
