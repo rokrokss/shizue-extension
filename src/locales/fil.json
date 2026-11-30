@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "Pinanatili ang kasalukuyan mong koneksyon sa ChatGPT. Hindi makumpirma ang pagbawi sa bagong session; suriin ang mga koneksyon ng Shizue sa mga setting ng ChatGPT.",
     "reconnect": "Mag-sign in muli sa ChatGPT",
     "signInRequired": "Nag-expire ang iyong ChatGPT session o binawi ang access. Mangyaring mag-sign in muli.",
+    "signedInAgain": "Naka-sign in ka na muli sa ChatGPT. Pindutin ang \"Subukan ulit\" para makuha ang sagot.",
     "signOut": "Mag-sign out",
     "retry": "Suriin ang koneksyon",
     "reconnectError": "Hindi ma-load ang mga model ng ChatGPT. Pakisuri muli ang koneksyon maya-maya.",

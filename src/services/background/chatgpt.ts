@@ -168,6 +168,10 @@ export async function* chatGPTResponseStream(payload: ResponseRequest, signal?: 
     }
     yield* responseEvents((await requireOK(response)).body);
   } catch (error) {
-    throw toChatGPTError(error);
+    const converted = toChatGPTError(error);
+    // The saved connection may still say signed in, from a check before the sign-in ended. A status
+    // check publishes that it ended, and the chat's sign-in card follows the saved connection.
+    if (converted instanceof ChatGPTError && chatGPTSignInEnded(converted.code)) void handleChatGPTSettings('status').catch(() => {});
+    throw converted;
   }
 }

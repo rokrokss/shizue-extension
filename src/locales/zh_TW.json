@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "已保留你現有的 ChatGPT 連線。無法確認新的工作階段已被撤銷，請在 ChatGPT 設定中檢查 Shizue 的連線。",
     "reconnect": "重新登入 ChatGPT",
     "signInRequired": "ChatGPT 工作階段已過期或存取權已被撤銷。請重新登入。",
+    "signedInAgain": "已重新登入 ChatGPT。點按「重試」即可取得回答。",
     "signOut": "登出",
     "retry": "檢查連線",
     "reconnectError": "無法載入 ChatGPT 模型。請稍後再次檢查連線。",

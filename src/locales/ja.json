@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "既存のChatGPT接続を維持しました。新しいセッションの取り消しを確認できなかったため、ChatGPTの設定でShizueの接続を確認してください。",
     "reconnect": "ChatGPTに再ログイン",
     "signInRequired": "ChatGPTのセッションが期限切れになったか、アクセスが取り消されました。もう一度ログインしてください。",
+    "signedInAgain": "ChatGPTに再ログインしました。「再試行」を押すと回答を受け取れます。",
     "signOut": "ログアウト",
     "retry": "接続を確認",
     "reconnectError": "ChatGPTのモデルを読み込めませんでした。しばらくしてからもう一度接続を確認してください。",

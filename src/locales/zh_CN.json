@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "已保留你现有的 ChatGPT 连接。无法确认新会话已被撤销，请在 ChatGPT 设置中检查 Shizue 的连接。",
     "reconnect": "重新登录 ChatGPT",
     "signInRequired": "ChatGPT 会话已过期或访问权限已被撤销。请重新登录。",
+    "signedInAgain": "已重新登录 ChatGPT。点击“重试”即可获取回答。",
     "signOut": "退出登录",
     "retry": "检查连接",
     "reconnectError": "无法加载 ChatGPT 模型。请稍后再次检查连接。",

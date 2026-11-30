@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "اتصال فعلی ChatGPT شما حفظ شد. لغو نشست جدید تأیید نشد؛ اتصال‌های Shizue را در تنظیمات ChatGPT بررسی کنید.",
     "reconnect": "ورود دوباره به ChatGPT",
     "signInRequired": "نشست ChatGPT شما منقضی شده یا دسترسی لغو شده است. لطفاً دوباره وارد شوید.",
+    "signedInAgain": "دوباره وارد ChatGPT شدید. برای دریافت پاسخ، «دوباره تلاش کنید» را بزنید.",
     "signOut": "خروج",
     "retry": "بررسی اتصال",
     "reconnectError": "بارگیری مدل‌های ChatGPT ممکن نشد. لطفاً کمی بعد دوباره اتصال را بررسی کنید.",

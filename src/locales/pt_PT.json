@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "A sua ligação existente ao ChatGPT foi mantida. Não foi possível confirmar a revogação da nova sessão; verifique as ligações do Shizue nas definições do ChatGPT.",
     "reconnect": "Iniciar sessão no ChatGPT novamente",
     "signInRequired": "A sua sessão do ChatGPT expirou ou o acesso foi revogado. Inicie sessão novamente.",
+    "signedInAgain": "Iniciou sessão no ChatGPT novamente. Prima «Tentar novamente» para receber a resposta.",
     "signOut": "Terminar sessão",
     "retry": "Verificar ligação",
     "reconnectError": "Não foi possível carregar os modelos do ChatGPT. Volte a verificar a ligação daqui a pouco.",

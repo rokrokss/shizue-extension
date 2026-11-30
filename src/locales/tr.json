@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "Mevcut ChatGPT bağlantınız korundu. Yeni oturumun iptal edildiği doğrulanamadı; ChatGPT ayarlarında Shizue bağlantılarını kontrol edin.",
     "reconnect": "ChatGPT'ye yeniden giriş yap",
     "signInRequired": "ChatGPT oturumunuzun süresi doldu veya erişim iptal edildi. Lütfen yeniden giriş yapın.",
+    "signedInAgain": "ChatGPT'ye yeniden giriş yaptınız. Yanıtı almak için \"Yeniden Dene\"ye basın.",
     "signOut": "Çıkış yap",
     "retry": "Bağlantıyı kontrol et",
     "reconnectError": "ChatGPT modelleri yüklenemedi. Lütfen birazdan bağlantıyı yeniden kontrol edin.",

@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "Zachowano istniejące połączenie z ChatGPT. Nie udało się potwierdzić unieważnienia nowej sesji; sprawdź połączenia Shizue w ustawieniach ChatGPT.",
     "reconnect": "Zaloguj się ponownie do ChatGPT",
     "signInRequired": "Sesja ChatGPT wygasła lub dostęp został cofnięty. Zaloguj się ponownie.",
+    "signedInAgain": "Zalogowano ponownie do ChatGPT. Naciśnij „Spróbuj ponownie”, aby otrzymać odpowiedź.",
     "signOut": "Wyloguj się",
     "retry": "Sprawdź połączenie",
     "reconnectError": "Nie udało się wczytać modeli ChatGPT. Sprawdź połączenie ponownie za chwilę.",

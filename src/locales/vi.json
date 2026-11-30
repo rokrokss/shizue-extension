@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "Kết nối ChatGPT hiện có của bạn đã được giữ lại. Không thể xác nhận việc thu hồi phiên mới; hãy kiểm tra các kết nối của Shizue trong cài đặt ChatGPT.",
     "reconnect": "Đăng nhập lại ChatGPT",
     "signInRequired": "Phiên ChatGPT của bạn đã hết hạn hoặc quyền truy cập đã bị thu hồi. Vui lòng đăng nhập lại.",
+    "signedInAgain": "Bạn đã đăng nhập lại ChatGPT. Nhấn \"Thử lại\" để nhận câu trả lời.",
     "signOut": "Đăng xuất",
     "retry": "Kiểm tra kết nối",
     "reconnectError": "Không thể tải các mô hình ChatGPT. Vui lòng kiểm tra lại kết nối sau ít phút.",

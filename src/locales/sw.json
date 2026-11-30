@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "Muunganisho wako uliopo wa ChatGPT umehifadhiwa. Haikuwezekana kuthibitisha kubatilishwa kwa kipindi kipya; kagua miunganisho ya Shizue katika mipangilio ya ChatGPT.",
     "reconnect": "Ingia kwenye ChatGPT tena",
     "signInRequired": "Kipindi chako cha ChatGPT kimeisha muda au ruhusa imebatilishwa. Tafadhali ingia tena.",
+    "signedInAgain": "Umeingia tena kwenye ChatGPT. Bonyeza \"Jaribu tena\" ili kupata jibu.",
     "signOut": "Ondoka",
     "retry": "Angalia muunganisho",
     "reconnectError": "Imeshindwa kupakia modeli za ChatGPT. Tafadhali angalia muunganisho tena baada ya muda mfupi.",
