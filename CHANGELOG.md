@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.11
+
+- Selecting text shows a faint rabbit beside it. Press it for a toolbar that translates, explains, summarizes or looks up the selection in the page, or asks about it, with the answer in a small card next to the text. Copy it, save it to memos, or continue it in the side panel chat without asking again
+- In a text field the toolbar fixes grammar, rewrites the selection (naturally, shorter, in more detail, more polite, more casual, or as you say) and translates your writing. The fix card marks each change, and Replace or Insert below puts the result in the field, where it can be undone
+- The toolbar can show its rabbit first, the toolbar right away, or only while you hold Alt (Option), everywhere, only in text you read, or only in fields you write in. Turn it off on a site or everywhere from its menu, and change it in Settings → Layout. It starts off on Google Docs and Figma
+
 ## v0.5.10
 
 - Signing in with ChatGPT again lets you pick any account: each sign-in starts fresh instead of going straight to the account saved before, so a sign-in OpenAI ended no longer leaves you stuck on that account
