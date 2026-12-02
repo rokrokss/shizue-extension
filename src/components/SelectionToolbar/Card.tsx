@@ -274,6 +274,8 @@ const Card = ({
         zIndex: TOP,
         width: spec.task === 'fix' ? CARD_WIDTH + 40 : CARD_WIDTH,
         filter: dark ? INVERT : 'none',
+        // Light scrollbars whatever the page's color-scheme; dark mode inverts them with the card.
+        colorScheme: 'light',
         ...position,
       }}
       className={`${POPOVER} sz:flex sz:flex-col sz:overflow-hidden sz:box-border sz:font-ycom sz:text-[13px] sz:leading-[1.5] sz:text-[#1f1f1f]`}

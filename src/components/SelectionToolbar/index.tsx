@@ -581,7 +581,14 @@ const SelectionToolbar = () => {
           aria-label={t('selectionToolbar.settingsTitle')}
           onMouseDown={keepSelection}
           onKeyDown={(e) => e.stopPropagation()}
-          style={{ position: 'fixed', zIndex: TOP, width, ...place }}
+          // Scrollbars follow our theme, not the page's color-scheme.
+          style={{
+            position: 'fixed',
+            zIndex: TOP,
+            width,
+            colorScheme: dark ? 'dark' : 'light',
+            ...place,
+          }}
           className="sz:flex sz:flex-col"
         >
           {/* Framed as the toggle's translation settings are (Modal/TogglePopoverModal): the
