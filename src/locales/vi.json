@@ -659,21 +659,21 @@
     },
     "selectedText": "Văn bản đã chọn",
     "settingsTitle": "Thanh công cụ vùng chọn",
-    "enabled": "Hiện Shizue khi tôi chọn văn bản",
+    "enabled": "Bật",
     "mode": "Cách hiển thị",
     "modes": {
       "button": "Hiện nút thỏ trước",
       "toolbar": "Hiện thanh công cụ ngay",
-      "alt": "Chỉ khi giữ phím Alt (Option)"
+      "alt": "Chỉ khi giữ Alt (⌥)"
     },
     "scope": "Nơi hiển thị",
     "scopes": {
       "all": "Mọi nơi",
-      "reading": "Chỉ trong văn bản tôi đọc",
-      "writing": "Chỉ trong ô tôi nhập"
+      "reading": "Văn bản tôi đọc",
+      "writing": "Ô tôi nhập"
     },
-    "writeLanguage": "Dịch nội dung tôi viết sang",
-    "hiddenSites": "Trang web đã tắt thanh công cụ"
+    "writeLanguage": "Dịch bài viết sang",
+    "hiddenSites": "Đã tắt trên"
   },
   "modal": {
     "error": "Đã xảy ra sự cố khi hiển thị màn hình này. Hãy đóng lại rồi mở lại."

@@ -659,21 +659,21 @@
     },
     "selectedText": "Ausgewählter Text",
     "settingsTitle": "Auswahl-Symbolleiste",
-    "enabled": "Shizue beim Auswählen von Text anzeigen",
+    "enabled": "Aktiv",
     "mode": "Wie anzeigen",
     "modes": {
       "button": "Zuerst die Hasen-Schaltfläche",
       "toolbar": "Sofort die Symbolleiste",
-      "alt": "Nur bei gedrückter Alt-Taste (Option)"
+      "alt": "Nur mit Alt (⌥)"
     },
     "scope": "Wo anzeigen",
     "scopes": {
       "all": "Überall",
-      "reading": "Nur im Text der Seite",
-      "writing": "Nur in Eingabefeldern"
+      "reading": "Gelesener Text",
+      "writing": "Eingabefelder"
     },
-    "writeLanguage": "Zielsprache beim Schreiben",
-    "hiddenSites": "Ausgeschaltet auf diesen Websites"
+    "writeLanguage": "Schreiben in",
+    "hiddenSites": "Aus auf"
   },
   "modal": {
     "error": "Beim Anzeigen dieses Fensters ist ein Fehler aufgetreten. Schließe es und öffne es erneut."

@@ -659,21 +659,21 @@
     },
     "selectedText": "Seçili metin",
     "settingsTitle": "Seçim araç çubuğu",
-    "enabled": "Metin seçtiğimde Shizue'yi göster",
+    "enabled": "Aç",
     "mode": "Nasıl görünsün",
     "modes": {
       "button": "Önce tavşan düğmesi",
       "toolbar": "Hemen araç çubuğu",
-      "alt": "Yalnızca Alt (Option) basılıyken"
+      "alt": "Yalnızca Alt (⌥) ile"
     },
     "scope": "Nerede görünsün",
     "scopes": {
       "all": "Her yerde",
-      "reading": "Yalnızca okuduğum metinlerde",
-      "writing": "Yalnızca yazdığım alanlarda"
+      "reading": "Okuduğum metin",
+      "writing": "Yazdığım alanlar"
     },
-    "writeLanguage": "Yazdıklarımı şu dile çevir",
-    "hiddenSites": "Araç çubuğunun kapalı olduğu siteler"
+    "writeLanguage": "Yazdıklarımı çevir",
+    "hiddenSites": "Kapalı siteler"
   },
   "modal": {
     "error": "Bu ekran gösterilirken bir sorun oluştu. Kapatıp yeniden açın."

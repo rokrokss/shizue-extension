@@ -659,21 +659,21 @@
     },
     "selectedText": "Zaznaczony tekst",
     "settingsTitle": "Pasek narzędzi zaznaczenia",
-    "enabled": "Pokazuj Shizue po zaznaczeniu tekstu",
+    "enabled": "Włącz",
     "mode": "Jak się pokazuje",
     "modes": {
       "button": "Najpierw przycisk królika",
       "toolbar": "Od razu pasek narzędzi",
-      "alt": "Tylko przy wciśniętym klawiszu Alt (Option)"
+      "alt": "Tylko z Alt (⌥)"
     },
     "scope": "Gdzie się pokazuje",
     "scopes": {
       "all": "Wszędzie",
-      "reading": "Tylko w tekście stron",
-      "writing": "Tylko w polach tekstowych"
+      "reading": "Czytany tekst",
+      "writing": "Pola tekstowe"
     },
-    "writeLanguage": "Język docelowy przy pisaniu",
-    "hiddenSites": "Witryny, w których jest wyłączony"
+    "writeLanguage": "Tłumacz pisanie na",
+    "hiddenSites": "Wyłączony na"
   },
   "modal": {
     "error": "Podczas wyświetlania tego ekranu wystąpił problem. Zamknij go i otwórz ponownie."

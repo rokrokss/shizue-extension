@@ -1,4 +1,5 @@
 import { useThemeValue } from '@/hooks/layout';
+import { useModelOptions, useTranslateModel } from '@/hooks/models';
 import {
   type SelectionToolbarMode,
   type SelectionToolbarScope,
@@ -10,14 +11,19 @@ import {
 } from '@/hooks/selectionToolbar';
 import type { Language } from '@/hooks/language';
 import { languageOptions } from '@/lib/language';
-import { Button, Select, Switch } from 'antd';
+import type { TranslateModel } from '@/lib/modelRegistry';
+import { Button, ConfigProvider, Select, Switch } from 'antd';
+import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// The selection toolbar's settings: in the side panel's settings, and in the toolbar's own menu,
-// where the dropdowns open inside its popover (`popupContainer`) to stay above the page.
+// The selection toolbar's settings: in the side panel's settings, and in the toolbar's own menu
+// (`compact`), sized like the toolbar, with the translation model its cards translate with and the
+// dropdowns opening inside its popover (`popupContainer`) to stay above the page.
 const SelectionToolbarSettings = ({
+  compact,
   popupContainer,
 }: {
+  compact?: boolean;
   popupContainer?: (trigger: HTMLElement) => HTMLElement;
 }) => {
   const { t } = useTranslation();
@@ -27,82 +33,119 @@ const SelectionToolbarSettings = ({
   const [scope, setScope] = useSelectionToolbarScope();
   const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
+  const [translateModel, setTranslateModel] = useTranslateModel();
+  const modelOptions = useModelOptions();
   const text = theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800';
-  const row = `sz:flex sz:flex-row sz:items-center sz:justify-between sz:gap-3 sz:w-full sz:text-[14px] ${text}`;
+  const size = compact ? 'sz:text-[12px]' : 'sz:text-[14px]';
+  const select = 'sz:font-ycom sz:flex-1 sz:min-w-0 sz:max-w-[176px]';
 
-  return (
-    <div className="sz:flex sz:flex-col sz:items-center sz:gap-3 sz:w-full sz:max-w-[340px] sz:font-ycom">
-      <div className={`sz:text-[16px] sz:leading-[16px] ${text}`}>
+  // A label on one line, and the control in the width left.
+  const row = (label: string, control: ReactNode) => (
+    <div
+      className={`sz:flex sz:items-center sz:justify-between sz:gap-[10px] sz:w-full ${size} ${text}`}
+    >
+      <span className="sz:shrink-0 sz:whitespace-nowrap">{label}</span>
+      {control}
+    </div>
+  );
+
+  const settings = (
+    <div className="sz:flex sz:flex-col sz:items-center sz:gap-[8px] sz:w-full sz:max-w-[340px] sz:font-ycom">
+      <div
+        className={`${compact ? 'sz:text-[13px] sz:leading-[14px]' : 'sz:text-[16px] sz:leading-[16px]'} ${text}`}
+      >
         {t('selectionToolbar.settingsTitle')}
       </div>
-      <label className={row}>
-        <span>{t('selectionToolbar.enabled')}</span>
+      {row(
+        t('selectionToolbar.enabled'),
         <Switch size="small" checked={enabled} onChange={setEnabled} />
-      </label>
-      <div className={row}>
-        <span>{t('selectionToolbar.mode')}</span>
+      )}
+      {row(
+        t('selectionToolbar.mode'),
         <Select<SelectionToolbarMode>
+          size="small"
           value={mode}
           onChange={setMode}
           popupMatchSelectWidth={false}
           disabled={!enabled}
           getPopupContainer={popupContainer}
-          className="sz:font-ycom sz:w-44"
+          className={select}
           options={(['button', 'toolbar', 'alt'] as const).map((value) => ({
             value,
             label: t(`selectionToolbar.modes.${value}`),
             className: 'sz:font-ycom',
           }))}
         />
-      </div>
-      <div className={row}>
-        <span>{t('selectionToolbar.scope')}</span>
+      )}
+      {row(
+        t('selectionToolbar.scope'),
         <Select<SelectionToolbarScope>
+          size="small"
           value={scope}
           onChange={setScope}
+          popupMatchSelectWidth={false}
           disabled={!enabled}
           getPopupContainer={popupContainer}
-          className="sz:font-ycom sz:w-44"
+          className={select}
           options={(['all', 'reading', 'writing'] as const).map((value) => ({
             value,
             label: t(`selectionToolbar.scopes.${value}`),
             className: 'sz:font-ycom',
           }))}
         />
-      </div>
-      <div className={row}>
-        <span>{t('selectionToolbar.writeLanguage')}</span>
+      )}
+      {compact &&
+        row(
+          t('settings.translateModel'),
+          <Select
+            size="small"
+            value={translateModel}
+            onChange={(value) => setTranslateModel(value as TranslateModel)}
+            popupMatchSelectWidth={false}
+            getPopupContainer={popupContainer}
+            className={select}
+            options={modelOptions.map(({ value, label, available }) => ({
+              value,
+              label,
+              className: available ? 'sz:font-ycom' : 'sz:font-ycom sz:opacity-40',
+            }))}
+          />
+        )}
+      {row(
+        t('selectionToolbar.writeLanguage'),
         <Select<Language>
+          size="small"
           value={writeLanguage}
           onChange={setWriteLanguage}
+          popupMatchSelectWidth={false}
           disabled={!enabled}
           getPopupContainer={popupContainer}
-          className="sz:font-ycom sz:w-44"
+          className={select}
           options={languageOptions(t).map((option) => ({
             value: option.value as Language,
             label: option.label,
             className: 'sz:font-ycom',
           }))}
         />
-      </div>
+      )}
       {hiddenSites.length > 0 && (
-        <div className="sz:flex sz:flex-col sz:gap-1 sz:w-full">
-          <div className={`sz:text-[14px] ${text}`}>{t('selectionToolbar.hiddenSites')}</div>
+        <div className="sz:flex sz:flex-col sz:gap-[4px] sz:w-full">
+          <div className={`${size} ${text}`}>{t('selectionToolbar.hiddenSites')}</div>
           <div
-            className={`sz:flex sz:flex-col sz:rounded-lg sz:border sz:border-solid sz:max-h-[125px] sz:overflow-auto ${
+            className={`sz:flex sz:flex-col sz:rounded-[8px] sz:border sz:border-solid sz:max-h-[110px] sz:overflow-auto ${
               theme == 'dark' ? 'sz:border-[#333]' : 'sz:border-[#e5e5e5]'
             }`}
           >
             {hiddenSites.map((site) => (
               <div
                 key={site}
-                className={`sz:flex sz:flex-row sz:items-center sz:justify-between sz:px-3 sz:py-[6px] sz:text-[13px] ${text}`}
+                className={`sz:flex sz:items-center sz:justify-between sz:gap-[8px] sz:pl-[10px] sz:pr-[4px] sz:py-[3px] ${compact ? 'sz:text-[12px]' : 'sz:text-[13px]'} ${text}`}
               >
                 <span className="sz:truncate">{site}</span>
                 <Button
-                  type="dashed"
+                  type="text"
                   size="small"
-                  className="sz:text-[12px] sz:font-ycom"
+                  className="sz:text-[12px] sz:font-ycom sz:shrink-0"
                   onClick={() => setHiddenSites(hiddenSites.filter((s) => s !== site))}
                 >
                   {t('layout.restore')}
@@ -113,6 +156,13 @@ const SelectionToolbarSettings = ({
         </div>
       )}
     </div>
+  );
+
+  // antd's own text size follows its theme, not our classes.
+  return compact ? (
+    <ConfigProvider theme={{ token: { fontSize: 12 } }}>{settings}</ConfigProvider>
+  ) : (
+    settings
   );
 };
 

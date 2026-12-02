@@ -659,21 +659,21 @@
     },
     "selectedText": "고른 글",
     "settingsTitle": "선택 툴바",
-    "enabled": "글을 고르면 시즈에 보이기",
+    "enabled": "사용",
     "mode": "보이는 방식",
     "modes": {
       "button": "토끼 버튼 먼저",
       "toolbar": "툴바 바로",
-      "alt": "Alt(Option)를 누르고 고를 때만"
+      "alt": "Alt(⌥) 누를 때만"
     },
     "scope": "보이는 곳",
     "scopes": {
       "all": "모든 곳",
-      "reading": "읽는 글에서만",
-      "writing": "입력칸에서만"
+      "reading": "읽는 글만",
+      "writing": "입력칸만"
     },
-    "writeLanguage": "쓸 때 번역할 언어",
-    "hiddenSites": "툴바를 끈 사이트"
+    "writeLanguage": "쓰는 글 번역",
+    "hiddenSites": "꺼 둔 사이트"
   },
   "modal": {
     "error": "이 화면을 보여 주다가 문제가 생겼습니다. 닫고 다시 열어 주세요."

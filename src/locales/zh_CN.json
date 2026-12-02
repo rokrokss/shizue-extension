@@ -659,21 +659,21 @@
     },
     "selectedText": "所选文字",
     "settingsTitle": "划词工具栏",
-    "enabled": "选中文字时显示 Shizue",
+    "enabled": "启用",
     "mode": "显示方式",
     "modes": {
       "button": "先显示兔子按钮",
       "toolbar": "直接显示工具栏",
-      "alt": "仅在按住 Alt（Option）选择时"
+      "alt": "仅按住 Alt（⌥）时"
     },
     "scope": "显示位置",
     "scopes": {
       "all": "所有地方",
-      "reading": "仅在阅读的文字中",
-      "writing": "仅在输入框中"
+      "reading": "仅阅读的文字",
+      "writing": "仅输入框"
     },
-    "writeLanguage": "我写的内容翻译成",
-    "hiddenSites": "已关闭工具栏的网站"
+    "writeLanguage": "写作翻译成",
+    "hiddenSites": "已关闭的网站"
   },
   "modal": {
     "error": "显示此界面时出现问题。请关闭后重新打开。"

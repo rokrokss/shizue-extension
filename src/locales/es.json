@@ -659,21 +659,21 @@
     },
     "selectedText": "Texto seleccionado",
     "settingsTitle": "Barra de herramientas de selección",
-    "enabled": "Mostrar Shizue al seleccionar texto",
+    "enabled": "Activar",
     "mode": "Cómo aparece",
     "modes": {
       "button": "Primero el botón del conejo",
       "toolbar": "La barra de herramientas al instante",
-      "alt": "Solo al mantener pulsado Alt (Option)"
+      "alt": "Solo con Alt (⌥)"
     },
     "scope": "Dónde aparece",
     "scopes": {
       "all": "En todas partes",
-      "reading": "Solo en el texto de las páginas",
-      "writing": "Solo en campos de texto"
+      "reading": "Texto que leo",
+      "writing": "Campos de texto"
     },
-    "writeLanguage": "Idioma de destino al escribir",
-    "hiddenSites": "Sitios donde está desactivada"
+    "writeLanguage": "Traducir escritura a",
+    "hiddenSites": "Desactivada en"
   },
   "modal": {
     "error": "Algo salió mal al mostrar esta pantalla. Ciérrala y vuelve a abrirla."

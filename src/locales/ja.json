@@ -659,12 +659,12 @@
     },
     "selectedText": "選択したテキスト",
     "settingsTitle": "選択ツールバー",
-    "enabled": "テキストを選択したらシズエを表示",
+    "enabled": "使う",
     "mode": "表示方法",
     "modes": {
       "button": "うさぎボタンを先に表示",
       "toolbar": "ツールバーをすぐに表示",
-      "alt": "Alt（Option）を押しながら選択したときだけ"
+      "alt": "Alt（⌥）を押したときだけ"
     },
     "scope": "表示する場所",
     "scopes": {
@@ -672,8 +672,8 @@
       "reading": "読む文章だけ",
       "writing": "入力欄だけ"
     },
-    "writeLanguage": "書くときの翻訳先の言語",
-    "hiddenSites": "ツールバーをオフにしたサイト"
+    "writeLanguage": "書いた文の翻訳先",
+    "hiddenSites": "オフにしたサイト"
   },
   "modal": {
     "error": "この画面の表示中に問題が起きました。閉じてからもう一度開いてください。"

@@ -34,7 +34,7 @@ const AnswerText = ({ text, onCite }: { text: string; onCite?: (n: number) => vo
   const flushList = () => {
     if (!items.length) return;
     blocks.push(
-      <ul key={blocks.length} className="sz:my-[5px] sz:pl-[20px] sz:list-disc">
+      <ul key={blocks.length} className="sz:my-[4px] sz:pl-[18px] sz:list-disc">
         {items.map((item, i) => (
           <li key={i}>{inline(item, onCite)}</li>
         ))}
@@ -52,7 +52,7 @@ const AnswerText = ({ text, onCite }: { text: string; onCite?: (n: number) => vo
     if (!line.trim()) continue;
     const heading = line.match(/^#{1,6}\s+(.*)$/);
     blocks.push(
-      <p key={blocks.length} className="sz:my-[5px]">
+      <p key={blocks.length} className="sz:my-[4px]">
         {heading ? <strong>{inline(heading[1], onCite)}</strong> : inline(line, onCite)}
       </p>
     );

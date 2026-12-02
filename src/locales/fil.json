@@ -659,21 +659,21 @@
     },
     "selectedText": "Napiling teksto",
     "settingsTitle": "Toolbar sa pagpili",
-    "enabled": "Ipakita ang Shizue kapag pumili ako ng teksto",
+    "enabled": "I-on",
     "mode": "Paano lalabas",
     "modes": {
       "button": "Button na kuneho muna",
       "toolbar": "Toolbar agad",
-      "alt": "Habang pinipindot lang ang Alt (Option)"
+      "alt": "Kapag may Alt (⌥) lang"
     },
     "scope": "Saan lalabas",
     "scopes": {
       "all": "Kahit saan",
-      "reading": "Sa tekstong binabasa ko lang",
-      "writing": "Sa mga field na sinusulatan ko lang"
+      "reading": "Tekstong binabasa",
+      "writing": "Mga field na sinusulatan"
     },
-    "writeLanguage": "Isalin ang sinusulat ko sa",
-    "hiddenSites": "Mga site kung saan ito naka-off"
+    "writeLanguage": "Isalin ang sulat sa",
+    "hiddenSites": "Naka-off sa"
   },
   "modal": {
     "error": "Nagkaproblema sa pagpapakita ng screen na ito. Isara ito at buksan muli."

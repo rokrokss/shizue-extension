@@ -659,21 +659,21 @@
     },
     "selectedText": "Selected text",
     "settingsTitle": "Selection toolbar",
-    "enabled": "Show Shizue when I select text",
+    "enabled": "Turn on",
     "mode": "How it shows",
     "modes": {
       "button": "Rabbit button first",
       "toolbar": "Toolbar right away",
-      "alt": "Only while holding Alt (Option)"
+      "alt": "Only with Alt (⌥)"
     },
     "scope": "Where",
     "scopes": {
       "all": "Everywhere",
-      "reading": "Only in text I read",
-      "writing": "Only in fields I write in"
+      "reading": "Text I read",
+      "writing": "Fields I write in"
     },
-    "writeLanguage": "Translate my writing into",
-    "hiddenSites": "Sites where it’s off"
+    "writeLanguage": "Translate writing to",
+    "hiddenSites": "Turned off on"
   },
   "modal": {
     "error": "Something went wrong showing this screen. Close it and open it again."

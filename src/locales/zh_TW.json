@@ -659,21 +659,21 @@
     },
     "selectedText": "所選文字",
     "settingsTitle": "選取工具列",
-    "enabled": "選取文字時顯示 Shizue",
+    "enabled": "啟用",
     "mode": "顯示方式",
     "modes": {
       "button": "先顯示兔子按鈕",
       "toolbar": "直接顯示工具列",
-      "alt": "僅在按住 Alt（Option）選取時"
+      "alt": "僅按住 Alt（⌥）時"
     },
     "scope": "顯示位置",
     "scopes": {
       "all": "所有地方",
-      "reading": "僅在閱讀的文字中",
-      "writing": "僅在輸入框中"
+      "reading": "僅閱讀的文字",
+      "writing": "僅輸入框"
     },
-    "writeLanguage": "我寫的內容翻譯成",
-    "hiddenSites": "已關閉工具列的網站"
+    "writeLanguage": "寫作翻譯成",
+    "hiddenSites": "已關閉的網站"
   },
   "modal": {
     "error": "顯示此畫面時發生問題。請關閉後重新開啟。"

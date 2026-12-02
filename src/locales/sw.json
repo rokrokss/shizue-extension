@@ -659,21 +659,21 @@
     },
     "selectedText": "Maandishi yaliyochaguliwa",
     "settingsTitle": "Upau wa zana wa uteuzi",
-    "enabled": "Onyesha Shizue ninapochagua maandishi",
+    "enabled": "Washa",
     "mode": "Jinsi inavyoonekana",
     "modes": {
       "button": "Kitufe cha sungura kwanza",
       "toolbar": "Upau wa zana mara moja",
-      "alt": "Ninaposhikilia Alt (Option) pekee"
+      "alt": "Na Alt (⌥) pekee"
     },
     "scope": "Mahali",
     "scopes": {
       "all": "Kila mahali",
-      "reading": "Katika maandishi ninayosoma pekee",
-      "writing": "Katika sehemu ninazoandika pekee"
+      "reading": "Maandishi ninayosoma",
+      "writing": "Sehemu za kuandika"
     },
-    "writeLanguage": "Lugha ya kutafsiri ninachoandika",
-    "hiddenSites": "Tovuti ambako imezimwa"
+    "writeLanguage": "Tafsiri ninachoandika",
+    "hiddenSites": "Imezimwa kwenye"
   },
   "modal": {
     "error": "Kuna tatizo limetokea wakati wa kuonyesha skrini hii. Ifunge kisha uifungue tena."

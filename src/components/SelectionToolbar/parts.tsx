@@ -63,10 +63,10 @@ export const IconButton = ({
     disabled={disabled}
     onClick={onClick}
     className={[
-      'sz:w-[30px] sz:h-[30px] sz:p-0 sz:border-0 sz:rounded-[15px] sz:flex sz:items-center',
+      'sz:w-[26px] sz:h-[26px] sz:p-0 sz:border-0 sz:rounded-[6px] sz:flex sz:items-center',
       'sz:justify-center sz:shrink-0 sz:text-[#1f1f1f] sz:cursor-pointer sz:disabled:opacity-40',
-      'sz:disabled:cursor-default sz:hover:bg-[rgba(203,251,246,0.7)]',
-      active ? 'sz:bg-[rgba(203,251,246,0.7)]' : 'sz:bg-transparent',
+      'sz:disabled:cursor-default sz:hover:bg-[#e6f7f4]',
+      active ? 'sz:bg-[#e6f7f4]' : 'sz:bg-transparent',
     ].join(' ')}
   >
     {children}
@@ -77,7 +77,8 @@ export const IconButton = ({
 // own name by public/fonts/fonts.css.
 export const ANSWER_FONT = "'Shizue D-DIN', 'D-DIN', ui-sans-serif, system-ui, sans-serif";
 
-export const SMALL_ICON = 'sz:w-[18px] sz:h-[18px] sz:block sz:shrink-0';
+// The cards' 9×9 icons at 1.5 times, as in the toolbar's menus.
+export const SMALL_ICON = 'sz:w-[13.5px] sz:h-[13.5px] sz:block sz:shrink-0';
 
 export type MenuEntry =
   | { key: string; label: string; icon?: Icon; onClick: () => void; active?: boolean }

@@ -1,5 +1,6 @@
 import { PORT_SELECTION_CARD } from '@/config/constants';
 import { getCurrentLanguage } from '@/entrypoints/background/states/language';
+import { getCurrentTranslateModel } from '@/entrypoints/background/states/models';
 import { whenBackgroundStateReady } from '@/entrypoints/background/states/ready';
 import { browserControlMarkSplitter } from '@/lib/browserAgent';
 import { getModelInstance, isLocalModel, localContextLength } from '@/lib/models';
@@ -74,7 +75,9 @@ const streamCard = async (
   post: (message: object) => void,
   signal: AbortSignal
 ) => {
-  const modelPreset = getChatModelPreset();
+  // Translations go to the translation model, as page translation does; the rest to the chat model.
+  const translating = req.task === 'translate' || req.task === 'writeTranslate';
+  const modelPreset = getChatModelPreset(translating ? getCurrentTranslateModel() : undefined);
   const writing = isWritingTask(req.task);
   // Translating and editing text needs no thinking; the reading answers think as the chat does.
   const fast = writing || req.task === 'translate';

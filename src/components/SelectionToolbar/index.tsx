@@ -546,7 +546,7 @@ const SelectionToolbar = () => {
       />
     );
   } else if (phase === 'card' || phase === 'settings') {
-    const width = phase === 'settings' ? 380 : card?.task === 'fix' ? CARD_WIDTH + 40 : CARD_WIDTH;
+    const width = phase === 'settings' ? 300 : card?.task === 'fix' ? CARD_WIDTH + 40 : CARD_WIDTH;
     if (box) {
       const left = clamp(box.x - width / 2, 8, vw - width - 8);
       const spaceBelow = vh - box.bottom - 16;
@@ -571,7 +571,7 @@ const SelectionToolbar = () => {
           {/* Framed as the toggle's translation settings are (Modal/TogglePopoverModal): the
               title in the middle and the close button on its line. */}
           <div
-            className={`sz:relative sz:min-h-0 sz:rounded-[12px] sz:shadow-[0_6px_24px_rgba(0,0,0,0.18)] sz:px-[15px] sz:pt-[12px] sz:pb-[14px] sz:overflow-y-auto sz:box-border sz:flex sz:flex-col sz:items-center ${
+            className={`sz:relative sz:min-h-0 sz:rounded-[10px] sz:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.2),0_2px_6px_rgba(0,0,0,0.06)] sz:px-[12px] sz:pt-[10px] sz:pb-[12px] sz:overflow-y-auto sz:box-border sz:flex sz:flex-col sz:items-center ${
               dark ? 'sz:bg-[#1A1B22]' : 'sz:bg-white'
             }`}
           >
@@ -579,7 +579,7 @@ const SelectionToolbar = () => {
               type="button"
               aria-label={t('selectionToolbar.close')}
               onClick={close}
-              className={`sz:absolute sz:top-[8px] sz:right-[12px] sz:p-0 sz:border-0 sz:cursor-pointer sz:bg-transparent sz:text-[12px] ${
+              className={`sz:absolute sz:top-[8px] sz:right-[10px] sz:p-0 sz:border-0 sz:cursor-pointer sz:bg-transparent sz:text-[12px] ${
                 dark
                   ? 'sz:text-white sz:hover:text-gray-300'
                   : 'sz:text-gray-600 sz:hover:text-black'
@@ -588,6 +588,7 @@ const SelectionToolbar = () => {
               ✕
             </button>
             <SelectionToolbarSettings
+              compact
               popupContainer={(trigger) => trigger.closest<HTMLElement>('[role=dialog]') ?? trigger}
             />
           </div>
