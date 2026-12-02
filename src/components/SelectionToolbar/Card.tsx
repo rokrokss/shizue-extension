@@ -329,6 +329,7 @@ const Card = ({
       </div>
 
       <div
+        data-selectable
         style={{ fontFamily: ANSWER_FONT }}
         className="sz:px-[14px] sz:pt-[10px] sz:pb-[6px] sz:text-[14px] sz:leading-[20px] sz:text-black sz:overflow-y-auto sz:min-h-0"
       >

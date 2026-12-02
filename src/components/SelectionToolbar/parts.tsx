@@ -31,10 +31,13 @@ export const INVERT = 'invert(1) hue-rotate(180deg)';
 export const TOP = 2147483647;
 
 // Mouse presses on the toolbar and cards keep the page's selection and the field's focus, so the
-// text they act on stays selected.
+// text they act on stays selected. A card's answer (`data-selectable`) can still be selected by
+// dragging; edits go back to the range saved when the toolbar opened.
 export const keepSelection = (event: { preventDefault: () => void; target: EventTarget }) => {
   const target = event.target as HTMLElement;
-  if (!target.closest?.('input, textarea, select')) event.preventDefault();
+  if (target.closest?.('input, textarea, select')) return;
+  if (target.closest?.('[data-selectable]') && !target.closest('button')) return;
+  event.preventDefault();
 };
 
 export const POPOVER =
