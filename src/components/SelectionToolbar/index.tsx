@@ -1,7 +1,5 @@
-import CloseIcon from '@/assets/icons/selection/s_close.svg?react';
 import CopyIcon from '@/assets/icons/selection/s_copy.svg?react';
 import HideIcon from '@/assets/icons/selection/s_hide.svg?react';
-import LookupIcon from '@/assets/icons/selection/s_lookup.svg?react';
 import MemoIcon from '@/assets/icons/selection/s_memo.svg?react';
 import PanelIcon from '@/assets/icons/selection/s_panel.svg?react';
 import PowerIcon from '@/assets/icons/selection/s_power.svg?react';
@@ -12,13 +10,11 @@ import { characterCountChat } from '@/components/Character/CharacterPickToggle';
 import Card, { CARD_WIDTH, CardSpec } from '@/components/SelectionToolbar/Card';
 import {
   copyText,
-  IconButton,
   INVERT,
   keepSelection,
   Menu,
   MenuEntry,
   MoreIcon,
-  SMALL_ICON,
   TASK_ICONS,
   TOP,
 } from '@/components/SelectionToolbar/parts';
@@ -48,6 +44,7 @@ import { initSelectionAttachContent, initSelectionCardContent } from '@/lib/init
 import {
   type CardRequest,
   type CardTask,
+  isLongSelection,
   isShortSelection,
   REWRITE_STYLES,
 } from '@/lib/selectionCard';
@@ -339,7 +336,11 @@ const SelectionToolbar = () => {
     active: menu === 'more',
     onClick: () => setMenu(menu === 'more' ? null : 'more'),
   };
+  // One reading action for each length, so that no two look alike (as Readwise Reader and Kindle
+  // do): a word is looked up in the page, which falls back on its usual sense; a sentence or more is
+  // explained in plain words; only a passage long enough to shorten is summarized.
   const short = isShortSelection(text);
+  const long = isLongSelection(text);
   const translate = sameLanguage ? [] : [task('translate', t('selectionToolbar.translate'))];
   const buttons: ToolbarButton[] = selected.edit
     ? [
@@ -364,7 +365,6 @@ const SelectionToolbar = () => {
       ? [
           task('lookup', t('selectionToolbar.lookup')),
           ...translate,
-          task('explain', t('selectionToolbar.explain')),
           sep('sep'),
           task('ask', t('selectionToolbar.ask')),
           more,
@@ -372,23 +372,13 @@ const SelectionToolbar = () => {
       : [
           ...translate,
           task('explain', t('selectionToolbar.explain')),
-          task('summarize', t('selectionToolbar.summarize')),
+          ...(long ? [task('summarize', t('selectionToolbar.summarize'))] : []),
           sep('sep'),
           task('ask', t('selectionToolbar.ask')),
           more,
         ];
 
   const moreEntries: MenuEntry[] = [
-    ...(!selected.edit && !short
-      ? [
-          {
-            key: 'lookup',
-            label: t('selectionToolbar.lookup'),
-            icon: LookupIcon,
-            onClick: () => openCard({ task: 'lookup' }),
-          },
-        ]
-      : []),
     {
       key: 'copy',
       label: t('selectionToolbar.copy'),
@@ -532,7 +522,7 @@ const SelectionToolbar = () => {
       <div
         role="status"
         style={{ position: 'fixed', left, top, zIndex: TOP, filter: dark ? INVERT : 'none' }}
-        className="sz:py-[6px] sz:px-[12px] sz:bg-white sz:rounded-[16px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:font-ycom sz:text-[13px] sz:text-[#0d6e63]"
+        className="sz:py-[5px] sz:px-[11px] sz:bg-white sz:rounded-[8px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:font-ycom sz:text-[12px] sz:text-[#0d6e63]"
       >
         {flash}
       </div>
@@ -546,9 +536,9 @@ const SelectionToolbar = () => {
         menuAbove={top + TOOLBAR_HEIGHT + 330 > vh && top > 330}
         menu={
           menu === 'more' ? (
-            <Menu label={t('selectionToolbar.more')} entries={moreEntries} width={212} />
+            <Menu label={t('selectionToolbar.more')} entries={moreEntries} width={188} />
           ) : menu === 'rewrite' ? (
-            <Menu label={t('selectionToolbar.rewrite')} entries={rewriteEntries} width={190}>
+            <Menu label={t('selectionToolbar.rewrite')} entries={rewriteEntries} width={170}>
               {customRewrite}
             </Menu>
           ) : null
@@ -569,23 +559,38 @@ const SelectionToolbar = () => {
     const place = cardPlaceRef.current ?? { left: (vw - width) / 2, top: 16, maxHeight: vh - 32 };
     content =
       phase === 'settings' ? (
+        // The dropdowns open in the outer box, which doesn't clip them as the scrolling inner one
+        // would, and stays above the page with it.
         <div
           role="dialog"
           aria-label={t('selectionToolbar.settingsTitle')}
           onKeyDown={(e) => e.stopPropagation()}
           style={{ position: 'fixed', zIndex: TOP, width, ...place }}
-          className={`sz:rounded-[12px] sz:shadow-[0_6px_24px_rgba(0,0,0,0.18)] sz:p-[16px] sz:pt-[10px] sz:overflow-y-auto sz:box-border sz:flex sz:flex-col sz:items-center ${
-            dark ? 'sz:bg-[#1f1f1f]' : 'sz:bg-white'
-          }`}
+          className="sz:flex sz:flex-col"
         >
-          <div className="sz:self-end">
-            <IconButton label={t('selectionToolbar.close')} onClick={close}>
-              <CloseIcon className={`${SMALL_ICON} ${dark ? 'sz:text-gray-200' : ''}`} />
-            </IconButton>
+          {/* Framed as the toggle's translation settings are (Modal/TogglePopoverModal): the
+              title in the middle and the close button on its line. */}
+          <div
+            className={`sz:relative sz:min-h-0 sz:rounded-[12px] sz:shadow-[0_6px_24px_rgba(0,0,0,0.18)] sz:px-[15px] sz:pt-[12px] sz:pb-[14px] sz:overflow-y-auto sz:box-border sz:flex sz:flex-col sz:items-center ${
+              dark ? 'sz:bg-[#1A1B22]' : 'sz:bg-white'
+            }`}
+          >
+            <button
+              type="button"
+              aria-label={t('selectionToolbar.close')}
+              onClick={close}
+              className={`sz:absolute sz:top-[8px] sz:right-[12px] sz:p-0 sz:border-0 sz:cursor-pointer sz:bg-transparent sz:text-[12px] ${
+                dark
+                  ? 'sz:text-white sz:hover:text-gray-300'
+                  : 'sz:text-gray-600 sz:hover:text-black'
+              }`}
+            >
+              ✕
+            </button>
+            <SelectionToolbarSettings
+              popupContainer={(trigger) => trigger.closest<HTMLElement>('[role=dialog]') ?? trigger}
+            />
           </div>
-          <SelectionToolbarSettings
-            popupContainer={(trigger) => trigger.closest<HTMLElement>('[role=dialog]') ?? trigger}
-          />
         </div>
       ) : card ? (
         <Card

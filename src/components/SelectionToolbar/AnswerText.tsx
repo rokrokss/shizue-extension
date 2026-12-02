@@ -1,8 +1,9 @@
 import { Fragment, ReactNode } from 'react';
 
 // A card's answer with the little markdown the prompts ask for: paragraphs, "- " lists, **bold**,
-// and an X-ray's passage numbers ([¶3]), which find their passage on the page. The side panel's
-// markdown renderer would bring a large bundle into every page.
+// and an X-ray's passage numbers ([¶3]), which find their passage on the page, spaced as the side
+// panel's answers are (.sz-message in global.css, in px since rem follows the page). The side
+// panel's markdown renderer would bring a large bundle into every page.
 
 const inline = (text: string, onCite?: (n: number) => void): ReactNode[] =>
   text.split(/(\*\*[^*]+\*\*|\[¶\d+\])/g).map((part, i) => {
@@ -27,25 +28,15 @@ const inline = (text: string, onCite?: (n: number) => void): ReactNode[] =>
     return <Fragment key={i}>{part}</Fragment>;
   });
 
-const AnswerText = ({
-  text,
-  streaming,
-  onCite,
-}: {
-  text: string;
-  streaming: boolean;
-  onCite?: (n: number) => void;
-}) => {
+const AnswerText = ({ text, onCite }: { text: string; onCite?: (n: number) => void }) => {
   const blocks: ReactNode[] = [];
   let items: string[] = [];
   const flushList = () => {
     if (!items.length) return;
     blocks.push(
-      <ul key={blocks.length} className="sz:my-[4px] sz:pl-[18px] sz:list-disc">
+      <ul key={blocks.length} className="sz:my-[5px] sz:pl-[20px] sz:list-disc">
         {items.map((item, i) => (
-          <li key={i} className="sz:mb-[3px]">
-            {inline(item, onCite)}
-          </li>
+          <li key={i}>{inline(item, onCite)}</li>
         ))}
       </ul>
     );
@@ -61,20 +52,13 @@ const AnswerText = ({
     if (!line.trim()) continue;
     const heading = line.match(/^#{1,6}\s+(.*)$/);
     blocks.push(
-      <p key={blocks.length} className="sz:m-0 sz:mb-[6px]">
+      <p key={blocks.length} className="sz:my-[5px]">
         {heading ? <strong>{inline(heading[1], onCite)}</strong> : inline(line, onCite)}
       </p>
     );
   }
   flushList();
-  return (
-    <div className="sz:break-words sz:whitespace-pre-wrap">
-      {blocks}
-      {streaming && (
-        <span className="sz:inline-block sz:w-[7px] sz:h-[15px] sz:bg-[#32ccbc] sz:align-[-2px] sz:ml-[2px]" />
-      )}
-    </div>
-  );
+  return <div className="sz:break-words sz:whitespace-pre-wrap">{blocks}</div>;
 };
 
 export default AnswerText;

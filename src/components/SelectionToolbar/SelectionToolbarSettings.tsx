@@ -32,7 +32,9 @@ const SelectionToolbarSettings = ({
 
   return (
     <div className="sz:flex sz:flex-col sz:items-center sz:gap-3 sz:w-full sz:max-w-[340px] sz:font-ycom">
-      <div className={`sz:text-base ${text}`}>{t('selectionToolbar.settingsTitle')}</div>
+      <div className={`sz:text-[16px] sz:leading-[16px] ${text}`}>
+        {t('selectionToolbar.settingsTitle')}
+      </div>
       <label className={row}>
         <span>{t('selectionToolbar.enabled')}</span>
         <Switch size="small" checked={enabled} onChange={setEnabled} />

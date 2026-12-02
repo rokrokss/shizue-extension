@@ -42,13 +42,22 @@ export const isWritingTask = (task: CardTask) =>
 
 const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
-// A word or a short phrase: the toolbar puts "look it up in this page" first and leaves out the
-// summary. Chinese and Japanese have no spaces, so there it goes by characters.
+// A word or a short phrase: the toolbar looks it up in the page instead of explaining it. Chinese
+// and Japanese have no spaces, so there it goes by characters.
 export const isShortSelection = (text: string) => {
   const trimmed = text.trim();
   if (!trimmed || /\n/.test(trimmed)) return false;
   if (WIDE.test(trimmed) && !/\s/.test(trimmed)) return Array.from(trimmed).length <= 12;
   return trimmed.length <= 40 && trimmed.split(/\s+/).length <= 3;
+};
+
+// A passage long enough to be worth summarizing: a few sentences, not one. Chinese and Japanese go
+// by characters.
+export const isLongSelection = (text: string) => {
+  const trimmed = text.trim();
+  const spaces = trimmed.split(/\s+/).length - 1;
+  if (WIDE.test(trimmed) && spaces < 10) return Array.from(trimmed).length >= 100;
+  return spaces + 1 >= 40;
 };
 
 export type DiffPart = { type: 'same' | 'del' | 'ins'; text: string };

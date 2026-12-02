@@ -70,6 +70,10 @@ export const IconButton = ({
   </button>
 );
 
+// The chat's answer font (D-DIN, `sz:font-ddin` in the side panel), registered on pages under its
+// own name by public/fonts/fonts.css.
+export const ANSWER_FONT = "'Shizue D-DIN', 'D-DIN', ui-sans-serif, system-ui, sans-serif";
+
 export const SMALL_ICON = 'sz:w-[18px] sz:h-[18px] sz:block sz:shrink-0';
 
 export type MenuEntry =
@@ -93,7 +97,7 @@ export const Menu = ({
     role="menu"
     aria-label={label}
     style={{ width }}
-    className={`${POPOVER} sz:p-[5px] sz:flex sz:flex-col sz:box-border`}
+    className={`${POPOVER} sz:p-[4px] sz:flex sz:flex-col sz:box-border`}
   >
     {entries.map((entry) =>
       'line' in entry ? (
@@ -101,7 +105,7 @@ export const Menu = ({
       ) : 'heading' in entry ? (
         <span
           key={entry.key}
-          className="sz:text-[12px] sz:text-[#6b6b6b] sz:px-[10px] sz:pt-[4px] sz:pb-[2px]"
+          className="sz:text-[11px] sz:text-[#6b6b6b] sz:px-[9px] sz:pt-[4px] sz:pb-[2px]"
         >
           {entry.heading}
         </span>
@@ -112,13 +116,15 @@ export const Menu = ({
           role="menuitem"
           onClick={entry.onClick}
           className={[
-            'sz:min-h-[32px] sz:px-[10px] sz:flex sz:items-center sz:gap-[9px] sz:border-0',
-            'sz:rounded-[7px] sz:font-ycom sz:text-[13px] sz:text-[#1f1f1f] sz:text-left sz:cursor-pointer',
+            'sz:min-h-[28px] sz:px-[9px] sz:flex sz:items-center sz:gap-[8px] sz:border-0',
+            'sz:rounded-[6px] sz:font-ycom sz:text-[12px] sz:text-[#1f1f1f] sz:text-left sz:cursor-pointer',
             'sz:hover:bg-[rgba(203,251,246,0.65)]',
             entry.active ? 'sz:bg-[rgba(203,251,246,0.65)]' : 'sz:bg-transparent',
           ].join(' ')}
         >
-          {entry.icon && <entry.icon className={SMALL_ICON} />}
+          {entry.icon && (
+            <entry.icon className="sz:w-[13.5px] sz:h-[13.5px] sz:block sz:shrink-0" />
+          )}
           {entry.label}
         </button>
       )

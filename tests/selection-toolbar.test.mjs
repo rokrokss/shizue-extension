@@ -27,7 +27,7 @@ const load = async (source, stubs = {}) => {
   return import(pathToFileURL(temporary).href);
 };
 
-const { isShortSelection, diffText, changeCount, cleanRewrite } = await load('../src/lib/selectionCard.ts');
+const { isShortSelection, isLongSelection, diffText, changeCount, cleanRewrite } = await load('../src/lib/selectionCard.ts');
 
 test('A word or short phrase counts as short, by characters in Chinese and Japanese', () => {
   assert.equal(isShortSelection('active sleep'), true);
@@ -39,6 +39,15 @@ test('A word or short phrase counts as short, by characters in Chinese and Japan
   assert.equal(isShortSelection('研究者たちは一時間ごとに短い活動睡眠を記録した'), false);
   // Korean has spaces, so it goes by words.
   assert.equal(isShortSelection('활동성 수면'), true);
+});
+
+test('Only a passage of a few sentences is long enough to summarize', () => {
+  const sentence = 'Researchers recorded short bursts of active sleep about once an hour.';
+  assert.equal(isLongSelection(sentence), false);
+  assert.equal(isLongSelection(`${sentence} ${sentence} ${sentence} ${sentence}`), true);
+  assert.equal(isLongSelection('研究者たちは一時間ごとに短い活動睡眠を記録した'), false);
+  assert.equal(isLongSelection('研究者たちは一時間ごとに短い活動睡眠を記録した。'.repeat(5)), true);
+  assert.equal(isLongSelection('연구자들은 한 시간마다 짧은 활동성 수면을 기록했다.'), false);
 });
 
 test('The fix card marks each changed word, old before new', () => {

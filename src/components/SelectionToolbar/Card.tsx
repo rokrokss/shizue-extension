@@ -7,8 +7,10 @@ import ReplaceIcon from '@/assets/icons/selection/s_replace.svg?react';
 import RetryIcon from '@/assets/icons/selection/s_retry.svg?react';
 import SendIcon from '@/assets/icons/selection/s_send.svg?react';
 import CharacterPickToggle from '@/components/Character/CharacterPickToggle';
+import { DotCycle } from '@/components/Loader/DotCycle';
 import AnswerText from '@/components/SelectionToolbar/AnswerText';
 import {
+  ANSWER_FONT,
   copyText,
   IconButton,
   INVERT,
@@ -22,6 +24,7 @@ import { MESSAGE_SAVE_MEMO } from '@/config/constants';
 import type { Language } from '@/hooks/language';
 import { CHATGPT_SIGN_IN_ENDED_ERROR } from '@/lib/chatgpt';
 import { languageOptions } from '@/lib/language';
+import { thinkingSeconds } from '@/lib/reasoning';
 import {
   type CardRequest,
   type CardTask,
@@ -47,6 +50,33 @@ const findPassage = (passages: string, n: number) => {
   if (!start) return;
   window.getSelection()?.removeAllRanges();
   (window as any).find?.(start, false, false, true);
+};
+
+// The chat's "Thinking · 4s" with a light sweeping across it (Chat/ThinkingBlock, global.css). The
+// card is inverted in dark mode, so it takes the light theme's colors.
+const ThinkingLabel = () => {
+  const { t } = useTranslation();
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(startedAt);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div
+      className="sz-thinking-live sz:font-ycom sz:text-[13px]"
+      style={
+        {
+          '--sz-thinking-dim': 'rgba(0,0,0,0.4)',
+          '--sz-thinking-bright': 'rgba(0,0,0,0.85)',
+        } as CSSProperties
+      }
+    >
+      <span className="sz-thinking-label">
+        {t('chat.thinking', { seconds: thinkingSeconds(now - startedAt) })}
+      </span>
+    </div>
+  );
 };
 
 const Card = ({
@@ -170,12 +200,15 @@ const Card = ({
   if (spec.task === 'ask' && !asked) {
     body = null;
   } else if (!answer || (!answer.text && !answer.done)) {
-    body = (
-      <div className="sz:text-[#6b6b6b]">
-        {answer?.thinking ? t('selectionToolbar.thinking') : ''}
-        <span className="sz:inline-block sz:w-[7px] sz:h-[15px] sz:bg-[#32ccbc] sz:align-[-2px] sz:ml-[2px]" />
-      </div>
-    );
+    body =
+      // What the side panel shows while it waits (Chat/ChatContainer, Chat/ThinkingBlock).
+      answer?.thinking ? (
+        <ThinkingLabel />
+      ) : (
+        <div className="sz:text-[20px] sz:leading-[20px] sz:pl-[2px]">
+          <DotCycle />
+        </div>
+      );
   } else if (answer.error && !answer.text) {
     body = (
       <div className="sz:text-[#b4532a]">
@@ -206,19 +239,11 @@ const Card = ({
       </div>
     );
   } else if (writing) {
-    body = (
-      <div className="sz:whitespace-pre-wrap sz:break-words">
-        {result || answer.text}
-        {streaming && (
-          <span className="sz:inline-block sz:w-[7px] sz:h-[15px] sz:bg-[#32ccbc] sz:align-[-2px] sz:ml-[2px]" />
-        )}
-      </div>
-    );
+    body = <div className="sz:whitespace-pre-wrap sz:break-words">{result || answer.text}</div>;
   } else {
     body = (
       <AnswerText
         text={answer.text}
-        streaming={streaming}
         onCite={xray ? (n) => findPassage(xray.passages, n) : undefined}
       />
     );
@@ -303,7 +328,10 @@ const Card = ({
         </IconButton>
       </div>
 
-      <div className="sz:px-[14px] sz:pt-[12px] sz:pb-[6px] sz:text-[14px] sz:leading-[1.65] sz:overflow-y-auto sz:min-h-0">
+      <div
+        style={{ fontFamily: ANSWER_FONT }}
+        className="sz:px-[14px] sz:pt-[10px] sz:pb-[6px] sz:text-[14px] sz:leading-[20px] sz:text-black sz:overflow-y-auto sz:min-h-0"
+      >
         {spec.task === 'ask' && (
           <div className="sz:text-[13px] sz:text-[#6b6b6b] sz:mb-[8px] sz:line-clamp-3 sz:break-words">
             “{text}”
