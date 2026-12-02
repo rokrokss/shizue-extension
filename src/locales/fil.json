@@ -608,5 +608,72 @@
       "failed": "Hindi ma-preview ang pahinang ito",
       "noModel": "Kailangan ng chat model para ma-preview ang mga link"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Toolbar sa pagpili ng Shizue",
+    "open": "Buksan ang mga tool ng Shizue",
+    "translate": "Isalin",
+    "translateInto": "Isalin sa {{language}}",
+    "explain": "Ipaliwanag",
+    "summarize": "Ibuod",
+    "lookup": "Hanapin ang kahulugan sa pahinang ito",
+    "lookupTitle": "Hanapin ang kahulugan",
+    "ask": "Magtanong",
+    "more": "Iba pa",
+    "fix": "Ayusin",
+    "rewrite": "Isulat muli",
+    "rewriteStyle": {
+      "natural": "Natural",
+      "shorter": "Mas maikli",
+      "longer": "Mas detalyado",
+      "polite": "Mas magalang",
+      "casual": "Mas kaswal",
+      "custom": "Sabihin kung paano…"
+    },
+    "copy": "Kopyahin",
+    "copied": "Nakopya",
+    "saveMemo": "I-save sa mga memo",
+    "memoSaved": "Na-save sa mga memo",
+    "openInPanel": "Buksan sa side panel",
+    "hideOnSite": "I-off sa site na ito",
+    "hideEverywhere": "I-off sa lahat ng site",
+    "settings": "Mga setting ng toolbar sa pagpili",
+    "close": "Isara",
+    "retry": "Subukan ulit",
+    "continueInChat": "Ituloy sa chat",
+    "replace": "Palitan",
+    "insertBelow": "Ilagay sa ibaba",
+    "language": "Wika",
+    "thinking": "Nag-iisip…",
+    "error": "Hindi nakakuha ng sagot. Subukan ulit.",
+    "cutNote": "Sinagot batay lang sa nabasa mo hanggang ngayon",
+    "truncated": "Mahaba ang teksto, kaya ang simula lang ang nabasa",
+    "fixCount": "Mga naayos: {{count}}",
+    "noFixes": "Walang kailangang ayusin",
+    "copiedInstead": "Nagbago ang field, kaya kinopya na lang ang teksto",
+    "askPlaceholder": "Magtanong tungkol sa bahaging ito",
+    "send": "Ipadala",
+    "suggest": {
+      "simple": "Ipaliwanag mo nang simple",
+      "evidence": "Ano ang ebidensya?",
+      "example": "Bigyan mo ako ng halimbawa"
+    },
+    "selectedText": "Napiling teksto",
+    "settingsTitle": "Toolbar sa pagpili",
+    "enabled": "Ipakita ang Shizue kapag pumili ako ng teksto",
+    "mode": "Paano lalabas",
+    "modes": {
+      "button": "Button na kuneho muna",
+      "toolbar": "Toolbar agad",
+      "alt": "Habang pinipindot lang ang Alt (Option)"
+    },
+    "scope": "Saan lalabas",
+    "scopes": {
+      "all": "Kahit saan",
+      "reading": "Sa tekstong binabasa ko lang",
+      "writing": "Sa mga field na sinusulatan ko lang"
+    },
+    "writeLanguage": "Isalin ang sinusulat ko sa",
+    "hiddenSites": "Mga site kung saan ito naka-off"
   }
 }

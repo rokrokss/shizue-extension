@@ -7,13 +7,14 @@ import {
 import { chatStatusAtom, isChatWaiting } from '@/hooks/chat';
 import {
   browserControlRequestedAtom,
+  continueSelectionAtom,
   formFillRequestAtom,
   sidePanelHydratedAtom,
   threadIdAtom,
   updateGlobalStateAtom,
 } from '@/hooks/global';
 import { useTranslateTargetLanguageValue } from '@/hooks/language';
-import { addMessage, createThread } from '@/lib/indexDB';
+import { addMessage, addMessages, createThread } from '@/lib/indexDB';
 import { getSelectionActionPrompt, getSummarizePageTextPrompt } from '@/lib/prompts';
 import { readStorage } from '@/lib/storageBackend';
 import { debugLog, errorLog } from '@/logs';
@@ -54,6 +55,7 @@ const SidePanelProvider = ({
       summaryText: undefined,
       selectionText: undefined,
       xray: undefined,
+      selectionCard: undefined,
       imageBase64: undefined,
       imageUrl: undefined,
       formFillTabId: undefined,
@@ -202,6 +204,77 @@ const SidePanelProvider = ({
         if (outsideChat) {
           debugLog('SidePanelProvider: [getInitData] navigate to /');
           navigate('/');
+        }
+      } else if (initData?.actionType === 'attachSelection') {
+        await rollbackActionType();
+        // The chat box takes it as pasted text (Chat/ChatInput.tsx).
+        if (initData.selectionText) store.set(continueSelectionAtom, initData.selectionText);
+        if (isOutsideChat()) navigate('/');
+      } else if (initData?.actionType === 'selectionCard') {
+        await rollbackActionType();
+        const { selectionText, summaryTitle, summaryPageLink, xray, selectionCard } = initData;
+        if (selectionText && selectionCard) {
+          const outsideChat = isOutsideChat();
+          let tid = threadId;
+          const isNewThread = !tid || outsideChat;
+          if (isNewThread) tid = await createThread(selectionText.slice(0, 20));
+          // The card's question as the side panel would have asked it, so the chat goes on from there.
+          const action = (
+            {
+              translate: 'translateSelection',
+              explain: 'explainSelection',
+              summarize: 'summarizeSelection',
+              lookup: 'xraySelection',
+            } as const
+          )[selectionCard.task as 'translate' | 'explain' | 'summarize' | 'lookup'];
+          const now = Date.now();
+          const common = { threadId: tid!, done: true, onInterrupt: false, stopped: false };
+          await addMessages([
+            action
+              ? {
+                  ...common,
+                  id: crypto.randomUUID(),
+                  role: 'human',
+                  actionType: action,
+                  summaryTitle,
+                  summaryPageLink,
+                  selectionText,
+                  content: getSelectionActionPrompt(
+                    action,
+                    selectionText,
+                    summaryTitle ?? '',
+                    selectionCard.language ?? targetLanguage,
+                    xray
+                  ),
+                  createdAt: now,
+                }
+              : {
+                  ...common,
+                  id: crypto.randomUUID(),
+                  role: 'human',
+                  actionType: 'chat',
+                  content: selectionCard.question ?? '',
+                  attachments: [
+                    {
+                      title: t('selectionToolbar.selectedText'),
+                      url: '',
+                      text: selectionText,
+                      pasted: true,
+                    },
+                  ],
+                  createdAt: now,
+                },
+            {
+              ...common,
+              id: crypto.randomUUID(),
+              role: 'ai',
+              actionType: 'chat',
+              content: selectionCard.answer,
+              createdAt: now + 1,
+            },
+          ]);
+          if (isNewThread) await setThreadId(tid);
+          if (outsideChat) navigate('/');
         }
       } else if (initData?.actionType === 'browserControl') {
         debugLog('SidePanelProvider: [getInitData] browserControl');

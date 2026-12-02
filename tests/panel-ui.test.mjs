@@ -98,6 +98,7 @@ const stubs = {
       fixture.store.set(fixture.countAtom(threadId), fixture.rows.get(threadId).length);
     };
     export const deleteThread = async id => { fixture.rows.delete(id); };
+    export const addMessages = async messages => { for (const message of messages) await addMessage(message); };
     export const updateMessage = async () => {};
     export const touchThread = async () => {};`,
   '@/lib/imageUtils': 'export const convertFilesToBase64Array = async () => [];',
@@ -117,7 +118,7 @@ import { createRoot } from 'react-dom/client';
 import { Provider, atom, createStore } from 'jotai';
 import SidePanelProvider from './src/providers/SidePanelProvider';
 import Chat from './src/components/Chat';
-import { threadIdAtom } from './src/hooks/global';
+import { continueSelectionAtom, threadIdAtom } from './src/hooks/global';
 import { chatStatusAtom, switchThreadAtom } from '@/hooks/chat';
 
 const check = (condition, message) => { if (!condition) throw new Error(message); };
@@ -287,6 +288,27 @@ async function run() {
   await flush(() => fixture.input.onSummaryFailed());
   check(!fixture.input.summaryPending && !host.textContent.includes('SUMMARY Unreadable'), 'A failed summary request stayed on screen');
   await flush(() => fixture.input.onNewChat());
+
+  // A selection toolbar card continued in chat comes in as its question and answer together, in a
+  // new chat, and the answer the card already has is not asked for again.
+  const cardStreams = fixture.streams.length;
+  const threadsBefore = fixture.created;
+  await flush(() => chrome.storage.local.set({ GLOBAL_STATE: {
+    actionType: 'selectionCard', selectionText: 'REM sleep', summaryTitle: 'Card page', summaryPageLink: 'https://example.com/c',
+    selectionCard: { task: 'explain', answer: 'CARD ANSWER' },
+  } }));
+  await flush(() => resolveLoads('created'));
+  const [cardQuestion, cardAnswer] = fixture.rows.get('created').slice(-2);
+  check(fixture.created === threadsBefore + 1 && cardQuestion.role === 'human' && cardQuestion.actionType === 'explainSelection' &&
+    cardQuestion.selectionText === 'REM sleep' && cardAnswer.role === 'ai' && cardAnswer.content === 'CARD ANSWER' &&
+    cardAnswer.createdAt > cardQuestion.createdAt, 'A selection card did not come in as its question and answer');
+  check(host.textContent.includes('SELECTION|CARD ANSWER'), 'The selection card did not show in the chat');
+  check(fixture.streams.length === cardStreams, 'A selection card asked for its answer again');
+  // Opening a selection in the side panel hands it to the chat box as pasted text.
+  await flush(() => chrome.storage.local.set({ GLOBAL_STATE: { actionType: 'attachSelection', selectionText: 'PASTED PART' } }));
+  check(fixture.store.get(continueSelectionAtom) === 'PASTED PART', 'The selection did not reach the chat box');
+  check(fixture.streams.length === cardStreams, 'Attaching a selection started an answer');
+  await flush(() => fixture.input.onNewChat());
   const streams = fixture.streams.length;
 
   await flush(() => fixture.store.set(threadIdAtom, 'A'));
@@ -295,7 +317,7 @@ async function run() {
   check(fixture.streams.length === streams, 'An unmounted chat started a summary stream');
   check(fixture.store.get(chatStatusAtom) === 'idle', 'Stale response changed chat status');
   document.body.dataset.result = 'passed';
-  document.getElementById('result').textContent = 'PASS: fresh panel selection, hydration, summary preparation, current-panel summary, detailed analysis, deleting from a message, summary request shown at once, StrictMode, stale replies, clearing, leaving mid-answer, unmount';
+  document.getElementById('result').textContent = 'PASS: fresh panel selection, hydration, summary preparation, current-panel summary, detailed analysis, deleting from a message, summary request shown at once, selection card handoff, StrictMode, stale replies, clearing, leaving mid-answer, unmount';
 }
 run().catch(error => {
   document.body.dataset.result = 'failed';

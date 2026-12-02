@@ -608,5 +608,72 @@
       "failed": "No se pudo previsualizar esta página",
       "noModel": "Se necesita un modelo de chat para previsualizar enlaces"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Barra de herramientas de selección de Shizue",
+    "open": "Abrir las herramientas de Shizue",
+    "translate": "Traducir",
+    "translateInto": "Traducir → {{language}}",
+    "explain": "Explicar",
+    "summarize": "Resumir",
+    "lookup": "Buscar el significado en esta página",
+    "lookupTitle": "Buscar el significado",
+    "ask": "Preguntar",
+    "more": "Más",
+    "fix": "Corregir",
+    "rewrite": "Reformular",
+    "rewriteStyle": {
+      "natural": "Más natural",
+      "shorter": "Más corto",
+      "longer": "Más detallado",
+      "polite": "Más cortés",
+      "casual": "Más informal",
+      "custom": "Indicar cómo…"
+    },
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "saveMemo": "Guardar en notas",
+    "memoSaved": "Guardado en notas",
+    "openInPanel": "Abrir en el panel lateral",
+    "hideOnSite": "Desactivar en este sitio",
+    "hideEverywhere": "Desactivar en todas partes",
+    "settings": "Configuración de la barra de herramientas de selección",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "continueInChat": "Continuar en el chat",
+    "replace": "Reemplazar",
+    "insertBelow": "Insertar debajo",
+    "language": "Idioma",
+    "thinking": "Pensando…",
+    "error": "No se pudo obtener una respuesta. Inténtalo de nuevo.",
+    "cutNote": "Respuesta basada solo en lo que has leído hasta ahora",
+    "truncated": "El texto era largo, así que solo se leyó su comienzo",
+    "fixCount": "Correcciones: {{count}}",
+    "noFixes": "Nada que corregir",
+    "copiedInstead": "El campo cambió, así que el texto se copió al portapapeles",
+    "askPlaceholder": "Pregunta sobre esta parte",
+    "send": "Enviar",
+    "suggest": {
+      "simple": "Explícalo de forma sencilla",
+      "evidence": "¿Qué pruebas hay?",
+      "example": "Dame un ejemplo"
+    },
+    "selectedText": "Texto seleccionado",
+    "settingsTitle": "Barra de herramientas de selección",
+    "enabled": "Mostrar Shizue al seleccionar texto",
+    "mode": "Cómo aparece",
+    "modes": {
+      "button": "Primero el botón del conejo",
+      "toolbar": "La barra de herramientas al instante",
+      "alt": "Solo al mantener pulsado Alt (Option)"
+    },
+    "scope": "Dónde aparece",
+    "scopes": {
+      "all": "En todas partes",
+      "reading": "Solo en el texto de las páginas",
+      "writing": "Solo en campos de texto"
+    },
+    "writeLanguage": "Idioma de destino al escribir",
+    "hiddenSites": "Sitios donde está desactivada"
   }
 }

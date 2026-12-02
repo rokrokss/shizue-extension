@@ -28,6 +28,7 @@ import {
   MESSAGE_FORM_FILL_PROPOSE,
   MESSAGE_TRANSLATE_IMAGE,
   MESSAGE_SAVE_WORD,
+  MESSAGE_SAVE_MEMO,
   MESSAGE_TRANSLATE_HTML_TEXT_BATCH,
   MESSAGE_TRANSLATE_LIVE_CAPTION,
   MESSAGE_TRANSLATE_SUBTITLES,
@@ -35,7 +36,7 @@ import {
 } from '@/config/constants';
 import { openPanel, togglePanel } from '@/entrypoints/background/sidepanel';
 import { DRAG_FREE_CSS, setDragFreeInFrame } from '@/lib/dragFree';
-import { addWord, db, getLatestMessageForThread, loadThread } from '@/lib/indexDB';
+import { addWord, createMemo, db, getLatestMessageForThread, loadThread } from '@/lib/indexDB';
 import { parsePlayerResponse } from '@/lib/youtube';
 import { getChatModelHandler } from '@/services/background/chatModelHandler';
 import { historySearchTerms, pickOpenTabs } from '@/services/background/chatLookupHandler';
@@ -393,6 +394,16 @@ async function handleSaveWord(msg: any, sendResponse: (response?: any) => void) 
   sendResponse({ status: 'success' });
 }
 
+// A selection toolbar card's answer saved as a memo (components/SelectionToolbar).
+async function handleSaveMemo(msg: any, sendResponse: (response?: any) => void) {
+  if (typeof msg.title !== 'string' || typeof msg.content !== 'string') {
+    sendResponse({ status: 'error' });
+    return;
+  }
+  await createMemo(msg.title.slice(0, 200), msg.content);
+  sendResponse({ status: 'success' });
+}
+
 // A youtube-nocookie.com embed's captions (lib/youtube.ts): that site has no watch page, and its frames
 // may not read youtube.com's.
 async function handleFetchYoutubePlayer(msg: any, sendResponse: (response?: any) => void) {
@@ -435,5 +446,6 @@ export const messageHandlers = {
   [MESSAGE_FORM_FILL_PROPOSE]: handleFormFillPropose,
   [MESSAGE_LOOKUP_WORD]: handleLookupWord,
   [MESSAGE_SAVE_WORD]: handleSaveWord,
+  [MESSAGE_SAVE_MEMO]: handleSaveMemo,
   [MESSAGE_FETCH_YOUTUBE_PLAYER]: handleFetchYoutubePlayer,
 };

@@ -34,6 +34,7 @@
     "test:page-translation": "node --experimental-strip-types --test tests/page-translation.test.mjs",
     "test:translation-tone": "node --experimental-strip-types --test tests/translation-tone.test.mjs",
     "test:office-files": "node --experimental-strip-types --test tests/office-files.test.mjs",
+    "test:selection-toolbar": "node --experimental-strip-types --test tests/selection-toolbar.test.mjs",
     "postinstall": "wxt prepare"
   },
   "dependencies": {

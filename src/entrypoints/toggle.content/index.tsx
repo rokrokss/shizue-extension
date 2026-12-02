@@ -2,6 +2,7 @@ import '@/assets/global.css';
 import '@/assets/tailwind.css';
 import Toggle from '@/components/Toggle';
 import LinkPreview from '@/components/Toggle/LinkPreview';
+import SelectionToolbar from '@/components/SelectionToolbar';
 import { contentScriptLog, errorLog } from '@/logs';
 import AntdProvider from '@/providers/AntdProvider';
 import LanguageProvider from '@/providers/LanguageProvider';
@@ -77,6 +78,7 @@ export default defineContentScript({
                       <ConfigProvider getPopupContainer={() => portalContainer}>
                         <Toggle portalContainer={portalContainer} />
                         <LinkPreview />
+                        <SelectionToolbar />
                       </ConfigProvider>
                     </AntdProvider>
                   </AntdStyleProvider>

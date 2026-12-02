@@ -66,11 +66,17 @@ export const MESSAGE_SAVE_WORD = 'save_word';
 export const MESSAGE_FETCH_YOUTUBE_PLAYER = 'fetch_youtube_player';
 // A frame with a captioned <video> asks for the caption script (entrypoints/track-detector.content).
 export const MESSAGE_INJECT_TRACK_CAPTIONS = 'inject_track_captions';
+// The selection toolbar's card → background: save its answer as a memo, since content scripts
+// can't reach the extension's IndexedDB.
+export const MESSAGE_SAVE_MEMO = 'save_memo';
 
 /* port */
 export const PORT_STREAM_MESSAGE = 'stream_message_key';
 // A chunk of YouTube captions, translated a line at a time (services/background/captionPort.ts).
 export const PORT_YOUTUBE_CAPTION = 'youtube_caption';
+// A card of the selection toolbar (components/SelectionToolbar): its answer comes back as {delta}
+// messages, then {done} or {error} (services/background/selectionCard.ts).
+export const PORT_SELECTION_CARD = 'selection_card';
 
 /* storage */
 export const STORAGE_LANGUAGE = 'LANGUAGE';
@@ -131,6 +137,13 @@ export const STORAGE_SHOW_NETFLIX_CAPTION_TOGGLE = 'SHOW_NETFLIX_CAPTION_TOGGLE'
 export const STORAGE_NETFLIX_CAPTION_DISPLAY = 'NETFLIX_CAPTION_DISPLAY';
 export const STORAGE_NETFLIX_AUTO_ACTIVATE = 'NETFLIX_AUTO_ACTIVATE';
 export const STORAGE_TOGGLE_HIDDEN_SITE_LIST = 'TOGGLE_HIDDEN_SITE_LIST';
+// The selection toolbar (hooks/selectionToolbar.ts): whether selecting text shows it, how and where,
+// the language text being written is translated into, and the sites it is off on.
+export const STORAGE_SELECTION_TOOLBAR = 'SELECTION_TOOLBAR';
+export const STORAGE_SELECTION_TOOLBAR_MODE = 'SELECTION_TOOLBAR_MODE';
+export const STORAGE_SELECTION_TOOLBAR_SCOPE = 'SELECTION_TOOLBAR_SCOPE';
+export const STORAGE_SELECTION_WRITE_LANGUAGE = 'SELECTION_WRITE_LANGUAGE';
+export const STORAGE_SELECTION_TOOLBAR_HIDDEN_SITES = 'SELECTION_TOOLBAR_HIDDEN_SITES';
 export const STORAGE_PAGE_TRANSLATION_MODE = 'PAGE_TRANSLATION_MODE';
 // Page translation sends emails, phone numbers, card numbers and API keys as placeholders (on unless false).
 export const STORAGE_TRANSLATION_MASK_PRIVATE = 'TRANSLATION_MASK_PRIVATE';

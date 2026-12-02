@@ -211,6 +211,8 @@ export interface ThreadWithInitialMessages {
 export const db = new DB();
 
 export const addMessage = (m: Message) => db.messages.add(m);
+// Together, so the chat never loads one without the other.
+export const addMessages = (messages: Message[]) => db.messages.bulkAdd(messages);
 export const updateMessage = (id: string, changes: Partial<Message>) => db.messages.update(id, changes);
 export const loadThread = (id: string) =>
   db.messages.where('threadId').equals(id).sortBy('createdAt');

@@ -10,7 +10,7 @@ import { PDF_UNREADABLE, requestPageSummary } from '@/services/pageSummary';
 import { useActiveWebTab } from '@/hooks/activeTab';
 import { ChatStatus, isChatWaiting, useReasoningEffort, useWebSearch } from '@/hooks/chat';
 import { useThemeValue } from '@/hooks/layout';
-import { continueTabsAtom, threadIdAtom } from '@/hooks/global';
+import { continueSelectionAtom, continueTabsAtom, threadIdAtom } from '@/hooks/global';
 import { draftKeyOf, loadChatDraft, saveChatDraft } from '@/lib/chatDrafts';
 import { pastFindsText, type PastFinds } from '@/lib/chatLookup';
 import { findOpenTabPages, requestHistoryPermission, searchPast } from '@/services/chatLookup';
@@ -576,6 +576,25 @@ const ChatInput = ({
         .forEach(attachTab)
     );
   }, [continueTabs]);
+
+  // Text the selection toolbar sent here (components/SelectionToolbar), as pasted text.
+  const [continueSelection, setContinueSelection] = useAtom(continueSelectionAtom);
+  useEffect(() => {
+    if (!continueSelection) return;
+    setContinueSelection(null);
+    if (attached.length >= MAX_ATTACHED_TABS) return;
+    const title = t('selectionToolbar.selectedText');
+    setAttached((current) => [
+      ...current,
+      {
+        key: crypto.randomUUID(),
+        title,
+        url: '',
+        pasted: true,
+        page: { title, url: '', text: continueSelection, pasted: true },
+      },
+    ]);
+  }, [continueSelection]);
 
   // ↑ in an empty chat box brings back this chat's earlier questions, newest first; ↓ goes the
   // other way and past the newest clears the box. Inside a recalled question of several lines

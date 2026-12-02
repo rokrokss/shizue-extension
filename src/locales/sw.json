@@ -608,5 +608,72 @@
       "failed": "Imeshindikana kuhakiki ukurasa huu",
       "noModel": "Inahitaji modeli ya gumzo ili kuhakiki viungo"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Upau wa zana wa uteuzi wa Shizue",
+    "open": "Fungua zana za Shizue",
+    "translate": "Tafsiri",
+    "translateInto": "Tafsiri kwa {{language}}",
+    "explain": "Eleza",
+    "summarize": "Fupisha",
+    "lookup": "Tafuta maana katika ukurasa huu",
+    "lookupTitle": "Tafuta maana",
+    "ask": "Uliza",
+    "more": "Zaidi",
+    "fix": "Rekebisha",
+    "rewrite": "Andika upya",
+    "rewriteStyle": {
+      "natural": "Kwa ufasaha",
+      "shorter": "Fupi zaidi",
+      "longer": "Kwa undani zaidi",
+      "polite": "Kwa heshima zaidi",
+      "casual": "Kirafiki zaidi",
+      "custom": "Eleza jinsi…"
+    },
+    "copy": "Nakili",
+    "copied": "Imenakiliwa",
+    "saveMemo": "Hifadhi kwenye memo",
+    "memoSaved": "Imehifadhiwa kwenye memo",
+    "openInPanel": "Fungua kwenye paneli ya pembeni",
+    "hideOnSite": "Zima kwenye tovuti hii",
+    "hideEverywhere": "Zima kila mahali",
+    "settings": "Mipangilio ya upau wa zana wa uteuzi",
+    "close": "Funga",
+    "retry": "Jaribu tena",
+    "continueInChat": "Endelea kwenye gumzo",
+    "replace": "Badilisha",
+    "insertBelow": "Weka chini",
+    "language": "Lugha",
+    "thinking": "Inafikiri…",
+    "error": "Imeshindwa kupata jibu. Jaribu tena.",
+    "cutNote": "Imejibu kutokana na ulichosoma hadi sasa pekee",
+    "truncated": "Maandishi yalikuwa marefu, kwa hivyo mwanzo wake tu ndio ulisomwa",
+    "fixCount": "Marekebisho: {{count}}",
+    "noFixes": "Hakuna cha kurekebisha",
+    "copiedInstead": "Sehemu ilibadilika, kwa hivyo maandishi yamenakiliwa badala yake",
+    "askPlaceholder": "Uliza kuhusu sehemu hii",
+    "send": "Tuma",
+    "suggest": {
+      "simple": "Nieleze kwa urahisi",
+      "evidence": "Ushahidi ni upi?",
+      "example": "Nipe mfano"
+    },
+    "selectedText": "Maandishi yaliyochaguliwa",
+    "settingsTitle": "Upau wa zana wa uteuzi",
+    "enabled": "Onyesha Shizue ninapochagua maandishi",
+    "mode": "Jinsi inavyoonekana",
+    "modes": {
+      "button": "Kitufe cha sungura kwanza",
+      "toolbar": "Upau wa zana mara moja",
+      "alt": "Ninaposhikilia Alt (Option) pekee"
+    },
+    "scope": "Mahali",
+    "scopes": {
+      "all": "Kila mahali",
+      "reading": "Katika maandishi ninayosoma pekee",
+      "writing": "Katika sehemu ninazoandika pekee"
+    },
+    "writeLanguage": "Lugha ya kutafsiri ninachoandika",
+    "hiddenSites": "Tovuti ambako imezimwa"
   }
 }

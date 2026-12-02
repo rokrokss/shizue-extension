@@ -608,5 +608,72 @@
       "failed": "无法预览这个页面",
       "noModel": "需要聊天模型才能预览链接"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Shizue 划词工具栏",
+    "open": "打开 Shizue 工具",
+    "translate": "翻译",
+    "translateInto": "翻译成{{language}}",
+    "explain": "解释",
+    "summarize": "总结",
+    "lookup": "在本页中查含义",
+    "lookupTitle": "查含义",
+    "ask": "提问",
+    "more": "更多",
+    "fix": "修正",
+    "rewrite": "改写",
+    "rewriteStyle": {
+      "natural": "更自然",
+      "shorter": "更简短",
+      "longer": "更详细",
+      "polite": "更礼貌",
+      "casual": "更随意",
+      "custom": "说说怎么改…"
+    },
+    "copy": "复制",
+    "copied": "已复制",
+    "saveMemo": "保存到备忘录",
+    "memoSaved": "已保存到备忘录",
+    "openInPanel": "在侧边栏中打开",
+    "hideOnSite": "在此网站上关闭",
+    "hideEverywhere": "在所有网站上关闭",
+    "settings": "划词工具栏设置",
+    "close": "关闭",
+    "retry": "重试",
+    "continueInChat": "在对话中继续",
+    "replace": "替换",
+    "insertBelow": "插入到下方",
+    "language": "语言",
+    "thinking": "思考中…",
+    "error": "未能获取回答。请重试。",
+    "cutNote": "仅根据你目前读过的部分作答",
+    "truncated": "文字较长，只读取了开头部分",
+    "fixCount": "修正 {{count}} 处",
+    "noFixes": "没有需要修正的地方",
+    "copiedInstead": "输入框已有变化，已改为复制文字",
+    "askPlaceholder": "询问这部分内容",
+    "send": "发送",
+    "suggest": {
+      "simple": "简单解释一下",
+      "evidence": "有什么依据？",
+      "example": "举个例子"
+    },
+    "selectedText": "所选文字",
+    "settingsTitle": "划词工具栏",
+    "enabled": "选中文字时显示 Shizue",
+    "mode": "显示方式",
+    "modes": {
+      "button": "先显示兔子按钮",
+      "toolbar": "直接显示工具栏",
+      "alt": "仅在按住 Alt（Option）选择时"
+    },
+    "scope": "显示位置",
+    "scopes": {
+      "all": "所有地方",
+      "reading": "仅在阅读的文字中",
+      "writing": "仅在输入框中"
+    },
+    "writeLanguage": "我写的内容翻译成",
+    "hiddenSites": "已关闭工具栏的网站"
   }
 }

@@ -102,7 +102,7 @@ const answerModelFor = (history: Message[]): ChatModel =>
 // The chat's thinking effort, for a model that takes one, lowered to the highest the model has.
 // 'medium' is the effort the model list sets the model to think at by default, else undefined: the
 // model's own default.
-const reasoningEffortFor = async (modelName: ChatModel) => {
+export const reasoningEffortFor = async (modelName: ChatModel) => {
   const efforts = reasoningEffortsFor(modelName, getCurrentLocalServer());
   if (!efforts.length) return undefined;
   const stored = await readStorage<ReasoningEffort>(STORAGE_REASONING_EFFORT);
@@ -168,7 +168,7 @@ const truncateToTokens = (text: string, tokens: number) => {
 // Ollama drops whatever doesn't fit its context without saying so. When the request won't fit,
 // cut the end of the longest human message (usually a page sent for a summary, whose instructions
 // come first) and report it, so the reply can say it read only part.
-const fitLocalContext = (messages: BaseMessage[], contextLength: number) => {
+export const fitLocalContext = (messages: BaseMessage[], contextLength: number) => {
   const budget = contextLength - LOCAL_REPLY_TOKENS;
   const total = messages.reduce((sum, m) => sum + estimateMessageTokens(m), 0);
   debugLog('ChatModelHandler [fitLocalContext] estimated tokens:', total, 'budget:', budget);

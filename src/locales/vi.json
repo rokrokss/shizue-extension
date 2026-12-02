@@ -608,5 +608,72 @@
       "failed": "Không xem trước được trang này",
       "noModel": "Cần mô hình trò chuyện để xem trước liên kết"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Thanh công cụ vùng chọn Shizue",
+    "open": "Mở công cụ Shizue",
+    "translate": "Dịch",
+    "translateInto": "Dịch → {{language}}",
+    "explain": "Giải thích",
+    "summarize": "Tóm tắt",
+    "lookup": "Tra nghĩa trong trang này",
+    "lookupTitle": "Tra nghĩa",
+    "ask": "Hỏi",
+    "more": "Thêm",
+    "fix": "Sửa lỗi",
+    "rewrite": "Viết lại",
+    "rewriteStyle": {
+      "natural": "Tự nhiên hơn",
+      "shorter": "Ngắn hơn",
+      "longer": "Chi tiết hơn",
+      "polite": "Lịch sự hơn",
+      "casual": "Thân mật hơn",
+      "custom": "Tự nhập yêu cầu…"
+    },
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "saveMemo": "Lưu vào ghi chú",
+    "memoSaved": "Đã lưu vào ghi chú",
+    "openInPanel": "Mở trong bảng điều khiển bên",
+    "hideOnSite": "Tắt trên trang web này",
+    "hideEverywhere": "Tắt trên mọi trang web",
+    "settings": "Cài đặt thanh công cụ vùng chọn",
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "continueInChat": "Tiếp tục trong cuộc trò chuyện",
+    "replace": "Thay thế",
+    "insertBelow": "Chèn bên dưới",
+    "language": "Ngôn ngữ",
+    "thinking": "Đang suy nghĩ…",
+    "error": "Không nhận được câu trả lời. Hãy thử lại.",
+    "cutNote": "Chỉ trả lời dựa trên phần bạn đã đọc đến giờ",
+    "truncated": "Văn bản dài nên chỉ đọc phần đầu",
+    "fixCount": "Đã sửa {{count}} chỗ",
+    "noFixes": "Không có gì cần sửa",
+    "copiedInstead": "Ô nhập đã thay đổi nên văn bản được sao chép vào bộ nhớ tạm",
+    "askPlaceholder": "Hỏi về phần này",
+    "send": "Gửi",
+    "suggest": {
+      "simple": "Giải thích dễ hiểu giúp mình",
+      "evidence": "Bằng chứng là gì?",
+      "example": "Cho mình một ví dụ"
+    },
+    "selectedText": "Văn bản đã chọn",
+    "settingsTitle": "Thanh công cụ vùng chọn",
+    "enabled": "Hiện Shizue khi tôi chọn văn bản",
+    "mode": "Cách hiển thị",
+    "modes": {
+      "button": "Hiện nút thỏ trước",
+      "toolbar": "Hiện thanh công cụ ngay",
+      "alt": "Chỉ khi giữ phím Alt (Option)"
+    },
+    "scope": "Nơi hiển thị",
+    "scopes": {
+      "all": "Mọi nơi",
+      "reading": "Chỉ trong văn bản tôi đọc",
+      "writing": "Chỉ trong ô tôi nhập"
+    },
+    "writeLanguage": "Dịch nội dung tôi viết sang",
+    "hiddenSites": "Trang web đã tắt thanh công cụ"
   }
 }

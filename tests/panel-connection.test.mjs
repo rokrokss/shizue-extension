@@ -158,7 +158,7 @@ test('background routes summary opens and panel readiness through the same hando
   }, {
     ...panelSummaryStubs,
     '@/entrypoints/background/sidepanel': 'export const openPanel = id => globalThis.openSummaryPanel(id); export const togglePanel = async () => {};',
-    '@/lib/indexDB': 'export const db = {}; export const addWord = async () => {}; export const getLatestMessageForThread = async () => null; export const loadThread = async () => [];',
+    '@/lib/indexDB': 'export const db = {}; export const addWord = async () => {}; export const createMemo = async () => {}; export const getLatestMessageForThread = async () => null; export const loadThread = async () => [];',
     '@/services/background/translationHandler': 'export const getTranslationHandler = () => ({});',
     '@/services/background/chatModelHandler': 'export const getChatModelHandler = () => ({});',
     '@/services/background/imageTranslationHandler': 'export const translateImage = async () => ({});',
@@ -345,7 +345,7 @@ test('the toggle learns why a summary failed, from a request sent within the cli
 const backgroundHandlerStubs = {
   ...panelSummaryStubs,
   '@/entrypoints/background/sidepanel': 'export const openPanel = async () => {}; export const togglePanel = async () => {};',
-  '@/lib/indexDB': 'export const db = {}; export const addWord = async () => {}; export const getLatestMessageForThread = async () => null; export const loadThread = async () => [];',
+  '@/lib/indexDB': 'export const db = {}; export const addWord = async () => {}; export const createMemo = async () => {}; export const getLatestMessageForThread = async () => null; export const loadThread = async () => [];',
   '@/services/background/translationHandler': 'export const getTranslationHandler = () => ({});',
   '@/services/background/chatModelHandler': 'export const getChatModelHandler = () => ({});',
   '@/services/background/imageTranslationHandler': 'export const translateImage = async () => ({});',
@@ -398,7 +398,7 @@ test('background relays a tab\'s own transcript request to that tab\'s top frame
   }, {
     ...panelSummaryStubs,
     '@/entrypoints/background/sidepanel': 'export const openPanel = async () => {}; export const togglePanel = async () => {};',
-    '@/lib/indexDB': 'export const db = {}; export const addWord = async () => {}; export const getLatestMessageForThread = async () => null; export const loadThread = async () => [];',
+    '@/lib/indexDB': 'export const db = {}; export const addWord = async () => {}; export const createMemo = async () => {}; export const getLatestMessageForThread = async () => null; export const loadThread = async () => [];',
     '@/services/background/translationHandler': 'export const getTranslationHandler = () => ({});',
     '@/services/background/chatModelHandler': 'export const getChatModelHandler = () => ({});',
     '@/services/background/imageTranslationHandler': 'export const translateImage = async () => ({});',

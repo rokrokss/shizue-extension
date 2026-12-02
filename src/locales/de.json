@@ -608,5 +608,72 @@
       "failed": "Vorschau der Seite fehlgeschlagen",
       "noModel": "Für die Link-Vorschau wird ein Chat-Modell benötigt"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Shizue-Auswahl-Symbolleiste",
+    "open": "Shizue-Werkzeuge öffnen",
+    "translate": "Übersetzen",
+    "translateInto": "In {{language}} übersetzen",
+    "explain": "Erklären",
+    "summarize": "Zusammenfassen",
+    "lookup": "Bedeutung auf dieser Seite nachschlagen",
+    "lookupTitle": "Bedeutung nachschlagen",
+    "ask": "Fragen",
+    "more": "Mehr",
+    "fix": "Korrigieren",
+    "rewrite": "Umformulieren",
+    "rewriteStyle": {
+      "natural": "Natürlicher",
+      "shorter": "Kürzer",
+      "longer": "Ausführlicher",
+      "polite": "Höflicher",
+      "casual": "Lockerer",
+      "custom": "Eigene Anweisung…"
+    },
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "saveMemo": "In Memos speichern",
+    "memoSaved": "In Memos gespeichert",
+    "openInPanel": "In der Seitenleiste öffnen",
+    "hideOnSite": "Auf dieser Website ausschalten",
+    "hideEverywhere": "Überall ausschalten",
+    "settings": "Einstellungen der Auswahl-Symbolleiste",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "continueInChat": "Im Chat fortsetzen",
+    "replace": "Ersetzen",
+    "insertBelow": "Darunter einfügen",
+    "language": "Sprache",
+    "thinking": "Denkt nach…",
+    "error": "Keine Antwort erhalten. Versuche es erneut.",
+    "cutNote": "Antwort nur anhand dessen, was du bisher gelesen hast",
+    "truncated": "Der Text war lang, daher wurde nur sein Anfang gelesen",
+    "fixCount": "Korrekturen: {{count}}",
+    "noFixes": "Nichts zu korrigieren",
+    "copiedInstead": "Das Feld hat sich geändert, daher wurde der Text stattdessen kopiert",
+    "askPlaceholder": "Frag etwas zu diesem Teil",
+    "send": "Senden",
+    "suggest": {
+      "simple": "Erklär es einfach",
+      "evidence": "Welche Belege gibt es dafür?",
+      "example": "Gib mir ein Beispiel"
+    },
+    "selectedText": "Ausgewählter Text",
+    "settingsTitle": "Auswahl-Symbolleiste",
+    "enabled": "Shizue beim Auswählen von Text anzeigen",
+    "mode": "Wie anzeigen",
+    "modes": {
+      "button": "Zuerst die Hasen-Schaltfläche",
+      "toolbar": "Sofort die Symbolleiste",
+      "alt": "Nur bei gedrückter Alt-Taste (Option)"
+    },
+    "scope": "Wo anzeigen",
+    "scopes": {
+      "all": "Überall",
+      "reading": "Nur im Text der Seite",
+      "writing": "Nur in Eingabefeldern"
+    },
+    "writeLanguage": "Zielsprache beim Schreiben",
+    "hiddenSites": "Ausgeschaltet auf diesen Websites"
   }
 }

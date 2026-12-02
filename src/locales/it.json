@@ -608,5 +608,72 @@
       "failed": "Impossibile mostrare l’anteprima di questa pagina",
       "noModel": "Serve un modello di chat per l’anteprima dei link"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Barra degli strumenti di selezione di Shizue",
+    "open": "Apri gli strumenti di Shizue",
+    "translate": "Traduci",
+    "translateInto": "Traduci → {{language}}",
+    "explain": "Spiega",
+    "summarize": "Riassumi",
+    "lookup": "Cerca il significato in questa pagina",
+    "lookupTitle": "Cerca il significato",
+    "ask": "Chiedi",
+    "more": "Altro",
+    "fix": "Correggi",
+    "rewrite": "Riformula",
+    "rewriteStyle": {
+      "natural": "Più naturale",
+      "shorter": "Più breve",
+      "longer": "Più dettagliato",
+      "polite": "Più cortese",
+      "casual": "Più informale",
+      "custom": "Indica come…"
+    },
+    "copy": "Copia",
+    "copied": "Copiato",
+    "saveMemo": "Salva nei memo",
+    "memoSaved": "Salvato nei memo",
+    "openInPanel": "Apri nel pannello laterale",
+    "hideOnSite": "Disattiva su questo sito",
+    "hideEverywhere": "Disattiva ovunque",
+    "settings": "Impostazioni della barra degli strumenti di selezione",
+    "close": "Chiudi",
+    "retry": "Riprova",
+    "continueInChat": "Continua nella chat",
+    "replace": "Sostituisci",
+    "insertBelow": "Inserisci sotto",
+    "language": "Lingua",
+    "thinking": "Sta pensando…",
+    "error": "Impossibile ottenere una risposta. Riprova.",
+    "cutNote": "Risposta basata solo su quanto hai letto finora",
+    "truncated": "Il testo era lungo, quindi è stato letto solo l’inizio",
+    "fixCount": "Correzioni: {{count}}",
+    "noFixes": "Niente da correggere",
+    "copiedInstead": "Il campo è cambiato, quindi il testo è stato copiato negli appunti",
+    "askPlaceholder": "Chiedi qualcosa su questa parte",
+    "send": "Invia",
+    "suggest": {
+      "simple": "Spiegalo in modo semplice",
+      "evidence": "Quali sono le prove?",
+      "example": "Fammi un esempio"
+    },
+    "selectedText": "Testo selezionato",
+    "settingsTitle": "Barra degli strumenti di selezione",
+    "enabled": "Mostra Shizue quando selezioni del testo",
+    "mode": "Come appare",
+    "modes": {
+      "button": "Prima il pulsante coniglio",
+      "toolbar": "Subito la barra degli strumenti",
+      "alt": "Solo tenendo premuto Alt (Option)"
+    },
+    "scope": "Dove appare",
+    "scopes": {
+      "all": "Ovunque",
+      "reading": "Solo nel testo delle pagine",
+      "writing": "Solo nei campi di testo"
+    },
+    "writeLanguage": "Lingua di destinazione quando scrivi",
+    "hiddenSites": "Siti in cui è disattivata"
   }
 }

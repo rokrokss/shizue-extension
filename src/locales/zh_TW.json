@@ -608,5 +608,72 @@
       "failed": "無法預覽這個頁面",
       "noModel": "需要聊天模型才能預覽連結"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Shizue 選取工具列",
+    "open": "開啟 Shizue 工具",
+    "translate": "翻譯",
+    "translateInto": "翻譯成{{language}}",
+    "explain": "解釋",
+    "summarize": "總結",
+    "lookup": "在本頁中查含義",
+    "lookupTitle": "查含義",
+    "ask": "提問",
+    "more": "更多",
+    "fix": "修正",
+    "rewrite": "改寫",
+    "rewriteStyle": {
+      "natural": "更自然",
+      "shorter": "更簡短",
+      "longer": "更詳細",
+      "polite": "更禮貌",
+      "casual": "更輕鬆",
+      "custom": "說說怎麼改…"
+    },
+    "copy": "複製",
+    "copied": "已複製",
+    "saveMemo": "儲存到備忘錄",
+    "memoSaved": "已儲存到備忘錄",
+    "openInPanel": "在側邊欄中開啟",
+    "hideOnSite": "在此網站關閉",
+    "hideEverywhere": "在所有網站關閉",
+    "settings": "選取工具列設定",
+    "close": "關閉",
+    "retry": "重試",
+    "continueInChat": "在對話中繼續",
+    "replace": "取代",
+    "insertBelow": "插入到下方",
+    "language": "語言",
+    "thinking": "思考中…",
+    "error": "無法取得回答。請再試一次。",
+    "cutNote": "僅根據你目前讀過的部分回答",
+    "truncated": "文字較長，只讀取了開頭部分",
+    "fixCount": "修正 {{count}} 處",
+    "noFixes": "沒有需要修正的地方",
+    "copiedInstead": "輸入框已有變動，已改為複製文字",
+    "askPlaceholder": "詢問這部分內容",
+    "send": "傳送",
+    "suggest": {
+      "simple": "簡單解釋一下",
+      "evidence": "有什麼根據？",
+      "example": "舉個例子"
+    },
+    "selectedText": "所選文字",
+    "settingsTitle": "選取工具列",
+    "enabled": "選取文字時顯示 Shizue",
+    "mode": "顯示方式",
+    "modes": {
+      "button": "先顯示兔子按鈕",
+      "toolbar": "直接顯示工具列",
+      "alt": "僅在按住 Alt（Option）選取時"
+    },
+    "scope": "顯示位置",
+    "scopes": {
+      "all": "所有地方",
+      "reading": "僅在閱讀的文字中",
+      "writing": "僅在輸入框中"
+    },
+    "writeLanguage": "我寫的內容翻譯成",
+    "hiddenSites": "已關閉工具列的網站"
   }
 }

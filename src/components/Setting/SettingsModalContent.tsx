@@ -8,6 +8,7 @@ import ShortcutSettings from '@/components/Setting/ShortcutSettings';
 import BridgeSettings from '@/components/Setting/BridgeSettings';
 import BrowserAgentSettings from '@/components/Setting/BrowserAgentSettings';
 import TranslationSettings from '@/components/Setting/TranslationSettings';
+import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToolbarSettings';
 import { useReasoningEffort } from '@/hooks/chat';
 import { Language, useLanguage, useTranslateTargetLanguage } from '@/hooks/language';
 import {
@@ -653,6 +654,9 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                         {t('layout.hideToggle')}
                       </Checkbox>
                     </div>
+                  </div>
+                  <div className="sz:w-68 sz:mt-1">
+                    <SelectionToolbarSettings />
                   </div>
                 </div>
               </div>

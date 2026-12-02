@@ -1,0 +1,443 @@
+import BelowIcon from '@/assets/icons/selection/s_below.svg?react';
+import ChatIcon from '@/assets/icons/selection/s_chat.svg?react';
+import CloseIcon from '@/assets/icons/selection/s_close.svg?react';
+import CopyIcon from '@/assets/icons/selection/s_copy.svg?react';
+import MemoIcon from '@/assets/icons/selection/s_memo.svg?react';
+import ReplaceIcon from '@/assets/icons/selection/s_replace.svg?react';
+import RetryIcon from '@/assets/icons/selection/s_retry.svg?react';
+import SendIcon from '@/assets/icons/selection/s_send.svg?react';
+import CharacterPickToggle from '@/components/Character/CharacterPickToggle';
+import AnswerText from '@/components/SelectionToolbar/AnswerText';
+import {
+  copyText,
+  IconButton,
+  INVERT,
+  keepSelection,
+  POPOVER,
+  SMALL_ICON,
+  TOP,
+} from '@/components/SelectionToolbar/parts';
+import { useCardStream } from '@/components/SelectionToolbar/useCardStream';
+import { MESSAGE_SAVE_MEMO } from '@/config/constants';
+import type { Language } from '@/hooks/language';
+import { CHATGPT_SIGN_IN_ENDED_ERROR } from '@/lib/chatgpt';
+import { languageOptions } from '@/lib/language';
+import {
+  type CardRequest,
+  type CardTask,
+  changeCount,
+  cleanRewrite,
+  diffText,
+  isWritingTask,
+  type RewriteStyle,
+} from '@/lib/selectionCard';
+import { type EditTarget, writeEdit } from '@/lib/selectionEdit';
+import { xrayOfPage } from '@/lib/xrayPage';
+import { CSSProperties, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+export type CardSpec = { task: CardTask; style?: RewriteStyle; instruction?: string };
+
+export const CARD_WIDTH = 360;
+
+// The passage an X-ray's answer points to ([¶3]), found and selected on the page.
+const findPassage = (passages: string, n: number) => {
+  const line = passages.split('\n').find((l) => l.startsWith(`[¶${n}] `));
+  const start = line?.slice(`[¶${n}] `.length).trim().split(/\s+/).slice(0, 8).join(' ');
+  if (!start) return;
+  window.getSelection()?.removeAllRanges();
+  (window as any).find?.(start, false, false, true);
+};
+
+const Card = ({
+  spec,
+  text,
+  edit,
+  defaultLanguage,
+  characterIndex,
+  dark,
+  position,
+  onClose,
+  onContinue,
+}: {
+  spec: CardSpec;
+  text: string;
+  edit: EditTarget | null;
+  defaultLanguage: Language;
+  characterIndex: number;
+  dark: boolean;
+  position: CSSProperties;
+  onClose: () => void;
+  onContinue: (request: CardRequest, answer: string) => void;
+}) => {
+  const { t } = useTranslation();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { answer, start } = useCardStream();
+  const [language, setLanguage] = useState(defaultLanguage);
+  const [question, setQuestion] = useState('');
+  const [asked, setAsked] = useState<string | null>(null);
+  // What the last button did, shown in the footer for a moment.
+  const [notice, setNotice] = useState<string | null>(null);
+  const writing = isWritingTask(spec.task);
+  const translating = spec.task === 'translate' || spec.task === 'writeTranslate';
+  const xray = useMemo(
+    () => (spec.task === 'lookup' ? xrayOfPage(text) : undefined),
+    [spec.task, text]
+  );
+
+  const request = (q: string | null = asked): CardRequest => ({
+    task: spec.task,
+    text,
+    title: document.title,
+    ...(translating ? { language } : {}),
+    ...(xray ? { xray } : {}),
+    ...(q ? { question: q } : {}),
+    ...(spec.style ? { style: spec.style, instruction: spec.instruction } : {}),
+  });
+
+  const run = (q?: string) => start(request(q));
+
+  useEffect(() => {
+    if (spec.task !== 'ask') run();
+    // A new language asks again.
+  }, [language]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 1800);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const ask = (q: string) => {
+    const trimmed = q.trim();
+    if (!trimmed) return;
+    setAsked(trimmed);
+    run(trimmed);
+  };
+
+  const streaming = !!answer && !answer.done;
+  const result = writing && answer?.done && !answer.error ? cleanRewrite(answer.text, text) : '';
+  const diff = useMemo(
+    () => (spec.task === 'fix' && result ? diffText(text, result) : null),
+    [spec.task, result, text]
+  );
+  const fixes = diff ? changeCount(diff) : 0;
+  const unchanged = writing && answer?.done && !answer.error && result.trim() === text.trim();
+
+  const copy = async () => {
+    const value = writing ? result || answer?.text || '' : (answer?.text ?? '');
+    if (value && (await copyText(value, rootRef.current))) setNotice(t('selectionToolbar.copied'));
+  };
+
+  const saveMemo = async () => {
+    if (!answer?.text) return;
+    const quote = text.length > 300 ? `${text.slice(0, 300)}…` : text;
+    const content = [
+      `“${quote}”`,
+      asked ?? '',
+      answer.text.trim(),
+      `${document.title}\n${location.href}`,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+    const response = await chrome.runtime
+      .sendMessage({ action: MESSAGE_SAVE_MEMO, title: `${title} · ${text.slice(0, 40)}`, content })
+      .catch(() => null);
+    if (response?.status === 'success') setNotice(t('selectionToolbar.memoSaved'));
+  };
+
+  const put = async (where: 'replace' | 'below') => {
+    if (!edit || !result) return;
+    if (writeEdit(edit, result, where)) {
+      onClose();
+      return;
+    }
+    // The field changed or went away since: the text goes to the clipboard instead.
+    if (await copyText(result, rootRef.current)) setNotice(t('selectionToolbar.copiedInstead'));
+  };
+
+  const title =
+    spec.task === 'writeTranslate'
+      ? t('selectionToolbar.translate')
+      : spec.task === 'lookup'
+        ? t('selectionToolbar.lookupTitle')
+        : t(`selectionToolbar.${spec.task}`);
+
+  const chip =
+    'sz:text-[12px] sz:px-[7px] sz:rounded-[9px] sz:bg-white sz:border sz:border-solid sz:border-[#bfeee7] sz:text-[#0d6e63]';
+
+  let body;
+  if (spec.task === 'ask' && !asked) {
+    body = null;
+  } else if (!answer || (!answer.text && !answer.done)) {
+    body = (
+      <div className="sz:text-[#6b6b6b]">
+        {answer?.thinking ? t('selectionToolbar.thinking') : ''}
+        <span className="sz:inline-block sz:w-[7px] sz:h-[15px] sz:bg-[#32ccbc] sz:align-[-2px] sz:ml-[2px]" />
+      </div>
+    );
+  } else if (answer.error && !answer.text) {
+    body = (
+      <div className="sz:text-[#b4532a]">
+        {answer.errorCode === CHATGPT_SIGN_IN_ENDED_ERROR
+          ? t('chatgpt.signInRequired')
+          : t('selectionToolbar.error')}
+      </div>
+    );
+  } else if (diff) {
+    body = (
+      <div className="sz:whitespace-pre-wrap sz:break-words">
+        {diff.map((part, i) =>
+          part.type === 'same' ? (
+            <span key={i}>{part.text}</span>
+          ) : part.type === 'del' ? (
+            <del key={i} className="sz:text-[#8a8a8a] sz:mr-[3px]">
+              {part.text}
+            </del>
+          ) : (
+            <ins
+              key={i}
+              className="sz:no-underline sz:bg-[rgba(50,204,188,0.22)] sz:border-0 sz:border-b-2 sz:border-solid sz:border-[#32ccbc]"
+            >
+              {part.text}
+            </ins>
+          )
+        )}
+      </div>
+    );
+  } else if (writing) {
+    body = (
+      <div className="sz:whitespace-pre-wrap sz:break-words">
+        {result || answer.text}
+        {streaming && (
+          <span className="sz:inline-block sz:w-[7px] sz:h-[15px] sz:bg-[#32ccbc] sz:align-[-2px] sz:ml-[2px]" />
+        )}
+      </div>
+    );
+  } else {
+    body = (
+      <AnswerText
+        text={answer.text}
+        streaming={streaming}
+        onCite={xray ? (n) => findPassage(xray.passages, n) : undefined}
+      />
+    );
+  }
+
+  const notes = [
+    xray?.cut && answer?.done ? t('selectionToolbar.cutNote') : '',
+    answer?.truncated ? t('selectionToolbar.truncated') : '',
+    unchanged ? t('selectionToolbar.noFixes') : '',
+  ].filter(Boolean);
+
+  const stopKeys = (event: KeyboardEvent) => {
+    // Page shortcuts don't fire while typing here.
+    event.stopPropagation();
+    if (event.key === 'Escape') onClose();
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      role="dialog"
+      aria-label={title}
+      onMouseDown={keepSelection}
+      onKeyDown={stopKeys}
+      onKeyUp={(e) => e.stopPropagation()}
+      style={{
+        position: 'fixed',
+        zIndex: TOP,
+        width: spec.task === 'fix' ? CARD_WIDTH + 40 : CARD_WIDTH,
+        filter: dark ? INVERT : 'none',
+        ...position,
+      }}
+      className={`${POPOVER} sz:flex sz:flex-col sz:overflow-hidden sz:box-border sz:font-ycom sz:text-[13px] sz:leading-[1.5] sz:text-[#1f1f1f]`}
+    >
+      <div className="sz:flex sz:items-center sz:gap-[8px] sz:py-[5px] sz:pr-[5px] sz:pl-[10px] sz:bg-[#effcf9] sz:border-0 sz:border-b sz:border-solid sz:border-[#d5f2ed] sz:shrink-0">
+        <div className="sz:flex-1 sz:min-w-0 sz:flex sz:items-center sz:gap-[7px] sz:text-[14px] sz:text-[#10302b]">
+          <div className="sz:w-[22px] sz:h-[20px] sz:flex sz:items-center sz:justify-center sz:shrink-0">
+            <div style={{ zoom: 0.6 }}>
+              <CharacterPickToggle index={characterIndex} dark={dark} />
+            </div>
+          </div>
+          <span className="sz:shrink-0">{title}</span>
+          {translating && (
+            <label
+              className={`${chip} sz:inline-flex sz:items-center sz:gap-[3px] sz:min-w-0 sz:cursor-pointer`}
+            >
+              <select
+                aria-label={t('selectionToolbar.language')}
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as Language)}
+                // As wide as the language shown, not the longest one.
+                style={{ fieldSizing: 'content' } as CSSProperties}
+                className="sz:appearance-none sz:bg-transparent sz:border-0 sz:p-0 sz:min-w-0 sz:max-w-[140px] sz:font-ycom sz:text-[12px] sz:text-[#0d6e63] sz:outline-none sz:cursor-pointer"
+              >
+                {languageOptions(t).map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <span aria-hidden>▾</span>
+            </label>
+          )}
+          {spec.task === 'lookup' && (
+            <span className={`${chip} sz:truncate sz:min-w-0`}>{text}</span>
+          )}
+          {spec.task === 'rewrite' && spec.style && (
+            <span className={`${chip} sz:truncate sz:min-w-0`}>
+              {spec.style === 'custom'
+                ? spec.instruction
+                : t(`selectionToolbar.rewriteStyle.${spec.style}`)}
+            </span>
+          )}
+          {spec.task === 'fix' && answer?.done && !answer.error && !unchanged && (
+            <span className="sz:text-[12px] sz:text-[#6b6b6b]">
+              {t('selectionToolbar.fixCount', { count: fixes })}
+            </span>
+          )}
+        </div>
+        <IconButton label={t('selectionToolbar.close')} onClick={onClose}>
+          <CloseIcon className={SMALL_ICON} />
+        </IconButton>
+      </div>
+
+      <div className="sz:px-[14px] sz:pt-[12px] sz:pb-[6px] sz:text-[14px] sz:leading-[1.65] sz:overflow-y-auto sz:min-h-0">
+        {spec.task === 'ask' && (
+          <div className="sz:text-[13px] sz:text-[#6b6b6b] sz:mb-[8px] sz:line-clamp-3 sz:break-words">
+            “{text}”
+          </div>
+        )}
+        {asked && <div className="sz:font-bold sz:mb-[4px] sz:break-words">{asked}</div>}
+        {body}
+        {notes.map((note) => (
+          <div key={note} className="sz:text-[12px] sz:text-[#6b6b6b] sz:mt-[8px]">
+            {note}
+          </div>
+        ))}
+      </div>
+
+      {spec.task === 'ask' && !asked ? (
+        <>
+          <div className="sz:flex sz:gap-[6px] sz:flex-wrap sz:px-[10px] sz:pb-[10px]">
+            {(['simple', 'evidence', 'example'] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => ask(t(`selectionToolbar.suggest.${key}`))}
+                className="sz:font-ycom sz:text-[12px] sz:py-[3px] sz:px-[10px] sz:rounded-[12px] sz:border-0 sz:bg-[#f2f4f1] sz:text-[#374151] sz:cursor-pointer sz:hover:bg-[#e6f7f4]"
+              >
+                {t(`selectionToolbar.suggest.${key}`)}
+              </button>
+            ))}
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              ask(question);
+            }}
+            className="sz:mx-[10px] sz:mb-[10px] sz:flex sz:items-center sz:gap-[6px] sz:border sz:border-solid sz:border-[#d9d9d9] sz:rounded-[18px] sz:py-[3px] sz:pr-[3px] sz:pl-[12px]"
+          >
+            <input
+              autoFocus
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder={t('selectionToolbar.askPlaceholder')}
+              className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-ycom sz:text-[13px] sz:text-[#1f1f1f]"
+            />
+            <button
+              type="submit"
+              aria-label={t('selectionToolbar.send')}
+              disabled={!question.trim()}
+              className="sz:w-[28px] sz:h-[28px] sz:rounded-[14px] sz:border-0 sz:p-0 sz:flex sz:items-center sz:justify-center sz:bg-[#32ccbc] sz:text-[#10302b] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
+            >
+              <SendIcon className="sz:w-[14px] sz:h-[14px] sz:block" />
+            </button>
+          </form>
+        </>
+      ) : (
+        <div className="sz:flex sz:items-center sz:gap-[2px] sz:pt-[6px] sz:px-[8px] sz:pb-[10px] sz:shrink-0">
+          {writing ? (
+            <>
+              <button
+                type="button"
+                disabled={!result || !edit || unchanged}
+                onClick={() => put('replace')}
+                className="sz:h-[30px] sz:pr-[12px] sz:pl-[9px] sz:ml-[4px] sz:mr-[4px] sz:border sz:border-solid sz:border-[#32ccbc] sz:rounded-[6px] sz:bg-[#32ccbc] sz:font-ycom sz:text-[13px] sz:inline-flex sz:items-center sz:gap-[6px] sz:text-[#10302b] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
+              >
+                <ReplaceIcon className={SMALL_ICON} />
+                {t('selectionToolbar.replace')}
+              </button>
+              <button
+                type="button"
+                disabled={!result || !edit || unchanged}
+                onClick={() => put('below')}
+                className="sz:h-[30px] sz:pr-[12px] sz:pl-[9px] sz:mr-[4px] sz:border sz:border-solid sz:border-[#d9d9d9] sz:rounded-[6px] sz:bg-white sz:font-ycom sz:text-[13px] sz:inline-flex sz:items-center sz:gap-[6px] sz:text-[#1f1f1f] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
+              >
+                <BelowIcon className={SMALL_ICON} />
+                {t('selectionToolbar.insertBelow')}
+              </button>
+              <IconButton
+                label={t('selectionToolbar.copy')}
+                onClick={copy}
+                disabled={!answer?.text}
+              >
+                <CopyIcon className={SMALL_ICON} />
+              </IconButton>
+              <IconButton
+                label={t('selectionToolbar.retry')}
+                onClick={() => run()}
+                disabled={streaming}
+              >
+                <RetryIcon className={SMALL_ICON} />
+              </IconButton>
+            </>
+          ) : (
+            <>
+              <IconButton
+                label={t('selectionToolbar.copy')}
+                onClick={copy}
+                disabled={!answer?.text}
+              >
+                <CopyIcon className={SMALL_ICON} />
+              </IconButton>
+              <IconButton
+                label={t('selectionToolbar.retry')}
+                onClick={() => run()}
+                disabled={streaming}
+              >
+                <RetryIcon className={SMALL_ICON} />
+              </IconButton>
+              <IconButton
+                label={t('selectionToolbar.saveMemo')}
+                onClick={saveMemo}
+                disabled={!answer?.done || !answer.text}
+              >
+                <MemoIcon className={SMALL_ICON} />
+              </IconButton>
+            </>
+          )}
+          {notice && (
+            <span className="sz:text-[12px] sz:text-[#0d6e63] sz:ml-[4px] sz:truncate">
+              {notice}
+            </span>
+          )}
+          {!writing && (
+            <button
+              type="button"
+              disabled={!answer?.done || !answer.text}
+              onClick={() => answer && onContinue(request(), answer.text)}
+              className="sz:ml-auto sz:border-0 sz:bg-transparent sz:font-ycom sz:text-[13px] sz:text-[#0d6e63] sz:inline-flex sz:items-center sz:gap-[5px] sz:px-[6px] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default sz:shrink-0"
+            >
+              <ChatIcon className={SMALL_ICON} />
+              {t('selectionToolbar.continueInChat')}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Card;

@@ -608,5 +608,72 @@
       "failed": "Impossible de prévisualiser cette page",
       "noModel": "Un modèle de chat est requis pour prévisualiser les liens"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Barre d’outils de sélection Shizue",
+    "open": "Ouvrir les outils de Shizue",
+    "translate": "Traduire",
+    "translateInto": "Traduire → {{language}}",
+    "explain": "Expliquer",
+    "summarize": "Résumer",
+    "lookup": "Chercher son sens dans cette page",
+    "lookupTitle": "Chercher le sens",
+    "ask": "Demander",
+    "more": "Plus",
+    "fix": "Corriger",
+    "rewrite": "Reformuler",
+    "rewriteStyle": {
+      "natural": "Plus naturel",
+      "shorter": "Plus court",
+      "longer": "Plus détaillé",
+      "polite": "Plus poli",
+      "casual": "Plus décontracté",
+      "custom": "Indiquer comment…"
+    },
+    "copy": "Copier",
+    "copied": "Copié",
+    "saveMemo": "Enregistrer dans les mémos",
+    "memoSaved": "Enregistré dans les mémos",
+    "openInPanel": "Ouvrir dans le panneau latéral",
+    "hideOnSite": "Désactiver sur ce site",
+    "hideEverywhere": "Désactiver partout",
+    "settings": "Paramètres de la barre d’outils de sélection",
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "continueInChat": "Continuer dans la discussion",
+    "replace": "Remplacer",
+    "insertBelow": "Insérer en dessous",
+    "language": "Langue",
+    "thinking": "Réflexion…",
+    "error": "Impossible d’obtenir une réponse. Réessayez.",
+    "cutNote": "Réponse fondée uniquement sur ce que vous avez lu jusqu’ici",
+    "truncated": "Le texte était long, seul son début a donc été lu",
+    "fixCount": "Corrections : {{count}}",
+    "noFixes": "Rien à corriger",
+    "copiedInstead": "Le champ a changé, le texte a donc été copié dans le presse-papiers",
+    "askPlaceholder": "Posez une question sur ce passage",
+    "send": "Envoyer",
+    "suggest": {
+      "simple": "Explique-le simplement",
+      "evidence": "Quelles sont les preuves ?",
+      "example": "Donne-moi un exemple"
+    },
+    "selectedText": "Texte sélectionné",
+    "settingsTitle": "Barre d’outils de sélection",
+    "enabled": "Afficher Shizue lors de la sélection de texte",
+    "mode": "Comment l’afficher",
+    "modes": {
+      "button": "D’abord le bouton lapin",
+      "toolbar": "La barre d’outils tout de suite",
+      "alt": "Seulement en maintenant Alt (Option)"
+    },
+    "scope": "Où l’afficher",
+    "scopes": {
+      "all": "Partout",
+      "reading": "Seulement dans le texte des pages",
+      "writing": "Seulement dans les champs de saisie"
+    },
+    "writeLanguage": "Langue cible pour la rédaction",
+    "hiddenSites": "Sites où elle est désactivée"
   }
 }

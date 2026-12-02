@@ -608,5 +608,72 @@
       "failed": "Nie udało się wyświetlić podglądu strony",
       "noModel": "Do podglądu linków potrzebny jest model czatu"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Pasek narzędzi zaznaczenia Shizue",
+    "open": "Otwórz narzędzia Shizue",
+    "translate": "Przetłumacz",
+    "translateInto": "Przetłumacz → {{language}}",
+    "explain": "Wyjaśnij",
+    "summarize": "Podsumuj",
+    "lookup": "Sprawdź znaczenie na tej stronie",
+    "lookupTitle": "Sprawdź znaczenie",
+    "ask": "Zapytaj",
+    "more": "Więcej",
+    "fix": "Popraw",
+    "rewrite": "Przeredaguj",
+    "rewriteStyle": {
+      "natural": "Naturalniej",
+      "shorter": "Krócej",
+      "longer": "Bardziej szczegółowo",
+      "polite": "Uprzejmiej",
+      "casual": "Swobodniej",
+      "custom": "Własne polecenie…"
+    },
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "saveMemo": "Zapisz w notatkach",
+    "memoSaved": "Zapisano w notatkach",
+    "openInPanel": "Otwórz w panelu bocznym",
+    "hideOnSite": "Wyłącz w tej witrynie",
+    "hideEverywhere": "Wyłącz wszędzie",
+    "settings": "Ustawienia paska narzędzi zaznaczenia",
+    "close": "Zamknij",
+    "retry": "Spróbuj ponownie",
+    "continueInChat": "Kontynuuj na czacie",
+    "replace": "Zastąp",
+    "insertBelow": "Wstaw poniżej",
+    "language": "Język",
+    "thinking": "Myśli…",
+    "error": "Nie udało się uzyskać odpowiedzi. Spróbuj ponownie.",
+    "cutNote": "Odpowiedź tylko na podstawie dotąd przeczytanej części",
+    "truncated": "Tekst był długi, więc przeczytano tylko jego początek",
+    "fixCount": "Poprawki: {{count}}",
+    "noFixes": "Nie ma czego poprawiać",
+    "copiedInstead": "Pole się zmieniło, więc zamiast tego skopiowano tekst",
+    "askPlaceholder": "Zapytaj o ten fragment",
+    "send": "Wyślij",
+    "suggest": {
+      "simple": "Wyjaśnij to prosto",
+      "evidence": "Jakie są dowody?",
+      "example": "Podaj przykład"
+    },
+    "selectedText": "Zaznaczony tekst",
+    "settingsTitle": "Pasek narzędzi zaznaczenia",
+    "enabled": "Pokazuj Shizue po zaznaczeniu tekstu",
+    "mode": "Jak się pokazuje",
+    "modes": {
+      "button": "Najpierw przycisk królika",
+      "toolbar": "Od razu pasek narzędzi",
+      "alt": "Tylko przy wciśniętym klawiszu Alt (Option)"
+    },
+    "scope": "Gdzie się pokazuje",
+    "scopes": {
+      "all": "Wszędzie",
+      "reading": "Tylko w tekście stron",
+      "writing": "Tylko w polach tekstowych"
+    },
+    "writeLanguage": "Język docelowy przy pisaniu",
+    "hiddenSites": "Witryny, w których jest wyłączony"
   }
 }

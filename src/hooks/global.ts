@@ -1,4 +1,6 @@
 import { SelectionActionType, STORAGE_GLOBAL_STATE } from '@/config/constants';
+import type { Language } from '@/hooks/language';
+import type { CardTask } from '@/lib/selectionCard';
 import { atomWithChromeStorage } from '@/lib/atomWithChromeStorage';
 import { atom, useAtom } from 'jotai';
 import { unwrap } from 'jotai/utils';
@@ -13,6 +15,10 @@ export type ActionType =
   | 'browserControl'
   | 'fillForm'
   | 'words'
+  // From the selection toolbar: the selected text attached to the chat box, and a card's answer
+  // continued in a new chat.
+  | 'attachSelection'
+  | 'selectionCard'
   | SelectionActionType;
 
 export type GlobalState = {
@@ -31,6 +37,8 @@ export type GlobalState = {
   // An X-ray's passages of the page that mention the selection, and whether they stop where the
   // reader is (lib/xray.ts).
   xray?: { passages: string; cut: boolean };
+  // A selection toolbar card continued in the chat: what it did and its answer.
+  selectionCard?: { task: CardTask; language?: Language; question?: string; answer: string };
   imageBase64?: string;
   imageUrl?: string;
   // The form to fill from another tab: the tab and frame of the right-clicked field.
@@ -68,6 +76,9 @@ export const browserControlRequestedAtom = atom(false);
 // A continue card in the new chat's greeting (components/Chat/ChatGreeting.tsx) opened its chat:
 // these tabs, still open from it, go into the chat box as attachments.
 export const continueTabsAtom = atom<number[]>([]);
+
+// Text selected on a page that the selection toolbar sent to the chat box, as pasted text.
+export const continueSelectionAtom = atom<string | null>(null);
 
 // Set when a form field's menu asks to fill its form from another tab; the chat shows the form fill
 // card for it (components/FormFill/FormFillCard.tsx) and clears it when the card closes.

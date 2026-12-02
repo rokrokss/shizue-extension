@@ -10,6 +10,7 @@ import { modelListeners } from '@/entrypoints/background/states/models';
 import { whenBackgroundStateReady } from '@/entrypoints/background/states/ready';
 import { backgroundLog, errorLog } from '@/logs';
 import { captionPortListeners } from '@/services/background/captionPort';
+import { selectionCardPortListeners } from '@/services/background/selectionCard';
 import { messageHandlers } from '@/services/background/messageHandlers';
 import { nativeBridgeListeners } from '@/services/background/nativeBridge';
 import { CHATGPT_CALLBACK_MESSAGE, CHATGPT_SETTINGS_MESSAGE } from '@/lib/chatgpt';
@@ -28,6 +29,7 @@ export default defineBackground(() => {
   languageListeners();
   sidePanelMessageListeners();
   captionPortListeners();
+  selectionCardPortListeners();
   modelListeners();
   createContextMenu();
   // The worker wakes for every panel open and message, so this runs about once a day.

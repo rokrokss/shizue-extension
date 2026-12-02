@@ -1,4 +1,5 @@
 import { SelectionActionType, STORAGE_GLOBAL_STATE } from '@/config/constants';
+import type { CardRequest } from '@/lib/selectionCard';
 import { readStorage, setStorage } from '@/lib/storageBackend';
 
 export async function initSummarizePageContent(
@@ -43,6 +44,41 @@ export async function initSelectionActionContent(
     // The summary fields hold the source page, as for page summaries.
     summaryTitle: title,
     summaryPageLink: pageLink,
+  });
+}
+
+// The selection toolbar's "open in side panel": the selected text goes into the chat box.
+export async function initSelectionAttachContent(text: string, title: string, pageLink: string) {
+  const prevGlobalState = await readStorage<GlobalState>(STORAGE_GLOBAL_STATE);
+  await setStorage(STORAGE_GLOBAL_STATE, {
+    ...(prevGlobalState ?? {}),
+    actionType: 'attachSelection',
+    selectionText: text,
+    summaryTitle: title,
+    summaryPageLink: pageLink,
+  });
+}
+
+// A selection toolbar card continued in the chat: its question and answer start a new chat.
+export async function initSelectionCardContent(
+  request: CardRequest,
+  answer: string,
+  pageLink: string
+) {
+  const prevGlobalState = await readStorage<GlobalState>(STORAGE_GLOBAL_STATE);
+  await setStorage(STORAGE_GLOBAL_STATE, {
+    ...(prevGlobalState ?? {}),
+    actionType: 'selectionCard',
+    selectionText: request.text,
+    xray: request.xray,
+    summaryTitle: request.title,
+    summaryPageLink: pageLink,
+    selectionCard: {
+      task: request.task,
+      language: request.language,
+      question: request.question,
+      answer,
+    },
   });
 }
 

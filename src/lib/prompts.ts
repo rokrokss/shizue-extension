@@ -5,6 +5,7 @@ import type { PageAttachment } from '@/lib/indexDB';
 import type { TranslationContext } from '@/lib/liveCaption/types';
 import { numberLines } from '@/lib/numberedLines';
 import { numberPageLines } from '@/lib/pageLines';
+import type { RewriteStyle } from '@/lib/selectionCard';
 import { toneRule, type TranslationTone } from '@/lib/translationTone';
 import { netflixVideoId } from '@/lib/videoTranscript';
 import { VideoMetadata } from '@/lib/youtube';
@@ -524,6 +525,51 @@ ${text}`;
 ${text}`;
   }
 };
+
+// The selection toolbar's question card: a question about text selected on a page.
+export const getSelectionAskPrompt = (text: string, pageTitle: string, question: string) =>
+  `I selected the text below on a web page and have a question about it. Answer concisely.
+
+===title of the page===
+${pageTitle}
+
+===selected text===
+${text}
+===end of selected text===
+
+${question}`;
+
+// The selection toolbar's fix card in an input field: the corrected text alone, to put in place
+// of the selection.
+export const getSelectionFixPrompt = (text: string) =>
+  `Fix the grammar, spelling, and punctuation errors in the following text, which I am writing.
+- Keep its original language, meaning, tone, and line breaks. Do not translate it, and leave what is already correct as it is.
+- Output only the corrected text, without quotes or explanations. If there is nothing to fix, output the text unchanged.
+
+===text to fix===
+${text}`;
+
+const REWRITE_INSTRUCTIONS: Record<Exclude<RewriteStyle, 'custom'>, string> = {
+  natural: 'so that it reads naturally and fluently, smoothing awkward phrasing',
+  shorter: 'more concisely, keeping every point it makes',
+  longer: 'in more detail, expanding on what it says without inventing facts',
+  polite: 'in a more polite and formal tone',
+  casual: 'in a more casual and friendly tone',
+};
+
+// The selection toolbar's rewrite card in an input field, in a style from its menu or as the user
+// put it ('custom').
+export const getSelectionRewritePrompt = (text: string, style: RewriteStyle, instruction = '') =>
+  `Rewrite the following text, which I am writing, ${
+    style === 'custom'
+      ? `as I ask below.\n\n===how to rewrite it===\n${instruction}\n===end of how to rewrite it===\n`
+      : `${REWRITE_INSTRUCTIONS[style]}.`
+  }
+- Keep its language and line breaks unless I asked otherwise. Do not translate it.
+- Output only the rewritten text, without quotes or explanations.
+
+===text to rewrite===
+${text}`;
 
 export const getHtmlTranslationPrompt = (text: string, targetLanguage: Language) => {
   return `Translate the following text to ${targetLanguage}. Preserve the original HTML structure and formatting. Only return the translated text without any explanation.

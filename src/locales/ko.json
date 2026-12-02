@@ -608,5 +608,72 @@
       "failed": "이 페이지를 미리 보지 못했습니다",
       "noModel": "링크를 미리 보려면 대화 모델이 필요합니다"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "시즈에 선택 툴바",
+    "open": "시즈에 도구 열기",
+    "translate": "번역",
+    "translateInto": "{{language}}로 번역",
+    "explain": "설명",
+    "summarize": "요약",
+    "lookup": "이 글에서 뜻 찾기",
+    "lookupTitle": "뜻 찾기",
+    "ask": "묻기",
+    "more": "더보기",
+    "fix": "교정",
+    "rewrite": "다듬기",
+    "rewriteStyle": {
+      "natural": "자연스럽게",
+      "shorter": "짧게",
+      "longer": "자세히",
+      "polite": "정중하게",
+      "casual": "편하게",
+      "custom": "직접 말하기…"
+    },
+    "copy": "복사",
+    "copied": "복사했습니다",
+    "saveMemo": "메모에 저장",
+    "memoSaved": "메모에 저장했습니다",
+    "openInPanel": "사이드 패널에서 열기",
+    "hideOnSite": "이 사이트에서 끄기",
+    "hideEverywhere": "모든 곳에서 끄기",
+    "settings": "선택 툴바 설정",
+    "close": "닫기",
+    "retry": "다시",
+    "continueInChat": "채팅에서 이어가기",
+    "replace": "바꾸기",
+    "insertBelow": "아래에 넣기",
+    "language": "언어",
+    "thinking": "생각하는 중…",
+    "error": "답을 받지 못했습니다. 다시 해 주세요.",
+    "cutNote": "지금 읽은 곳까지만 보고 답했습니다",
+    "truncated": "글이 길어 앞부분만 읽었습니다",
+    "fixCount": "고친 곳 {{count}}",
+    "noFixes": "고칠 곳이 없습니다",
+    "copiedInstead": "입력칸이 바뀌어서 대신 복사했습니다",
+    "askPlaceholder": "이 부분에 대해 물어보세요",
+    "send": "보내기",
+    "suggest": {
+      "simple": "쉽게 풀어 줘",
+      "evidence": "근거는 뭐야?",
+      "example": "예를 들어 줘"
+    },
+    "selectedText": "고른 글",
+    "settingsTitle": "선택 툴바",
+    "enabled": "글을 고르면 시즈에 보이기",
+    "mode": "보이는 방식",
+    "modes": {
+      "button": "토끼 버튼 먼저",
+      "toolbar": "툴바 바로",
+      "alt": "Alt(Option)를 누르고 고를 때만"
+    },
+    "scope": "보이는 곳",
+    "scopes": {
+      "all": "모든 곳",
+      "reading": "읽는 글에서만",
+      "writing": "입력칸에서만"
+    },
+    "writeLanguage": "쓸 때 번역할 언어",
+    "hiddenSites": "툴바를 끈 사이트"
   }
 }

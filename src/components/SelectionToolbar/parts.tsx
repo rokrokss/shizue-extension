@@ -1,0 +1,146 @@
+import AskIcon from '@/assets/icons/selection/ask.svg?react';
+import ExplainIcon from '@/assets/icons/selection/explain.svg?react';
+import FixIcon from '@/assets/icons/selection/grammar.svg?react';
+import LookupIcon from '@/assets/icons/selection/lookup.svg?react';
+import MoreIcon from '@/assets/icons/selection/more.svg?react';
+import RewriteIcon from '@/assets/icons/selection/rewrite.svg?react';
+import SummarizeIcon from '@/assets/icons/selection/summarize.svg?react';
+import TranslateIcon from '@/assets/icons/selection/translate.svg?react';
+import type { CardTask } from '@/lib/selectionCard';
+import { ComponentType, ReactNode, SVGProps } from 'react';
+
+type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+
+// The toolbar's pixel icons (drawn on an 11×11 grid, 2 px a square) and the cards' smaller ones
+// (9×9) are in assets/icons/selection.
+export const TASK_ICONS: Record<CardTask, Icon> = {
+  translate: TranslateIcon,
+  explain: ExplainIcon,
+  summarize: SummarizeIcon,
+  lookup: LookupIcon,
+  ask: AskIcon,
+  fix: FixIcon,
+  rewrite: RewriteIcon,
+  writeTranslate: TranslateIcon,
+};
+export { MoreIcon };
+
+export const INVERT = 'invert(1) hue-rotate(180deg)';
+
+// Above everything on the page, as the toggle is.
+export const TOP = 2147483647;
+
+// Mouse presses on the toolbar and cards keep the page's selection and the field's focus, so the
+// text they act on stays selected.
+export const keepSelection = (event: { preventDefault: () => void; target: EventTarget }) => {
+  const target = event.target as HTMLElement;
+  if (!target.closest?.('input, textarea, select')) event.preventDefault();
+};
+
+export const POPOVER =
+  'sz:bg-white sz:rounded-[10px] sz:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.2),0_2px_6px_rgba(0,0,0,0.06)]';
+
+export const IconButton = ({
+  label,
+  onClick,
+  children,
+  disabled,
+  active,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+  disabled?: boolean;
+  active?: boolean;
+}) => (
+  <button
+    type="button"
+    aria-label={label}
+    title={label}
+    disabled={disabled}
+    onClick={onClick}
+    className={[
+      'sz:w-[30px] sz:h-[30px] sz:p-0 sz:border-0 sz:rounded-[15px] sz:flex sz:items-center',
+      'sz:justify-center sz:shrink-0 sz:text-[#1f1f1f] sz:cursor-pointer sz:disabled:opacity-40',
+      'sz:disabled:cursor-default sz:hover:bg-[rgba(203,251,246,0.7)]',
+      active ? 'sz:bg-[rgba(203,251,246,0.7)]' : 'sz:bg-transparent',
+    ].join(' ')}
+  >
+    {children}
+  </button>
+);
+
+export const SMALL_ICON = 'sz:w-[18px] sz:h-[18px] sz:block sz:shrink-0';
+
+export type MenuEntry =
+  | { key: string; label: string; icon?: Icon; onClick: () => void; active?: boolean }
+  | { line: true; key: string }
+  | { heading: string; key: string };
+
+// A white menu under the toolbar: its "more" menu, and the rewrite menu.
+export const Menu = ({
+  label,
+  entries,
+  width,
+  children,
+}: {
+  label: string;
+  entries: MenuEntry[];
+  width: number;
+  children?: ReactNode;
+}) => (
+  <div
+    role="menu"
+    aria-label={label}
+    style={{ width }}
+    className={`${POPOVER} sz:p-[5px] sz:flex sz:flex-col sz:box-border`}
+  >
+    {entries.map((entry) =>
+      'line' in entry ? (
+        <span key={entry.key} className="sz:h-px sz:bg-[#eeeeee] sz:mx-[6px] sz:my-[4px]" />
+      ) : 'heading' in entry ? (
+        <span
+          key={entry.key}
+          className="sz:text-[12px] sz:text-[#6b6b6b] sz:px-[10px] sz:pt-[4px] sz:pb-[2px]"
+        >
+          {entry.heading}
+        </span>
+      ) : (
+        <button
+          key={entry.key}
+          type="button"
+          role="menuitem"
+          onClick={entry.onClick}
+          className={[
+            'sz:min-h-[32px] sz:px-[10px] sz:flex sz:items-center sz:gap-[9px] sz:border-0',
+            'sz:rounded-[7px] sz:font-ycom sz:text-[13px] sz:text-[#1f1f1f] sz:text-left sz:cursor-pointer',
+            'sz:hover:bg-[rgba(203,251,246,0.65)]',
+            entry.active ? 'sz:bg-[rgba(203,251,246,0.65)]' : 'sz:bg-transparent',
+          ].join(' ')}
+        >
+          {entry.icon && <entry.icon className={SMALL_ICON} />}
+          {entry.label}
+        </button>
+      )
+    )}
+    {children}
+  </div>
+);
+
+// Copies text, also on plain http pages, where the clipboard API is missing. The fallback's text
+// area goes in our own shadow root, out of the page's DOM.
+export const copyText = async (text: string, root: Node | null) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.cssText = 'position:fixed;opacity:0;left:0;top:0';
+    (root ?? document.body).appendChild(area);
+    area.select();
+    const copied = document.execCommand('copy');
+    area.remove();
+    return copied;
+  }
+};

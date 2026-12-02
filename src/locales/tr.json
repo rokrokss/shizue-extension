@@ -608,5 +608,72 @@
       "failed": "Bu sayfa önizlenemedi",
       "noModel": "Bağlantı önizlemesi için bir sohbet modeli gerekli"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Shizue seçim araç çubuğu",
+    "open": "Shizue araçlarını aç",
+    "translate": "Çevir",
+    "translateInto": "{{language}} diline çevir",
+    "explain": "Açıkla",
+    "summarize": "Özetle",
+    "lookup": "Bu sayfadaki anlamını bul",
+    "lookupTitle": "Sayfadaki anlamı",
+    "ask": "Sor",
+    "more": "Daha fazla",
+    "fix": "Düzelt",
+    "rewrite": "Yeniden yaz",
+    "rewriteStyle": {
+      "natural": "Daha doğal",
+      "shorter": "Daha kısa",
+      "longer": "Daha ayrıntılı",
+      "polite": "Daha kibar",
+      "casual": "Daha samimi",
+      "custom": "Nasıl istediğini yaz…"
+    },
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "saveMemo": "Notlara kaydet",
+    "memoSaved": "Notlara kaydedildi",
+    "openInPanel": "Yan panelde aç",
+    "hideOnSite": "Bu sitede kapat",
+    "hideEverywhere": "Her yerde kapat",
+    "settings": "Seçim araç çubuğu ayarları",
+    "close": "Kapat",
+    "retry": "Tekrar dene",
+    "continueInChat": "Sohbette devam et",
+    "replace": "Değiştir",
+    "insertBelow": "Altına ekle",
+    "language": "Dil",
+    "thinking": "Düşünüyor…",
+    "error": "Yanıt alınamadı. Tekrar deneyin.",
+    "cutNote": "Yalnızca şu ana kadar okuduğunuz kısma göre yanıtlandı",
+    "truncated": "Metin uzun olduğu için yalnızca başı okundu",
+    "fixCount": "Düzeltme: {{count}}",
+    "noFixes": "Düzeltilecek bir şey yok",
+    "copiedInstead": "Alan değiştiği için metin bunun yerine kopyalandı",
+    "askPlaceholder": "Bu kısım hakkında soru sor",
+    "send": "Gönder",
+    "suggest": {
+      "simple": "Basitçe açıkla",
+      "evidence": "Kanıtı ne?",
+      "example": "Bir örnek ver"
+    },
+    "selectedText": "Seçili metin",
+    "settingsTitle": "Seçim araç çubuğu",
+    "enabled": "Metin seçtiğimde Shizue'yi göster",
+    "mode": "Nasıl görünsün",
+    "modes": {
+      "button": "Önce tavşan düğmesi",
+      "toolbar": "Hemen araç çubuğu",
+      "alt": "Yalnızca Alt (Option) basılıyken"
+    },
+    "scope": "Nerede görünsün",
+    "scopes": {
+      "all": "Her yerde",
+      "reading": "Yalnızca okuduğum metinlerde",
+      "writing": "Yalnızca yazdığım alanlarda"
+    },
+    "writeLanguage": "Yazdıklarımı şu dile çevir",
+    "hiddenSites": "Araç çubuğunun kapalı olduğu siteler"
   }
 }

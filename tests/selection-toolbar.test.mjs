@@ -1,0 +1,210 @@
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { readdir, readFile, rm } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { randomUUID } from 'node:crypto';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const temporaries = [];
+after(() => Promise.all(temporaries.map((file) => rm(file, { force: true }))));
+const load = async (source, stubs = {}) => {
+  const temporary = fileURLToPath(new URL(`../.wxt/selection-toolbar-${randomUUID()}.mjs`, import.meta.url));
+  temporaries.push(temporary);
+  await build({
+    entryPoints: [fileURLToPath(new URL(source, import.meta.url))],
+    outfile: temporary,
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    packages: 'external',
+    logLevel: 'silent',
+    plugins: [{ name: 'stubs', setup(builder) {
+      builder.onResolve({ filter: /.*/ }, ({ path }) => (path in stubs ? { path, namespace: 'stub' } : undefined));
+      builder.onLoad({ filter: /.*/, namespace: 'stub' }, ({ path }) => ({ contents: stubs[path], loader: 'js', resolveDir: root }));
+    } }],
+  });
+  return import(pathToFileURL(temporary).href);
+};
+
+const { isShortSelection, diffText, changeCount, cleanRewrite } = await load('../src/lib/selectionCard.ts');
+
+test('A word or short phrase counts as short, by characters in Chinese and Japanese', () => {
+  assert.equal(isShortSelection('active sleep'), true);
+  assert.equal(isShortSelection('  REM  '), true);
+  assert.equal(isShortSelection('a rhythm strikingly similar to REM sleep'), false);
+  assert.equal(isShortSelection('one\ntwo'), false);
+  assert.equal(isShortSelection(''), false);
+  assert.equal(isShortSelection('活動睡眠'), true);
+  assert.equal(isShortSelection('研究者たちは一時間ごとに短い活動睡眠を記録した'), false);
+  // Korean has spaces, so it goes by words.
+  assert.equal(isShortSelection('활동성 수면'), true);
+});
+
+test('The fix card marks each changed word, old before new', () => {
+  const parts = diffText('I has tested it and it work fine.', 'I have tested it and it works fine.');
+  assert.deepEqual(parts, [
+    { type: 'same', text: 'I ' },
+    { type: 'del', text: 'has' },
+    { type: 'ins', text: 'have' },
+    { type: 'same', text: ' tested it and it ' },
+    { type: 'del', text: 'work' },
+    { type: 'ins', text: 'works' },
+    { type: 'same', text: ' fine.' },
+  ]);
+  assert.equal(changeCount(parts), 2);
+  // Both sides read back whole.
+  const join = (type) => parts.filter((p) => p.type === 'same' || p.type === type).map((p) => p.text).join('');
+  assert.equal(join('del'), 'I has tested it and it work fine.');
+  assert.equal(join('ins'), 'I have tested it and it works fine.');
+
+  assert.equal(changeCount(diffText('Same text.', 'Same text.')), 0);
+  // Characters, not words, in Japanese.
+  assert.equal(changeCount(diffText('私は学生です', '私は先生です')), 1);
+  // Spacing alone is no fix.
+  assert.equal(changeCount(diffText('a  b', 'a b')), 0);
+});
+
+test('A rewrite comes back without the quotes or code fence a model may add', () => {
+  assert.equal(cleanRewrite('"Thanks a lot!"', 'thanks lot'), 'Thanks a lot!');
+  assert.equal(cleanRewrite('```\nline one\nline two\n```', 'x'), 'line one\nline two');
+  assert.equal(cleanRewrite('“Hi”', '“hi”'), '“Hi”');
+  assert.equal(cleanRewrite('  plain  ', 'plain'), 'plain');
+});
+
+// The background side of a card, with a model that streams what the test gives it.
+const background = async () => {
+  globalThis.__card = { calls: [], script: [], error: null };
+  globalThis.chrome = {
+    runtime: { onConnect: { addListener: (fn) => { globalThis.__card.connect = fn; } } },
+  };
+  const { selectionCardPortListeners } = await load('../src/services/background/selectionCard.ts', {
+    '@/entrypoints/background/states/language': 'export const getCurrentLanguage = () => "Korean_한국어";',
+    '@/entrypoints/background/states/ready': 'export const whenBackgroundStateReady = async () => {};',
+    '@/lib/tokenUsageTracker': 'export const trackStreamingTokenUsage = async (preset, chunk) => { __card.usage = chunk; };',
+    '@/logs': 'export const errorLog = () => {}; export const debugLog = () => {};',
+    '@/services/background/chatgpt': 'export const chatErrorCode = (err) => err.code;',
+    '@/services/background/chatModelHandler': `
+      export const getChatModelPreset = () => ({ modelName: 'gpt' });
+      export const reasoningEffortFor = async () => 'medium';
+      export const fitLocalContext = (messages) => ({ messages, truncated: false });`,
+    '@/lib/models': `
+      import { AIMessageChunk } from '@langchain/core/messages';
+      export const isLocalModel = () => false;
+      export const localContextLength = () => 0;
+      export const getModelInstance = (options) => ({
+        stream: async (messages, { signal }) => {
+          __card.calls.push({ options, messages, signal });
+          if (__card.error) throw __card.error;
+          return (async function* () {
+            for (const part of __card.script) {
+              await new Promise((resolve) => setTimeout(resolve, 1));
+              if (signal.aborted) throw new Error('aborted');
+              yield new AIMessageChunk(part);
+            }
+          })();
+        },
+      });`,
+  });
+  selectionCardPortListeners();
+  return (request) => {
+    const sent = [];
+    const listeners = { message: [], disconnect: [] };
+    const port = {
+      name: 'selection_card',
+      postMessage: (message) => sent.push(message),
+      onMessage: { addListener: (fn) => listeners.message.push(fn) },
+      onDisconnect: { addListener: (fn) => listeners.disconnect.push(fn) },
+    };
+    globalThis.__card.connect(port);
+    listeners.message.forEach((fn) => fn(request));
+    const settled = () => sent.some((m) => m.done || m.error);
+    return {
+      sent,
+      disconnect: () => listeners.disconnect.forEach((fn) => fn()),
+      finished: async () => {
+        for (let i = 0; i < 200 && !settled(); i++) await new Promise((r) => setTimeout(r, 5));
+        return sent;
+      },
+    };
+  };
+};
+
+test('A card streams its answer and asks without the persona for text being written', async () => {
+  const open = await background();
+  const card = globalThis.__card;
+
+  card.script = [{ content: '', additional_kwargs: { reasoning_content: 'Hmm.' } }, { content: '포유류의 ' }, { content: '렘수면' }];
+  const translate = open({ task: 'translate', text: 'REM sleep in mammals', title: 'Page', language: 'Japanese_日本語' });
+  const sent = await translate.finished();
+  assert.deepEqual(sent, [{ thinking: true }, { delta: '포유류의 ' }, { delta: '렘수면' }, { done: true }]);
+  const [call] = card.calls;
+  assert.equal(call.options.fast, true);
+  assert.equal(call.options.reasoningEffort, undefined);
+  assert.equal(call.messages.length, 2, 'a reading card goes with the system message');
+  assert.match(call.messages[1].content, /into Japanese_日本語/);
+  assert.ok(card.usage, 'token usage is tracked');
+
+  card.calls = [];
+  card.script = [{ content: 'I have tested it.' }];
+  await open({ task: 'fix', text: 'I has tested it.', title: 'Page' }).finished();
+  assert.equal(card.calls[0].messages.length, 1, 'writing goes without the persona');
+  assert.match(card.calls[0].messages[0].content, /===text to fix===\nI has tested it\./);
+
+  card.calls = [];
+  await open({ task: 'rewrite', text: 'hi', title: 'Page', style: 'loud' }).finished();
+  assert.match(card.calls[0].messages[0].content, /reads naturally/, 'an unknown style rewrites naturally');
+
+  card.calls = [];
+  await open({ task: 'rewrite', text: 'hi', title: 'Page', style: 'custom', instruction: 'as a haiku' }).finished();
+  assert.match(card.calls[0].messages[0].content, /===how to rewrite it===\nas a haiku/);
+
+  card.calls = [];
+  await open({ task: 'explain', text: 'REM', title: 'Page' }).finished();
+  assert.equal(card.calls[0].options.fast, false);
+  assert.equal(card.calls[0].options.reasoningEffort, 'medium');
+
+  card.calls = [];
+  await open({ task: 'ask', text: 'REM', title: 'Page', question: 'What is it?' }).finished();
+  assert.match(card.calls[0].messages[1].content, /===selected text===\nREM\n===end of selected text===\n\nWhat is it\?$/);
+
+  assert.deepEqual(await open({ task: 'delete', text: 'x', title: '' }).finished(), [{ error: 'Bad request' }]);
+  assert.deepEqual(await open({ task: 'fix', text: '  ', title: '' }).finished(), [{ error: 'Bad request' }]);
+
+  card.error = Object.assign(new Error('Sign in again'), { code: 'chatgpt_sign_in_ended' });
+  assert.deepEqual(await open({ task: 'fix', text: 'x', title: '' }).finished(), [
+    { error: 'Sign in again', code: 'chatgpt_sign_in_ended' },
+  ]);
+  card.error = null;
+
+  // Closing the card stops the model, and nothing more is sent.
+  card.calls = [];
+  card.script = Array.from({ length: 50 }, () => ({ content: 'word ' }));
+  const closed = open({ task: 'summarize', text: 'long text', title: 'Page' });
+  await new Promise((r) => setTimeout(r, 10));
+  closed.disconnect();
+  const count = closed.sent.length;
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(card.calls[0].signal.aborted, true);
+  assert.equal(closed.sent.length, count);
+  assert.ok(!closed.sent.some((m) => m.done || m.error));
+});
+
+test('Every language has the selection toolbar strings, with the same placeholders', async () => {
+  const flatten = (value, prefix = '') =>
+    Object.entries(value).flatMap(([key, v]) =>
+      typeof v === 'object' ? flatten(v, `${prefix}${key}.`) : [[`${prefix}${key}`, v]]
+    );
+  const placeholders = (text) => (text.match(/{{\w+}}/g) ?? []).sort().join();
+  const english = new Map(flatten(JSON.parse(await readFile(`${root}src/locales/en.json`, 'utf8')).selectionToolbar));
+  for (const file of (await readdir(`${root}src/locales`)).filter((f) => f.endsWith('.json'))) {
+    const block = JSON.parse(await readFile(`${root}src/locales/${file}`, 'utf8')).selectionToolbar;
+    assert.ok(block, `${file} has no selectionToolbar`);
+    const strings = new Map(flatten(block));
+    assert.deepEqual([...strings.keys()].sort(), [...english.keys()].sort(), file);
+    for (const [key, text] of strings) {
+      assert.ok(text.trim(), `${file} ${key} is empty`);
+      assert.equal(placeholders(text), placeholders(english.get(key)), `${file} ${key}`);
+    }
+  }
+});

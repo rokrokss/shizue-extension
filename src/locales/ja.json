@@ -608,5 +608,72 @@
       "failed": "このページをプレビューできませんでした",
       "noModel": "リンクのプレビューにはチャットモデルが必要です"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "シズエの選択ツールバー",
+    "open": "シズエのツールを開く",
+    "translate": "翻訳",
+    "translateInto": "{{language}}に翻訳",
+    "explain": "説明",
+    "summarize": "要約",
+    "lookup": "このページでの意味を調べる",
+    "lookupTitle": "意味を調べる",
+    "ask": "質問",
+    "more": "その他",
+    "fix": "修正",
+    "rewrite": "書き直し",
+    "rewriteStyle": {
+      "natural": "自然に",
+      "shorter": "短く",
+      "longer": "詳しく",
+      "polite": "丁寧に",
+      "casual": "カジュアルに",
+      "custom": "指示を入力…"
+    },
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "saveMemo": "メモに保存",
+    "memoSaved": "メモに保存しました",
+    "openInPanel": "サイドパネルで開く",
+    "hideOnSite": "このサイトでオフにする",
+    "hideEverywhere": "すべてのサイトでオフにする",
+    "settings": "選択ツールバーの設定",
+    "close": "閉じる",
+    "retry": "再試行",
+    "continueInChat": "チャットで続ける",
+    "replace": "置き換える",
+    "insertBelow": "下に挿入",
+    "language": "言語",
+    "thinking": "考え中…",
+    "error": "回答を取得できませんでした。もう一度お試しください。",
+    "cutNote": "ここまで読んだ部分だけをもとに回答しました",
+    "truncated": "文章が長いため、冒頭部分だけを読みました",
+    "fixCount": "修正 {{count}}件",
+    "noFixes": "修正する箇所はありません",
+    "copiedInstead": "入力欄が変わったため、代わりにコピーしました",
+    "askPlaceholder": "この部分について聞いてください",
+    "send": "送る",
+    "suggest": {
+      "simple": "わかりやすく説明して",
+      "evidence": "根拠は？",
+      "example": "例を挙げて"
+    },
+    "selectedText": "選択したテキスト",
+    "settingsTitle": "選択ツールバー",
+    "enabled": "テキストを選択したらシズエを表示",
+    "mode": "表示方法",
+    "modes": {
+      "button": "うさぎボタンを先に表示",
+      "toolbar": "ツールバーをすぐに表示",
+      "alt": "Alt（Option）を押しながら選択したときだけ"
+    },
+    "scope": "表示する場所",
+    "scopes": {
+      "all": "どこでも",
+      "reading": "読む文章だけ",
+      "writing": "入力欄だけ"
+    },
+    "writeLanguage": "書くときの翻訳先の言語",
+    "hiddenSites": "ツールバーをオフにしたサイト"
   }
 }

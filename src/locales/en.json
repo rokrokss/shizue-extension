@@ -608,5 +608,72 @@
       "failed": "Couldn’t preview this page",
       "noModel": "Pick a chat model to preview links"
     }
+  },
+  "selectionToolbar": {
+    "toolbar": "Shizue selection toolbar",
+    "open": "Open Shizue’s tools",
+    "translate": "Translate",
+    "translateInto": "Translate into {{language}}",
+    "explain": "Explain",
+    "summarize": "Summarize",
+    "lookup": "Look up in this page",
+    "lookupTitle": "Look up",
+    "ask": "Ask",
+    "more": "More",
+    "fix": "Fix",
+    "rewrite": "Rewrite",
+    "rewriteStyle": {
+      "natural": "Naturally",
+      "shorter": "Shorter",
+      "longer": "In more detail",
+      "polite": "More polite",
+      "casual": "More casual",
+      "custom": "Say how…"
+    },
+    "copy": "Copy",
+    "copied": "Copied",
+    "saveMemo": "Save to memos",
+    "memoSaved": "Saved to memos",
+    "openInPanel": "Open in side panel",
+    "hideOnSite": "Turn off on this site",
+    "hideEverywhere": "Turn off everywhere",
+    "settings": "Selection toolbar settings",
+    "close": "Close",
+    "retry": "Try again",
+    "continueInChat": "Continue in chat",
+    "replace": "Replace",
+    "insertBelow": "Insert below",
+    "language": "Language",
+    "thinking": "Thinking…",
+    "error": "Couldn’t get an answer. Try again.",
+    "cutNote": "Answered only from what you’ve read so far",
+    "truncated": "The text was long, so only its start was read",
+    "fixCount": "Fixes: {{count}}",
+    "noFixes": "Nothing to fix",
+    "copiedInstead": "The field changed, so the text was copied instead",
+    "askPlaceholder": "Ask about this part",
+    "send": "Send",
+    "suggest": {
+      "simple": "Explain it simply",
+      "evidence": "What’s the evidence?",
+      "example": "Give me an example"
+    },
+    "selectedText": "Selected text",
+    "settingsTitle": "Selection toolbar",
+    "enabled": "Show Shizue when I select text",
+    "mode": "How it shows",
+    "modes": {
+      "button": "Rabbit button first",
+      "toolbar": "Toolbar right away",
+      "alt": "Only while holding Alt (Option)"
+    },
+    "scope": "Where",
+    "scopes": {
+      "all": "Everywhere",
+      "reading": "Only in text I read",
+      "writing": "Only in fields I write in"
+    },
+    "writeLanguage": "Translate my writing into",
+    "hiddenSites": "Sites where it’s off"
   }
 }
