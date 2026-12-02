@@ -323,7 +323,7 @@ const Card = ({
             </span>
           )}
         </div>
-        <IconButton label={t('selectionToolbar.close')} onClick={onClose}>
+        <IconButton label={t('selectionToolbar.close')} onClick={onClose} tipBelow>
           <CloseIcon className={SMALL_ICON} />
         </IconButton>
       </div>

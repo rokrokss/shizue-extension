@@ -7,7 +7,7 @@ import RewriteIcon from '@/assets/icons/selection/rewrite.svg?react';
 import SummarizeIcon from '@/assets/icons/selection/summarize.svg?react';
 import TranslateIcon from '@/assets/icons/selection/translate.svg?react';
 import type { CardTask } from '@/lib/selectionCard';
-import { ComponentType, ReactNode, SVGProps } from 'react';
+import { ComponentType, ReactNode, SVGProps, useState } from 'react';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -43,35 +43,54 @@ export const keepSelection = (event: { preventDefault: () => void; target: Event
 export const POPOVER =
   'sz:bg-white sz:rounded-[10px] sz:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.2),0_2px_6px_rgba(0,0,0,0.06)]';
 
+// The cards' icon buttons, named in the toolbar's tooltip. The card clips what overflows it, so the
+// tooltip shows over the button from its left edge, or under it from its right edge (`tipBelow`,
+// the close button in the top corner).
 export const IconButton = ({
   label,
   onClick,
   children,
   disabled,
   active,
+  tipBelow,
 }: {
   label: string;
   onClick: () => void;
   children: ReactNode;
   disabled?: boolean;
   active?: boolean;
-}) => (
-  <button
-    type="button"
-    aria-label={label}
-    title={label}
-    disabled={disabled}
-    onClick={onClick}
-    className={[
-      'sz:w-[26px] sz:h-[26px] sz:p-0 sz:border-0 sz:rounded-[6px] sz:flex sz:items-center',
-      'sz:justify-center sz:shrink-0 sz:text-[#1f1f1f] sz:cursor-pointer sz:disabled:opacity-40',
-      'sz:disabled:cursor-default sz:hover:bg-[#e6f7f4]',
-      active ? 'sz:bg-[#e6f7f4]' : 'sz:bg-transparent',
-    ].join(' ')}
-  >
-    {children}
-  </button>
-);
+  tipBelow?: boolean;
+}) => {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <span className="sz:relative sz:flex sz:shrink-0">
+      <button
+        type="button"
+        aria-label={label}
+        disabled={disabled}
+        onClick={onClick}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className={[
+          'sz:w-[26px] sz:h-[26px] sz:p-0 sz:border-0 sz:rounded-[6px] sz:flex sz:items-center',
+          'sz:justify-center sz:shrink-0 sz:text-[#1f1f1f] sz:cursor-pointer sz:disabled:opacity-40',
+          'sz:disabled:cursor-default sz:hover:bg-[#e6f7f4]',
+          active ? 'sz:bg-[#e6f7f4]' : 'sz:bg-transparent',
+        ].join(' ')}
+      >
+        {children}
+      </button>
+      {hovered && (
+        <span
+          role="tooltip"
+          className={`sz:absolute ${tipBelow ? 'sz:top-[30px] sz:right-0' : 'sz:bottom-[30px] sz:left-0'} sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-white sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[11px] sz:leading-[1.5] sz:whitespace-nowrap sz:text-black sz:pointer-events-none`}
+        >
+          {label}
+        </span>
+      )}
+    </span>
+  );
+};
 
 // The chat's answer font (D-DIN, `sz:font-ddin` in the side panel), registered on pages under its
 // own name by public/fonts/fonts.css.

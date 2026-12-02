@@ -53,6 +53,7 @@ import { isInLanguage } from '@/lib/textLanguage';
 import { debugLog } from '@/logs';
 import { panelService } from '@/services/panelService';
 import { CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
+import { LeftOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
 // The selection toolbar (issue #49): selecting text on a page shows a faint rabbit button beside
@@ -546,6 +547,20 @@ const SelectionToolbar = () => {
       />
     );
   } else if (phase === 'card' || phase === 'settings') {
+    // Back from the settings to the toolbar, with the text selected as it was: a dropdown in the
+    // settings can take the page's selection.
+    const backToToolbar = () => {
+      const edit = selected.edit;
+      if (selected.range) {
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(selected.range);
+      } else if (edit?.kind === 'input' && edit.element.isConnected) {
+        edit.element.focus();
+        edit.element.setSelectionRange(edit.start, edit.end);
+      }
+      setPhase('toolbar');
+    };
     const width = phase === 'settings' ? 300 : card?.task === 'fix' ? CARD_WIDTH + 40 : CARD_WIDTH;
     if (box) {
       const left = clamp(box.x - width / 2, 8, vw - width - 8);
@@ -564,17 +579,30 @@ const SelectionToolbar = () => {
         <div
           role="dialog"
           aria-label={t('selectionToolbar.settingsTitle')}
+          onMouseDown={keepSelection}
           onKeyDown={(e) => e.stopPropagation()}
           style={{ position: 'fixed', zIndex: TOP, width, ...place }}
           className="sz:flex sz:flex-col"
         >
           {/* Framed as the toggle's translation settings are (Modal/TogglePopoverModal): the
-              title in the middle and the close button on its line. */}
+              title in the middle, back and close on its line. */}
           <div
             className={`sz:relative sz:min-h-0 sz:rounded-[10px] sz:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.2),0_2px_6px_rgba(0,0,0,0.06)] sz:px-[12px] sz:pt-[10px] sz:pb-[12px] sz:overflow-y-auto sz:box-border sz:flex sz:flex-col sz:items-center ${
               dark ? 'sz:bg-[#1A1B22]' : 'sz:bg-white'
             }`}
           >
+            <button
+              type="button"
+              aria-label={t('onboarding.back')}
+              onClick={backToToolbar}
+              className={`sz:absolute sz:top-[8px] sz:left-[10px] sz:p-0 sz:border-0 sz:cursor-pointer sz:bg-transparent sz:text-[11px] sz:leading-none ${
+                dark
+                  ? 'sz:text-white sz:hover:text-gray-300'
+                  : 'sz:text-gray-600 sz:hover:text-black'
+              }`}
+            >
+              <LeftOutlined />
+            </button>
             <button
               type="button"
               aria-label={t('selectionToolbar.close')}
