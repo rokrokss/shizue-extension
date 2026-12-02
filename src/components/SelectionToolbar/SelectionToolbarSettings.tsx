@@ -36,7 +36,7 @@ const SelectionToolbarSettings = ({
   const [translateModel, setTranslateModel] = useTranslateModel();
   const modelOptions = useModelOptions();
   const text = theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800';
-  const size = compact ? 'sz:text-[12px]' : 'sz:text-[14px]';
+  const size = compact ? 'sz:text-[13px]' : 'sz:text-[14px]';
   const select = 'sz:font-ycom sz:flex-1 sz:min-w-0 sz:max-w-[176px]';
 
   // A label on one line, and the control in the width left.
@@ -52,7 +52,7 @@ const SelectionToolbarSettings = ({
   const settings = (
     <div className="sz:flex sz:flex-col sz:items-center sz:gap-[8px] sz:w-full sz:max-w-[340px] sz:font-ycom">
       <div
-        className={`${compact ? 'sz:text-[13px] sz:leading-[14px]' : 'sz:text-[16px] sz:leading-[16px]'} ${text}`}
+        className={`${compact ? 'sz:text-[14px] sz:leading-[15px]' : 'sz:text-[16px] sz:leading-[16px]'} ${text}`}
       >
         {t('selectionToolbar.settingsTitle')}
       </div>
@@ -139,7 +139,7 @@ const SelectionToolbarSettings = ({
             {hiddenSites.map((site) => (
               <div
                 key={site}
-                className={`sz:flex sz:items-center sz:justify-between sz:gap-[8px] sz:pl-[10px] sz:pr-[4px] sz:py-[3px] ${compact ? 'sz:text-[12px]' : 'sz:text-[13px]'} ${text}`}
+                className={`sz:flex sz:items-center sz:justify-between sz:gap-[8px] sz:pl-[10px] sz:pr-[4px] sz:py-[3px] sz:text-[13px] ${text}`}
               >
                 <span className="sz:truncate">{site}</span>
                 <Button
@@ -160,7 +160,7 @@ const SelectionToolbarSettings = ({
 
   // antd's own text size follows its theme, not our classes.
   return compact ? (
-    <ConfigProvider theme={{ token: { fontSize: 12 } }}>{settings}</ConfigProvider>
+    <ConfigProvider theme={{ token: { fontSize: 13 } }}>{settings}</ConfigProvider>
   ) : (
     settings
   );

@@ -45,7 +45,7 @@ const Toolbar = ({
     <div
       onMouseDown={keepSelection}
       style={{ position: 'fixed', left, top, zIndex: TOP, filter: dark ? INVERT : 'none' }}
-      className="sz:font-ycom sz:text-[13px] sz:leading-[1.5] sz:text-[#1f1f1f]"
+      className="sz:font-ycom sz:text-[14px] sz:leading-[1.5] sz:text-[#1f1f1f]"
     >
       <div
         role="toolbar"
@@ -84,7 +84,7 @@ const Toolbar = ({
               {hovered === button.key && !menu && (
                 <span
                   role="tooltip"
-                  className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-white sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[11px] sz:whitespace-nowrap sz:text-black sz:pointer-events-none"
+                  className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-white sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:whitespace-nowrap sz:text-black sz:pointer-events-none"
                 >
                   {button.label}
                 </span>

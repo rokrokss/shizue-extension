@@ -83,7 +83,7 @@ export const IconButton = ({
       {hovered && (
         <span
           role="tooltip"
-          className={`sz:absolute ${tipBelow ? 'sz:top-[30px] sz:right-0' : 'sz:bottom-[30px] sz:left-0'} sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-white sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[11px] sz:leading-[1.5] sz:whitespace-nowrap sz:text-black sz:pointer-events-none`}
+          className={`sz:absolute ${tipBelow ? 'sz:top-[30px] sz:right-0' : 'sz:bottom-[30px] sz:left-0'} sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-white sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:leading-[1.5] sz:whitespace-nowrap sz:text-black sz:pointer-events-none`}
         >
           {label}
         </span>
@@ -128,7 +128,7 @@ export const Menu = ({
       ) : 'heading' in entry ? (
         <span
           key={entry.key}
-          className="sz:text-[11px] sz:text-[#6b6b6b] sz:px-[9px] sz:pt-[4px] sz:pb-[2px]"
+          className="sz:text-[12px] sz:text-[#6b6b6b] sz:px-[9px] sz:pt-[4px] sz:pb-[2px]"
         >
           {entry.heading}
         </span>
@@ -140,7 +140,7 @@ export const Menu = ({
           onClick={entry.onClick}
           className={[
             'sz:min-h-[28px] sz:px-[9px] sz:flex sz:items-center sz:gap-[8px] sz:border-0',
-            'sz:rounded-[6px] sz:font-ycom sz:text-[12px] sz:text-[#1f1f1f] sz:text-left sz:cursor-pointer',
+            'sz:rounded-[6px] sz:font-ycom sz:text-[13px] sz:text-[#1f1f1f] sz:text-left sz:cursor-pointer',
             'sz:hover:bg-[rgba(203,251,246,0.65)]',
             entry.active ? 'sz:bg-[rgba(203,251,246,0.65)]' : 'sz:bg-transparent',
           ].join(' ')}

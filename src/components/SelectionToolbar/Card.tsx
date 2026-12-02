@@ -64,7 +64,7 @@ const ThinkingLabel = () => {
   }, []);
   return (
     <div
-      className="sz-thinking-live sz:font-ycom sz:text-[12px]"
+      className="sz-thinking-live sz:font-ycom sz:text-[13px]"
       style={
         {
           '--sz-thinking-dim': 'rgba(0,0,0,0.4)',
@@ -194,7 +194,7 @@ const Card = ({
         : t(`selectionToolbar.${spec.task}`);
 
   const chip =
-    'sz:text-[11px] sz:px-[6px] sz:rounded-[8px] sz:bg-white sz:border sz:border-solid sz:border-[#bfeee7] sz:text-[#0d6e63]';
+    'sz:text-[12px] sz:px-[6px] sz:rounded-[8px] sz:bg-white sz:border sz:border-solid sz:border-[#bfeee7] sz:text-[#0d6e63]';
 
   let body;
   if (spec.task === 'ask' && !asked) {
@@ -205,7 +205,7 @@ const Card = ({
       answer?.thinking ? (
         <ThinkingLabel />
       ) : (
-        <div className="sz:text-[18px] sz:leading-[19px] sz:pl-[2px]">
+        <div className="sz:text-[18px] sz:leading-[20px] sz:pl-[2px]">
           <DotCycle />
         </div>
       );
@@ -278,10 +278,10 @@ const Card = ({
         colorScheme: 'light',
         ...position,
       }}
-      className={`${POPOVER} sz:flex sz:flex-col sz:overflow-hidden sz:box-border sz:font-ycom sz:text-[13px] sz:leading-[1.5] sz:text-[#1f1f1f]`}
+      className={`${POPOVER} sz:flex sz:flex-col sz:overflow-hidden sz:box-border sz:font-ycom sz:text-[14px] sz:leading-[1.5] sz:text-[#1f1f1f]`}
     >
       <div className="sz:flex sz:items-center sz:gap-[6px] sz:py-[3px] sz:pr-[3px] sz:pl-[8px] sz:bg-[#effcf9] sz:border-0 sz:border-b sz:border-solid sz:border-[#d5f2ed] sz:shrink-0">
-        <div className="sz:flex-1 sz:min-w-0 sz:flex sz:items-center sz:gap-[6px] sz:text-[12px] sz:text-[#10302b]">
+        <div className="sz:flex-1 sz:min-w-0 sz:flex sz:items-center sz:gap-[6px] sz:text-[13px] sz:text-[#10302b]">
           <div className="sz:w-[18px] sz:h-[16px] sz:flex sz:items-center sz:justify-center sz:shrink-0">
             <div style={{ zoom: 0.5 }}>
               <CharacterPickToggle index={characterIndex} dark={dark} />
@@ -298,7 +298,7 @@ const Card = ({
                 onChange={(e) => setLanguage(e.target.value as Language)}
                 // As wide as the language shown, not the longest one.
                 style={{ fieldSizing: 'content' } as CSSProperties}
-                className="sz:appearance-none sz:bg-transparent sz:border-0 sz:p-0 sz:min-w-0 sz:max-w-[140px] sz:font-ycom sz:text-[11px] sz:text-[#0d6e63] sz:outline-none sz:cursor-pointer"
+                className="sz:appearance-none sz:bg-transparent sz:border-0 sz:p-0 sz:min-w-0 sz:max-w-[140px] sz:font-ycom sz:text-[12px] sz:text-[#0d6e63] sz:outline-none sz:cursor-pointer"
               >
                 {languageOptions(t).map((option) => (
                   <option key={option.value} value={option.value}>
@@ -320,7 +320,7 @@ const Card = ({
             </span>
           )}
           {spec.task === 'fix' && answer?.done && !answer.error && !unchanged && (
-            <span className="sz:text-[11px] sz:text-[#6b6b6b]">
+            <span className="sz:text-[12px] sz:text-[#6b6b6b]">
               {t('selectionToolbar.fixCount', { count: fixes })}
             </span>
           )}
@@ -333,17 +333,17 @@ const Card = ({
       <div
         data-selectable
         style={{ fontFamily: ANSWER_FONT }}
-        className="sz:px-[12px] sz:pt-[8px] sz:pb-[4px] sz:text-[13px] sz:leading-[19px] sz:text-black sz:overflow-y-auto sz:min-h-0"
+        className="sz:px-[12px] sz:pt-[8px] sz:pb-[4px] sz:text-[14px] sz:leading-[20px] sz:text-black sz:overflow-y-auto sz:min-h-0"
       >
         {spec.task === 'ask' && (
-          <div className="sz:text-[12px] sz:text-[#6b6b6b] sz:mb-[6px] sz:line-clamp-3 sz:break-words">
+          <div className="sz:text-[13px] sz:text-[#6b6b6b] sz:mb-[6px] sz:line-clamp-3 sz:break-words">
             “{text}”
           </div>
         )}
         {asked && <div className="sz:font-bold sz:mb-[4px] sz:break-words">{asked}</div>}
         {body}
         {notes.map((note) => (
-          <div key={note} className="sz:text-[11px] sz:text-[#6b6b6b] sz:mt-[6px]">
+          <div key={note} className="sz:text-[12px] sz:text-[#6b6b6b] sz:mt-[6px]">
             {note}
           </div>
         ))}
@@ -357,7 +357,7 @@ const Card = ({
                 key={key}
                 type="button"
                 onClick={() => ask(t(`selectionToolbar.suggest.${key}`))}
-                className="sz:font-ycom sz:text-[11px] sz:py-[2px] sz:px-[8px] sz:rounded-[10px] sz:border-0 sz:bg-[#f2f4f1] sz:text-[#374151] sz:cursor-pointer sz:hover:bg-[#e6f7f4]"
+                className="sz:font-ycom sz:text-[12px] sz:py-[2px] sz:px-[8px] sz:rounded-[10px] sz:border-0 sz:bg-[#f2f4f1] sz:text-[#374151] sz:cursor-pointer sz:hover:bg-[#e6f7f4]"
               >
                 {t(`selectionToolbar.suggest.${key}`)}
               </button>
@@ -375,7 +375,7 @@ const Card = ({
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={t('selectionToolbar.askPlaceholder')}
-              className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-ycom sz:text-[12px] sz:text-[#1f1f1f]"
+              className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-ycom sz:text-[13px] sz:text-[#1f1f1f]"
             />
             <button
               type="submit"
@@ -395,7 +395,7 @@ const Card = ({
                 type="button"
                 disabled={!result || !edit || unchanged}
                 onClick={() => put('replace')}
-                className="sz:h-[26px] sz:pr-[10px] sz:pl-[8px] sz:ml-[2px] sz:mr-[4px] sz:border sz:border-solid sz:border-[#32ccbc] sz:rounded-[6px] sz:bg-[#32ccbc] sz:font-ycom sz:text-[12px] sz:inline-flex sz:items-center sz:gap-[5px] sz:text-[#10302b] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
+                className="sz:h-[26px] sz:pr-[10px] sz:pl-[8px] sz:ml-[2px] sz:mr-[4px] sz:border sz:border-solid sz:border-[#32ccbc] sz:rounded-[6px] sz:bg-[#32ccbc] sz:font-ycom sz:text-[13px] sz:inline-flex sz:items-center sz:gap-[5px] sz:text-[#10302b] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
               >
                 <ReplaceIcon className={SMALL_ICON} />
                 {t('selectionToolbar.replace')}
@@ -404,7 +404,7 @@ const Card = ({
                 type="button"
                 disabled={!result || !edit || unchanged}
                 onClick={() => put('below')}
-                className="sz:h-[26px] sz:pr-[10px] sz:pl-[8px] sz:mr-[4px] sz:border sz:border-solid sz:border-[#d9d9d9] sz:rounded-[6px] sz:bg-white sz:font-ycom sz:text-[12px] sz:inline-flex sz:items-center sz:gap-[5px] sz:text-[#1f1f1f] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
+                className="sz:h-[26px] sz:pr-[10px] sz:pl-[8px] sz:mr-[4px] sz:border sz:border-solid sz:border-[#d9d9d9] sz:rounded-[6px] sz:bg-white sz:font-ycom sz:text-[13px] sz:inline-flex sz:items-center sz:gap-[5px] sz:text-[#1f1f1f] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
               >
                 <BelowIcon className={SMALL_ICON} />
                 {t('selectionToolbar.insertBelow')}
@@ -450,7 +450,7 @@ const Card = ({
             </>
           )}
           {notice && (
-            <span className="sz:text-[11px] sz:text-[#0d6e63] sz:ml-[4px] sz:truncate">
+            <span className="sz:text-[12px] sz:text-[#0d6e63] sz:ml-[4px] sz:truncate">
               {notice}
             </span>
           )}
@@ -459,7 +459,7 @@ const Card = ({
               type="button"
               disabled={!answer?.done || !answer.text}
               onClick={() => answer && onContinue(request(), answer.text)}
-              className="sz:ml-auto sz:h-[26px] sz:rounded-[6px] sz:hover:bg-[#e6f7f4] sz:border-0 sz:bg-transparent sz:font-ycom sz:text-[12px] sz:text-[#0d6e63] sz:inline-flex sz:items-center sz:gap-[5px] sz:px-[6px] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default sz:shrink-0"
+              className="sz:ml-auto sz:h-[26px] sz:rounded-[6px] sz:hover:bg-[#e6f7f4] sz:border-0 sz:bg-transparent sz:font-ycom sz:text-[13px] sz:text-[#0d6e63] sz:inline-flex sz:items-center sz:gap-[5px] sz:px-[6px] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default sz:shrink-0"
             >
               <ChatIcon className={SMALL_ICON} />
               {t('selectionToolbar.continueInChat')}
