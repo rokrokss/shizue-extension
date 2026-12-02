@@ -84,7 +84,7 @@ export default function TranslationSettings() {
       )}
       {saved !== null && saved > 0 && (
         <div className="sz:flex sz:flex-row sz:items-center sz:gap-1 sz:text-xs sz:text-gray-500">
-          <span>{t('settings.savedTranslations', { number: saved.toLocaleString(i18n.language) })}</span>
+          <span>{t('settings.savedTranslations', { number: saved.toLocaleString(i18n.language.replace('_', '-')) })}</span>
           <Button type="text" size="small" className="sz:text-[12px] sz:font-ycom" onClick={clear}>
             {t('settings.savedTranslationsClear')}
           </Button>

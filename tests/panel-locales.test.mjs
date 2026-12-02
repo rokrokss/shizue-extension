@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
@@ -36,4 +36,22 @@ test('panel loads only its selected locale and fallback, then loads language cha
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('number and date formatting turns the i18n code (zh_CN, pt_BR) into a locale tag first', async () => {
+  // toLocaleString('zh_CN') throws a RangeError, which blanked the whole settings panel.
+  const i18nSource = await readFile(new URL('../src/i18n/index.ts', import.meta.url), 'utf8');
+  const languages = [...i18nSource.matchAll(/^\s*(\w+): \(\) => import\('@\/locales\//gm)].map(([, code]) => code);
+  assert.ok(languages.includes('zh_CN') && languages.includes('pt_BR'));
+  for (const language of languages) {
+    assert.doesNotThrow(() => (1234).toLocaleString(language.replace('_', '-')), language);
+  }
+  const src = fileURLToPath(new URL('../src', import.meta.url));
+  const direct = [];
+  for (const file of await readdir(src, { recursive: true })) {
+    if (!/\.tsx?$/.test(file)) continue;
+    const source = await readFile(join(src, file), 'utf8');
+    if (/(toLocale\w*String|Intl\.\w+)\(i18n\.language\b(?!\.replace)/.test(source)) direct.push(file);
+  }
+  assert.deepEqual(direct, [], "pass i18n.language.replace('_', '-') to locale formatting");
 });
