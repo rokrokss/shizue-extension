@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Idioma de destino al escribir",
     "hiddenSites": "Sitios donde está desactivada"
+  },
+  "modal": {
+    "error": "Algo salió mal al mostrar esta pantalla. Ciérrala y vuelve a abrirla."
   }
 }

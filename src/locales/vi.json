@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Dịch nội dung tôi viết sang",
     "hiddenSites": "Trang web đã tắt thanh công cụ"
+  },
+  "modal": {
+    "error": "Đã xảy ra sự cố khi hiển thị màn hình này. Hãy đóng lại rồi mở lại."
   }
 }

@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Langue cible pour la rédaction",
     "hiddenSites": "Sites où elle est désactivée"
+  },
+  "modal": {
+    "error": "Un problème est survenu lors de l’affichage de cet écran. Fermez-le puis rouvrez-le."
   }
 }

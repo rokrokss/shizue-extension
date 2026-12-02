@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Isalin ang sinusulat ko sa",
     "hiddenSites": "Mga site kung saan ito naka-off"
+  },
+  "modal": {
+    "error": "Nagkaproblema sa pagpapakita ng screen na ito. Isara ito at buksan muli."
   }
 }

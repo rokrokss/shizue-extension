@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Zielsprache beim Schreiben",
     "hiddenSites": "Ausgeschaltet auf diesen Websites"
+  },
+  "modal": {
+    "error": "Beim Anzeigen dieses Fensters ist ein Fehler aufgetreten. Schließe es und öffne es erneut."
   }
 }

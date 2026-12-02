@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Lugha ya kutafsiri ninachoandika",
     "hiddenSites": "Tovuti ambako imezimwa"
+  },
+  "modal": {
+    "error": "Kuna tatizo limetokea wakati wa kuonyesha skrini hii. Ifunge kisha uifungue tena."
   }
 }

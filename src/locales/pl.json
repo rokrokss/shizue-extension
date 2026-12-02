@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Język docelowy przy pisaniu",
     "hiddenSites": "Witryny, w których jest wyłączony"
+  },
+  "modal": {
+    "error": "Podczas wyświetlania tego ekranu wystąpił problem. Zamknij go i otwórz ponownie."
   }
 }

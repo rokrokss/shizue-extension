@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Yazdıklarımı şu dile çevir",
     "hiddenSites": "Araç çubuğunun kapalı olduğu siteler"
+  },
+  "modal": {
+    "error": "Bu ekran gösterilirken bir sorun oluştu. Kapatıp yeniden açın."
   }
 }

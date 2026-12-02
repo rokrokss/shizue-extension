@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Lingua di destinazione quando scrivi",
     "hiddenSites": "Siti in cui è disattivata"
+  },
+  "modal": {
+    "error": "Si è verificato un problema nel mostrare questa schermata. Chiudila e riaprila."
   }
 }

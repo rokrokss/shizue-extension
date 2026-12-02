@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Translate my writing into",
     "hiddenSites": "Sites where it’s off"
+  },
+  "modal": {
+    "error": "Something went wrong showing this screen. Close it and open it again."
   }
 }

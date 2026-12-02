@@ -675,5 +675,8 @@
     },
     "writeLanguage": "Idioma de destino ao escrever",
     "hiddenSites": "Sites onde está desligada"
+  },
+  "modal": {
+    "error": "Ocorreu um problema ao mostrar este ecrã. Feche-o e abra-o novamente."
   }
 }

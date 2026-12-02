@@ -1,5 +1,29 @@
 import { DotCycle } from '@/components/Loader/DotCycle';
-import { ReactNode, Suspense } from 'react';
+import { Component, ReactNode, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const ModalError = () => {
+  const { t } = useTranslation();
+  return <div role="alert" className="sz:px-4 sz:pt-10 sz:text-center sz:text-sm sz:text-gray-500 sz:font-ycom">{t('modal.error')}</div>;
+};
+
+// A screen that fails to render (settings, history, memo list) shows a message inside the modal,
+// which ✕ still closes, instead of taking the whole side panel down to a blank page.
+class ModalErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  override componentDidCatch(error: unknown) {
+    console.error('[Shizue] modal failed to render', error);
+  }
+
+  override render() {
+    return this.state.failed ? <ModalError /> : this.props.children;
+  }
+}
 
 const SidePanelFullModal = ({
   onClose,
@@ -39,9 +63,11 @@ const SidePanelFullModal = ({
         >
           ✕
         </button>
-        <Suspense fallback={<div aria-busy="true"><DotCycle /></div>}>
-          {content}
-        </Suspense>
+        <ModalErrorBoundary>
+          <Suspense fallback={<div aria-busy="true"><DotCycle /></div>}>
+            {content}
+          </Suspense>
+        </ModalErrorBoundary>
       </div>
     </div>
   );
