@@ -134,6 +134,8 @@ export const selectText = (found: TextAtPoint) => {
     found.element.setSelectionRange(found.start, found.end);
     return;
   }
+  // A focused field's own selection would be read before the page's.
+  if (isTextField(document.activeElement)) (document.activeElement as HTMLElement).blur();
   const selection = window.getSelection();
   selection?.removeAllRanges();
   selection?.addRange(found.range);

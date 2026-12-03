@@ -50,7 +50,7 @@ import {
   REWRITE_STYLES,
 } from '@/lib/selectionCard';
 import { editableRoot, type EditTarget, fieldSelection } from '@/lib/selectionEdit';
-import { selectText, textAtPoint } from '@/lib/textAtPoint';
+import { selectText, type TextAtPoint, textAtPoint } from '@/lib/textAtPoint';
 import { isInLanguage } from '@/lib/textLanguage';
 import { debugLog } from '@/logs';
 import { panelService } from '@/services/panelService';
@@ -126,6 +126,25 @@ const readSelection = (point: { clientX: number; clientY: number }): Selected | 
     range,
     field: null,
   };
+};
+
+// Whether the text under the mouse is the text already selected.
+const sameText = (found: TextAtPoint, selected: Selected) => {
+  if (found.kind === 'field') {
+    const edit = selected.edit;
+    return (
+      edit?.kind === 'input' &&
+      edit.element === found.element &&
+      edit.start === found.start &&
+      edit.end === found.end
+    );
+  }
+  const range = selected.range;
+  return (
+    !!range &&
+    range.compareBoundaryPoints(Range.START_TO_START, found.range) === 0 &&
+    range.compareBoundaryPoints(Range.END_TO_END, found.range) === 0
+  );
 };
 
 const hourCharacter = () => {
@@ -230,27 +249,30 @@ const SelectionToolbar = () => {
       if (!event.isTrusted || inside(event)) return;
       // In Alt mode, pressing Alt over text already selected shows the toolbar too, not only
       // holding it while selecting. With none selected, it selects the sentence or word under the
-      // mouse, where the toolbar would show.
+      // mouse, where the toolbar would show; with the toolbar open, Alt over other text moves the
+      // selection and the toolbar there.
       if (
         event.key === 'Alt' &&
         !event.repeat &&
-        !openRef.current.selected &&
         settingsRef.current.mode === 'alt' &&
         showable()
       ) {
-        if (readSelection(lastPoint)) {
+        const { selected, phase } = openRef.current;
+        if (!selected && readSelection(lastPoint)) {
           show(lastPoint);
           return;
         }
-        const at = pointer;
-        const { scope, altUnit } = settingsRef.current;
-        const found = at && textAtPoint(at.clientX, at.clientY, altUnit);
-        if (!found) return;
-        const edit = found.kind === 'field' || !!editableRoot(found.range);
-        if ((scope === 'reading' && edit) || (scope === 'writing' && !edit)) return;
-        selectText(found);
-        show(at);
-        return;
+        if (!selected || phase === 'dot' || phase === 'toolbar') {
+          const at = pointer;
+          const { scope, altUnit } = settingsRef.current;
+          const found = at && textAtPoint(at.clientX, at.clientY, altUnit);
+          if (!found || (selected && sameText(found, selected))) return;
+          const edit = found.kind === 'field' || !!editableRoot(found.range);
+          if ((scope === 'reading' && edit) || (scope === 'writing' && !edit)) return;
+          selectText(found);
+          show(at);
+          return;
+        }
       }
       if (!openRef.current.selected) return;
       if (event.key === 'Escape') {
