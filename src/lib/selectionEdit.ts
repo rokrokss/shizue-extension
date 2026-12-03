@@ -15,7 +15,9 @@ export type EditTarget =
 // Inputs that hold a line of text to write. Passwords are left alone.
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'url', 'tel', '']);
 
-const isTextField = (element: Element | null): element is HTMLInputElement | HTMLTextAreaElement =>
+export const isTextField = (
+  element: Node | null
+): element is HTMLInputElement | HTMLTextAreaElement =>
   element instanceof HTMLTextAreaElement ||
   (element instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(element.type));
 

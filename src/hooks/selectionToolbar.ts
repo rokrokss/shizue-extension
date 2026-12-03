@@ -1,5 +1,6 @@
 import {
   STORAGE_SELECTION_TOOLBAR,
+  STORAGE_SELECTION_TOOLBAR_ALT_UNIT,
   STORAGE_SELECTION_TOOLBAR_HIDDEN_SITES,
   STORAGE_SELECTION_TOOLBAR_MODE,
   STORAGE_SELECTION_TOOLBAR_SCOPE,
@@ -7,10 +8,12 @@ import {
 } from '@/config/constants';
 import type { Language } from '@/hooks/language';
 import { atomWithChromeStorage } from '@/lib/atomWithChromeStorage';
+import type { TextUnit } from '@/lib/textAtPoint';
 import { useAtom, useAtomValue } from 'jotai';
 
 // What selecting text shows: the small rabbit button, which opens the toolbar; the toolbar itself;
-// or the toolbar only when Alt (Option) is held while selecting.
+// or the toolbar only when Alt (Option) is held while selecting, or pressed over text, selected or
+// not: with none selected, it selects the sentence or word under the mouse (`altUnit`).
 export type SelectionToolbarMode = 'button' | 'toolbar' | 'alt';
 
 // Where: everywhere, only in text being read, or only in text being written (input fields).
@@ -31,6 +34,11 @@ export const selectionToolbarScopeAtom = atomWithChromeStorage<SelectionToolbarS
   'all'
 );
 
+export const selectionToolbarAltUnitAtom = atomWithChromeStorage<TextUnit>(
+  STORAGE_SELECTION_TOOLBAR_ALT_UNIT,
+  'word'
+);
+
 export const selectionWriteLanguageAtom = atomWithChromeStorage<Language>(
   STORAGE_SELECTION_WRITE_LANGUAGE,
   'English'
@@ -44,6 +52,7 @@ export const selectionToolbarHiddenSitesAtom = atomWithChromeStorage<string[]>(
 export const useSelectionToolbar = () => useAtom(selectionToolbarAtom);
 export const useSelectionToolbarMode = () => useAtom(selectionToolbarModeAtom);
 export const useSelectionToolbarScope = () => useAtom(selectionToolbarScopeAtom);
+export const useSelectionToolbarAltUnit = () => useAtom(selectionToolbarAltUnitAtom);
 export const useSelectionWriteLanguage = () => useAtom(selectionWriteLanguageAtom);
 export const useSelectionWriteLanguageValue = () => useAtomValue(selectionWriteLanguageAtom);
 export const useSelectionToolbarHiddenSites = () => useAtom(selectionToolbarHiddenSitesAtom);

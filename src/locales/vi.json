@@ -667,6 +667,11 @@
       "toolbar": "Hiện thanh công cụ ngay",
       "alt": "Chỉ khi giữ Alt (⌥)"
     },
+    "altUnit": "Alt chọn",
+    "altUnits": {
+      "sentence": "Câu",
+      "word": "Từ"
+    },
     "scope": "Nơi hiển thị",
     "scopes": {
       "all": "Mọi nơi",

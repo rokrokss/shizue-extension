@@ -667,6 +667,11 @@
       "toolbar": "ツールバーをすぐに表示",
       "alt": "Alt（⌥）を押したときだけ"
     },
+    "altUnit": "Altで選ぶ範囲",
+    "altUnits": {
+      "sentence": "文",
+      "word": "単語"
+    },
     "scope": "表示する場所",
     "scopes": {
       "all": "どこでも",

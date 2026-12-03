@@ -667,6 +667,11 @@
       "toolbar": "فوراً ٹول بار",
       "alt": "صرف Alt (⌥) کے ساتھ"
     },
+    "altUnit": "Alt سے منتخب",
+    "altUnits": {
+      "sentence": "جملہ",
+      "word": "لفظ"
+    },
     "scope": "کہاں دکھائیں",
     "scopes": {
       "all": "ہر جگہ",

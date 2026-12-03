@@ -667,6 +667,11 @@
       "toolbar": "툴바 바로",
       "alt": "Alt(⌥) 누를 때만"
     },
+    "altUnit": "Alt로 잡기",
+    "altUnits": {
+      "sentence": "문장",
+      "word": "단어"
+    },
     "scope": "보이는 곳",
     "scopes": {
       "all": "모든 곳",

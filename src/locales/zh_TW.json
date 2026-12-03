@@ -667,6 +667,11 @@
       "toolbar": "直接顯示工具列",
       "alt": "僅按住 Alt（⌥）時"
     },
+    "altUnit": "Alt 選取",
+    "altUnits": {
+      "sentence": "句子",
+      "word": "詞語"
+    },
     "scope": "顯示位置",
     "scopes": {
       "all": "所有地方",

@@ -4,6 +4,7 @@ import {
   type SelectionToolbarMode,
   type SelectionToolbarScope,
   useSelectionToolbar,
+  useSelectionToolbarAltUnit,
   useSelectionToolbarHiddenSites,
   useSelectionToolbarMode,
   useSelectionToolbarScope,
@@ -12,6 +13,7 @@ import {
 import type { Language } from '@/hooks/language';
 import { languageOptions } from '@/lib/language';
 import type { TranslateModel } from '@/lib/modelRegistry';
+import type { TextUnit } from '@/lib/textAtPoint';
 import { Button, ConfigProvider, Select, Switch } from 'antd';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +33,7 @@ const SelectionToolbarSettings = ({
   const [enabled, setEnabled] = useSelectionToolbar();
   const [mode, setMode] = useSelectionToolbarMode();
   const [scope, setScope] = useSelectionToolbarScope();
+  const [altUnit, setAltUnit] = useSelectionToolbarAltUnit();
   const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [translateModel, setTranslateModel] = useTranslateModel();
@@ -77,6 +80,24 @@ const SelectionToolbarSettings = ({
           }))}
         />
       )}
+      {mode === 'alt' &&
+        row(
+          t('selectionToolbar.altUnit'),
+          <Select<TextUnit>
+            size="small"
+            value={altUnit}
+            onChange={setAltUnit}
+            popupMatchSelectWidth={false}
+            disabled={!enabled}
+            getPopupContainer={popupContainer}
+            className={select}
+            options={(['word', 'sentence'] as const).map((value) => ({
+              value,
+              label: t(`selectionToolbar.altUnits.${value}`),
+              className: 'sz:font-ycom',
+            }))}
+          />
+        )}
       {row(
         t('selectionToolbar.scope'),
         <Select<SelectionToolbarScope>

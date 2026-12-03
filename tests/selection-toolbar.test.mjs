@@ -217,3 +217,25 @@ test('Every language has the selection toolbar strings, with the same placeholde
     }
   }
 });
+
+test('Alt selects the sentence or word holding the character under the mouse', async () => {
+  const { segmentAt } = await load('../src/lib/textAtPoint.ts');
+  const text = 'When octopuses sleep, their skin flickers. Researchers recorded short bursts.';
+  const pick = (index, unit, locale) => {
+    const found = segmentAt(text, index, unit, locale);
+    return found && text.slice(found.start, found.end);
+  };
+  assert.equal(pick(text.indexOf('skin'), 'sentence'), 'When octopuses sleep, their skin flickers.');
+  assert.equal(pick(text.indexOf('bursts'), 'sentence'), 'Researchers recorded short bursts.');
+  assert.equal(pick(text.indexOf('skin') + 2, 'word'), 'skin');
+  // A space or punctuation is no word.
+  assert.equal(pick(text.indexOf(' skin'), 'word'), null);
+  assert.equal(pick(text.indexOf(','), 'word'), null);
+  // An unknown page language falls back to the default.
+  assert.equal(pick(text.indexOf('skin'), 'word', 'en_US'), 'skin');
+  const japanese = '研究者たちは活動睡眠を記録した。夢は一度以上進化したかもしれない。';
+  const found = segmentAt(japanese, japanese.indexOf('夢'), 'sentence', 'ja');
+  assert.equal(japanese.slice(found.start, found.end), '夢は一度以上進化したかもしれない。');
+  const word = segmentAt(japanese, japanese.indexOf('睡眠') + 1, 'word', 'ja');
+  assert.equal(japanese.slice(word.start, word.end).includes('睡眠'), true);
+});

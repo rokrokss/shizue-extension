@@ -667,6 +667,11 @@
       "toolbar": "Toolbar agad",
       "alt": "Kapag may Alt (⌥) lang"
     },
+    "altUnit": "Pinipili ng Alt",
+    "altUnits": {
+      "sentence": "Pangungusap",
+      "word": "Salita"
+    },
     "scope": "Saan lalabas",
     "scopes": {
       "all": "Kahit saan",

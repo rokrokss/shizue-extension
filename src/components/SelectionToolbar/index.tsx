@@ -34,6 +34,7 @@ import { useThemeValue } from '@/hooks/layout';
 import { useAnyModelAvailable } from '@/hooks/models';
 import {
   useSelectionToolbar,
+  useSelectionToolbarAltUnit,
   useSelectionToolbarHiddenSites,
   useSelectionToolbarMode,
   useSelectionToolbarScope,
@@ -49,6 +50,7 @@ import {
   REWRITE_STYLES,
 } from '@/lib/selectionCard';
 import { editableRoot, type EditTarget, fieldSelection } from '@/lib/selectionEdit';
+import { selectText, textAtPoint } from '@/lib/textAtPoint';
 import { isInLanguage } from '@/lib/textLanguage';
 import { debugLog } from '@/logs';
 import { panelService } from '@/services/panelService';
@@ -94,8 +96,9 @@ const boxOf = (selected: Selected): Box | null => {
 
 const onScreen = (box: Box) => box.bottom > 0 && box.top < window.innerHeight;
 
-// The page's selection when the mouse lets go, unless it is empty.
-const readSelection = (event: MouseEvent): Selected | null => {
+// The page's selection, unless it is empty. `point` is where the mouse last let go, which places
+// the toolbar for a selection in an input field.
+const readSelection = (point: { clientX: number; clientY: number }): Selected | null => {
   const field = fieldSelection();
   if (field?.kind === 'input') {
     if (!field.text.trim()) return null;
@@ -106,8 +109,8 @@ const readSelection = (event: MouseEvent): Selected | null => {
       range: null,
       field: {
         element: field.element,
-        x: clamp(event.clientX - rect.left, 0, rect.width),
-        y: clamp(event.clientY - rect.top, 0, rect.height),
+        x: clamp(point.clientX - rect.left, 0, rect.width),
+        y: clamp(point.clientY - rect.top, 0, rect.height),
       },
     };
   }
@@ -141,6 +144,7 @@ const SelectionToolbar = () => {
   const [enabled, setEnabled] = useSelectionToolbar();
   const [mode] = useSelectionToolbarMode();
   const [scope] = useSelectionToolbarScope();
+  const [altUnit] = useSelectionToolbarAltUnit();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const writeLanguage = useSelectionWriteLanguageValue();
   const targetLanguage = useTranslateTargetLanguageValue();
@@ -162,7 +166,7 @@ const SelectionToolbar = () => {
   // The last place of the card, kept when its text scrolls away or is gone.
   const cardPlaceRef = useRef<CSSProperties | null>(null);
 
-  const settings = { enabled, mode, scope, hiddenSites };
+  const settings = { enabled, mode, scope, altUnit, hiddenSites };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const openRef = useRef<{ selected: Selected | null; phase: Phase }>({ selected, phase });
@@ -183,27 +187,39 @@ const SelectionToolbar = () => {
       const host = (anchorRef.current?.getRootNode() as ShadowRoot | undefined)?.host;
       return !!host && event.composedPath().includes(host);
     };
+    // Where the mouse last let go, for a selection shown by pressing Alt afterwards, and where it
+    // is now, for the text Alt selects under it.
+    let lastPoint = { clientX: 0, clientY: 0 };
+    let pointer: { clientX: number; clientY: number } | null = null;
+    const show = (point: { clientX: number; clientY: number }) => {
+      const { mode, scope } = settingsRef.current;
+      const next = readSelection(point);
+      if (!next) return;
+      if (scope === 'reading' && next.edit) return;
+      if (scope === 'writing' && !next.edit) return;
+      // Neither a password-like field nor too much text.
+      next.text = next.text.slice(0, SUMMARY_PAGE_TEXT_MAX_CHARS);
+      setSelected(next);
+      setPhase(mode === 'button' ? 'dot' : 'toolbar');
+      setCard(null);
+      setMenu(null);
+      setFlash(null);
+      cardPlaceRef.current = null;
+    };
+    const showable = () => {
+      const { enabled, hiddenSites } = settingsRef.current;
+      return enabled && !hiddenSites.includes(location.hostname);
+    };
     const onMouseUp = (event: MouseEvent) => {
       // The user's own selections only: a page could otherwise make the toolbar appear.
       if (!event.isTrusted || event.button !== 0 || inside(event)) return;
       const altKey = event.altKey;
+      lastPoint = { clientX: event.clientX, clientY: event.clientY };
       // After the click, when the selection has settled (a click inside a selection clears it).
       setTimeout(() => {
-        const { enabled, mode, scope, hiddenSites } = settingsRef.current;
-        if (!enabled || hiddenSites.includes(location.hostname)) return;
-        if (mode === 'alt' && !altKey) return;
-        const next = readSelection(event);
-        if (!next) return;
-        if (scope === 'reading' && next.edit) return;
-        if (scope === 'writing' && !next.edit) return;
-        // Neither a password-like field nor too much text.
-        next.text = next.text.slice(0, SUMMARY_PAGE_TEXT_MAX_CHARS);
-        setSelected(next);
-        setPhase(mode === 'button' ? 'dot' : 'toolbar');
-        setCard(null);
-        setMenu(null);
-        setFlash(null);
-        cardPlaceRef.current = null;
+        if (!showable()) return;
+        if (settingsRef.current.mode === 'alt' && !altKey) return;
+        show(event);
       }, 0);
     };
     const onMouseDown = (event: MouseEvent) => {
@@ -211,7 +227,32 @@ const SelectionToolbar = () => {
       if (openRef.current.selected) close();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!event.isTrusted || inside(event) || !openRef.current.selected) return;
+      if (!event.isTrusted || inside(event)) return;
+      // In Alt mode, pressing Alt over text already selected shows the toolbar too, not only
+      // holding it while selecting. With none selected, it selects the sentence or word under the
+      // mouse, where the toolbar would show.
+      if (
+        event.key === 'Alt' &&
+        !event.repeat &&
+        !openRef.current.selected &&
+        settingsRef.current.mode === 'alt' &&
+        showable()
+      ) {
+        if (readSelection(lastPoint)) {
+          show(lastPoint);
+          return;
+        }
+        const at = pointer;
+        const { scope, altUnit } = settingsRef.current;
+        const found = at && textAtPoint(at.clientX, at.clientY, altUnit);
+        if (!found) return;
+        const edit = found.kind === 'field' || !!editableRoot(found.range);
+        if ((scope === 'reading' && edit) || (scope === 'writing' && !edit)) return;
+        selectText(found);
+        show(at);
+        return;
+      }
+      if (!openRef.current.selected) return;
       if (event.key === 'Escape') {
         event.stopPropagation();
         close();
@@ -236,6 +277,9 @@ const SelectionToolbar = () => {
       if (host && document.activeElement === host) return;
       if (window.getSelection()?.isCollapsed) close();
     };
+    const onMouseMove = (event: MouseEvent) => {
+      pointer = { clientX: event.clientX, clientY: event.clientY };
+    };
     let frame = 0;
     const onScroll = () => {
       if (!openRef.current.selected || frame) return;
@@ -247,6 +291,7 @@ const SelectionToolbar = () => {
     // On the window, before drag free's listeners stop events there (lib/dragFree.ts).
     window.addEventListener('mouseup', onMouseUp, { capture: true });
     window.addEventListener('mousedown', onMouseDown, { capture: true });
+    window.addEventListener('mousemove', onMouseMove, { capture: true, passive: true });
     document.addEventListener('keydown', onKeyDown, { capture: true });
     document.addEventListener('selectionchange', onSelectionChange);
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
@@ -254,6 +299,7 @@ const SelectionToolbar = () => {
     return () => {
       window.removeEventListener('mouseup', onMouseUp, { capture: true });
       window.removeEventListener('mousedown', onMouseDown, { capture: true });
+      window.removeEventListener('mousemove', onMouseMove, { capture: true });
       document.removeEventListener('keydown', onKeyDown, { capture: true });
       document.removeEventListener('selectionchange', onSelectionChange);
       window.removeEventListener('scroll', onScroll, { capture: true });

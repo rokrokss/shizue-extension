@@ -667,6 +667,11 @@
       "toolbar": "شريط الأدوات مباشرةً",
       "alt": "مع Alt (⌥) فقط"
     },
+    "altUnit": "يحدد Alt",
+    "altUnits": {
+      "sentence": "جملة",
+      "word": "كلمة"
+    },
     "scope": "مكان الظهور",
     "scopes": {
       "all": "في كل مكان",

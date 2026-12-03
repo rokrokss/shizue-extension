@@ -667,6 +667,11 @@
       "toolbar": "Upau mara moja",
       "alt": "Na Alt (⌥) pekee"
     },
+    "altUnit": "Alt huchagua",
+    "altUnits": {
+      "sentence": "Sentensi",
+      "word": "Neno"
+    },
     "scope": "Mahali",
     "scopes": {
       "all": "Kila mahali",

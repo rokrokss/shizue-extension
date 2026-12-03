@@ -667,6 +667,11 @@
       "toolbar": "Sofort die Symbolleiste",
       "alt": "Nur mit Alt (⌥)"
     },
+    "altUnit": "Alt markiert",
+    "altUnits": {
+      "sentence": "Satz",
+      "word": "Wort"
+    },
     "scope": "Wo anzeigen",
     "scopes": {
       "all": "Überall",

@@ -667,6 +667,11 @@
       "toolbar": "Одразу панель",
       "alt": "Лише з Alt (⌥)"
     },
+    "altUnit": "Alt виділяє",
+    "altUnits": {
+      "sentence": "Речення",
+      "word": "Слово"
+    },
     "scope": "Де показувати",
     "scopes": {
       "all": "Всюди",

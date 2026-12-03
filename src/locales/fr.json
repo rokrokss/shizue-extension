@@ -667,6 +667,11 @@
       "toolbar": "Barre directement",
       "alt": "Juste avec Alt (⌥)"
     },
+    "altUnit": "Alt sélectionne",
+    "altUnits": {
+      "sentence": "Phrase",
+      "word": "Mot"
+    },
     "scope": "Où l’afficher",
     "scopes": {
       "all": "Partout",

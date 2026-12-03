@@ -667,6 +667,11 @@
       "toolbar": "सीधे टूलबार",
       "alt": "सिर्फ़ Alt (⌥) के साथ"
     },
+    "altUnit": "Alt से चुनें",
+    "altUnits": {
+      "sentence": "वाक्य",
+      "word": "शब्द"
+    },
     "scope": "दिखने की जगह",
     "scopes": {
       "all": "हर जगह",

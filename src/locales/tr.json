@@ -667,6 +667,11 @@
       "toolbar": "Hemen araç çubuğu",
       "alt": "Yalnızca Alt (⌥) ile"
     },
+    "altUnit": "Alt ile seç",
+    "altUnits": {
+      "sentence": "Cümle",
+      "word": "Kelime"
+    },
     "scope": "Nerede görünsün",
     "scopes": {
       "all": "Her yerde",

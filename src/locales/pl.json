@@ -667,6 +667,11 @@
       "toolbar": "Od razu pasek narzędzi",
       "alt": "Tylko z Alt (⌥)"
     },
+    "altUnit": "Alt zaznacza",
+    "altUnits": {
+      "sentence": "Zdanie",
+      "word": "Słowo"
+    },
     "scope": "Gdzie się pokazuje",
     "scopes": {
       "all": "Wszędzie",

@@ -667,6 +667,11 @@
       "toolbar": "Toolbar right away",
       "alt": "Only with Alt (⌥)"
     },
+    "altUnit": "Alt selects",
+    "altUnits": {
+      "sentence": "Sentence",
+      "word": "Word"
+    },
     "scope": "Where",
     "scopes": {
       "all": "Everywhere",
