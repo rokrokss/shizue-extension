@@ -28,6 +28,7 @@ const LANGUAGE_TAGS: Record<Language, string> = {
   PortugueseBR_Português: 'pt',
   PortuguesePT_Português: 'pt',
   Russian_Русский: 'ru',
+  Ukrainian_Українська: 'uk',
   Hindi_हिंदी: 'hi',
   Italian_Italiano: 'it',
   German_Deutsch: 'de',

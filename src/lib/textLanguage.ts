@@ -46,6 +46,7 @@ const LANGUAGE_SCRIPT: Partial<Record<string, Script>> = {
   bn: 'bengali',
   hi: 'devanagari',
   ru: 'cyrillic',
+  uk: 'cyrillic',
   ar: 'arabic',
   fa: 'arabic',
   ur: 'arabic',

@@ -20,6 +20,7 @@ export type Language =
   | 'PortugueseBR_Português'
   | 'PortuguesePT_Português'
   | 'Russian_Русский'
+  | 'Ukrainian_Українська'
   | 'Hindi_हिंदी'
   | 'Italian_Italiano'
   | 'German_Deutsch'

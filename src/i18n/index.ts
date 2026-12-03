@@ -12,6 +12,7 @@ export type SupportedLanguageCode =
   | 'pt_BR'
   | 'pt_PT'
   | 'ru'
+  | 'uk'
   | 'hi'
   | 'it'
   | 'de'
@@ -39,6 +40,7 @@ const localeLoaders = {
   pt_BR: () => import('@/locales/pt_BR.json'),
   pt_PT: () => import('@/locales/pt_PT.json'),
   ru: () => import('@/locales/ru.json'),
+  uk: () => import('@/locales/uk.json'),
   hi: () => import('@/locales/hi.json'),
   it: () => import('@/locales/it.json'),
   de: () => import('@/locales/de.json'),

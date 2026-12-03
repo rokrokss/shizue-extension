@@ -286,6 +286,8 @@ export const getInitialAIMessage = (lang: Language): string => {
       return 'Olá, Como está o seu dia?';
     case 'Russian_Русский':
       return 'Привет, Как проходит ваш день?';
+    case 'Ukrainian_Українська':
+      return 'Привіт, Як минає ваш день?';
     case 'Hindi_हिंदी':
       return 'नमस्ते, आपका दिन कैसा जा रहा है?';
     case 'Italian_Italiano':

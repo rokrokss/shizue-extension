@@ -24,6 +24,8 @@ export const languageCodeToLanguage = (languageCode: string): Language | undefin
     }
   } else if (languageCode.startsWith('ru')) {
     return 'Russian_Русский';
+  } else if (languageCode.startsWith('uk')) {
+    return 'Ukrainian_Українська';
   } else if (languageCode.startsWith('hi')) {
     return 'Hindi_हिंदी';
   } else if (languageCode.startsWith('it')) {
@@ -77,6 +79,8 @@ export const getI8NLanguage = (language: Language) => {
       return 'pt_PT';
     case 'Russian_Русский':
       return 'ru';
+    case 'Ukrainian_Українська':
+      return 'uk';
     case 'Hindi_हिंदी':
       return 'hi';
     case 'Italian_Italiano':
@@ -174,6 +178,11 @@ export const languageOptions = (t: TFunction) => [
     value: 'Russian_Русский',
     label: t('language.Russian'),
     desc: 'Русский',
+  },
+  {
+    value: 'Ukrainian_Українська',
+    label: t('language.Ukrainian'),
+    desc: 'Українська',
   },
   {
     value: 'Hindi_हिंदी',
