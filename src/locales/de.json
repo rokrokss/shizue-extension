@@ -663,7 +663,7 @@
     "enabled": "Aktiv",
     "mode": "Wie anzeigen",
     "modes": {
-      "button": "Zuerst die Hasen-Schaltfläche",
+      "button": "Zuerst Hasen-Knopf",
       "toolbar": "Sofort die Symbolleiste",
       "alt": "Nur mit Alt (⌥)"
     },

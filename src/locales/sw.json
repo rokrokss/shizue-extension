@@ -663,8 +663,8 @@
     "enabled": "Washa",
     "mode": "Jinsi inavyoonekana",
     "modes": {
-      "button": "Kitufe cha sungura kwanza",
-      "toolbar": "Upau wa zana mara moja",
+      "button": "Sungura kwanza",
+      "toolbar": "Upau mara moja",
       "alt": "Na Alt (⌥) pekee"
     },
     "scope": "Mahali",

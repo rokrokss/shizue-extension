@@ -663,8 +663,8 @@
     "enabled": "Ativar",
     "mode": "Como aparece",
     "modes": {
-      "button": "Primeiro o botão do coelho",
-      "toolbar": "A barra de ferramentas na hora",
+      "button": "Primeiro o coelho",
+      "toolbar": "Barra na hora",
       "alt": "Só com Alt (⌥)"
     },
     "scope": "Onde aparece",

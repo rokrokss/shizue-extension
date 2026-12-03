@@ -663,8 +663,8 @@
     "enabled": "Activar",
     "mode": "Cómo aparece",
     "modes": {
-      "button": "Primero el botón del conejo",
-      "toolbar": "La barra de herramientas al instante",
+      "button": "Primero el conejo",
+      "toolbar": "Barra al instante",
       "alt": "Solo con Alt (⌥)"
     },
     "scope": "Dónde aparece",

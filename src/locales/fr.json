@@ -664,8 +664,8 @@
     "mode": "Comment l’afficher",
     "modes": {
       "button": "D’abord le bouton lapin",
-      "toolbar": "La barre d’outils tout de suite",
-      "alt": "Seulement avec Alt (⌥)"
+      "toolbar": "Barre directement",
+      "alt": "Juste avec Alt (⌥)"
     },
     "scope": "Où l’afficher",
     "scopes": {
