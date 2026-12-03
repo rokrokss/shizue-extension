@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.12
+
+- In the selection toolbar's Alt mode, pressing Alt (Option) shows the toolbar for text you already selected, and with nothing selected it selects the word under the mouse first. Choose a word or a sentence in the toolbar's settings
+- Ukrainian joins the languages Shizue can be shown in and translate into
+- The toolbar's settings show how it appears in full in Russian, German, Spanish, French, Italian, Portuguese and Swahili, instead of cutting it off
+
 ## v0.5.11
 
 - Selecting text shows a faint rabbit beside it. Press it for a toolbar that translates the selection or asks about it, looks up a word or phrase in the page, explains a sentence simply, and summarizes a longer passage, with the answer in a small card next to the text. Copy it, save it to memos, or continue it in the side panel chat without asking again
