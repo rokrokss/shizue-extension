@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.14
+
+- The selection toolbar's settings, in its ⋯ menu, now set the language text you read is translated into, the same one as in the side panel's settings, so you can change it without opening the side panel. The language for text you type is now labeled as such
+- Pressing Alt (Option) over text you already selected keeps the whole selection and shows the toolbar, instead of narrowing it to the word or sentence under the mouse
+
 ## v0.5.13
 
 - Pressing Alt (Option) over text selects the word or sentence under the mouse whichever way the selection toolbar shows, not only in its Alt mode: the toolbar appears beside it, even when selecting shows the rabbit first, and Alt over other text moves the selection there. Choosing a word or a sentence is in the toolbar's settings in every mode
