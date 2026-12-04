@@ -614,7 +614,6 @@
     "toolbar": "シズエの選択ツールバー",
     "open": "シズエのツールを開く",
     "translate": "翻訳",
-    "translateInto": "{{language}}に翻訳",
     "explain": "やさしく説明",
     "summarize": "要約",
     "lookup": "このページでの意味を調べる",
@@ -678,8 +677,6 @@
       "reading": "読む文章だけ",
       "writing": "入力欄だけ"
     },
-    "readLanguage": "読む文の翻訳先",
-    "writeLanguage": "入力した文の翻訳先",
     "hiddenSites": "オフにしたサイト"
   },
   "modal": {

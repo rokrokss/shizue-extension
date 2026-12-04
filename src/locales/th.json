@@ -614,7 +614,6 @@
     "toolbar": "แถบเครื่องมือข้อความที่เลือกของ Shizue",
     "open": "เปิดเครื่องมือของ Shizue",
     "translate": "แปล",
-    "translateInto": "แปลเป็นภาษา{{language}}",
     "explain": "อธิบายให้เข้าใจง่าย",
     "summarize": "สรุป",
     "lookup": "หาความหมายในหน้านี้",
@@ -678,8 +677,6 @@
       "reading": "ข้อความที่อ่าน",
       "writing": "ช่องที่พิมพ์"
     },
-    "readLanguage": "แปลที่อ่านเป็น",
-    "writeLanguage": "แปลที่พิมพ์เป็น",
     "hiddenSites": "ปิดไว้ที่"
   },
   "modal": {

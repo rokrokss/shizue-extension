@@ -614,7 +614,6 @@
     "toolbar": "Barra de ferramentas de seleção do Shizue",
     "open": "Abrir as ferramentas do Shizue",
     "translate": "Traduzir",
-    "translateInto": "Traduzir → {{language}}",
     "explain": "Explicar de forma simples",
     "summarize": "Resumir",
     "lookup": "Buscar o sentido nesta página",
@@ -678,8 +677,6 @@
       "reading": "Texto que leio",
       "writing": "Campos de texto"
     },
-    "readLanguage": "Traduzir o que leio para",
-    "writeLanguage": "Traduzir o que digito para",
     "hiddenSites": "Desligada em"
   },
   "modal": {

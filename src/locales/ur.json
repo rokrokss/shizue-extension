@@ -614,7 +614,6 @@
     "toolbar": "Shizue انتخاب ٹول بار",
     "open": "Shizue کے ٹولز کھولیں",
     "translate": "ترجمہ",
-    "translateInto": "{{language}} میں ترجمہ",
     "explain": "آسان وضاحت",
     "summarize": "خلاصہ",
     "lookup": "اس صفحے میں معنی تلاش کریں",
@@ -678,8 +677,6 @@
       "reading": "پڑھا جانے والا متن",
       "writing": "لکھنے کے خانے"
     },
-    "readLanguage": "پڑھے ہوئے کا ترجمہ",
-    "writeLanguage": "ٹائپ کیے ہوئے کا ترجمہ",
     "hiddenSites": "بند سائٹس"
   },
   "modal": {

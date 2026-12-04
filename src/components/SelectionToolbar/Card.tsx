@@ -84,6 +84,7 @@ const Card = ({
   text,
   edit,
   defaultLanguage,
+  onLanguage,
   characterIndex,
   dark,
   position,
@@ -94,6 +95,7 @@ const Card = ({
   text: string;
   edit: EditTarget | null;
   defaultLanguage: Language;
+  onLanguage?: (language: Language) => void;
   characterIndex: number;
   dark: boolean;
   position: CSSProperties;
@@ -295,7 +297,10 @@ const Card = ({
               <select
                 aria-label={t('selectionToolbar.language')}
                 value={language}
-                onChange={(e) => setLanguage(e.target.value as Language)}
+                onChange={(e) => {
+                  setLanguage(e.target.value as Language);
+                  onLanguage?.(e.target.value as Language);
+                }}
                 // As wide as the language shown, not the longest one.
                 style={{ fieldSizing: 'content' } as CSSProperties}
                 className="sz:appearance-none sz:bg-transparent sz:border-0 sz:p-0 sz:min-w-0 sz:max-w-[140px] sz:font-ycom sz:text-[12px] sz:text-[#0d6e63] sz:outline-none sz:cursor-pointer"

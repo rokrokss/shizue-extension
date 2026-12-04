@@ -614,7 +614,6 @@
     "toolbar": "Toolbar sa pagpili ng Shizue",
     "open": "Buksan ang mga tool ng Shizue",
     "translate": "Isalin",
-    "translateInto": "Isalin sa {{language}}",
     "explain": "Ipaliwanag nang simple",
     "summarize": "Ibuod",
     "lookup": "Hanapin ang kahulugan sa pahinang ito",
@@ -678,8 +677,6 @@
       "reading": "Tekstong binabasa",
       "writing": "Mga field na sinusulatan"
     },
-    "readLanguage": "Isalin ang binabasa sa",
-    "writeLanguage": "Isalin ang tina-type sa",
     "hiddenSites": "Naka-off sa"
   },
   "modal": {

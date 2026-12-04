@@ -614,7 +614,6 @@
     "toolbar": "Upau wa zana wa uteuzi wa Shizue",
     "open": "Fungua zana za Shizue",
     "translate": "Tafsiri",
-    "translateInto": "Tafsiri kwa {{language}}",
     "explain": "Eleza kwa urahisi",
     "summarize": "Fupisha",
     "lookup": "Tafuta maana katika ukurasa huu",
@@ -678,8 +677,6 @@
       "reading": "Maandishi ninayosoma",
       "writing": "Sehemu za kuandika"
     },
-    "readLanguage": "Tafsiri ninachosoma",
-    "writeLanguage": "Tafsiri ninachoandika",
     "hiddenSites": "Imezimwa kwenye"
   },
   "modal": {

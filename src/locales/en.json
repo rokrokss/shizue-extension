@@ -614,7 +614,6 @@
     "toolbar": "Shizue selection toolbar",
     "open": "Open Shizue’s tools",
     "translate": "Translate",
-    "translateInto": "Translate into {{language}}",
     "explain": "Explain simply",
     "summarize": "Summarize",
     "lookup": "Look up in this page",
@@ -678,8 +677,6 @@
       "reading": "Text I read",
       "writing": "Fields I write in"
     },
-    "readLanguage": "Translate what I read to",
-    "writeLanguage": "Translate what I type to",
     "hiddenSites": "Turned off on"
   },
   "modal": {

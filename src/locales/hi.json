@@ -614,7 +614,6 @@
     "toolbar": "Shizue चयन टूलबार",
     "open": "Shizue के टूल खोलें",
     "translate": "अनुवाद",
-    "translateInto": "{{language}} में अनुवाद",
     "explain": "आसान व्याख्या",
     "summarize": "सारांश",
     "lookup": "इस पेज में अर्थ खोजें",
@@ -678,8 +677,6 @@
       "reading": "पढ़ा जाने वाला टेक्स्ट",
       "writing": "लिखने के फ़ील्ड"
     },
-    "readLanguage": "पढ़े का अनुवाद",
-    "writeLanguage": "टाइप किए का अनुवाद",
     "hiddenSites": "बंद साइटें"
   },
   "modal": {

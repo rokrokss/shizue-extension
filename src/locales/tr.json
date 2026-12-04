@@ -614,7 +614,6 @@
     "toolbar": "Shizue seçim araç çubuğu",
     "open": "Shizue araçlarını aç",
     "translate": "Çevir",
-    "translateInto": "{{language}} diline çevir",
     "explain": "Basitçe açıkla",
     "summarize": "Özetle",
     "lookup": "Bu sayfadaki anlamını bul",
@@ -678,8 +677,6 @@
       "reading": "Okuduğum metin",
       "writing": "Yazdığım alanlar"
     },
-    "readLanguage": "Okuduklarımı çevir",
-    "writeLanguage": "Yazdıklarımı çevir",
     "hiddenSites": "Kapalı siteler"
   },
   "modal": {

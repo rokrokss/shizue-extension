@@ -614,7 +614,6 @@
     "toolbar": "Панель Shizue для выделенного текста",
     "open": "Открыть инструменты Shizue",
     "translate": "Перевести",
-    "translateInto": "Перевести → {{language}}",
     "explain": "Объяснить просто",
     "summarize": "Кратко изложить",
     "lookup": "Найти значение на этой странице",
@@ -678,8 +677,6 @@
       "reading": "Читаемый текст",
       "writing": "Поля ввода"
     },
-    "readLanguage": "Перевод читаемого",
-    "writeLanguage": "Перевод вводимого",
     "hiddenSites": "Выключено на"
   },
   "modal": {

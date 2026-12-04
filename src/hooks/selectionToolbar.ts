@@ -40,6 +40,7 @@ export const selectionToolbarAltUnitAtom = atomWithChromeStorage<TextUnit>(
   'word'
 );
 
+// The language a field's translate card translates writing into: the one picked in it last time.
 export const selectionWriteLanguageAtom = atomWithChromeStorage<Language>(
   STORAGE_SELECTION_WRITE_LANGUAGE,
   'English'

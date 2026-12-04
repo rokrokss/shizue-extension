@@ -614,7 +614,6 @@
     "toolbar": "시즈에 선택 툴바",
     "open": "시즈에 도구 열기",
     "translate": "번역",
-    "translateInto": "{{language}}로 번역",
     "explain": "쉽게 풀기",
     "summarize": "요약",
     "lookup": "이 글에서 뜻 찾기",
@@ -678,8 +677,6 @@
       "reading": "읽는 글만",
       "writing": "입력칸만"
     },
-    "readLanguage": "읽는 글 번역",
-    "writeLanguage": "입력한 글 번역",
     "hiddenSites": "꺼 둔 사이트"
   },
   "modal": {

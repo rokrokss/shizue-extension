@@ -614,7 +614,6 @@
     "toolbar": "Shizue নির্বাচন টুলবার",
     "open": "Shizue-এর টুল খুলুন",
     "translate": "অনুবাদ",
-    "translateInto": "{{language}} ভাষায় অনুবাদ",
     "explain": "সহজ ব্যাখ্যা",
     "summarize": "সারাংশ",
     "lookup": "এই পৃষ্ঠায় অর্থ খুঁজুন",
@@ -678,8 +677,6 @@
       "reading": "পড়ার লেখা",
       "writing": "লেখার ঘর"
     },
-    "readLanguage": "যা পড়ি তার অনুবাদ",
-    "writeLanguage": "যা টাইপ করি তার অনুবাদ",
     "hiddenSites": "বন্ধ সাইট"
   },
   "modal": {

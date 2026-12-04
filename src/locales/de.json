@@ -614,7 +614,6 @@
     "toolbar": "Shizue-Auswahl-Symbolleiste",
     "open": "Shizue-Werkzeuge öffnen",
     "translate": "Übersetzen",
-    "translateInto": "In {{language}} übersetzen",
     "explain": "Einfach erklären",
     "summarize": "Zusammenfassen",
     "lookup": "Bedeutung auf dieser Seite nachschlagen",
@@ -678,8 +677,6 @@
       "reading": "Gelesener Text",
       "writing": "Eingabefelder"
     },
-    "readLanguage": "Gelesenes in",
-    "writeLanguage": "Getipptes in",
     "hiddenSites": "Aus auf"
   },
   "modal": {

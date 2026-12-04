@@ -614,7 +614,6 @@
     "toolbar": "نوار ابزار انتخاب Shizue",
     "open": "باز کردن ابزارهای Shizue",
     "translate": "ترجمه",
-    "translateInto": "ترجمه به {{language}}",
     "explain": "توضیح ساده",
     "summarize": "خلاصه",
     "lookup": "یافتن معنا در این صفحه",
@@ -678,8 +677,6 @@
       "reading": "متنی که می‌خوانم",
       "writing": "فیلدهای نوشتن"
     },
-    "readLanguage": "ترجمهٔ خوانده‌ها به",
-    "writeLanguage": "ترجمهٔ تایپ‌شده‌ها به",
     "hiddenSites": "خاموش در"
   },
   "modal": {

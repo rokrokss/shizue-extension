@@ -614,7 +614,6 @@
     "toolbar": "Pasek narzędzi zaznaczenia Shizue",
     "open": "Otwórz narzędzia Shizue",
     "translate": "Przetłumacz",
-    "translateInto": "Przetłumacz → {{language}}",
     "explain": "Wyjaśnij prosto",
     "summarize": "Podsumuj",
     "lookup": "Sprawdź znaczenie na tej stronie",
@@ -678,8 +677,6 @@
       "reading": "Czytany tekst",
       "writing": "Pola tekstowe"
     },
-    "readLanguage": "Tłumacz czytane na",
-    "writeLanguage": "Tłumacz wpisywane na",
     "hiddenSites": "Wyłączony na"
   },
   "modal": {

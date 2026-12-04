@@ -38,7 +38,7 @@ import {
   useSelectionToolbarHiddenSites,
   useSelectionToolbarMode,
   useSelectionToolbarScope,
-  useSelectionWriteLanguageValue,
+  useSelectionWriteLanguage,
 } from '@/hooks/selectionToolbar';
 import { hashStringToIndex } from '@/lib/hash';
 import { initSelectionAttachContent, initSelectionCardContent } from '@/lib/initPanelData';
@@ -166,7 +166,7 @@ const SelectionToolbar = () => {
   const [scope] = useSelectionToolbarScope();
   const [altUnit] = useSelectionToolbarAltUnit();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
-  const writeLanguage = useSelectionWriteLanguageValue();
+  const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
   const targetLanguage = useTranslateTargetLanguageValue();
   const anyModelAvailable = useAnyModelAvailable();
 
@@ -421,12 +421,7 @@ const SelectionToolbar = () => {
           active: menu === 'rewrite',
           onClick: () => setMenu(menu === 'rewrite' ? null : 'rewrite'),
         },
-        task(
-          'writeTranslate',
-          t('selectionToolbar.translateInto', {
-            language: t(`language.${writeLanguage.split('_')[0]}`),
-          })
-        ),
+        task('writeTranslate', t('selectionToolbar.translate')),
         sep('sep'),
         more,
       ]
@@ -703,6 +698,8 @@ const SelectionToolbar = () => {
           text={text}
           edit={selected.edit}
           defaultLanguage={card.task === 'writeTranslate' ? writeLanguage : targetLanguage}
+          // Writing is translated into the language picked last time.
+          onLanguage={card.task === 'writeTranslate' ? setWriteLanguage : undefined}
           characterIndex={characterIndex}
           dark={dark}
           position={place}

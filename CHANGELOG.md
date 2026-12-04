@@ -2,7 +2,8 @@
 
 ## v0.5.14
 
-- The selection toolbar's settings, in its ⋯ menu, now set the language text you read is translated into, the same one as in the side panel's settings, so you can change it without opening the side panel. The language for text you type is now labeled as such
+- The selection toolbar's settings, in its ⋯ menu, now set the language text you read is translated into, the same one as in the side panel's settings, so you can change it without opening the side panel
+- Translating what you wrote in a field now uses the language picked in its card the last time, instead of a separate setting
 - Pressing Alt (Option) over text you already selected keeps the whole selection and shows the toolbar, instead of narrowing it to the word or sentence under the mouse
 
 ## v0.5.13

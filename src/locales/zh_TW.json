@@ -614,7 +614,6 @@
     "toolbar": "Shizue 選取工具列",
     "open": "開啟 Shizue 工具",
     "translate": "翻譯",
-    "translateInto": "翻譯成{{language}}",
     "explain": "白話解釋",
     "summarize": "總結",
     "lookup": "在本頁中查含義",
@@ -678,8 +677,6 @@
       "reading": "僅閱讀的文字",
       "writing": "僅輸入框"
     },
-    "readLanguage": "閱讀的文字翻譯成",
-    "writeLanguage": "輸入的文字翻譯成",
     "hiddenSites": "已關閉的網站"
   },
   "modal": {

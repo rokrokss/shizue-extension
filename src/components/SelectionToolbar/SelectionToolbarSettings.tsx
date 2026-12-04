@@ -8,7 +8,6 @@ import {
   useSelectionToolbarHiddenSites,
   useSelectionToolbarMode,
   useSelectionToolbarScope,
-  useSelectionWriteLanguage,
 } from '@/hooks/selectionToolbar';
 import { type Language, useTranslateTargetLanguage } from '@/hooks/language';
 import { languageOptions } from '@/lib/language';
@@ -35,7 +34,6 @@ const SelectionToolbarSettings = ({
   const [mode, setMode] = useSelectionToolbarMode();
   const [scope, setScope] = useSelectionToolbarScope();
   const [altUnit, setAltUnit] = useSelectionToolbarAltUnit();
-  const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [translateModel, setTranslateModel] = useTranslateModel();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -135,7 +133,7 @@ const SelectionToolbarSettings = ({
         )}
       {compact &&
         row(
-          t('selectionToolbar.readLanguage'),
+          t('settings.targetLanguage'),
           <Select<Language>
             size="small"
             value={targetLanguage}
@@ -150,23 +148,6 @@ const SelectionToolbarSettings = ({
             }))}
           />
         )}
-      {row(
-        t('selectionToolbar.writeLanguage'),
-        <Select<Language>
-          size="small"
-          value={writeLanguage}
-          onChange={setWriteLanguage}
-          popupMatchSelectWidth={false}
-          disabled={!enabled}
-          getPopupContainer={popupContainer}
-          className={select}
-          options={languageOptions(t).map((option) => ({
-            value: option.value as Language,
-            label: option.label,
-            className: 'sz:font-ycom',
-          }))}
-        />
-      )}
       {hiddenSites.length > 0 && (
         <div className="sz:flex sz:flex-col sz:gap-[4px] sz:w-full">
           <div className={`${size} ${text}`}>{t('selectionToolbar.hiddenSites')}</div>

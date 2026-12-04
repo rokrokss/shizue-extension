@@ -614,7 +614,6 @@
     "toolbar": "شريط أدوات التحديد في Shizue",
     "open": "فتح أدوات Shizue",
     "translate": "ترجمة",
-    "translateInto": "ترجمة إلى {{language}}",
     "explain": "شرح مبسّط",
     "summarize": "تلخيص",
     "lookup": "ابحث عن معناه في هذه الصفحة",
@@ -678,8 +677,6 @@
       "reading": "النص الذي أقرؤه",
       "writing": "حقول الكتابة"
     },
-    "readLanguage": "ترجمة ما أقرؤه إلى",
-    "writeLanguage": "ترجمة ما أكتبه إلى",
     "hiddenSites": "متوقف في"
   },
   "modal": {

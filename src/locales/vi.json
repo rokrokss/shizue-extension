@@ -614,7 +614,6 @@
     "toolbar": "Thanh công cụ vùng chọn Shizue",
     "open": "Mở công cụ Shizue",
     "translate": "Dịch",
-    "translateInto": "Dịch → {{language}}",
     "explain": "Giải thích dễ hiểu",
     "summarize": "Tóm tắt",
     "lookup": "Tra nghĩa trong trang này",
@@ -678,8 +677,6 @@
       "reading": "Văn bản tôi đọc",
       "writing": "Ô tôi nhập"
     },
-    "readLanguage": "Dịch chữ tôi đọc sang",
-    "writeLanguage": "Dịch chữ tôi nhập sang",
     "hiddenSites": "Đã tắt trên"
   },
   "modal": {
