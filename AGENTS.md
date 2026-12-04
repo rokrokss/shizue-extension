@@ -28,7 +28,7 @@ site/build.sh            # shizue.net landing page into _site/
 
 ## Repository conventions
 
-- Commit subjects are `feat:`, `fix:`, `docs:`, `chore:`, `refactor:` or `perf:` plus a Korean summary, e.g. `fix: 트위치 플레이어를 video-ref로도 찾기`. Work goes to `main`; there is no develop branch.
+- Commit subjects are `feat:`, `fix:`, `docs:`, `chore:`, `refactor:` or `perf:` plus an English summary, e.g. `fix: also find the Twitch player by video-ref`. Commit bodies are in English too. Work goes to `main`; there is no develop branch.
 - UI strings live in `src/locales/*.json` (23 languages). Add a new key to every locale file; missing keys fall back to English.
 - Formatting follows `.prettierrc`: single quotes, semicolons, 100 columns.
 - `reports/` and `research_notes/` hold gitignored design notes and research. `.claude/` is gitignored too.
