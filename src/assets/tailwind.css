@@ -19,7 +19,7 @@
   --font-sans: 'ui-sans-serif', 'system-ui', 'sans-serif', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-ddin: 'D-DIN', 'ui-sans-serif', 'system-ui', 'sans-serif';
   /* The chat's answer font: 'Shizue D-DIN' on pages (fonts.css), 'D-DIN' in the side panel. The
-     selection toolbar, its cards and its settings are set in it. */
+     selection toolbar, its cards and its settings, and the link preview card are set in it. */
   --font-answer: 'Shizue D-DIN', 'D-DIN', ui-sans-serif, system-ui, sans-serif;
   --font-youtube: Roboto, Arial, Helvetica, sans-serif;
   --color-sz-cyan: #32CCBC;

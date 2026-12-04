@@ -8,8 +8,8 @@
   font-weight: normal;
   font-style: normal;
 }
-/* The chat's answer font for the selection toolbar and its cards (components/SelectionToolbar),
-   under a name of its own so it can't take the place of a page's own D-DIN. */
+/* The chat's answer font for the selection toolbar, its cards and the link preview card, under a
+   name of its own so it can't take the place of a page's own D-DIN. */
 @font-face {
   font-family: 'Shizue D-DIN';
   src: url('chrome-extension://__MSG_@@extension_id__/fonts/D-DIN.woff2') format('woff2');
