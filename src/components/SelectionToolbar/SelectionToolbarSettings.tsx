@@ -40,7 +40,7 @@ const SelectionToolbarSettings = ({
   const modelOptions = useModelOptions();
   const text = theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800';
   const size = compact ? 'sz:text-[13px]' : 'sz:text-[14px]';
-  const select = 'sz:font-ycom sz:flex-1 sz:min-w-0 sz:max-w-[176px]';
+  const select = 'sz:font-answer sz:flex-1 sz:min-w-0 sz:max-w-[176px]';
 
   // A label on one line, and the control in the width left.
   const row = (label: string, control: ReactNode) => (
@@ -53,7 +53,7 @@ const SelectionToolbarSettings = ({
   );
 
   const settings = (
-    <div className="sz:flex sz:flex-col sz:items-center sz:gap-[8px] sz:w-full sz:max-w-[340px] sz:font-ycom">
+    <div className="sz:flex sz:flex-col sz:items-center sz:gap-[8px] sz:w-full sz:max-w-[340px] sz:font-answer">
       <div
         className={`${compact ? 'sz:text-[14px] sz:leading-[15px]' : 'sz:text-[16px] sz:leading-[16px]'} ${text}`}
       >
@@ -76,7 +76,7 @@ const SelectionToolbarSettings = ({
           options={(['button', 'toolbar', 'alt'] as const).map((value) => ({
             value,
             label: t(`selectionToolbar.modes.${value}`),
-            className: 'sz:font-ycom',
+            className: 'sz:font-answer',
           }))}
         />
       )}
@@ -93,7 +93,7 @@ const SelectionToolbarSettings = ({
           options={(['word', 'sentence'] as const).map((value) => ({
             value,
             label: t(`selectionToolbar.altUnits.${value}`),
-            className: 'sz:font-ycom',
+            className: 'sz:font-answer',
           }))}
         />
       )}
@@ -110,7 +110,7 @@ const SelectionToolbarSettings = ({
           options={(['all', 'reading', 'writing'] as const).map((value) => ({
             value,
             label: t(`selectionToolbar.scopes.${value}`),
-            className: 'sz:font-ycom',
+            className: 'sz:font-answer',
           }))}
         />
       )}
@@ -127,7 +127,7 @@ const SelectionToolbarSettings = ({
             options={modelOptions.map(({ value, label, available }) => ({
               value,
               label,
-              className: available ? 'sz:font-ycom' : 'sz:font-ycom sz:opacity-40',
+              className: available ? 'sz:font-answer' : 'sz:font-answer sz:opacity-40',
             }))}
           />
         )}
@@ -144,7 +144,7 @@ const SelectionToolbarSettings = ({
             options={languageOptions(t).map((option) => ({
               value: option.value as Language,
               label: option.label,
-              className: 'sz:font-ycom',
+              className: 'sz:font-answer',
             }))}
           />
         )}
@@ -165,7 +165,7 @@ const SelectionToolbarSettings = ({
                 <Button
                   type="text"
                   size="small"
-                  className="sz:text-[12px] sz:font-ycom sz:shrink-0"
+                  className="sz:text-[12px] sz:font-answer sz:shrink-0"
                   onClick={() => setHiddenSites(hiddenSites.filter((s) => s !== site))}
                 >
                   {t('layout.restore')}

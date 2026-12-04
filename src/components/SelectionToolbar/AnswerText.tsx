@@ -17,8 +17,8 @@ const inline = (text: string, onCite?: (n: number) => void): ReactNode[] =>
           type="button"
           onClick={() => onCite?.(Number(cite[1]))}
           className={[
-            'sz:ml-[3px] sz:px-[5px] sz:rounded-[6px] sz:border-0 sz:bg-[#e3f8f5] sz:text-[#0d6e63]',
-            'sz:font-ycom sz:text-[12px] sz:leading-[17px] sz:align-[1px] sz:cursor-pointer',
+            'sz:ml-[3px] sz:px-[5px] sz:rounded-[6px] sz:border-0 sz:bg-(color:--sz-card-cite) sz:text-(color:--sz-card-accent)',
+            'sz:font-answer sz:text-[12px] sz:leading-[17px] sz:align-[1px] sz:cursor-pointer',
           ].join(' ')}
         >
           ¶{cite[1]}

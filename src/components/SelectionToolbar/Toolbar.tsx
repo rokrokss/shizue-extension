@@ -45,7 +45,7 @@ const Toolbar = ({
     <div
       onMouseDown={keepSelection}
       style={{ position: 'fixed', left, top, zIndex: TOP, filter: dark ? INVERT : 'none' }}
-      className="sz:font-ycom sz:text-[14px] sz:leading-[1.5] sz:text-[#1f1f1f]"
+      className="sz:font-answer sz:text-[14px] sz:leading-[1.5] sz:text-[#1f1f1f]"
     >
       <div
         role="toolbar"
@@ -82,9 +82,14 @@ const Toolbar = ({
                 <button.icon className="sz:w-[16.5px] sz:h-[16.5px] sz:block" />
               </button>
               {hovered === button.key && !menu && (
+                // Dark mode has the toggle's dark tooltip (Toggle/OverlayMenuItem), inverted back
+                // as the rabbit is, so the toolbar's inversion doesn't turn it light.
                 <span
                   role="tooltip"
-                  className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-white sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:whitespace-nowrap sz:text-black sz:pointer-events-none"
+                  style={{ filter: dark ? INVERT : 'none' }}
+                  className={`sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:whitespace-nowrap sz:pointer-events-none ${
+                    dark ? 'sz:bg-[#505362] sz:text-white' : 'sz:bg-white sz:text-black'
+                  }`}
                 >
                   {button.label}
                 </span>

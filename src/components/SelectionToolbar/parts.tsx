@@ -40,8 +40,9 @@ export const keepSelection = (event: { preventDefault: () => void; target: Event
   event.preventDefault();
 };
 
+// White unless a card sets its colors (Card.tsx).
 export const POPOVER =
-  'sz:bg-white sz:rounded-[10px] sz:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.2),0_2px_6px_rgba(0,0,0,0.06)]';
+  'sz:bg-[color:var(--sz-card-bg,#fff)] sz:rounded-[10px] sz:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.2),0_2px_6px_rgba(0,0,0,0.06)]';
 
 // The cards' icon buttons, named in the toolbar's tooltip. The card clips what overflows it, so the
 // tooltip shows over the button from its left edge, or under it from its right edge (`tipBelow`,
@@ -73,9 +74,9 @@ export const IconButton = ({
         onMouseLeave={() => setHovered(false)}
         className={[
           'sz:w-[26px] sz:h-[26px] sz:p-0 sz:border-0 sz:rounded-[6px] sz:flex sz:items-center',
-          'sz:justify-center sz:shrink-0 sz:text-[#1f1f1f] sz:cursor-pointer sz:disabled:opacity-40',
-          'sz:disabled:cursor-default sz:hover:bg-[#e6f7f4]',
-          active ? 'sz:bg-[#e6f7f4]' : 'sz:bg-transparent',
+          'sz:justify-center sz:shrink-0 sz:text-(color:--sz-card-text) sz:cursor-pointer sz:disabled:opacity-40',
+          'sz:disabled:cursor-default sz:hover:bg-(color:--sz-card-hover)',
+          active ? 'sz:bg-(color:--sz-card-hover)' : 'sz:bg-transparent',
         ].join(' ')}
       >
         {children}
@@ -83,7 +84,7 @@ export const IconButton = ({
       {hovered && (
         <span
           role="tooltip"
-          className={`sz:absolute ${tipBelow ? 'sz:top-[30px] sz:right-0' : 'sz:bottom-[30px] sz:left-0'} sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-white sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:leading-[1.5] sz:whitespace-nowrap sz:text-black sz:pointer-events-none`}
+          className={`sz:absolute ${tipBelow ? 'sz:top-[30px] sz:right-0' : 'sz:bottom-[30px] sz:left-0'} sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-(color:--sz-card-tip) sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:leading-[1.5] sz:whitespace-nowrap sz:text-(color:--sz-card-tip-text) sz:pointer-events-none`}
         >
           {label}
         </span>
@@ -91,10 +92,6 @@ export const IconButton = ({
     </span>
   );
 };
-
-// The chat's answer font (D-DIN, `sz:font-ddin` in the side panel), registered on pages under its
-// own name by public/fonts/fonts.css.
-export const ANSWER_FONT = "'Shizue D-DIN', 'D-DIN', ui-sans-serif, system-ui, sans-serif";
 
 // The cards' 9×9 icons at 1.5 times, as in the toolbar's menus.
 export const SMALL_ICON = 'sz:w-[13.5px] sz:h-[13.5px] sz:block sz:shrink-0';
@@ -140,7 +137,7 @@ export const Menu = ({
           onClick={entry.onClick}
           className={[
             'sz:min-h-[28px] sz:px-[9px] sz:flex sz:items-center sz:gap-[8px] sz:border-0',
-            'sz:rounded-[6px] sz:font-ycom sz:text-[13px] sz:text-[#1f1f1f] sz:text-left sz:cursor-pointer',
+            'sz:rounded-[6px] sz:font-answer sz:text-[13px] sz:text-[#1f1f1f] sz:text-left sz:cursor-pointer',
             'sz:hover:bg-[rgba(203,251,246,0.65)]',
             entry.active ? 'sz:bg-[rgba(203,251,246,0.65)]' : 'sz:bg-transparent',
           ].join(' ')}
