@@ -16,6 +16,7 @@ import {
   keepSelection,
   POPOVER,
   SMALL_ICON,
+  themeColors,
   TOP,
 } from '@/components/SelectionToolbar/parts';
 import { useCardStream } from '@/components/SelectionToolbar/useCardStream';
@@ -41,55 +42,6 @@ import { useTranslation } from 'react-i18next';
 export type CardSpec = { task: CardTask; style?: RewriteStyle; instruction?: string };
 
 export const CARD_WIDTH = 320;
-
-// The card's colors, as CSS variables on its root (IconButton and AnswerText read them too). Dark
-// mode has colors of its own rather than the light card inverted: text drawn dark on white and then
-// inverted came out thin and hard to read.
-const LIGHT = {
-  '--sz-card-bg': '#ffffff',
-  '--sz-card-tip': '#ffffff',
-  '--sz-card-tip-text': '#000000',
-  '--sz-card-text': '#1f1f1f',
-  '--sz-card-answer': '#000000',
-  '--sz-card-muted': '#6b6b6b',
-  '--sz-card-head': '#effcf9',
-  '--sz-card-head-line': '#d5f2ed',
-  '--sz-card-head-text': '#10302b',
-  '--sz-card-accent': '#0d6e63',
-  '--sz-card-chip-line': '#bfeee7',
-  '--sz-card-hover': '#e6f7f4',
-  '--sz-card-cite': '#e3f8f5',
-  '--sz-card-soft': '#f2f4f1',
-  '--sz-card-soft-text': '#374151',
-  '--sz-card-line': '#d9d9d9',
-  '--sz-card-error': '#b4532a',
-  '--sz-thinking-dim': 'rgba(0,0,0,0.4)',
-  '--sz-thinking-bright': 'rgba(0,0,0,0.85)',
-} as CSSProperties;
-
-// The background and text of the dark settings panels (index.tsx, SelectionToolbarSettings).
-const DARK = {
-  '--sz-card-bg': '#1A1B22',
-  // The toggle's dark tooltips (Toggle/OverlayMenuItem).
-  '--sz-card-tip': '#505362',
-  '--sz-card-tip-text': '#ffffff',
-  '--sz-card-text': '#e5e7eb',
-  '--sz-card-answer': '#e5e7eb',
-  '--sz-card-muted': '#9ca3af',
-  '--sz-card-head': '#1d2a2b',
-  '--sz-card-head-line': '#2b3d3c',
-  '--sz-card-head-text': '#d3f3ee',
-  '--sz-card-accent': '#5fd6c7',
-  '--sz-card-chip-line': '#2f5a54',
-  '--sz-card-hover': 'rgba(50,204,188,0.14)',
-  '--sz-card-cite': 'rgba(50,204,188,0.16)',
-  '--sz-card-soft': '#2a2b33',
-  '--sz-card-soft-text': '#d1d5db',
-  '--sz-card-line': '#3a3b44',
-  '--sz-card-error': '#f0956e',
-  '--sz-thinking-dim': 'rgba(255,255,255,0.4)',
-  '--sz-thinking-bright': 'rgba(255,255,255,0.85)',
-} as CSSProperties;
 
 // The passage an X-ray's answer points to ([¶3]), found and selected on the page.
 const findPassage = (passages: string, n: number) => {
@@ -317,7 +269,7 @@ const Card = ({
         width: spec.task === 'fix' ? CARD_WIDTH + 40 : CARD_WIDTH,
         // Scrollbars and the language list follow our theme, not the page's color-scheme.
         colorScheme: dark ? 'dark' : 'light',
-        ...(dark ? DARK : LIGHT),
+        ...themeColors(dark),
         ...position,
       }}
       className={`${POPOVER} sz:flex sz:flex-col sz:overflow-hidden sz:box-border sz:font-answer sz:text-[14px] sz:leading-[1.5] sz:text-(color:--sz-card-text)`}

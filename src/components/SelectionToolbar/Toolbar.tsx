@@ -1,5 +1,5 @@
 import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
-import { INVERT, keepSelection, TOP } from '@/components/SelectionToolbar/parts';
+import { keepSelection, themeColors, TOP } from '@/components/SelectionToolbar/parts';
 import { ComponentType, ReactNode, SVGProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -44,25 +44,25 @@ const Toolbar = ({
   return (
     <div
       onMouseDown={keepSelection}
-      style={{ position: 'fixed', left, top, zIndex: TOP, filter: dark ? INVERT : 'none' }}
-      className="sz:font-answer sz:text-[14px] sz:leading-[1.5] sz:text-[#1f1f1f]"
+      style={{ position: 'fixed', left, top, zIndex: TOP, ...themeColors(dark) }}
+      className="sz:font-answer sz:text-[14px] sz:leading-[1.5] sz:text-(color:--sz-card-text)"
     >
       <div
         role="toolbar"
         aria-label={t('selectionToolbar.toolbar')}
         style={{ height: TOOLBAR_HEIGHT }}
-        className={`sz:bg-white sz:rounded-[8px] sz:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.18),0_2px_5px_rgba(0,0,0,0.06)] sz:inline-flex sz:items-center sz:pr-[3px] sz:border sz:border-solid sz:border-[#e6ecea] sz:whitespace-nowrap sz:box-border`}
+        className={`sz:bg-(color:--sz-card-bg) sz:rounded-[8px] sz:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.18),0_2px_5px_rgba(0,0,0,0.06)] sz:inline-flex sz:items-center sz:pr-[3px] sz:border sz:border-solid sz:border-(color:--sz-card-edge) sz:whitespace-nowrap sz:box-border`}
       >
         {/* The rabbit on the cards' mint header color. */}
-        <span className="sz:w-[32px] sz:self-stretch sz:mr-[2px] sz:rounded-l-[7px] sz:flex sz:items-center sz:justify-center sz:bg-[#effcf9] sz:border-0 sz:border-r sz:border-solid sz:border-[#d5f2ed]">
-          <RabbitIcon
-            className="sz:w-[16px] sz:h-[16px] sz:block"
-            style={{ filter: dark ? INVERT : 'none' }}
-          />
+        <span className="sz:w-[32px] sz:self-stretch sz:mr-[2px] sz:rounded-l-[7px] sz:flex sz:items-center sz:justify-center sz:bg-(color:--sz-card-head) sz:border-0 sz:border-r sz:border-solid sz:border-(color:--sz-card-head-line)">
+          <RabbitIcon className="sz:w-[16px] sz:h-[16px] sz:block" />
         </span>
         {buttons.map((button) =>
           'sep' in button ? (
-            <span key={button.key} className="sz:w-px sz:h-[14px] sz:bg-[#e5e5e5] sz:mx-[3px]" />
+            <span
+              key={button.key}
+              className="sz:w-px sz:h-[14px] sz:bg-(color:--sz-card-rule) sz:mx-[3px]"
+            />
           ) : (
             <span key={button.key} className="sz:relative sz:flex">
               <button
@@ -73,23 +73,18 @@ const Toolbar = ({
                 onMouseLeave={() => setHovered(null)}
                 className={[
                   'sz:w-[26px] sz:h-[26px] sz:p-0 sz:border-0 sz:rounded-[6px] sz:flex sz:items-center',
-                  'sz:justify-center sz:cursor-pointer sz:hover:bg-[#e6f7f4]',
+                  'sz:justify-center sz:cursor-pointer sz:hover:bg-(color:--sz-card-hover)',
                   button.active
-                    ? 'sz:bg-[#e6f7f4] sz:text-[#0d6e63]'
-                    : 'sz:bg-transparent sz:text-[#1f1f1f]',
+                    ? 'sz:bg-(color:--sz-card-hover) sz:text-(color:--sz-card-accent)'
+                    : 'sz:bg-transparent sz:text-(color:--sz-card-text)',
                 ].join(' ')}
               >
                 <button.icon className="sz:w-[16.5px] sz:h-[16.5px] sz:block" />
               </button>
               {hovered === button.key && !menu && (
-                // Dark mode has the toggle's dark tooltip (Toggle/OverlayMenuItem), inverted back
-                // as the rabbit is, so the toolbar's inversion doesn't turn it light.
                 <span
                   role="tooltip"
-                  style={{ filter: dark ? INVERT : 'none' }}
-                  className={`sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:whitespace-nowrap sz:pointer-events-none ${
-                    dark ? 'sz:bg-[#505362] sz:text-white' : 'sz:bg-white sz:text-black'
-                  }`}
+                  className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-(color:--sz-card-tip) sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:whitespace-nowrap sz:text-(color:--sz-card-tip-text) sz:pointer-events-none"
                 >
                   {button.label}
                 </span>

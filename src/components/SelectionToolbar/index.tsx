@@ -10,12 +10,12 @@ import { characterCountChat } from '@/components/Character/CharacterPickToggle';
 import Card, { CARD_WIDTH, CardSpec } from '@/components/SelectionToolbar/Card';
 import {
   copyText,
-  INVERT,
   keepSelection,
   Menu,
   MenuEntry,
   MoreIcon,
   TASK_ICONS,
+  themeColors,
   TOP,
 } from '@/components/SelectionToolbar/parts';
 import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToolbarSettings';
@@ -528,13 +528,13 @@ const SelectionToolbar = () => {
       }}
       onKeyDown={(e) => e.stopPropagation()}
       onKeyUp={(e) => e.stopPropagation()}
-      className="sz:mx-[4px] sz:mt-[2px] sz:mb-[4px] sz:flex sz:items-center sz:gap-[6px] sz:border sz:border-solid sz:border-[#d9d9d9] sz:rounded-[18px] sz:py-[2px] sz:pr-[3px] sz:pl-[10px]"
+      className="sz:mx-[4px] sz:mt-[2px] sz:mb-[4px] sz:flex sz:items-center sz:gap-[6px] sz:border sz:border-solid sz:border-(color:--sz-card-line) sz:rounded-[18px] sz:py-[2px] sz:pr-[3px] sz:pl-[10px]"
     >
       <input
         value={instruction}
         onChange={(e) => setInstruction(e.target.value)}
         placeholder={t('selectionToolbar.rewriteStyle.custom')}
-        className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-answer sz:text-[13px] sz:text-[#1f1f1f]"
+        className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-answer sz:text-[13px] sz:text-(color:--sz-card-text)"
       />
       <button
         type="submit"
@@ -561,20 +561,18 @@ const SelectionToolbar = () => {
           left: clamp(box.x + 4, 4, vw - 28),
           top: clamp(box.bottom + 4, 4, vh - 28),
           zIndex: TOP,
-          filter: dark ? INVERT : 'none',
         }}
         className={[
           'sz:group sz:w-[24px] sz:h-[24px] sz:p-0 sz:box-border sz:rounded-[7px] sz:flex sz:items-center',
-          'sz:justify-center sz:cursor-pointer sz:bg-[rgba(255,255,255,0.92)] sz:border sz:border-solid',
-          'sz:border-[rgba(16,48,43,0.12)] sz:shadow-[0_1px_4px_rgba(0,0,0,0.12)] sz:hover:border-[#32ccbc]',
+          'sz:justify-center sz:cursor-pointer sz:border sz:border-solid',
+          dark
+            ? 'sz:bg-[rgba(26,27,34,0.92)] sz:border-[rgba(255,255,255,0.12)]'
+            : 'sz:bg-[rgba(255,255,255,0.92)] sz:border-[rgba(16,48,43,0.12)]',
+          'sz:shadow-[0_1px_4px_rgba(0,0,0,0.12)] sz:hover:border-[#32ccbc]',
           'sz:hover:shadow-[0_2px_8px_rgba(34,211,238,0.35)]',
         ].join(' ')}
       >
-        <RabbitIcon
-          className={`sz:w-[15px] sz:h-[15px] sz:block sz:grayscale sz:opacity-55 sz:group-hover:grayscale-0 sz:group-hover:opacity-100 ${
-            dark ? 'sz:invert sz:hue-rotate-180' : ''
-          }`}
-        />
+        <RabbitIcon className="sz:w-[15px] sz:h-[15px] sz:block sz:grayscale sz:opacity-55 sz:group-hover:grayscale-0 sz:group-hover:opacity-100" />
       </button>
     );
   } else if (phase === 'toolbar' && box && onScreen(box)) {
@@ -585,8 +583,8 @@ const SelectionToolbar = () => {
     content = flash ? (
       <div
         role="status"
-        style={{ position: 'fixed', left, top, zIndex: TOP, filter: dark ? INVERT : 'none' }}
-        className="sz:py-[5px] sz:px-[11px] sz:bg-white sz:rounded-[8px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:font-answer sz:text-[13px] sz:text-[#0d6e63]"
+        style={{ position: 'fixed', left, top, zIndex: TOP, ...themeColors(dark) }}
+        className="sz:py-[5px] sz:px-[11px] sz:bg-(color:--sz-card-bg) sz:rounded-[8px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:font-answer sz:text-[13px] sz:text-(color:--sz-card-accent)"
       >
         {flash}
       </div>

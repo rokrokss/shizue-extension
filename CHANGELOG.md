@@ -2,7 +2,7 @@
 
 ## v0.5.15
 
-- In dark mode the selection toolbar's cards have dark colors of their own instead of being the light card inverted, so their text no longer looks thin. Tooltips on the toolbar and the cards are gray with white text, as on the toggle's buttons
+- In dark mode the selection toolbar, its menus and its cards have dark colors of their own instead of being the light ones inverted, so their text no longer looks thin and nothing shows on pure black. Tooltips on the toolbar and the cards are gray with white text, as on the toggle's buttons
 - The selection toolbar, its menus, its cards and its settings are set in the chat's answer font
 
 ## v0.5.14
