@@ -80,24 +80,23 @@ const SelectionToolbarSettings = ({
           }))}
         />
       )}
-      {mode === 'alt' &&
-        row(
-          t('selectionToolbar.altUnit'),
-          <Select<TextUnit>
-            size="small"
-            value={altUnit}
-            onChange={setAltUnit}
-            popupMatchSelectWidth={false}
-            disabled={!enabled}
-            getPopupContainer={popupContainer}
-            className={select}
-            options={(['word', 'sentence'] as const).map((value) => ({
-              value,
-              label: t(`selectionToolbar.altUnits.${value}`),
-              className: 'sz:font-ycom',
-            }))}
-          />
-        )}
+      {row(
+        t('selectionToolbar.altUnit'),
+        <Select<TextUnit>
+          size="small"
+          value={altUnit}
+          onChange={setAltUnit}
+          popupMatchSelectWidth={false}
+          disabled={!enabled}
+          getPopupContainer={popupContainer}
+          className={select}
+          options={(['word', 'sentence'] as const).map((value) => ({
+            value,
+            label: t(`selectionToolbar.altUnits.${value}`),
+            className: 'sz:font-ycom',
+          }))}
+        />
+      )}
       {row(
         t('selectionToolbar.scope'),
         <Select<SelectionToolbarScope>

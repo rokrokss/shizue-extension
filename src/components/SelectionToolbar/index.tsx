@@ -247,16 +247,11 @@ const SelectionToolbar = () => {
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (!event.isTrusted || inside(event)) return;
-      // In Alt mode, pressing Alt over text already selected shows the toolbar too, not only
-      // holding it while selecting. With none selected, it selects the sentence or word under the
-      // mouse, where the toolbar would show; with the toolbar open, Alt over other text moves the
-      // selection and the toolbar there.
-      if (
-        event.key === 'Alt' &&
-        !event.repeat &&
-        settingsRef.current.mode === 'alt' &&
-        showable()
-      ) {
+      // In every mode, pressing Alt over text already selected shows it too, not only holding it
+      // while selecting. With none selected, it selects the sentence or word under the mouse,
+      // where the rabbit or toolbar would show; with either open, Alt over other text moves the
+      // selection there.
+      if (event.key === 'Alt' && !event.repeat && showable()) {
         const { selected, phase } = openRef.current;
         if (!selected && readSelection(lastPoint)) {
           show(lastPoint);

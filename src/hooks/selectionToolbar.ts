@@ -12,8 +12,9 @@ import type { TextUnit } from '@/lib/textAtPoint';
 import { useAtom, useAtomValue } from 'jotai';
 
 // What selecting text shows: the small rabbit button, which opens the toolbar; the toolbar itself;
-// or the toolbar only when Alt (Option) is held while selecting, or pressed over text, selected or
-// not: with none selected, it selects the sentence or word under the mouse (`altUnit`).
+// or the toolbar only when Alt (Option) is held while selecting. In every mode, Alt pressed over
+// text shows it too: with none selected, it selects the sentence or word under the mouse
+// (`altUnit`).
 export type SelectionToolbarMode = 'button' | 'toolbar' | 'alt';
 
 // Where: everywhere, only in text being read, or only in text being written (input fields).
