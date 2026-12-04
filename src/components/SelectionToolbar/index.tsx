@@ -128,22 +128,23 @@ const readSelection = (point: { clientX: number; clientY: number }): Selected | 
   };
 };
 
-// Whether the text under the mouse is the text already selected.
-const sameText = (found: TextAtPoint, selected: Selected) => {
+// Whether the text under the mouse lies within the text already selected, so Alt over a longer
+// selection keeps it whole instead of narrowing it to the word or sentence there.
+const withinSelection = (found: TextAtPoint, selected: Selected) => {
   if (found.kind === 'field') {
     const edit = selected.edit;
     return (
       edit?.kind === 'input' &&
       edit.element === found.element &&
-      edit.start === found.start &&
-      edit.end === found.end
+      edit.start <= found.start &&
+      found.end <= edit.end
     );
   }
   const range = selected.range;
   return (
     !!range &&
-    range.compareBoundaryPoints(Range.START_TO_START, found.range) === 0 &&
-    range.compareBoundaryPoints(Range.END_TO_END, found.range) === 0
+    range.compareBoundaryPoints(Range.START_TO_START, found.range) <= 0 &&
+    range.compareBoundaryPoints(Range.END_TO_END, found.range) >= 0
   );
 };
 
@@ -251,7 +252,7 @@ const SelectionToolbar = () => {
       // In every mode, pressing Alt over text already selected shows the toolbar too, not only
       // holding it while selecting. With none selected, it selects the sentence or word under the
       // mouse first; with the rabbit or toolbar open, Alt over other text moves the selection
-      // there, and otherwise opens the toolbar from the rabbit.
+      // there, and over the selection itself opens the toolbar from the rabbit.
       if (event.key === 'Alt' && !event.repeat && showable()) {
         const { selected, phase } = openRef.current;
         if (!selected && readSelection(lastPoint)) {
@@ -262,7 +263,7 @@ const SelectionToolbar = () => {
           const at = pointer;
           const { scope, altUnit } = settingsRef.current;
           const found = at && textAtPoint(at.clientX, at.clientY, altUnit);
-          if (!found || (selected && sameText(found, selected))) {
+          if (!found || (selected && withinSelection(found, selected))) {
             if (phase === 'dot') setPhase('toolbar');
             return;
           }
