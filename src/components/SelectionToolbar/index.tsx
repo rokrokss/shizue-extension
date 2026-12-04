@@ -210,7 +210,8 @@ const SelectionToolbar = () => {
     // is now, for the text Alt selects under it.
     let lastPoint = { clientX: 0, clientY: 0 };
     let pointer: { clientX: number; clientY: number } | null = null;
-    const show = (point: { clientX: number; clientY: number }) => {
+    // What Alt shows is always the toolbar, whichever way plain selecting shows it.
+    const show = (point: { clientX: number; clientY: number }, alt = false) => {
       const { mode, scope } = settingsRef.current;
       const next = readSelection(point);
       if (!next) return;
@@ -219,7 +220,7 @@ const SelectionToolbar = () => {
       // Neither a password-like field nor too much text.
       next.text = next.text.slice(0, SUMMARY_PAGE_TEXT_MAX_CHARS);
       setSelected(next);
-      setPhase(mode === 'button' ? 'dot' : 'toolbar');
+      setPhase(mode === 'button' && !alt ? 'dot' : 'toolbar');
       setCard(null);
       setMenu(null);
       setFlash(null);
@@ -238,7 +239,7 @@ const SelectionToolbar = () => {
       setTimeout(() => {
         if (!showable()) return;
         if (settingsRef.current.mode === 'alt' && !altKey) return;
-        show(event);
+        show(event, altKey);
       }, 0);
     };
     const onMouseDown = (event: MouseEvent) => {
@@ -247,25 +248,28 @@ const SelectionToolbar = () => {
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (!event.isTrusted || inside(event)) return;
-      // In every mode, pressing Alt over text already selected shows it too, not only holding it
-      // while selecting. With none selected, it selects the sentence or word under the mouse,
-      // where the rabbit or toolbar would show; with either open, Alt over other text moves the
-      // selection there.
+      // In every mode, pressing Alt over text already selected shows the toolbar too, not only
+      // holding it while selecting. With none selected, it selects the sentence or word under the
+      // mouse first; with the rabbit or toolbar open, Alt over other text moves the selection
+      // there, and otherwise opens the toolbar from the rabbit.
       if (event.key === 'Alt' && !event.repeat && showable()) {
         const { selected, phase } = openRef.current;
         if (!selected && readSelection(lastPoint)) {
-          show(lastPoint);
+          show(lastPoint, true);
           return;
         }
         if (!selected || phase === 'dot' || phase === 'toolbar') {
           const at = pointer;
           const { scope, altUnit } = settingsRef.current;
           const found = at && textAtPoint(at.clientX, at.clientY, altUnit);
-          if (!found || (selected && sameText(found, selected))) return;
+          if (!found || (selected && sameText(found, selected))) {
+            if (phase === 'dot') setPhase('toolbar');
+            return;
+          }
           const edit = found.kind === 'field' || !!editableRoot(found.range);
           if ((scope === 'reading' && edit) || (scope === 'writing' && !edit)) return;
           selectText(found);
-          show(at);
+          show(at, true);
           return;
         }
       }
