@@ -2,7 +2,7 @@
 
 ## v0.5.13
 
-- Pressing Alt (Option) over text selects the word or sentence under the mouse whichever way the selection toolbar shows, not only in its Alt mode: the rabbit or the toolbar appears beside it, and Alt over other text moves the selection there. Choosing a word or a sentence is in the toolbar's settings in every mode
+- Pressing Alt (Option) over text selects the word or sentence under the mouse whichever way the selection toolbar shows, not only in its Alt mode: the toolbar appears beside it, even when selecting shows the rabbit first, and Alt over other text moves the selection there. Choosing a word or a sentence is in the toolbar's settings in every mode
 
 ## v0.5.12
 
