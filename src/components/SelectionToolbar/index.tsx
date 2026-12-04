@@ -29,7 +29,7 @@ import {
   MESSAGE_UPDATE_PANEL_INIT_DATA,
   SUMMARY_PAGE_TEXT_MAX_CHARS,
 } from '@/config/constants';
-import { useTranslateTargetLanguageValue } from '@/hooks/language';
+import { useTranslateTargetLanguage } from '@/hooks/language';
 import { useThemeValue } from '@/hooks/layout';
 import { useAnyModelAvailable } from '@/hooks/models';
 import {
@@ -167,7 +167,7 @@ const SelectionToolbar = () => {
   const [altUnit] = useSelectionToolbarAltUnit();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
-  const targetLanguage = useTranslateTargetLanguageValue();
+  const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
   const anyModelAvailable = useAnyModelAvailable();
 
   const [selected, setSelected] = useState<Selected | null>(null);
@@ -698,8 +698,9 @@ const SelectionToolbar = () => {
           text={text}
           edit={selected.edit}
           defaultLanguage={card.task === 'writeTranslate' ? writeLanguage : targetLanguage}
-          // Writing is translated into the language picked last time.
-          onLanguage={card.task === 'writeTranslate' ? setWriteLanguage : undefined}
+          // A language picked in the card stays: writing's own, and for reading the translation
+          // language that page translation and captions share.
+          onLanguage={card.task === 'writeTranslate' ? setWriteLanguage : setTargetLanguage}
           characterIndex={characterIndex}
           dark={dark}
           position={place}
