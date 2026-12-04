@@ -678,7 +678,8 @@
       "reading": "Texto que leo",
       "writing": "Campos de texto"
     },
-    "writeLanguage": "Traducir escritura a",
+    "readLanguage": "Traducir lo que leo a",
+    "writeLanguage": "Traducir lo que escribo a",
     "hiddenSites": "Desactivada en"
   },
   "modal": {

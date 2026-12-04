@@ -678,7 +678,8 @@
       "reading": "Czytany tekst",
       "writing": "Pola tekstowe"
     },
-    "writeLanguage": "Tłumacz pisanie na",
+    "readLanguage": "Tłumacz czytane na",
+    "writeLanguage": "Tłumacz wpisywane na",
     "hiddenSites": "Wyłączony na"
   },
   "modal": {

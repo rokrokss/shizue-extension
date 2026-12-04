@@ -678,7 +678,8 @@
       "reading": "Gelesener Text",
       "writing": "Eingabefelder"
     },
-    "writeLanguage": "Schreiben in",
+    "readLanguage": "Gelesenes in",
+    "writeLanguage": "Getipptes in",
     "hiddenSites": "Aus auf"
   },
   "modal": {

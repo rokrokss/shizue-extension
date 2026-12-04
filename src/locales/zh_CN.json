@@ -678,7 +678,8 @@
       "reading": "仅阅读的文字",
       "writing": "仅输入框"
     },
-    "writeLanguage": "写作翻译成",
+    "readLanguage": "阅读的文字翻译成",
+    "writeLanguage": "输入的文字翻译成",
     "hiddenSites": "已关闭的网站"
   },
   "modal": {

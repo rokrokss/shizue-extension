@@ -678,7 +678,8 @@
       "reading": "Читаемый текст",
       "writing": "Поля ввода"
     },
-    "writeLanguage": "Перевод текста на",
+    "readLanguage": "Перевод читаемого",
+    "writeLanguage": "Перевод вводимого",
     "hiddenSites": "Выключено на"
   },
   "modal": {

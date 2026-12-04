@@ -678,7 +678,8 @@
       "reading": "読む文章だけ",
       "writing": "入力欄だけ"
     },
-    "writeLanguage": "書いた文の翻訳先",
+    "readLanguage": "読む文の翻訳先",
+    "writeLanguage": "入力した文の翻訳先",
     "hiddenSites": "オフにしたサイト"
   },
   "modal": {

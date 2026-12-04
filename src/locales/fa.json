@@ -678,7 +678,8 @@
       "reading": "متنی که می‌خوانم",
       "writing": "فیلدهای نوشتن"
     },
-    "writeLanguage": "ترجمهٔ نوشته‌ها به",
+    "readLanguage": "ترجمهٔ خوانده‌ها به",
+    "writeLanguage": "ترجمهٔ تایپ‌شده‌ها به",
     "hiddenSites": "خاموش در"
   },
   "modal": {

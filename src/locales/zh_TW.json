@@ -678,7 +678,8 @@
       "reading": "僅閱讀的文字",
       "writing": "僅輸入框"
     },
-    "writeLanguage": "寫作翻譯成",
+    "readLanguage": "閱讀的文字翻譯成",
+    "writeLanguage": "輸入的文字翻譯成",
     "hiddenSites": "已關閉的網站"
   },
   "modal": {

@@ -678,7 +678,8 @@
       "reading": "পড়ার লেখা",
       "writing": "লেখার ঘর"
     },
-    "writeLanguage": "লেখার অনুবাদ",
+    "readLanguage": "যা পড়ি তার অনুবাদ",
+    "writeLanguage": "যা টাইপ করি তার অনুবাদ",
     "hiddenSites": "বন্ধ সাইট"
   },
   "modal": {

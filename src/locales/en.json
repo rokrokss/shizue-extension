@@ -678,7 +678,8 @@
       "reading": "Text I read",
       "writing": "Fields I write in"
     },
-    "writeLanguage": "Translate writing to",
+    "readLanguage": "Translate what I read to",
+    "writeLanguage": "Translate what I type to",
     "hiddenSites": "Turned off on"
   },
   "modal": {

@@ -678,7 +678,8 @@
       "reading": "पढ़ा जाने वाला टेक्स्ट",
       "writing": "लिखने के फ़ील्ड"
     },
-    "writeLanguage": "लिखे का अनुवाद",
+    "readLanguage": "पढ़े का अनुवाद",
+    "writeLanguage": "टाइप किए का अनुवाद",
     "hiddenSites": "बंद साइटें"
   },
   "modal": {

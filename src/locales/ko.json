@@ -678,7 +678,8 @@
       "reading": "읽는 글만",
       "writing": "입력칸만"
     },
-    "writeLanguage": "쓰는 글 번역",
+    "readLanguage": "읽는 글 번역",
+    "writeLanguage": "입력한 글 번역",
     "hiddenSites": "꺼 둔 사이트"
   },
   "modal": {

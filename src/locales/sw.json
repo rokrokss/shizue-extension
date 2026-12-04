@@ -678,6 +678,7 @@
       "reading": "Maandishi ninayosoma",
       "writing": "Sehemu za kuandika"
     },
+    "readLanguage": "Tafsiri ninachosoma",
     "writeLanguage": "Tafsiri ninachoandika",
     "hiddenSites": "Imezimwa kwenye"
   },

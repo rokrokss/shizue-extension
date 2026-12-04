@@ -678,7 +678,8 @@
       "reading": "ข้อความที่อ่าน",
       "writing": "ช่องที่พิมพ์"
     },
-    "writeLanguage": "แปลที่เขียนเป็น",
+    "readLanguage": "แปลที่อ่านเป็น",
+    "writeLanguage": "แปลที่พิมพ์เป็น",
     "hiddenSites": "ปิดไว้ที่"
   },
   "modal": {

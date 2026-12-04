@@ -10,7 +10,7 @@ import {
   useSelectionToolbarScope,
   useSelectionWriteLanguage,
 } from '@/hooks/selectionToolbar';
-import type { Language } from '@/hooks/language';
+import { type Language, useTranslateTargetLanguage } from '@/hooks/language';
 import { languageOptions } from '@/lib/language';
 import type { TranslateModel } from '@/lib/modelRegistry';
 import type { TextUnit } from '@/lib/textAtPoint';
@@ -19,8 +19,9 @@ import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // The selection toolbar's settings: in the side panel's settings, and in the toolbar's own menu
-// (`compact`), sized like the toolbar, with the translation model its cards translate with and the
-// dropdowns opening inside its popover (`popupContainer`) to stay above the page.
+// (`compact`), sized like the toolbar, with the translation model and language its cards translate
+// with (the side panel's own, which its settings show already) and the dropdowns opening inside its
+// popover (`popupContainer`) to stay above the page.
 const SelectionToolbarSettings = ({
   compact,
   popupContainer,
@@ -37,6 +38,7 @@ const SelectionToolbarSettings = ({
   const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [translateModel, setTranslateModel] = useTranslateModel();
+  const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
   const modelOptions = useModelOptions();
   const text = theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800';
   const size = compact ? 'sz:text-[13px]' : 'sz:text-[14px]';
@@ -128,6 +130,23 @@ const SelectionToolbarSettings = ({
               value,
               label,
               className: available ? 'sz:font-ycom' : 'sz:font-ycom sz:opacity-40',
+            }))}
+          />
+        )}
+      {compact &&
+        row(
+          t('selectionToolbar.readLanguage'),
+          <Select<Language>
+            size="small"
+            value={targetLanguage}
+            onChange={setTargetLanguage}
+            popupMatchSelectWidth={false}
+            getPopupContainer={popupContainer}
+            className={select}
+            options={languageOptions(t).map((option) => ({
+              value: option.value as Language,
+              label: option.label,
+              className: 'sz:font-ycom',
             }))}
           />
         )}

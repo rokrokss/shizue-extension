@@ -678,6 +678,7 @@
       "reading": "النص الذي أقرؤه",
       "writing": "حقول الكتابة"
     },
+    "readLanguage": "ترجمة ما أقرؤه إلى",
     "writeLanguage": "ترجمة ما أكتبه إلى",
     "hiddenSites": "متوقف في"
   },

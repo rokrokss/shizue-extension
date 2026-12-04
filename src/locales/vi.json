@@ -678,7 +678,8 @@
       "reading": "Văn bản tôi đọc",
       "writing": "Ô tôi nhập"
     },
-    "writeLanguage": "Dịch bài viết sang",
+    "readLanguage": "Dịch chữ tôi đọc sang",
+    "writeLanguage": "Dịch chữ tôi nhập sang",
     "hiddenSites": "Đã tắt trên"
   },
   "modal": {

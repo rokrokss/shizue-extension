@@ -678,7 +678,8 @@
       "reading": "Texte lu",
       "writing": "Champs de saisie"
     },
-    "writeLanguage": "Traduire l’écrit en",
+    "readLanguage": "Traduire mes lectures en",
+    "writeLanguage": "Traduire ma saisie en",
     "hiddenSites": "Désactivée sur"
   },
   "modal": {

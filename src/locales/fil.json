@@ -678,7 +678,8 @@
       "reading": "Tekstong binabasa",
       "writing": "Mga field na sinusulatan"
     },
-    "writeLanguage": "Isalin ang sulat sa",
+    "readLanguage": "Isalin ang binabasa sa",
+    "writeLanguage": "Isalin ang tina-type sa",
     "hiddenSites": "Naka-off sa"
   },
   "modal": {
