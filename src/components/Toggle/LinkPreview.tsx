@@ -178,6 +178,11 @@ const LinkPreview = () => {
       ? { bottom: Math.max(8, window.innerHeight - anchor.top + 8) }
       : { top: Math.max(8, anchor.bottom + 8) };
   const loading = !preview.error && !preview.lines;
+  // Dark mode has colors of its own, those of the selection toolbar's cards
+  // (SelectionToolbar/parts.tsx), rather than the light card inverted, which made its white pure
+  // black and its text thin.
+  const dark = theme === 'dark';
+  const muted = dark ? 'sz:text-[#9ca3af]' : 'sz:text-[#777]';
   let host = preview.url;
   try {
     host = new URL(preview.url).hostname;
@@ -193,12 +198,15 @@ const LinkPreview = () => {
         left,
         width: CARD_WIDTH,
         zIndex: 2147483647,
-        filter: theme === 'dark' ? 'invert(1) hue-rotate(180deg)' : 'none',
+        colorScheme: dark ? 'dark' : 'light',
         ...position,
       }}
       className={[
-        'sz:flex sz:flex-col sz:gap-2 sz:p-3 sz:rounded-xl sz:bg-white sz:text-[#1f1f1f]',
-        'sz:shadow-[0_6px_24px_rgba(0,0,0,0.18)] sz:border sz:border-[#e5e5e5]',
+        'sz:flex sz:flex-col sz:gap-2 sz:p-3 sz:rounded-xl',
+        dark
+          ? 'sz:bg-[#1A1B22] sz:text-[#e5e7eb] sz:border-[#2e2f38]'
+          : 'sz:bg-white sz:text-[#1f1f1f] sz:border-[#e5e5e5]',
+        'sz:shadow-[0_6px_24px_rgba(0,0,0,0.18)] sz:border',
         'sz:font-ycom sz:text-[13px] sz:leading-[1.5]',
       ].join(' ')}
     >
@@ -207,7 +215,7 @@ const LinkPreview = () => {
           <div className="sz:font-bold sz:text-[14px] sz:line-clamp-2 sz:break-words">
             {preview.title ?? host}
           </div>
-          <div className="sz:text-[12px] sz:text-[#777] sz:truncate">
+          <div className={`sz:text-[12px] ${muted} sz:truncate`}>
             {host}
             {preview.minutes ? ` · ${t('linkPreview.minutes', { count: preview.minutes })}` : ''}
           </div>
@@ -218,16 +226,18 @@ const LinkPreview = () => {
           onClick={close}
           className={[
             'sz:shrink-0 sz:w-5 sz:h-5 sz:p-0 sz:border-0 sz:bg-transparent sz:cursor-pointer',
-            'sz:text-[#999]',
+            dark ? 'sz:text-[#8b8f99]' : 'sz:text-[#999]',
           ].join(' ')}
         >
           <CloseIcon className="sz:w-full sz:h-full" />
         </button>
       </div>
       {loading ? (
-        <div className="sz:text-[#777]">{t('linkPreview.loading')}</div>
+        <div className={muted}>{t('linkPreview.loading')}</div>
       ) : preview.error ? (
-        <div className="sz:text-[#b4532a]">{t(`linkPreview.error.${preview.error}`)}</div>
+        <div className={dark ? 'sz:text-[#f0956e]' : 'sz:text-[#b4532a]'}>
+          {t(`linkPreview.error.${preview.error}`)}
+        </div>
       ) : (
         <ul className="sz:m-0 sz:pl-4 sz:flex sz:flex-col sz:gap-1 sz:list-disc">
           {preview.lines!.map((line, i) => (
@@ -240,7 +250,9 @@ const LinkPreview = () => {
         target="_blank"
         rel="noopener noreferrer"
         onClick={close}
-        className="sz:self-end sz:text-[12px] sz:text-[#14806f] sz:no-underline"
+        className={`sz:self-end sz:text-[12px] sz:no-underline ${
+          dark ? 'sz:text-[#5fd6c7]' : 'sz:text-[#14806f]'
+        }`}
       >
         {t('linkPreview.open')}
       </a>
