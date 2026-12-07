@@ -284,6 +284,8 @@ export const CaptionToggle = ({
         }}
         open={open}
         onOpenChange={onOpenChange}
+        // A closed menu is not drawn again, so a row's list that was open would never hear to close.
+        destroyOnHidden
         popupRender={() => (
           <div
             className="sz-dropdown-caption-menu sz-items sz:w-max sz:min-w-[280px] sz:max-w-[340px] sz:overflow-visible"
