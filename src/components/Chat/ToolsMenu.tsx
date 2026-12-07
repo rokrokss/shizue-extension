@@ -2,7 +2,6 @@ import Icon, { type IconName } from '@/components/Parts/Icon';
 import Info from '@/components/Parts/Info';
 import Menu from '@/components/Parts/Menu';
 import Switch from '@/components/Parts/Switch';
-import Value from '@/components/Parts/Value';
 import { useAgentBackground } from '@/hooks/browserAgent';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -47,8 +46,8 @@ const Tool = ({
 
 // The tools button: how Shizue answers the questions that follow, with web search, with the open
 // tabs or past chats and history it finds for them, or with the browser agent (asking before it
-// sends, deletes or pays, or not). What goes with a question is the + button's (AttachMenu), and the
-// model and how hard it thinks are under the model's name (ModelMenu).
+// sends, deletes or pays, or not). What goes with a question is the clip's (AttachMenu), and the model
+// and how hard it thinks are under the model's name (ModelMenu).
 const ToolsMenu = ({
   webSearch,
   webSearchSupported,
@@ -91,7 +90,15 @@ const ToolsMenu = ({
   };
 
   return (
-    <Menu whole className="sz-tools-menu sz:w-[296px]" trigger={(open) => <Value open={open}>{t('chat.tools')}</Value>}>
+    <Menu
+      hint={t('chat.tools')}
+      className="sz-tools-menu sz:w-[296px]"
+      trigger={(open) => (
+        <button type="button" aria-label={t('chat.tools')} aria-haspopup="true" aria-expanded={open} className="sz-mark">
+          <Icon name="wrench" />
+        </button>
+      )}
+    >
       {() => (
         <>
           <Tool

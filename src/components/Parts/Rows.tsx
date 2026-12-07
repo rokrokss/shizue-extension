@@ -28,7 +28,7 @@ export const Row = ({
   under?: string;
   // The control the words press.
   htmlFor?: string;
-  // The words keep their width, and the control's own words are cut where both don't fit.
+  // The words keep their width, and the control's own words take a second line where both don't fit.
   first?: boolean;
   children?: ReactNode;
 }) => (

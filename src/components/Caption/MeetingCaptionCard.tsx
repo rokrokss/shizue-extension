@@ -29,7 +29,7 @@ const MeetingCaptionCard = ({
   return (
     <div
       data-sz-look="dark"
-      className="sz-float sz:flex sz:flex-col sz:gap-[8px] sz:rounded-[12px] sz:px-[14px] sz:py-[12px]"
+      className="sz-float sz:flex sz:flex-col sz:gap-[8px] sz:rounded-[12px] sz:px-[14px] sz:py-[10px]"
       style={{ maxHeight: `${main * 9}px`, overflow: 'hidden' }}
     >
       {rows.length === 0 && notice ? (

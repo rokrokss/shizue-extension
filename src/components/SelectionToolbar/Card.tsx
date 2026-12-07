@@ -376,22 +376,6 @@ const Card = ({
         <div className="sz:flex sz:items-center sz:gap-[2px] sz:pt-[4px] sz:px-[8px] sz:pb-[8px] sz:shrink-0">
           {writing ? (
             <>
-              <button
-                type="button"
-                disabled={!result || !edit || unchanged}
-                onClick={() => put('replace')}
-                className="sz-filled sz:ml-[4px] sz:mr-[4px] sz:font-sans"
-              >
-                {t('selectionToolbar.replace')}
-              </button>
-              <button
-                type="button"
-                disabled={!result || !edit || unchanged}
-                onClick={() => put('below')}
-                className="sz-quiet sz:mr-[4px] sz:font-sans"
-              >
-                {t('selectionToolbar.insertBelow')}
-              </button>
               <IconButton
                 label={t('selectionToolbar.copy')}
                 onClick={copy}
@@ -406,6 +390,22 @@ const Card = ({
               >
                 <RetryIcon className={SMALL_ICON} />
               </IconButton>
+              <button
+                type="button"
+                disabled={!result || !edit || unchanged}
+                onClick={() => put('below')}
+                className="sz-quiet sz:ml-auto sz:mr-[8px] sz:font-sans"
+              >
+                {t('selectionToolbar.insertBelow')}
+              </button>
+              <button
+                type="button"
+                disabled={!result || !edit || unchanged}
+                onClick={() => put('replace')}
+                className="sz-filled sz:mr-[4px] sz:font-sans"
+              >
+                {t('selectionToolbar.replace')}
+              </button>
             </>
           ) : (
             <>

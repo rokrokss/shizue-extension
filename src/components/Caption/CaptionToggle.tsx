@@ -180,7 +180,8 @@ export const CaptionMenuLanguageRow = ({
             <button
               key={option.value}
               type="button"
-              className="sz-item sz:min-h-[32px]"
+              aria-current={option.label === valueLabel || undefined}
+              className={`sz-item sz:min-h-[32px] ${option.label === valueLabel ? 'sz-item-picked' : ''}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onSelect(option.value);

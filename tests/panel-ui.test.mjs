@@ -68,7 +68,7 @@ const stubs = {
   '@/components/Chat/ChatInput': 'export default props => { fixture.input = props; return null; };',
   '@/components/Chat/ChatHead': 'export default props => { fixture.head = props; return null; };',
   '@/components/Chat/ChatGreeting': `import React from 'react'; export default () => React.createElement('div', null, 'GREETING');`,
-  '@/components/Parts/Beat': `import React from 'react'; export const Waiting = () => React.createElement('span', null, 'LOADING THREAD');`,
+  '@/components/Parts/Beat': `import React from 'react'; export default () => null; export const Waiting = () => React.createElement('span', null, 'LOADING THREAD');`,
   '@/components/Parts/PanelPage': 'export default () => null;',
   '@/hooks/layout': `export const useThemeValue = () => 'light';`,
   '@/hooks/language': `export const useTranslateTargetLanguageValue = () => 'en';`,

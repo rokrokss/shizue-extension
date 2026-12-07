@@ -50,7 +50,8 @@ const PanelPage = ({
   return (
     <div className="sz-panel-page sz-paper sz:fixed sz:inset-0 sz:z-50 sz:flex sz:flex-col">
       <div className="sz-head sz-head-lined">
-        <Mark label={t('onboarding.back')} icon="back" placement="bottomLeft" onClick={onBack} />
+        {/* Its name stands beside it: under it, it would cover the title. */}
+        <Mark label={t('onboarding.back')} icon="back" placement="right" onClick={onBack} />
         <div className="sz:ml-auto sz:flex sz:items-center sz:gap-[8px]">{end}</div>
       </div>
       <div className="sz:flex-1 sz:min-h-0 sz:overflow-y-auto sz:[scrollbar-width:thin]">

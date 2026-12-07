@@ -190,7 +190,8 @@ export const CaptionDisplay = ({
       style={{ fontSize: fixedFontSize ?? fontSize }}
     >
       {lines.length > 0 && (
-        <div className="sz:rounded-[8px] sz:px-[0.65em] sz:py-[0.35em] sz:leading-[1.4]" style={look.box}>
+        // Hardly taller than its lines, to cover as little of the video as it can.
+        <div className="sz:rounded-[8px] sz:px-[0.4em] sz:py-[2px] sz:leading-[normal]" style={look.box}>
           {lines.map((line, index) => {
             // The original's language isn't known, so the browser reads its direction from the text.
             // Beside its translation it is smaller and fainter.

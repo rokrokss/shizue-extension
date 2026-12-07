@@ -69,6 +69,8 @@
   .sz-value:hover:not(:disabled), .sz-value[aria-expanded='true'] { color: var(--sz-ink); }
   .sz-value > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .sz-value > svg { flex: none; }
+  /* In a line with room for a second row of words, a long value takes it. */
+  .sz-rows .sz-value { padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: end; }
   .sz-value[aria-expanded='true'] > svg { transform: rotate(180deg); }
 
   .sz-switch { flex: none; position: relative; display: inline-block; width: 44px; height: 26px; padding: 0; border: 2px solid var(--sz-edge); border-radius: 13px; background: var(--sz-paper); cursor: pointer; }

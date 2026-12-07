@@ -182,7 +182,7 @@ const AttachMenu = ({
       onOpen={readTabs}
       trigger={(open) => (
         <button type="button" aria-label={t('chat.attach')} aria-haspopup="true" aria-expanded={open} className="sz-mark">
-          <Icon name="plus" />
+          <Icon name="clip" />
         </button>
       )}
     >

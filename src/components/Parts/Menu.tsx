@@ -5,6 +5,15 @@ import { type KeyboardEvent, type ReactElement, type ReactNode, useRef, useState
 // A popover without antd's own box: the list inside draws it.
 export const BARE = { body: { padding: 0, background: 'none', boxShadow: 'none' } };
 
+// The least room between a list and the panel's sides.
+const EDGE = 8;
+
+// A list that would run out of the panel moves in from its side.
+const alignOf = (placement: string): PopoverProps['align'] => ({
+  offset: [placement.endsWith('Left') ? -EDGE : placement.endsWith('Right') ? EDGE : 0, placement.startsWith('bottom') ? 4 : -4],
+  overflow: { adjustY: true, shiftX: true },
+});
+
 // What the arrows move between: not an (i), which explains itself on focus, nor a slider's stops, which
 // have arrows of their own.
 const ITEMS = ':is(button, [role=checkbox]):not(:disabled, [aria-disabled=true], .sz-info, .sz-slide button)';
@@ -19,7 +28,6 @@ const Menu = ({
   placement = 'topLeft',
   className = '',
   wide,
-  whole,
   onOpen,
   children,
 }: {
@@ -29,8 +37,6 @@ const Menu = ({
   className?: string;
   // The button is as wide as what it stands in.
   wide?: boolean;
-  // The button's words are not cut where its line is short.
-  whole?: boolean;
   // Gets what the list shows ready before it opens.
   onOpen?: () => void | Promise<void>;
   children: (close: () => void, open: boolean) => ReactNode;
@@ -61,6 +67,7 @@ const Menu = ({
       trigger="click"
       arrow={false}
       placement={placement}
+      align={alignOf(placement)}
       styles={BARE}
       open={open}
       onOpenChange={async (next) => {
@@ -74,16 +81,19 @@ const Menu = ({
         (first('[role=radio][aria-checked=true]') ?? first(''))?.focus();
       }}
       content={
-        <div
-          ref={list}
-          onKeyDown={onKeyDown}
-          className={`sz-items sz:max-h-[min(400px,calc(100vh-140px))] ${className}`}
-        >
-          {children(() => setOpen(false), open)}
+        <div style={{ padding: `0 ${EDGE}px` }}>
+          <div
+            ref={list}
+            onKeyDown={onKeyDown}
+            className={`sz-items sz:max-h-[min(400px,calc(100vh-140px))] ${className}`}
+          >
+            {children(() => setOpen(false), open)}
+          </div>
         </div>
       }
     >
-      <span ref={button} className={`${whole ? 'sz:shrink-0' : 'sz:min-w-0'} ${wide ? 'sz:flex sz:w-full' : 'sz:inline-flex'}`}>
+      {/* Where the line is short a button's words are cut, and a symbol stays whole. */}
+      <span ref={button} className={`${hint ? 'sz:shrink-0' : 'sz:min-w-0'} ${wide ? 'sz:flex sz:w-full' : 'sz:inline-flex'}`}>
         {hint ? (
           <Hint
             title={hint}

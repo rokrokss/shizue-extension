@@ -821,7 +821,8 @@ const ChatInput = ({
             className="sz-write sz:min-h-[44px] sz:px-[12px] sz:pt-[8px] sz:pb-0 sz:text-[15px] sz:leading-[22px] sz:text-ink sz:[scrollbar-width:thin]"
           />
         </TabMentionPicker>
-        {/* Where the line is short, as in a narrow panel, the model's name is cut. */}
+        {/* What goes into the question at the start, how it is answered at the end. Where the line is
+            short, as in a narrow panel, the model's name is cut. */}
         <div className="sz:flex sz:items-center">
           <AttachMenu
             attachedTabIds={attachedTabIds}
@@ -847,6 +848,7 @@ const ChatInput = ({
             disabled={webStorePage || summaryPending}
             onClick={() => handleSummaryClick()}
           />
+          <span className="sz:flex-1 sz:min-w-[6px]" />
           <ToolsMenu
             webSearch={webSearch}
             webSearchSupported={webSearchSupported}
@@ -884,7 +886,6 @@ const ChatInput = ({
             autoApprove={autoApprove}
             onToggleAutoApprove={() => setAutoApprove((on) => !on)}
           />
-          <span className="sz:flex-1 sz:min-w-[6px]" />
           <ModelMenu
             chatModel={chatModel}
             chatModelOptions={chatModelOptions}

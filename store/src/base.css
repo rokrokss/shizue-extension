@@ -287,8 +287,8 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .sz-lines > * > span:first-child { flex: none; max-width: 65%; }
 
 /* The captions over a video (Youtube/CaptionDisplay, on every site). */
-.caps { position: absolute; text-align: center; font-size: 25px; line-height: 1.4; font-weight: 600; white-space: nowrap; color: var(--sz-ink); }
-.caps .box { display: inline-block; padding: 0.35em 0.65em; border-radius: 8px; background: color-mix(in srgb, var(--sz-paper) 78%, transparent); }
+.caps { position: absolute; text-align: center; font-size: 25px; line-height: normal; font-weight: 600; white-space: nowrap; color: var(--sz-ink); }
+.caps .box { display: inline-block; padding: 2px 0.4em; border-radius: 8px; background: color-mix(in srgb, var(--sz-paper) 78%, transparent); }
 .caps .orig { font-size: 0.75em; font-weight: 400; opacity: 0.8; }
 
 /* The caption button's menu over a video (Caption/CaptionToggle), dark in either look. */
