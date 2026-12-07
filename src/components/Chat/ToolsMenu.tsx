@@ -91,7 +91,7 @@ const ToolsMenu = ({
   };
 
   return (
-    <Menu className="sz-tools-menu sz:w-[296px]" trigger={(open) => <Value open={open}>{t('chat.tools')}</Value>}>
+    <Menu whole className="sz-tools-menu sz:w-[296px]" trigger={(open) => <Value open={open}>{t('chat.tools')}</Value>}>
       {() => (
         <>
           <Tool

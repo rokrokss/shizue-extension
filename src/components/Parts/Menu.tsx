@@ -19,6 +19,7 @@ const Menu = ({
   placement = 'topLeft',
   className = '',
   wide,
+  whole,
   onOpen,
   children,
 }: {
@@ -28,6 +29,8 @@ const Menu = ({
   className?: string;
   // The button is as wide as what it stands in.
   wide?: boolean;
+  // The button's words are not cut where its line is short.
+  whole?: boolean;
   // Gets what the list shows ready before it opens.
   onOpen?: () => void | Promise<void>;
   children: (close: () => void, open: boolean) => ReactNode;
@@ -80,7 +83,7 @@ const Menu = ({
         </div>
       }
     >
-      <span ref={button} className={`sz:min-w-0 ${wide ? 'sz:flex sz:w-full' : 'sz:inline-flex'}`}>
+      <span ref={button} className={`${whole ? 'sz:shrink-0' : 'sz:min-w-0'} ${wide ? 'sz:flex sz:w-full' : 'sz:inline-flex'}`}>
         {hint ? (
           <Hint
             title={hint}
