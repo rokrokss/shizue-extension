@@ -5,6 +5,7 @@ import {
   CaptionMenuTitle,
   CaptionToggle,
 } from '@/components/Caption/CaptionToggle';
+import Switch from '@/components/Parts/Switch';
 import { useTranslateTargetLanguage } from '@/hooks/language';
 import {
   CaptionDisplayMode,
@@ -21,7 +22,6 @@ import type {
   MeetingCaptionStatus,
 } from '@/lib/meetingCaptions/meetingCaptions';
 import { panelService } from '@/services/panelService';
-import { Switch } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -85,7 +85,7 @@ const MeetingCaptionToggle = ({ controller }: { controller: MeetingCaptionContro
 
   return (
     <CaptionToggle
-      className="sz:flex sz:flex-col sz:justify-center sz:items-center sz:h-full sz:rounded-full sz:font-youtube"
+      className="sz:flex sz:flex-col sz:justify-center sz:items-center sz:h-full sz:rounded-full"
       triggerRef={triggerRef}
       tooltip={t('meeting.liveTranslation')}
       open={isDropdownOpen}
@@ -125,7 +125,6 @@ const MeetingCaptionToggle = ({ controller }: { controller: MeetingCaptionContro
                 label: (
                   <CaptionMenuRow label={t('twitch.chromeTranslation')}>
                     <Switch
-                      size="small"
                       checked={chromeTranslation}
                       disabled={!anyModelAvailable}
                       onChange={(on) => void setChromeTranslationOn(on)}

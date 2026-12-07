@@ -1,3 +1,5 @@
+import Beat from '@/components/Parts/Beat';
+import Icon from '@/components/Parts/Icon';
 import {
   MESSAGE_LOOKUP_WORD,
   MESSAGE_SAVE_WORD,
@@ -152,7 +154,6 @@ export const WordPopup = ({
     onClose('keep');
   };
 
-  const muted = 'sz:text-[rgba(255,255,255,0.62)]';
   return (
     <div
       ref={popupRef}
@@ -160,7 +161,7 @@ export const WordPopup = ({
       aria-label={open.word}
       {...stopPlayerEvents}
       onClick={(e) => e.stopPropagation()}
-      className="sz:absolute sz:z-10 sz:pointer-events-auto sz:cursor-auto sz:text-left sz:rounded-[10px] sz:bg-[rgba(22,22,26,0.96)] sz:text-white sz:px-[14px] sz:py-[12px] sz:text-[14px] sz:leading-[1.45] sz:shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
+      className="shizue-preflight sz-float sz:absolute sz:z-10 sz:flex sz:flex-col sz:gap-[6px] sz:px-[14px] sz:py-[12px] sz:rounded-[12px] sz:text-left sz:pointer-events-auto sz:cursor-auto sz:select-text"
       style={{
         bottom: 'calc(100% + 8px)',
         left: `calc(50% + ${open.offset}px)`,
@@ -168,57 +169,55 @@ export const WordPopup = ({
         width: open.width,
       }}
     >
-      <div className="sz:flex sz:items-baseline sz:gap-[8px]">
-        <span className="sz:text-[20px] sz:font-semibold sz:break-all">{meaning?.lemma || open.word}</span>
-        {meaning?.reading ? <span className={`sz:text-[13px] ${muted}`}>{meaning.reading}</span> : null}
+      <div className="sz:flex sz:items-start sz:gap-[8px]">
+        <div className="sz:flex-1 sz:min-w-0">
+          <b className="sz:text-[17px] sz:leading-[24px] sz:font-semibold">{meaning?.lemma || open.word}</b>
+          {meaning?.reading ? <span className="sz:ml-[8px] sz:text-muted">{meaning.reading}</span> : null}
+        </div>
         <button
           type="button"
           aria-label={t('words.close')}
           onClick={() => onClose('resume')}
-          className={`sz:ml-auto sz:self-start sz:border-0 sz:bg-transparent sz:cursor-pointer sz:text-[20px] sz:leading-none sz:p-[2px] ${muted} sz:hover:text-white`}
+          className="sz-mark sz:-mt-[6px] sz:-mr-[8px]"
         >
-          ×
+          <Icon name="close" size={16} />
         </button>
       </div>
       {meaning === undefined ? (
-        <div className={`sz:pt-[6px] sz:animate-pulse ${muted}`}>···</div>
+        <div aria-busy="true">
+          <Beat />
+        </div>
       ) : meaning === null ? (
-        <div className={`sz:pt-[6px] ${muted}`}>{t('words.lookupFailed')}</div>
+        <div className="sz:text-muted">{t('words.lookupFailed')}</div>
       ) : (
         <>
           {meaning.partOfSpeech ? (
-            <div className={`sz:text-[12px] ${muted}`}>
+            <div className="sz:text-muted">
               {meaning.partOfSpeech}
               {meaning.lemma && meaning.lemma !== open.word ? ` · ${open.word}` : ''}
             </div>
           ) : null}
-          <div className="sz:pt-[6px] sz:text-[16px]">{meaning.meaning}</div>
-          {meaning.note ? <div className={`sz:pt-[4px] sz:text-[13px] ${muted}`}>{meaning.note}</div> : null}
-          <div className="sz:pt-[10px] sz:text-[13px]">
+          <div className="sz:text-[15px] sz:leading-[22px]">{meaning.meaning}</div>
+          {meaning.note ? <div className="sz:text-muted">{meaning.note}</div> : null}
+          <div className="sz-ends sz:items-center">
             {saved === 'yes' ? (
-              <span className={muted}>
-                {t('words.saved')} ·{' '}
-                <button
-                  type="button"
-                  onClick={openWordList}
-                  className="sz:border-0 sz:bg-transparent sz:p-0 sz:cursor-pointer sz:text-[13px] sz:text-[#7ee3d8] sz:hover:underline"
-                >
+              <>
+                <span className="sz-did">{t('words.saved')}</span>
+                <button type="button" onClick={openWordList} className="sz-quiet">
                   {t('words.openList')}
                 </button>
-              </span>
+              </>
             ) : (
               <>
+                {saved === 'failed' ? <span className="sz:text-muted">{t('words.saveFailed')}</span> : null}
                 <button
                   type="button"
                   disabled={saved === 'saving'}
                   onClick={() => void save()}
-                  className="sz:border-0 sz:rounded-[6px] sz:px-[10px] sz:py-[5px] sz:cursor-pointer sz:text-[13px] sz:font-semibold sz:bg-[#32CCBC] sz:text-[#0b2b27] sz:hover:bg-[#4fd8ca] sz:disabled:opacity-60"
+                  className="sz-quiet"
                 >
                   {t('words.save')}
                 </button>
-                {saved === 'failed' ? (
-                  <span className={`sz:pl-[8px] ${muted}`}>{t('words.saveFailed')}</span>
-                ) : null}
               </>
             )}
           </div>

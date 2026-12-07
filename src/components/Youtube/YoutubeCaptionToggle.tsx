@@ -4,11 +4,14 @@ import {
   autoActivates,
   captionDisplayOptions,
   CaptionMenuLanguageRow,
+  CaptionMenuNote,
+  CaptionMenuNumber,
   CaptionMenuRow,
   CaptionMenuTitle,
   captionStyleOptions,
   CaptionToggle,
 } from '@/components/Caption/CaptionToggle';
+import Switch from '@/components/Parts/Switch';
 import { Language, useTranslateTargetLanguage } from '@/hooks/language';
 import {
   CaptionAutoActivate,
@@ -43,7 +46,6 @@ import {
 import { debugLog } from '@/logs';
 import { panelService } from '@/services/panelService';
 import { translationService } from '@/services/translationService';
-import { InputNumber, Switch } from 'antd';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -64,7 +66,7 @@ console.error = (...args) => {
 type SourceMode = 'auto' | YoutubeCaptionSource | 'stt';
 
 // Around the menu's rows: its buttons, the popup's 24px padding and a margin.
-const MENU_FRAME = 72;
+const MENU_FRAME = 92;
 // An embed narrower than this has no room for a language list beside the menu.
 const LIST_BESIDE_MIN_WIDTH = 640;
 
@@ -605,11 +607,7 @@ const YoutubeCaptionToggle = () => {
   const needsSpeech = realtime && (sourceMode === 'stt' || (sourceMode === 'auto' && !liveTrack));
   const speechUnavailable = needsSpeech && !liveStatus?.active && liveStatus?.onDeviceSpeech === 'unavailable';
   const speechUnavailableFooter = speechUnavailable ? (
-    <div className="sz:p-2" style={{ maxWidth: 230 }}>
-      <span className="sz:text-[12px] sz:text-gray-300 sz:whitespace-normal">
-        {t('youtube.speechUnavailable')}
-      </span>
-    </div>
+    <CaptionMenuNote>{t('youtube.speechUnavailable')}</CaptionMenuNote>
   ) : undefined;
 
   return (
@@ -626,7 +624,6 @@ const YoutubeCaptionToggle = () => {
         sz:my-0
         sz:py-0
         sz:rounded-lg
-        sz:font-youtube
       "
       triggerRef={dropdownTriggerRef}
       tooltip={t('youtube.aiCaption')}
@@ -692,7 +689,7 @@ const YoutubeCaptionToggle = () => {
                 key: 'chromeTranslation',
                 label: (
                   <CaptionMenuRow label={t('twitch.chromeTranslation')}>
-                    <Switch size="small" checked={chromeTranslation} onChange={handleChromeTranslationChange} />
+                    <Switch checked={chromeTranslation} onChange={handleChromeTranslationChange} />
                   </CaptionMenuRow>
                 ),
               },
@@ -734,7 +731,6 @@ const YoutubeCaptionToggle = () => {
                 label: (
                   <CaptionMenuRow label={t('youtube.useKeyboardNavigate')}>
                     <Switch
-                      size="small"
                       checked={useYoutubeKeyboardNavigate}
                       onChange={setUseYoutubeKeyboardNavigate}
                     />
@@ -750,7 +746,7 @@ const YoutubeCaptionToggle = () => {
                 key: 'wordHighlight',
                 label: (
                   <CaptionMenuRow label={t('youtube.wordHighlight')}>
-                    <Switch size="small" checked={wordHighlight} onChange={setWordHighlight} />
+                    <Switch checked={wordHighlight} onChange={setWordHighlight} />
                   </CaptionMenuRow>
                 ),
               },
@@ -760,12 +756,10 @@ const YoutubeCaptionToggle = () => {
           key: 'numLines',
           label: (
             <CaptionMenuRow label={t('youtube.numCaptLines')}>
-              <InputNumber
+              <CaptionMenuNumber
                 min={1}
                 max={5}
                 value={numLines}
-                size="small"
-                style={{ textAlign: 'right', fontSize: '12px', width: '45px' }}
                 onChange={(value) => {
                   if (value) {
                     setNumLines(value);
@@ -779,13 +773,11 @@ const YoutubeCaptionToggle = () => {
           key: 'captionSizeRatio',
           label: (
             <CaptionMenuRow label={t('youtube.captionSizeRatio')}>
-              <InputNumber<number>
+              <CaptionMenuNumber
                 defaultValue={captionSizeRatio * 100}
-                size="small"
                 min={0}
                 max={500}
                 step={5}
-                style={{ textAlign: 'right', fontSize: '12px', width: '67px' }}
                 formatter={(value) => `${value}%`}
                 parser={(value) => value?.replace('%', '') as unknown as number}
                 onChange={(value) => {

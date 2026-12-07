@@ -112,6 +112,7 @@ export default defineContentScript({
             const popupHost = document.createElement(TWITCH_POPUP_HOST_TAG);
             const popupShadow = popupHost.attachShadow({ mode: 'open' });
             const popupContainer = document.createElement('div');
+            popupContainer.className = 'shizue-preflight';
             // In theatre mode and fullscreen Twitch's player is a fixed layer (z-index 3000), so
             // the menu needs a higher layer. This goes on the container inside the shadow root:
             // the copied WXT reset sets `:host { all: initial !important }`, which overrides styles

@@ -144,6 +144,7 @@ export default defineContentScript({
             keepEventsInside(popupHost);
             const popupShadow = popupHost.attachShadow({ mode: 'open' });
             const popupContainer = document.createElement('div');
+            popupContainer.className = 'shizue-preflight';
             // Above Netflix's player layers. On the container: the copied WXT reset sets
             // `:host { all: initial !important }`, which overrides styles on the host element.
             Object.assign(popupContainer.style, { position: 'relative', zIndex: '2147483647' });

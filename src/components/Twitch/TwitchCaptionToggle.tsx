@@ -1,11 +1,15 @@
 import {
   captionDisplayOptions,
+  CaptionMenuButtons,
   CaptionMenuLanguageRow,
+  CaptionMenuNote,
+  CaptionMenuNumber,
   CaptionMenuRow,
   CaptionMenuTitle,
   captionStyleOptions,
   CaptionToggle,
 } from '@/components/Caption/CaptionToggle';
+import Switch from '@/components/Parts/Switch';
 import { useTranslateTargetLanguage } from '@/hooks/language';
 import {
   CaptionDisplayMode,
@@ -38,7 +42,6 @@ import {
 import { isChromeTranslatorSupported } from '@/lib/liveCaption/chromeTranslator';
 import { SPEECH_LANGUAGES, speechLanguageLabel } from '@/lib/liveCaption/speechLanguage';
 import { panelService } from '@/services/panelService';
-import { Button, InputNumber, Space, Switch } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -260,19 +263,15 @@ const TwitchCaptionToggle = () => {
   // Cloud recognition needs consent once; the activate button turns into the consent prompt.
   const needsConsent = !consent && controller.needsConsent(sourceMode);
   const consentFooter = needsConsent ? (
-    <div className="sz:flex sz:flex-col sz:gap-2 sz:p-2" style={{ maxWidth: 230 }}>
-      <span className="sz:text-[12px] sz:text-gray-300 sz:whitespace-normal">
-        {t('twitch.speechConsent')}
-      </span>
-      <Space className="sz:w-full sz:flex sz:flex-row sz:justify-center sz:items-center sz:gap-4">
-        <Button type="primary" size="small" className="sz:w-full sz:text-[13px]" onClick={handleAgreeAndActivate}>
-          {t('twitch.agreeAndActivate')}
-        </Button>
-        <Button type="dashed" size="small" className="sz:w-full sz:text-[13px]" onClick={handleDeactivate}>
-          {t('youtube.deactivate')}
-        </Button>
-      </Space>
-    </div>
+    <>
+      <CaptionMenuNote>{t('twitch.speechConsent')}</CaptionMenuNote>
+      <CaptionMenuButtons
+        activateLabel={t('twitch.agreeAndActivate')}
+        deactivateLabel={t('youtube.deactivate')}
+        onActivate={handleAgreeAndActivate}
+        onDeactivate={handleDeactivate}
+      />
+    </>
   ) : undefined;
 
   return (
@@ -288,7 +287,6 @@ const TwitchCaptionToggle = () => {
         sz:my-0
         sz:py-0
         sz:rounded-lg
-        sz:font-youtube
       "
       triggerRef={dropdownTriggerRef}
       tooltip={t('youtube.aiCaption')}
@@ -355,7 +353,7 @@ const TwitchCaptionToggle = () => {
                 key: 'chromeTranslation',
                 label: (
                   <CaptionMenuRow label={t('twitch.chromeTranslation')}>
-                    <Switch size="small" checked={chromeTranslation} onChange={handleChromeTranslationChange} />
+                    <Switch checked={chromeTranslation} onChange={handleChromeTranslationChange} />
                   </CaptionMenuRow>
                 ),
               },
@@ -393,12 +391,10 @@ const TwitchCaptionToggle = () => {
           key: 'numLines',
           label: (
             <CaptionMenuRow label={t('youtube.numCaptLines')}>
-              <InputNumber
+              <CaptionMenuNumber
                 min={1}
                 max={5}
                 value={numLines}
-                size="small"
-                style={{ textAlign: 'right', fontSize: '12px', width: '45px' }}
                 onChange={(value) => {
                   if (value) setNumLines(value);
                 }}
@@ -410,13 +406,11 @@ const TwitchCaptionToggle = () => {
           key: 'captionSizeRatio',
           label: (
             <CaptionMenuRow label={t('youtube.captionSizeRatio')}>
-              <InputNumber<number>
+              <CaptionMenuNumber
                 defaultValue={captionSizeRatio * 100}
-                size="small"
                 min={0}
                 max={500}
                 step={5}
-                style={{ textAlign: 'right', fontSize: '12px', width: '67px' }}
                 formatter={(value) => `${value}%`}
                 parser={(value) => value?.replace('%', '') as unknown as number}
                 onChange={(value) => {

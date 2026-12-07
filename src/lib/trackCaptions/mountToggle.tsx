@@ -1,4 +1,5 @@
 import TrackCaptionToggle from '@/components/Caption/TrackCaptionToggle';
+import { VALUES } from '@/config/values';
 import type { VideoCaptionController } from '@/lib/trackCaptions/trackCaptions';
 import type { TrackCaptionSite } from '@/lib/trackCaptions/tracks';
 import { contentScriptLog, errorLog } from '@/logs';
@@ -38,7 +39,7 @@ export const createCaptionButton = (
     display: 'inline-flex',
     alignItems: 'center',
     borderRadius: '9999px',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: `color-mix(in srgb, ${VALUES.dark.paper} 60%, transparent)`,
     lineHeight: '0',
     ...style,
   });
@@ -49,6 +50,7 @@ export const createCaptionButton = (
   keepEventsInside(popupHost);
   const popupShadow = popupHost.attachShadow({ mode: 'open' });
   const popupContainer = document.createElement('div');
+  popupContainer.className = 'shizue-preflight';
   Object.assign(popupContainer.style, { position: 'relative', zIndex: '2147483647' });
   const followFullscreen = () => {
     const fullscreen = document.fullscreenElement;

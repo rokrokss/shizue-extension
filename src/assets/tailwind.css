@@ -19,11 +19,6 @@
 
 /* No @font-face here: it is ignored inside shadow roots. public/fonts/fonts.css registers the
    content-script fonts on the page through the manifest. */
-@theme {
-  --font-youtube: Roboto, Arial, Helvetica, sans-serif;
-  --color-sz-cyan: #32CCBC;
-}
-
 @utility scrollbar-hidden {
   &::-webkit-scrollbar {
     display: none;
@@ -41,7 +36,7 @@
     margin: 6px 0;
   }
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.3);
+    background-color: var(--sz-edge);
     border-radius: 3px;
   }
 }

@@ -6,6 +6,7 @@ import {
   captionStyleOptions,
   CaptionToggle,
 } from '@/components/Caption/CaptionToggle';
+import Switch from '@/components/Parts/Switch';
 import { useTranslateTargetLanguage } from '@/hooks/language';
 import {
   CaptionDisplayMode,
@@ -24,7 +25,6 @@ import type {
   VideoCaptionController,
 } from '@/lib/trackCaptions/trackCaptions';
 import { panelService } from '@/services/panelService';
-import { Switch } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -107,7 +107,6 @@ const TrackCaptionToggle = ({
         sz:items-center
         sz:h-full
         sz:rounded-full
-        sz:font-youtube
       "
       triggerRef={dropdownTriggerRef}
       tooltip={t('youtube.aiCaption')}
@@ -168,7 +167,6 @@ const TrackCaptionToggle = ({
                 label: (
                   <CaptionMenuRow label={t('twitch.chromeTranslation')}>
                     <Switch
-                      size="small"
                       checked={chromeTranslation}
                       disabled={!anyModelAvailable}
                       onChange={(on) => void setChromeTranslationOn(on)}

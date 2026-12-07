@@ -4,6 +4,7 @@ import {
   autoActivates,
   captionDisplayOptions,
   CaptionMenuLanguageRow,
+  CaptionMenuNumber,
   CaptionMenuRow,
   CaptionMenuTitle,
   captionStyleOptions,
@@ -31,7 +32,6 @@ import {
 } from '@/lib/netflix/netflixCaptionController';
 import { keepNetflixControlsShown } from '@/lib/netflix/playerControls';
 import { panelService } from '@/services/panelService';
-import { InputNumber } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -197,7 +197,7 @@ const NetflixCaptionToggle = () => {
   const originalOptions = status.tracks.map((track) => {
     const label = trackLabel(track);
     const native = nativeName(track.language);
-    // LanguageOptionItem leaves out a gray name equal to the label, e.g. 한국어 in Korean.
+    // The list leaves out a gray name equal to the label, e.g. 한국어 in Korean.
     return { value: track.trackId, label, desc: native === track.label ? label : native };
   });
   const originalTrack = status.tracks.find((track) => track.trackId === status.originalTrackId);
@@ -219,7 +219,6 @@ const NetflixCaptionToggle = () => {
         sz:my-0
         sz:py-0
         sz:rounded-lg
-        sz:font-youtube
       "
       triggerRef={dropdownTriggerRef}
       tooltip={t('youtube.aiCaption')}
@@ -291,12 +290,10 @@ const NetflixCaptionToggle = () => {
           key: 'numLines',
           label: (
             <CaptionMenuRow label={t('youtube.numCaptLines')}>
-              <InputNumber
+              <CaptionMenuNumber
                 min={1}
                 max={5}
                 value={numLines}
-                size="small"
-                style={{ textAlign: 'right', fontSize: '12px', width: '45px' }}
                 onChange={(value) => {
                   if (value) setNumLines(value);
                 }}
@@ -308,13 +305,11 @@ const NetflixCaptionToggle = () => {
           key: 'captionSizeRatio',
           label: (
             <CaptionMenuRow label={t('youtube.captionSizeRatio')}>
-              <InputNumber<number>
+              <CaptionMenuNumber
                 defaultValue={captionSizeRatio * 100}
-                size="small"
                 min={0}
                 max={500}
                 step={5}
-                style={{ textAlign: 'right', fontSize: '12px', width: '67px' }}
                 formatter={(value) => `${value}%`}
                 parser={(value) => value?.replace('%', '') as unknown as number}
                 onChange={(value) => {
@@ -347,8 +342,8 @@ const NetflixCaptionToggle = () => {
       isActivated={status.active}
       iconSize={ICON_SIZE}
       // Netflix's buttons are about as tall as their icons, so the bar goes below the icon: the book's
-      // glyph ends 0.39em below its middle, and the bar starts a quarter em lower, as on YouTube.
-      underlineTop={`calc(50% + ${ICON_SIZE} * 0.64)`}
+      // line ends 0.31em below its middle, and the bar starts a quarter em lower, as on YouTube.
+      underlineTop={`calc(50% + ${ICON_SIZE} * 0.56)`}
     />
   );
 };

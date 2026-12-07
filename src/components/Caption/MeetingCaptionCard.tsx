@@ -28,12 +28,12 @@ const MeetingCaptionCard = ({
   const small = Math.round(13 * sizeRatio);
   return (
     <div
-      className="sz:flex sz:flex-col sz:gap-2 sz:rounded-xl sz:bg-black/75 sz:px-4 sz:py-2.5 sz:text-white sz:shadow-lg sz:ring-1 sz:ring-white/10 sz:backdrop-blur-md"
+      data-sz-look="dark"
+      className="sz-float sz:flex sz:flex-col sz:gap-[8px] sz:rounded-[12px] sz:px-[14px] sz:py-[12px]"
       style={{ maxHeight: `${main * 9}px`, overflow: 'hidden' }}
     >
       {rows.length === 0 && notice ? (
-        <div className="sz:flex sz:items-center sz:gap-2 sz:text-white/70" style={{ fontSize: `${small}px` }}>
-          <span className="sz-meeting-pulse sz:inline-block sz:h-1.5 sz:w-1.5 sz:shrink-0 sz:rounded-full sz:bg-[#32CCBC]" />
+        <div className="sz-did sz-did-live sz:leading-snug" style={{ fontSize: `${small}px` }}>
           {notice}
         </div>
       ) : null}
@@ -55,11 +55,11 @@ const MeetingCaptionCard = ({
             style={{ fontSize: `${main}px` }}
           >
             {primary}
-            {row.interim ? <span className="sz-meeting-caret sz:ml-0.5 sz:text-[#32CCBC]">▍</span> : null}
+            {row.interim ? <span className="sz-meeting-caret sz:ml-0.5 sz:text-mint">▍</span> : null}
           </div>
         );
         const secondaryLine = secondary ? (
-          <div dir="auto" className="sz:leading-snug sz:break-words sz:text-white/55" style={{ fontSize: `${small}px` }}>
+          <div dir="auto" className="sz:leading-snug sz:break-words" style={{ fontSize: `${small}px` }}>
             {secondary}
           </div>
         ) : null;
@@ -67,7 +67,7 @@ const MeetingCaptionCard = ({
           <div key={row.id} className="sz-meeting-row sz:flex sz:flex-col sz:gap-0.5">
             {row.speaker && !sameSpeaker ? (
               <div
-                className="sz:font-semibold sz:text-[#32CCBC] sz:truncate"
+                className="sz:text-muted sz:truncate"
                 style={{ fontSize: `${Math.max(11, small - 1)}px` }}
               >
                 {row.speaker}
@@ -94,12 +94,11 @@ const MeetingCaptionCard = ({
 // The card's animations: its shadow root has Tailwind only.
 export const MEETING_CARD_CSS = `
 .sz-meeting-row { animation: sz-meeting-in 220ms ease-out; }
-.sz-meeting-pulse { animation: sz-meeting-pulse 1.4s ease-in-out infinite; }
-.sz-meeting-caret { animation: sz-meeting-pulse 1s steps(2, start) infinite; }
+.sz-meeting-caret { animation: sz-meeting-caret 1s steps(2, start) infinite; }
 @keyframes sz-meeting-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes sz-meeting-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes sz-meeting-caret { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) {
-  .sz-meeting-row, .sz-meeting-pulse, .sz-meeting-caret { animation: none; }
+  .sz-meeting-row, .sz-meeting-caret { animation: none; }
 }
 `;
 

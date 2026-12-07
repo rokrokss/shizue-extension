@@ -1,3 +1,5 @@
+import { VALUES } from '@/config/values';
+
 // Captions can be dragged anywhere in the player, and the place is kept for every video after.
 // Dragging the handle at their top right corner makes them larger or smaller (the size setting),
 // and a double click puts them back at the bottom.
@@ -75,15 +77,16 @@ export const makeCaptionMovable = (box: HTMLElement, { area, position, sizeRatio
     right: `${-HANDLE_PX / 2}px`,
     width: `${HANDLE_PX}px`,
     height: `${HANDLE_PX}px`,
-    borderTop: '2px solid #fff',
-    borderRight: '2px solid #fff',
+    border: `2px solid ${VALUES.light.surface}`,
+    borderRadius: '50%',
+    backgroundColor: VALUES.light.mint,
     boxSizing: 'border-box',
     cursor: 'nesw-resize',
     opacity: '0',
     transition: 'opacity 0.15s',
   });
   box.appendChild(handle);
-  const showHandle = (shown: boolean) => (handle.style.opacity = shown ? '0.9' : '0');
+  const showHandle = (shown: boolean) => (handle.style.opacity = shown ? '1' : '0');
 
   let drag: {
     pointerId: number;

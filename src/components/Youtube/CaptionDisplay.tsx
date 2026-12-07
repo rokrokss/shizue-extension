@@ -29,26 +29,28 @@ type CaptionDisplayProps = {
   spoken?: { line: number; start: number; end: number } | null;
 };
 
-// Shizue's own mint (--color-sz-cyan).
-const MINT = '#32CCBC';
 // The word being said, in the brand's mint over the caption's white.
-const SPOKEN = { color: MINT };
+const SPOKEN = { color: 'var(--sz-mint)' };
 
 const POPUP_WIDTH = 300;
 // The popup's distance from the video's sides.
 const POPUP_EDGE = 8;
 
-const BOX_CLASS = 'sz:px-2 sz:py-1 sz:inline-block sz:fill-white';
-const BOX = { backgroundColor: 'rgba(8, 8, 8, 0.75)', color: '#fff' };
-// The box of each line, and the translation's own look on top of it.
+const boxOf = (share: number) => ({
+  backgroundColor: `color-mix(in srgb, var(--sz-paper) ${share}%, transparent)`,
+});
+const BOX = boxOf(78);
+// The box around the lines, and the translation's own look in it.
 const CAPTION_STYLES: Record<CaptionStyle, { box: React.CSSProperties; translation?: React.CSSProperties }> = {
   default: { box: BOX },
-  translucent: { box: { ...BOX, backgroundColor: 'rgba(8, 8, 8, 0.4)' } },
+  translucent: { box: boxOf(40) },
   outline: {
-    box: { color: '#fff', textShadow: '0 0 0.08em #000, 0 0 0.08em #000, 0 0 0.12em #000, 0 0 0.12em #000' },
+    box: {
+      textShadow: ['0.08em', '0.08em', '0.12em', '0.12em'].map((blur) => `0 0 ${blur} var(--sz-paper)`).join(', '),
+    },
   },
   // Saved as 'yellow', its color before the brand's mint.
-  yellow: { box: BOX, translation: { color: MINT } },
+  yellow: { box: BOX, translation: { color: 'var(--sz-mint)' } },
 };
 
 export const CaptionDisplay = ({
@@ -168,8 +170,8 @@ export const CaptionDisplay = ({
           style={style}
           className={`sz:pointer-events-auto sz:cursor-pointer sz:rounded-[3px] ${
             open?.line === index && open.piece === i && open.sentence === original
-              ? 'sz:underline sz:decoration-dotted sz:decoration-[#32CCBC] sz:decoration-[length:0.1em] sz:underline-offset-[0.2em]'
-              : 'sz:hover:bg-white/25'
+              ? 'sz:underline sz:decoration-dotted sz:decoration-mint sz:decoration-[length:0.1em] sz:underline-offset-[0.2em]'
+              : 'sz:hover:bg-ink/25'
           }`}
         >
           {piece.text}
@@ -178,41 +180,51 @@ export const CaptionDisplay = ({
     });
   };
 
+  const look = CAPTION_STYLES[captionStyle] ?? CAPTION_STYLES.default;
+  // The popup stands over the captions in the same box, so it is dark as they are.
   return (
-    <div ref={rootRef} className="sz:w-fit sz:relative" style={{ fontSize: fixedFontSize ?? fontSize }}>
-      {lines.map((line, index) => {
-        const look = CAPTION_STYLES[captionStyle] ?? CAPTION_STYLES.default;
-        // The original's language isn't known, so the browser reads its direction from the text.
-        const original = originalLines[index] ? (
-          <div>
-            <span className={BOX_CLASS} style={look.box} dir="auto">
-              {originalLine(index)}
-            </span>
-          </div>
-        ) : null;
-        const translation = (
-          <div>
-            <span
-              className={BOX_CLASS}
-              style={original ? { ...look.box, ...look.translation } : look.box}
-              {...(original ? translationAttributes(targetLanguage) : { dir: 'auto' })}
-            >
-              {line}
-            </span>
-          </div>
-        );
-        return (
-          <Fragment key={index}>
-            {display === 'original'
-              ? original ?? translation
-              : display === 'translation'
-                ? translation
-                : display === 'translationFirst'
-                  ? <>{translation}{original}</>
-                  : <>{original}{translation}</>}
-          </Fragment>
-        );
-      })}
+    <div
+      ref={rootRef}
+      data-sz-look="dark"
+      className="sz:w-fit sz:relative sz:text-ink"
+      style={{ fontSize: fixedFontSize ?? fontSize }}
+    >
+      {lines.length > 0 && (
+        <div className="sz:rounded-[8px] sz:px-[0.65em] sz:py-[0.35em] sz:leading-[1.4]" style={look.box}>
+          {lines.map((line, index) => {
+            // The original's language isn't known, so the browser reads its direction from the text.
+            // Beside its translation it is smaller and fainter.
+            const original = originalLines[index] ? (
+              <div
+                className={display === 'original' ? 'sz:font-semibold' : 'sz:text-[0.75em] sz:opacity-80'}
+                dir="auto"
+              >
+                {originalLine(index)}
+              </div>
+            ) : null;
+            const translation = (
+              <div
+                className="sz:font-semibold"
+                style={original ? look.translation : undefined}
+                {...(original ? translationAttributes(targetLanguage) : { dir: 'auto' })}
+              >
+                {line}
+              </div>
+            );
+            return (
+              <Fragment key={index}>
+                {display === 'original'
+                  ? original ?? translation
+                  : display === 'translation'
+                    ? translation
+                    : display === 'translationFirst'
+                      ? <>{translation}{original}</>
+                      : <>{original}{translation}</>}
+              </Fragment>
+            );
+          })}
+        </div>
+      )}
       {open && lookup ? (
         <WordPopup
           key={`${open.sentence}\n${open.line}\n${open.piece}`}

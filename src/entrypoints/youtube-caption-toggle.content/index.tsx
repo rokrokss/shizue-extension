@@ -106,6 +106,7 @@ export default defineContentScript({
             const popupHost = document.createElement(YOUTUBE_POPUP_HOST_TAG);
             const popupShadow = popupHost.attachShadow({ mode: 'open' });
             const popupContainer = document.createElement('div');
+            popupContainer.className = 'shizue-preflight';
             popupShadow.append(shadow.querySelector('style')!.cloneNode(true), popupContainer);
             document.body.append(popupHost);
             ctx.onInvalidated(() => popupHost.remove());

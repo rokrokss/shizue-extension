@@ -1,64 +1,76 @@
-import LanguageOptionItem from '@/components/Youtube/LanguageOptionItem';
+import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
+import Icon from '@/components/Parts/Icon';
+import { BARE } from '@/components/Parts/Menu';
+import { VALUES } from '@/config/values';
 import type { Language } from '@/hooks/language';
 import type { CaptionAutoActivate, CaptionDisplayMode, CaptionStyle } from '@/hooks/layout';
 import { languageCodeToLanguage, languageOptions } from '@/lib/language';
-import { LoadingOutlined, ReadFilled } from '@ant-design/icons';
-import {
-  Button,
-  Divider,
-  Dropdown,
-  MenuProps,
-  Popover,
-  Space,
-  Tooltip,
-} from 'antd';
+import { Dropdown, InputNumber, type InputNumberProps, Popover, Tooltip } from 'antd';
 import { TFunction } from 'i18next';
-import { cloneElement, ReactNode, RefObject, useRef, useState } from 'react';
+import { Fragment, type MouseEvent, type ReactNode, type RefObject, useRef, useState } from 'react';
 
-// The caption button and menu shared by the YouTube and Twitch player controls, so both sites
-// look and behave the same. Each site supplies its own menu rows and actions.
+// The caption button and menu shared by every player's controls, so all sites look and behave the
+// same. Each site supplies its own menu rows and actions. Over a video the menu is dark, whichever
+// look the user picked.
 
-const rowClassName = `
-  sz:flex
-  sz:flex-row
-  sz:items-center
-  sz:justify-between
-  sz:gap-4
-  sz:cursor-default
-  sz:text-[13px]
-`;
-
-const stopPropagation = (e: React.MouseEvent) => {
-  e.stopPropagation();
-};
+const ROW = 'sz:flex sz:items-center sz:gap-[12px] sz:min-h-[32px] sz:px-[10px] sz:cursor-default';
 
 export const CaptionMenuTitle = ({ label }: { label: string }) => (
-  <div
-    className="
-      sz:flex
-      sz:flex-row
-      sz:items-center
-      sz:gap-2
-      sz:cursor-default
-      sz:text-[13px]
-    "
-    onClick={stopPropagation}
-  >
-    <span className="sz:text-white">{label}</span>
-  </div>
+  <>
+    <div className={`${ROW} sz:gap-[8px]`}>
+      <RabbitIcon className="sz:w-[18px] sz:h-[18px] sz:shrink-0" />
+      <b className="sz:font-semibold">{label}</b>
+    </div>
+    <div className="sz-apart" />
+  </>
 );
 
-// A label on the left and a control (switch, number input, value) on the right.
+// A label on the left and a control (a switch, a number) on the right.
 export const CaptionMenuRow = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className={rowClassName} onClick={stopPropagation}>
-    <span className="sz:text-white">{label}</span>
+  <div className={ROW}>
+    <span className="sz:flex-1 sz:min-w-0">{label}</span>
     {children}
   </div>
 );
 
-// A row whose value opens a language list beside the menu, to the right unless `side` says left, or
-// below the row where there's no room beside the menu. There it covers the menu, so it opens on a
-// click rather than on hover, and stays inside the page.
+export const CaptionMenuNumber = (props: InputNumberProps<number>) => (
+  <InputNumber<number>
+    size="small"
+    className="sz:w-[64px] sz:[&_input]:text-right sz:[&_input]:font-mono"
+    {...props}
+  />
+);
+
+// What has to be known before captions can start, above the buttons or in their place.
+export const CaptionMenuNote = ({ children }: { children: ReactNode }) => (
+  <div className="sz:px-[10px] sz:py-[6px] sz:text-muted">{children}</div>
+);
+
+type ButtonClick = (e: MouseEvent<HTMLButtonElement>) => void;
+
+// Both, always: pressing the first again while captions are on starts them in the language just
+// picked.
+export const CaptionMenuButtons = ({
+  activateLabel,
+  deactivateLabel,
+  onActivate,
+  onDeactivate,
+}: {
+  activateLabel: string;
+  deactivateLabel: string;
+  onActivate: ButtonClick;
+  onDeactivate: ButtonClick;
+}) => (
+  <div className="sz:flex sz:gap-[8px] sz:p-[4px]">
+    <button type="button" className="sz-filled sz:flex-1" onClick={onActivate}>
+      {activateLabel}
+    </button>
+    <button type="button" className="sz-quiet sz:flex-1" onClick={onDeactivate}>
+      {deactivateLabel}
+    </button>
+  </div>
+);
+
 const option = (value: string, label: string) => ({ value, label, desc: label });
 
 // The choices of how captions show and look, the same in every site's menu.
@@ -96,7 +108,12 @@ export const autoActivateLabel = (t: TFunction, rule: CaptionAutoActivate) =>
 
 // No taller than a small frame (an embedded YouTube player) shows.
 const LIST_MAX_HEIGHT = 170;
+// The menu's and the list's edge and padding, so that the list ends level with its row.
+const FRAME = 5;
 
+// A row whose value opens a list beside the menu, to the right unless `side` says left, or below the
+// row where there's no room beside the menu. There it covers the menu, so it opens on a click rather
+// than on hover, and stays inside the page. The arrow points where the list opens.
 export const CaptionMenuLanguageRow = ({
   label,
   valueLabel,
@@ -139,15 +156,14 @@ export const CaptionMenuLanguageRow = ({
       trigger={side === 'below' ? 'click' : 'hover'}
       styles={{
         body: {
-          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          ...BARE.body,
           ...(side === 'below'
             ? {}
             : {
-                transform: `translateY(${growsDown ? -7 : 7}px)`,
+                transform: `translateY(${growsDown ? -FRAME : FRAME}px)`,
                 // On both sides: with no room on its own side, the list opens on the other.
-                margin: '0 7px',
+                margin: `0 ${FRAME * 2}px`,
               }),
-          padding: 0,
         },
       }}
       arrow={false}
@@ -155,36 +171,41 @@ export const CaptionMenuLanguageRow = ({
       onOpenChange={handleOpenChange}
       content={
         <div
-          className="
-            sz:flex
-            sz:flex-col
-            sz:rounded-lg
-            sz:m-0 sz:p-0
-            sz:scrollbar-visible
-          "
-          style={{
-            maxHeight: `min(${LIST_MAX_HEIGHT}px, calc(100vh - 16px))`,
-            overflowY: 'auto',
-          }}
+          className="sz-items sz:scrollbar-visible sz:[scrollbar-width:auto]"
+          style={{ maxHeight: `min(${LIST_MAX_HEIGHT}px, calc(100vh - 16px))` }}
         >
-          {options.map((option, index) => (
-            <LanguageOptionItem
+          {options.map((option) => (
+            <button
               key={option.value}
-              option={option}
-              isFirst={index === 0}
-              isLast={index === options.length - 1}
-              onClick={() => {
+              type="button"
+              className="sz-item sz:min-h-[32px]"
+              onClick={(e) => {
+                e.stopPropagation();
                 onSelect(option.value);
                 onOpenChange(false);
               }}
-            />
+            >
+              <span>
+                {option.label}
+                {option.label !== option.desc && (
+                  <span className="sz:ml-[6px] sz:text-[12px] sz:text-muted">{option.desc}</span>
+                )}
+              </span>
+            </button>
           ))}
         </div>
       }
     >
-      <div ref={rowRef} className={rowClassName} onClick={stopPropagation}>
-        <span className="sz:text-white">{label}</span>
-        <span className="sz:text-gray-400">{valueLabel}</span>
+      <div
+        ref={rowRef}
+        className={`${ROW} sz:rounded-[4px] ${open ? 'sz:bg-under' : ''} ${side === 'below' ? 'sz:cursor-pointer' : ''}`}
+      >
+        <span className="sz:flex-1 sz:min-w-0">{label}</span>
+        <span className="sz:flex sz:items-center sz:gap-[4px] sz:min-w-0 sz:max-w-[60%] sz:text-muted">
+          {side === 'left' && <Icon name="back" size={14} />}
+          <span className="sz:min-w-0 sz:truncate">{valueLabel}</span>
+          {side !== 'left' && <Icon name={side === 'below' ? 'down' : 'next'} size={14} />}
+        </span>
       </div>
     </Popover>
   );
@@ -196,13 +217,13 @@ type CaptionToggleProps = {
   tooltip: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  items: NonNullable<MenuProps['items']>;
+  items: { key: string; label: ReactNode }[];
   // Replaces the activate/deactivate buttons, e.g. with a consent prompt.
   footer?: ReactNode;
   activateLabel: string;
   deactivateLabel: string;
-  onActivate: (e: React.MouseEvent<HTMLButtonElement>) => void;
-  onDeactivate: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onActivate: ButtonClick;
+  onDeactivate: ButtonClick;
   isLoading: boolean;
   isActivated: boolean;
   // Netflix sizes the icon like its own controls; YouTube and Twitch keep 24px.
@@ -239,16 +260,14 @@ export const CaptionToggle = ({
       arrow={false}
       styles={{
         body: {
-          color: '#E8E9EA',
-          backgroundColor: 'rgba(0, 0, 0, 0.72)',
+          color: VALUES.dark.ink,
+          backgroundColor: VALUES.dark.surface,
           fontSize: '13px',
-          maxHeight: '24px',
+          lineHeight: '18px',
+          minHeight: 0,
+          // Over the player's controls, whose height the button has.
           marginBottom: '27px',
-          paddingTop: '2px',
-          paddingBottom: '2px',
-          minHeight: '24px',
-          height: '24px',
-          borderRadius: '4px',
+          padding: '3px 8px',
           display: open ? 'none' : 'block',
         },
       }}
@@ -261,89 +280,49 @@ export const CaptionToggle = ({
         }}
         open={open}
         onOpenChange={onOpenChange}
-        menu={{ items }}
-        popupRender={(menu) => (
+        popupRender={() => (
           <div
-            className="
-              sz-dropdown-caption-menu
-              sz:bg-black/72
-              sz:rounded-lg
-            "
+            className="sz-dropdown-caption-menu sz-items sz:w-[280px] sz:overflow-visible"
+            onClick={(e) => e.stopPropagation()}
           >
-            {cloneElement(
-              menu as React.ReactElement<{
-                style: React.CSSProperties;
-              }>,
-              {
-                style: {
-                  padding: 0,
-                  backgroundColor: 'transparent',
-                  ...(menuMaxHeight ? { maxHeight: menuMaxHeight, overflowY: 'auto' } : {}),
-                },
-              }
-            )}
-            <Divider style={{ margin: 0 }} />
+            <div style={menuMaxHeight ? { maxHeight: menuMaxHeight, overflowY: 'auto' } : undefined}>
+              {items.map(({ key, label }) => (
+                <Fragment key={key}>{label}</Fragment>
+              ))}
+            </div>
+            <div className="sz-apart" />
             {footer ?? (
-              <Space
-                style={{ padding: 6 }}
-                className="sz:w-full sz:flex sz:flex-row sz:justify-center sz:items-center sz:gap-4"
-              >
-                <Button
-                  type="primary"
-                  size="small"
-                  className="sz:w-full sz:text-[13px]"
-                  onClick={onActivate}
-                >
-                  {activateLabel}
-                </Button>
-                <Button
-                  type="dashed"
-                  size="small"
-                  className="sz:w-full sz:text-[13px]"
-                  onClick={onDeactivate}
-                >
-                  {deactivateLabel}
-                </Button>
-              </Space>
+              <CaptionMenuButtons
+                activateLabel={activateLabel}
+                deactivateLabel={deactivateLabel}
+                onActivate={onActivate}
+                onDeactivate={onDeactivate}
+              />
             )}
           </div>
         )}
       >
         <div
-          className="
-            sz:flex
-            sz:flex-col
-            sz:justify-center
-            sz:items-center
-            sz:h-full
-            sz:px-3
-            sz:gap-2
-            sz:cursor-pointer
-          "
+          className="sz:flex sz:justify-center sz:items-center sz:h-full sz:px-3 sz:text-white sz:cursor-pointer"
           style={underlineTop ? { position: 'relative' } : undefined}
         >
-          {isLoading ? (
-            <LoadingOutlined
-              style={{
-                fontSize: `calc(${iconSize} * 0.875)`,
-                color: 'rgb(255, 255, 255)',
-              }}
-            />
-          ) : (
-            <ReadFilled
-              style={{
-                fontSize: iconSize,
-                color: 'rgb(255, 255, 255)',
-              }}
-            />
-          )}
+          <span
+            className={`sz:flex ${
+              isLoading
+                ? 'sz:animate-[sz-beating_1.2s_ease-in-out_infinite] sz:motion-reduce:animate-none sz:motion-reduce:opacity-50'
+                : ''
+            }`}
+            style={{ width: iconSize, height: iconSize }}
+          >
+            <Icon name="book" size="100%" />
+          </span>
           <div
+            className="sz:bg-mint"
             style={{
               position: 'absolute',
-              borderRadius: '20%',
+              borderRadius: '1px',
               height: '3px',
               width: isActivated ? iconSize : 0,
-              backgroundColor: '#32CCBC',
               ...(underlineTop ? { top: underlineTop } : { bottom: '10%' }),
               transition: 'width 0.5s ease-in-out',
             }}
