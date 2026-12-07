@@ -134,7 +134,6 @@
     "showChart": "Wykres",
     "showTable": "Tabela",
     "webSearch": "Wyszukiwanie w sieci",
-    "webSearchOff": "Wyłącz wyszukiwanie w sieci",
     "webSearchNotSupported": "Modele lokalne nie mogą szukać w sieci",
     "webSearchHint": "Szuka tylko wtedy, gdy pytanie tego wymaga. Każde wyszukiwanie może być rozliczane z klucza API.",
     "searchingWeb": "Szuka w sieci",
@@ -242,7 +241,6 @@
     "groupButtons": "Przyciski na stronach",
     "groupApp": "Aplikacja",
     "registered": "Zarejestrowany",
-    "pageTranslation": "Tłumaczenie stron",
     "maskPrivateDescription": "Adresy e-mail, numery telefonów i kart oraz klucze API nie trafiają do AI. Zostają takie, jak na stronie.",
     "maskPrivate": "Nie wysyłaj danych osobowych",
     "savedTranslations": "Zapisane tłumaczenia: {{number}} · przechowywane przez 30 dni",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "Wykorzystanie tokenów",
     "total": "Łącznie",
-    "error": "Błąd",
     "fetchError": "Wystąpił błąd podczas pobierania danych wykorzystania tokenów.",
     "retry": "Spróbuj ponownie",
     "noData": "Brak danych użycia."

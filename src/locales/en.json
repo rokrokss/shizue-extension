@@ -134,7 +134,6 @@
     "showChart": "Chart",
     "showTable": "Table",
     "webSearch": "Web search",
-    "webSearchOff": "Turn off web search",
     "webSearchNotSupported": "Local models can't search the web",
     "webSearchHint": "Searches only when a question needs it. Each search may be billed to the API key.",
     "searchingWeb": "Searching the web",
@@ -242,7 +241,6 @@
     "groupButtons": "Buttons on pages",
     "groupApp": "App",
     "registered": "Registered",
-    "pageTranslation": "Page translation",
     "maskPrivateDescription": "Emails, phone numbers, card numbers and API keys aren't sent to the AI. They show just as they were on the page.",
     "maskPrivate": "Don't send private details",
     "savedTranslations": "{{number}} saved translations · kept 30 days",
@@ -263,7 +261,6 @@
   "usage": {
     "title": "Token Usage",
     "total": "Total",
-    "error": "Error",
     "fetchError": "An error occurred while fetching token usage.",
     "retry": "Retry",
     "noData": "No usage data yet."

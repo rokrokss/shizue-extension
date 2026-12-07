@@ -134,7 +134,6 @@
     "showChart": "图表",
     "showTable": "表格",
     "webSearch": "联网搜索",
-    "webSearchOff": "关闭联网搜索",
     "webSearchNotSupported": "本地模型无法联网搜索",
     "webSearchHint": "仅在问题需要时搜索。每次搜索都可能从 API 密钥计费。",
     "searchingWeb": "正在联网搜索",
@@ -242,7 +241,6 @@
     "groupButtons": "页面上的按钮",
     "groupApp": "应用",
     "registered": "已配置",
-    "pageTranslation": "网页翻译",
     "maskPrivateDescription": "电子邮件、电话号码、卡号和 API 密钥不会发送给 AI，按页面原样显示。",
     "maskPrivate": "不发送个人信息",
     "savedTranslations": "已保存 {{number}} 条译文 · 保留 30 天",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "Token 用量",
     "total": "总计",
-    "error": "错误",
     "fetchError": "获取 Token 用量时出错。",
     "retry": "重试",
     "noData": "暂无使用量数据。"

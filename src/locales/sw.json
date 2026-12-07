@@ -134,7 +134,6 @@
     "showChart": "Chati",
     "showTable": "Jedwali",
     "webSearch": "Utafutaji wa wavuti",
-    "webSearchOff": "Zima utafutaji wa wavuti",
     "webSearchNotSupported": "Modeli za ndani haziwezi kutafuta kwenye wavuti",
     "webSearchHint": "Hutafuta tu swali linapohitaji. Kila utafutaji unaweza kutozwa kwenye ufunguo wa API.",
     "searchingWeb": "Inatafuta kwenye wavuti",
@@ -242,7 +241,6 @@
     "groupButtons": "Vitufe kwenye kurasa",
     "groupApp": "Programu",
     "registered": "Imeandikishwa",
-    "pageTranslation": "Tafsiri ya ukurasa",
     "maskPrivateDescription": "Barua pepe, nambari za simu, nambari za kadi na funguo za API hazitumwi kwa AI. Zinaonekana kama zilivyokuwa kwenye ukurasa.",
     "maskPrivate": "Usitume taarifa binafsi",
     "savedTranslations": "Tafsiri {{number}} zilizohifadhiwa · huhifadhiwa siku 30",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "Matumizi ya Token",
     "total": "Jumla",
-    "error": "Hitilafu",
     "fetchError": "Hitilafu imetokea wakati wa kupata data ya matumizi ya token.",
     "retry": "Jaribu tena",
     "noData": "Hakuna data ya matumizi bado."

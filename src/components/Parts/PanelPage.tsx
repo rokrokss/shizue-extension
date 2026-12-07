@@ -35,12 +35,15 @@ const PanelPage = ({
   title,
   onBack,
   end,
+  foot,
   children,
 }: {
   title: ReactNode;
   onBack: () => void;
   // At the head's right end.
   end?: ReactNode;
+  // Under what scrolls.
+  foot?: ReactNode;
   children: ReactNode;
 }) => {
   const { t } = useTranslation();
@@ -58,6 +61,7 @@ const PanelPage = ({
           </PageErrorBoundary>
         </div>
       </div>
+      {foot}
     </div>
   );
 };

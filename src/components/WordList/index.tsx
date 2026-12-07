@@ -1,17 +1,11 @@
 import Footer from '@/components/Footer';
-import { useThemeValue } from '@/hooks/layout';
+import Icon from '@/components/Parts/Icon';
+import Look from '@/components/Parts/Look';
+import Mark from '@/components/Parts/Mark';
+import PanelPage from '@/components/Parts/PanelPage';
 import { deleteWord, listWords, type SavedWord } from '@/lib/indexDB';
-import { youtubeVideoId } from '@/lib/videoTranscript';
 import { localDate, wordListCsv } from '@/lib/wordLookup';
 import { debugLog } from '@/logs';
-import {
-  ArrowLeftOutlined,
-  DeleteOutlined,
-  DownloadOutlined,
-  LinkOutlined,
-  YoutubeOutlined,
-} from '@ant-design/icons';
-import { Input, Tooltip } from 'antd';
 import { liveQuery } from 'dexie';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,9 +26,6 @@ const Sentence = ({ sentence, word }: { sentence: string; word: string }) => {
 
 // Words saved from the caption word popup (components/Youtube/WordPopup.tsx).
 const WordList = () => {
-  const theme = useThemeValue();
-  const dark = theme === 'dark';
-  const iconColor = dark ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.88)';
   const { t } = useTranslation();
   const navigate = useNavigate();
   // null until the first load.
@@ -72,122 +63,77 @@ const WordList = () => {
     URL.revokeObjectURL(url);
   };
 
-  const tooltip = (title: string) => (
-    <div className={`${dark ? 'sz:text-white' : 'sz:text-black'}`}>{title}</div>
-  );
-  const muted = dark ? 'sz:text-[#aaa]' : 'sz:text-gray-500';
-
   return (
-    <div
-      className={`sz-sidepanel sz:flex sz:flex-col sz:h-screen ${
-        dark ? 'sz:bg-[#1C1D26]' : 'sz:bg-white'
-      }`}
-    >
-      <div className="sz:flex sz:flex-row sz:items-center sz:gap-2 sz:px-4 sz:pt-3">
-        {/* Back to the chat this panel had open, if any: the word list leaves its thread as it was. */}
-        <Tooltip
-          title={tooltip(t('onboarding.back'))}
-          color={dark ? '#505362' : 'white'}
-          placement="bottomLeft"
-          arrow={false}
-        >
-          <button
-            aria-label={t('onboarding.back')}
-            className="sz:p-[3px] sz:rounded sz:cursor-pointer sz:flex"
-            onClick={() => navigate('/')}
-          >
-            <ArrowLeftOutlined style={{ fontSize: 20, color: iconColor }} />
-          </button>
-        </Tooltip>
-        <div className={`sz:flex-1 sz:text-base sz:font-semibold ${dark ? 'sz:text-white' : 'sz:text-black'}`}>
+    // Back to the chat this panel had open, if any: the word list leaves its thread as it was.
+    <PanelPage
+      title={
+        <>
           {t('words.title')}
-          {words?.length ? <span className={`sz:pl-1 sz:font-normal ${muted}`}>{words.length}</span> : null}
-        </div>
-        <Tooltip
-          title={tooltip(t('words.exportCsv'))}
-          color={dark ? '#505362' : 'white'}
+          {words?.length ? (
+            <span className="sz:ml-[8px] sz:font-mono sz:text-[13px] sz:font-normal sz:text-muted">{words.length}</span>
+          ) : null}
+        </>
+      }
+      onBack={() => navigate('/')}
+      end={
+        <Mark
+          label={t('words.exportCsv')}
+          icon="save"
           placement="bottomRight"
-          arrow={false}
-        >
-          <button
-            className="sz:p-[3px] sz:rounded sz:cursor-pointer sz:flex sz:disabled:opacity-40 sz:disabled:cursor-default"
-            disabled={!words?.length}
-            onClick={exportCsv}
-          >
-            <DownloadOutlined style={{ fontSize: 20, color: iconColor }} />
-          </button>
-        </Tooltip>
-      </div>
-
-      <div className="sz:px-4 sz:pt-3 sz:pb-2">
-        <Input
-          placeholder={t('words.search')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className={`${dark ? 'dark-input' : ''}`}
-          allowClear
+          disabled={!words?.length}
+          onClick={exportCsv}
         />
-      </div>
-
-      <div className="sz:flex-1 sz:overflow-y-auto sz:px-4">
-        {words === null ? null : shown.length === 0 ? (
-          <div className={`sz:pt-16 sz:px-6 sz:text-center sz:text-sm ${muted}`}>
-            {words.length === 0 ? t('words.empty') : t('words.noResults')}
-          </div>
-        ) : (
-          shown.map((word) => (
+      }
+      foot={
+        <div className="sz:py-[8px]">
+          <Footer />
+        </div>
+      }
+    >
+      <Look placeholder={t('words.search')} value={search} onChange={setSearch} />
+      {words === null ? null : shown.length === 0 ? (
+        <div className="sz:text-muted">{words.length === 0 ? t('words.empty') : t('words.noResults')}</div>
+      ) : (
+        <div className="sz-card sz-rows">
+          {shown.map((word) => (
             <div
               key={word.id}
-              className={`sz:group sz:py-3 sz:border-b ${dark ? 'sz:border-gray-700' : 'sz:border-gray-200'}`}
+              className="sz:group sz:relative sz:flex-col sz:items-stretch sz:gap-[2px] sz:py-[12px] sz:text-[13px] sz:leading-[18px]"
             >
-              <div className="sz:flex sz:flex-row sz:items-baseline sz:gap-2">
-                <span className={`sz:text-base sz:font-semibold ${dark ? 'sz:text-white' : 'sz:text-black'}`}>
-                  {word.lemma || word.word}
-                </span>
-                {word.reading ? <span className={`sz:text-xs ${muted}`}>{word.reading}</span> : null}
-                {word.partOfSpeech ? <span className={`sz:text-xs ${muted}`}>{word.partOfSpeech}</span> : null}
-                <Tooltip title={tooltip(t('words.delete'))} color={dark ? '#505362' : 'white'} arrow={false}>
-                  <button
-                    aria-label={t('words.delete')}
-                    onClick={() => void deleteWord(word.id)}
-                    className="sz:ml-auto sz:cursor-pointer sz:text-gray-400 sz:hover:text-red-400 sz:invisible sz:group-hover:visible sz:focus:visible"
-                  >
-                    <DeleteOutlined />
-                  </button>
-                </Tooltip>
+              <div className="sz:flex sz:flex-wrap sz:items-baseline sz:gap-x-[8px] sz:pr-[32px] sz:text-muted">
+                <b className="sz:text-[15px] sz:leading-[22px] sz:font-semibold sz:text-ink">{word.lemma || word.word}</b>
+                {word.reading ? <span>{word.reading}</span> : null}
+                {word.partOfSpeech ? <span>{word.partOfSpeech}</span> : null}
               </div>
-              <div className={`sz:text-sm sz:pt-0.5 ${dark ? 'sz:text-white' : 'sz:text-black'}`}>
-                {word.meaning}
-              </div>
-              <div className={`sz:text-sm sz:pt-1.5 ${dark ? 'sz:text-[#ddd]' : 'sz:text-gray-700'}`}>
+              <div className="sz:text-[15px] sz:leading-[22px]">{word.meaning}</div>
+              <div className="sz:pt-[6px]">
                 <Sentence sentence={word.sentence} word={word.word} />
               </div>
-              {word.sentenceTranslation ? (
-                <div className={`sz:text-xs sz:pt-0.5 ${muted}`}>{word.sentenceTranslation}</div>
-              ) : null}
+              {word.sentenceTranslation ? <div className="sz:text-muted">{word.sentenceTranslation}</div> : null}
               <a
                 href={word.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={word.sourceUrl}
-                className={`sz:flex sz:flex-row sz:items-center sz:gap-1 sz:pt-1.5 sz:text-xs sz:min-w-0 ${muted}`}
+                className="sz:flex sz:gap-[4px] sz:min-w-0 sz:pt-[6px] sz:text-muted sz:no-underline sz:hover:text-ink"
               >
-                {youtubeVideoId(word.sourceUrl) ? (
-                  <YoutubeOutlined className="sz:shrink-0" />
-                ) : (
-                  <LinkOutlined className="sz:shrink-0" />
-                )}
                 <span className="sz:truncate">{word.sourceTitle}</span>
                 <span className="sz:shrink-0">· {new Date(word.createdAt).toLocaleDateString()}</span>
               </a>
+              <button
+                type="button"
+                aria-label={`${t('words.delete')}: ${word.lemma || word.word}`}
+                title={t('words.delete')}
+                onClick={() => void deleteWord(word.id)}
+                className="sz-mark sz:absolute sz:right-[8px] sz:top-[6px] sz:w-[32px] sz:h-[32px] sz:opacity-0 sz:group-hover:opacity-100 sz:focus-visible:opacity-100"
+              >
+                <Icon name="bin" size={18} />
+              </button>
             </div>
-          ))
-        )}
-      </div>
-      <div className="sz-sidepanel-footer sz:h-6 sz:w-full sz:flex sz:items-center sz:justify-center">
-        <Footer />
-      </div>
-    </div>
+          ))}
+        </div>
+      )}
+    </PanelPage>
   );
 };
 

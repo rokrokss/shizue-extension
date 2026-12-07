@@ -134,7 +134,6 @@
     "showChart": "Diagramm",
     "showTable": "Tabelle",
     "webSearch": "Websuche",
-    "webSearchOff": "Websuche aus",
     "webSearchNotSupported": "Lokale Modelle können nicht im Web suchen",
     "webSearchHint": "Sucht nur, wenn eine Frage es braucht. Jede Suche kann über den API-Schlüssel abgerechnet werden.",
     "searchingWeb": "Sucht im Web",
@@ -242,7 +241,6 @@
     "groupButtons": "Schaltflächen auf Seiten",
     "groupApp": "App",
     "registered": "Registriert",
-    "pageTranslation": "Seitenübersetzung",
     "maskPrivateDescription": "E-Mail-Adressen, Telefonnummern, Kartennummern und API-Schlüssel werden nicht an die KI gesendet. Sie bleiben, wie sie auf der Seite standen.",
     "maskPrivate": "Persönliche Daten nicht senden",
     "savedTranslations": "{{number}} gespeicherte Übersetzungen · 30 Tage aufbewahrt",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "Token-Verbrauch",
     "total": "Gesamt",
-    "error": "Fehler",
     "fetchError": "Beim Abrufen des Token-Verbrauchs ist ein Fehler aufgetreten.",
     "retry": "Wiederholen",
     "noData": "Noch keine Verbrauchsdaten vorhanden."

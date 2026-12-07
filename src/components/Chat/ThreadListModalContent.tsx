@@ -1,4 +1,5 @@
 import Icon from '@/components/Parts/Icon';
+import Look from '@/components/Parts/Look';
 import { isSelectionActionType } from '@/config/constants';
 import { initialMessagesForAllThreadsAtom, switchThreadAtom } from '@/hooks/chat';
 import { threadIdAtom } from '@/hooks/global';
@@ -130,15 +131,7 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
 
   return (
     <>
-      <label className="sz-look">
-        <Icon name="search" size={18} />
-        <input placeholder={t('chat.searchChats')} value={query} onChange={(e) => setQuery(e.target.value)} />
-        {query ? (
-          <button type="button" aria-label={t('words.close')} className="sz-mark sz:-mr-[10px]" onClick={() => setQuery('')}>
-            <Icon name="close" size={16} />
-          </button>
-        ) : null}
-      </label>
+      <Look placeholder={t('chat.searchChats')} value={query} onChange={setQuery} />
       {shownThreads && shownThreads.length > 0 ? (
         <div className="sz-card sz-rows">
           {shownThreads.map((thread) => {

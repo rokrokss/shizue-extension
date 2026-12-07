@@ -134,7 +134,6 @@
     "showChart": "Tsart",
     "showTable": "Talahanayan",
     "webSearch": "Paghahanap sa web",
-    "webSearchOff": "I-off ang paghahanap sa web",
     "webSearchNotSupported": "Hindi makakapaghanap sa web ang mga lokal na model",
     "webSearchHint": "Naghahanap lang kapag kailangan ng tanong. Maaaring singilin sa API key ang bawat paghahanap.",
     "searchingWeb": "Naghahanap sa web",
@@ -242,7 +241,6 @@
     "groupButtons": "Mga button sa mga page",
     "groupApp": "App",
     "registered": "Nakarehistro",
-    "pageTranslation": "Pagsasalin ng pahina",
     "maskPrivateDescription": "Hindi ipinapadala sa AI ang mga email, numero ng telepono, numero ng card at API key. Ipinapakita ang mga ito gaya ng nasa pahina.",
     "maskPrivate": "Huwag ipadala ang personal na detalye",
     "savedTranslations": "{{number}} na naka-save na salin · itatago nang 30 araw",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "Paggamit ng Token",
     "total": "Kabuuan",
-    "error": "Error",
     "fetchError": "May naganap na error habang kinukuha ang data ng token usage.",
     "retry": "Subukan Muli",
     "noData": "Wala pang data ng paggamit."

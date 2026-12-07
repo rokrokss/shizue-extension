@@ -134,7 +134,6 @@
     "showChart": "차트",
     "showTable": "표",
     "webSearch": "웹 검색",
-    "webSearchOff": "웹 검색 끄기",
     "webSearchNotSupported": "로컬 모델은 웹 검색을 할 수 없습니다",
     "webSearchHint": "필요할 때만 검색합니다. 검색할 때마다 API 키로 요금이 나갈 수 있습니다.",
     "searchingWeb": "웹 검색 중",
@@ -242,7 +241,6 @@
     "groupButtons": "페이지 위 버튼",
     "groupApp": "앱",
     "registered": "등록 상태",
-    "pageTranslation": "페이지 번역",
     "maskPrivateDescription": "이메일, 전화번호, 카드 번호, API 키는 AI에 보내지 않고 페이지에 있던 그대로 보여 줍니다.",
     "maskPrivate": "개인정보는 보내지 않기",
     "savedTranslations": "저장된 번역 {{number}}개 · 30일 보관",
@@ -263,7 +261,6 @@
   "usage": {
     "title": "토큰 사용량",
     "total": "총합",
-    "error": "오류",
     "fetchError": "토큰 사용량을 불러오는 중 오류가 발생했습니다.",
     "retry": "재시도",
     "noData": "아직 사용량이 없습니다."

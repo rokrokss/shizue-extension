@@ -1,5 +1,7 @@
+import Icon from '@/components/Parts/Icon';
+import Look from '@/components/Parts/Look';
+import PanelPage from '@/components/Parts/PanelPage';
 import { getI8NLanguage, useLanguage } from '@/hooks/language';
-import { useThemeValue } from '@/hooks/layout';
 import {
   deleteMemo,
   listMemos,
@@ -7,12 +9,6 @@ import {
   type Memo
 } from '@/lib/indexDB';
 import { debugLog } from '@/logs';
-import {
-  DeleteOutlined,
-  PlusOutlined,
-  PushpinOutlined
-} from '@ant-design/icons';
-import { Button, Input } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { useEffect, useMemo, useState } from 'react';
@@ -47,8 +43,6 @@ const MemoListModalContent = ({
   onDeleteMemo,
   selectedMemoId 
 }: MemoListModalContentProps) => {
-  const theme = useThemeValue();
-  const [hoveredMemoId, setHoveredMemoId] = useState<string | null>(null);
   const [memos, setMemos] = useState<Memo[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   // Starts true so the empty message doesn't show before the first load.
@@ -103,8 +97,7 @@ const MemoListModalContent = ({
     }
   };
 
-  const handleTogglePin = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleTogglePin = async (id: string) => {
     try {
       await toggleMemoPinned(id);
       await loadMemos();
@@ -137,155 +130,77 @@ const MemoListModalContent = ({
   }, [filteredMemos]);
 
   return (
-    <>
-      <div
-        className={`sz:text-lg sz:font-semibold sz:mb-4 sz:text-center ${
-          theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-        }`}
-      >
-        {t('memo.memoList')}
-      </div>
-      
-      <div className="sz:mb-4 sz:space-y-3">
-        <Input
-          placeholder={t('memo.searchMemo')}
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className={`${theme === 'dark' ? 'dark-input' : ''}`}
-          allowClear
-        />
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
+    <PanelPage
+      title={t('memo.memoList')}
+      onBack={onClose}
+      end={
+        <button
+          type="button"
+          className="sz-quiet sz:mr-[8px]"
           onClick={() => {
             onCreateMemo();
             onClose();
           }}
-          size="middle"
-          className="sz:w-full"
         >
           {t('memo.newMemo')}
-        </Button>
-      </div>
-
-      <div className="sz:flex sz:flex-col sz:gap-3 sz:overflow-y-auto sz:scrollbar-hidden sz:max-h-[50vh]">
-        {/* A reload (e.g. after a delete) keeps the current list until the new one replaces it. */}
-        {sortedMemos.length > 0 ? (
-          sortedMemos.map((memo) => {
+        </button>
+      }
+    >
+      <Look placeholder={t('memo.searchMemo')} value={searchTerm} onChange={setSearchTerm} />
+      {/* A reload (e.g. after a delete) keeps the current list until the new one replaces it. */}
+      {sortedMemos.length > 0 ? (
+        <div className="sz-card sz-rows">
+          {sortedMemos.map((memo) => {
             const isSelected = memo.id === selectedMemoId;
-            const isHovered = hoveredMemoId === memo.id;
+            const muted = isSelected ? '' : 'sz:text-muted';
+            const shown = 'sz:opacity-0 sz:group-hover:opacity-100 sz:focus-visible:opacity-100';
+            const mark = 'sz-mark sz:w-[32px] sz:h-[32px]';
             return (
-              <div
-                key={memo.id}
-                className="sz:flex sz:items-center"
-                onMouseEnter={() => setHoveredMemoId(memo.id)}
-                onMouseLeave={() => setHoveredMemoId(null)}
-              >
-                <Button
-                  type="text"
-                  className="sz:flex-1 sz:text-left sz:max-w-full"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSelectMemo(memo);
-                  }}
-                  style={{
-                    backgroundColor:
-                      isSelected || isHovered
-                        ? theme == 'dark'
-                          ? '#141414'
-                          : '#e0f0f0'
-                        : 'transparent',
-                    paddingTop: '10px',
-                    paddingBottom: '10px',
-                    height: '60px',
-                  }}
+              // The bin and the pin lie over the row's end, under the time, while the pointer is on the
+              // row; a pinned memo's pin stays.
+              <div key={memo.id} className={`sz:group sz:relative sz:p-0 ${isSelected ? 'sz-item-picked' : ''}`}>
+                <button
+                  type="button"
+                  aria-current={isSelected}
+                  onClick={() => handleSelectMemo(memo)}
+                  className="sz-row-press"
                 >
-                  <div className="sz:flex sz:flex-col sz:justify-between sz:w-full sz:pt-2 sz:pb-2">
-                    <div
-                      className="sz:max-w-full sz:flex sz:flex-row sz:min-w-full sz:justify-between sz:gap-2 sz:items-center"
-                      style={{
-                        color: isSelected ? (theme == 'dark' ? 'white' : 'black') : '#777',
-                      }}
-                    >
-                      <div className="sz:flex sz:items-center sz:gap-2 sz:flex-1 sz:min-w-0">
-                        <div
-                          className={`sz:text-sm sz:overflow-hidden sz:text-ellipsis sz:whitespace-nowrap sz:flex-1 ${
-                            theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-                          }`}
-                        >
-                          {memo.title}
-                        </div>
-                        {memo.isPinned && (
-                          <PushpinOutlined 
-                            className="sz:text-blue-500 sz:text-xs sz:flex-shrink-0" 
-                          />
-                        )}
-                      </div>
-                      <div
-                        className={`sz:text-xs sz:flex-shrink-0 ${
-                          theme == 'dark' ? 'sz:text-[#ccc]' : 'sz:text-gray-500'
-                        }`}
-                      >
-                        {dayjs(memo.updatedAt).fromNow()}
-                      </div>
-                    </div>
-                    <div
-                      className="sz:max-w-full sz:flex sz:flex-row sz:min-w-full sz:justify-between sz:gap-2"
-                      style={{
-                        color: isSelected
-                          ? theme == 'dark'
-                            ? 'white'
-                            : 'black'
-                          : theme == 'dark'
-                          ? '#ccc'
-                          : '#777',
-                      }}
-                    >
-                      <div className="sz:text-sm sz:overflow-hidden sz:text-ellipsis sz:whitespace-nowrap sz:pt-[3px]">
-                        {memo.content || t('memo.noContent')}
-                      </div>
-                      <div className="sz:text-xs sz:text-gray-500 sz:flex sz:flex-row sz:gap-1">
-                        <div
-                          onClick={(e) => handleTogglePin(memo.id, e)}
-                          className={`sz:text-gray-400 sz:hover:text-blue-400 sz:cursor-pointer sz:w-6 sz:h-6 sz:flex sz:items-center sz:justify-center ${
-                            memo.isPinned ? 'sz:text-blue-500' : ''
-                          }`}
-                          style={{
-                            fontSize: '14px',
-                            visibility: isHovered || isSelected ? 'visible' : 'hidden',
-                          }}
-                        >
-                          <PushpinOutlined />
-                        </div>
-                        <div
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteMemo(memo.id);
-                          }}
-                          className="sz:text-gray-400 sz:hover:text-red-400 sz:cursor-pointer sz:w-6 sz:h-6 sz:flex sz:items-center sz:justify-center"
-                          style={{
-                            fontSize: '15px',
-                            visibility: isHovered || isSelected ? 'visible' : 'hidden',
-                          }}
-                        >
-                          <DeleteOutlined />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Button>
+                  <span className="sz:flex sz:items-baseline sz:gap-[8px]">
+                    <span className="sz:flex-1 sz:min-w-0 sz:truncate">{memo.title}</span>
+                    <span className={`sz:shrink-0 sz:text-[13px] ${muted}`}>{dayjs(memo.updatedAt).fromNow()}</span>
+                  </span>
+                  <span className={`sz:block sz:truncate sz:pr-[64px] sz:text-[13px] sz:leading-[18px] ${muted}`}>
+                    {memo.content || t('memo.noContent')}
+                  </span>
+                </button>
+                <span className="sz:absolute sz:right-[8px] sz:bottom-[1px] sz:flex">
+                  <button
+                    type="button"
+                    aria-label={`${t('memo.delete')}: ${memo.title}`}
+                    title={t('memo.delete')}
+                    onClick={() => handleDeleteMemo(memo.id)}
+                    className={`${mark} ${isSelected ? '' : shown}`}
+                  >
+                    <Icon name="bin" size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${t(memo.isPinned ? 'memo.unpin' : 'memo.pin')}: ${memo.title}`}
+                    title={t(memo.isPinned ? 'memo.unpin' : 'memo.pin')}
+                    onClick={() => handleTogglePin(memo.id)}
+                    className={`${mark} ${memo.isPinned ? 'sz:text-action' : isSelected ? '' : shown}`}
+                  >
+                    <Icon name="pin" size={18} />
+                  </button>
+                </span>
               </div>
             );
-          })
-        ) : isLoading ? null : (
-          <div className="sz:text-center sz:py-8">
-            <p className={`sz:text-sm ${theme === 'dark' ? 'sz:text-gray-400' : 'sz:text-gray-500'}`}>
-              {searchTerm ? t('memo.noSearchResults') : t('memo.noMemos')}
-            </p>
-          </div>
-        )}
-      </div>
-    </>
+          })}
+        </div>
+      ) : isLoading ? null : (
+        <div className="sz:text-muted">{searchTerm ? t('memo.noSearchResults') : t('memo.noMemos')}</div>
+      )}
+    </PanelPage>
   );
 };
 

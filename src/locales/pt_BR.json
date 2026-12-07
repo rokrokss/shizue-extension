@@ -134,7 +134,6 @@
     "showChart": "Gráfico",
     "showTable": "Tabela",
     "webSearch": "Pesquisa na web",
-    "webSearchOff": "Desativar pesquisa na web",
     "webSearchNotSupported": "Modelos locais não podem pesquisar na web",
     "webSearchHint": "Só pesquisa quando a pergunta precisa. Cada pesquisa pode ser cobrada na chave de API.",
     "searchingWeb": "Pesquisando na web",
@@ -242,7 +241,6 @@
     "groupButtons": "Botões nas páginas",
     "groupApp": "Aplicativo",
     "registered": "Registrado",
-    "pageTranslation": "Tradução de página",
     "maskPrivateDescription": "E-mails, telefones, números de cartão e chaves de API não são enviados à IA. Eles aparecem como estavam na página.",
     "maskPrivate": "Não enviar dados pessoais",
     "savedTranslations": "{{number}} traduções salvas · mantidas por 30 dias",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "Uso de tokens",
     "total": "Total",
-    "error": "Erro",
     "fetchError": "Ocorreu um erro ao buscar dados de uso de tokens.",
     "retry": "Tentar novamente",
     "noData": "Ainda não há dados de uso."

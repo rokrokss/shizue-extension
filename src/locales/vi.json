@@ -134,7 +134,6 @@
     "showChart": "Biểu đồ",
     "showTable": "Bảng",
     "webSearch": "Tìm kiếm web",
-    "webSearchOff": "Tắt tìm kiếm web",
     "webSearchNotSupported": "Mô hình cục bộ không thể tìm kiếm web",
     "webSearchHint": "Chỉ tìm kiếm khi câu hỏi cần. Mỗi lần tìm kiếm có thể bị tính phí vào khóa API.",
     "searchingWeb": "Đang tìm trên web",
@@ -242,7 +241,6 @@
     "groupButtons": "Nút trên trang",
     "groupApp": "Ứng dụng",
     "registered": "Đã đăng ký",
-    "pageTranslation": "Dịch trang",
     "maskPrivateDescription": "Email, số điện thoại, số thẻ và khóa API không được gửi cho AI mà giữ nguyên như trên trang.",
     "maskPrivate": "Không gửi thông tin cá nhân",
     "savedTranslations": "{{number}} bản dịch đã lưu · giữ 30 ngày",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "Sử dụng Token",
     "total": "Tổng cộng",
-    "error": "Lỗi",
     "fetchError": "Đã xảy ra lỗi khi lấy dữ liệu sử dụng token.",
     "retry": "Thử lại",
     "noData": "Chưa có dữ liệu sử dụng."

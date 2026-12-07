@@ -134,7 +134,6 @@
     "showChart": "グラフ",
     "showTable": "表",
     "webSearch": "ウェブ検索",
-    "webSearchOff": "ウェブ検索をオフ",
     "webSearchNotSupported": "ローカルモデルはウェブ検索できません",
     "webSearchHint": "必要なときだけ検索します。検索ごとに API キーへ料金がかかることがあります。",
     "searchingWeb": "ウェブ検索中",
@@ -242,7 +241,6 @@
     "groupButtons": "ページ上のボタン",
     "groupApp": "アプリ",
     "registered": "登録済み",
-    "pageTranslation": "ページ翻訳",
     "maskPrivateDescription": "メールアドレス、電話番号、カード番号、APIキーはAIに送らず、ページのまま表示します。",
     "maskPrivate": "個人情報を送らない",
     "savedTranslations": "保存した翻訳 {{number}}件・30日間保持",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "トークン使用量",
     "total": "合計",
-    "error": "エラー",
     "fetchError": "トークン使用量の取得中にエラーが発生しました。",
     "retry": "再試行",
     "noData": "まだ使用量データがありません。"

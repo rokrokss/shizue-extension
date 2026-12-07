@@ -134,7 +134,6 @@
     "showChart": "Grafik",
     "showTable": "Tablo",
     "webSearch": "Web araması",
-    "webSearchOff": "Web aramasını kapat",
     "webSearchNotSupported": "Yerel modeller web'de arama yapamaz",
     "webSearchHint": "Yalnızca soru gerektirdiğinde arar. Her arama API anahtarından ücretlendirilebilir.",
     "searchingWeb": "Web’de arıyor",
@@ -242,7 +241,6 @@
     "groupButtons": "Sayfalardaki düğmeler",
     "groupApp": "Uygulama",
     "registered": "Kayıtlı",
-    "pageTranslation": "Sayfa çevirisi",
     "maskPrivateDescription": "E-postalar, telefon numaraları, kart numaraları ve API anahtarları yapay zekâya gönderilmez. Sayfadaki hâliyle görünür.",
     "maskPrivate": "Kişisel bilgileri gönderme",
     "savedTranslations": "{{number}} kayıtlı çeviri · 30 gün saklanır",
@@ -362,7 +360,6 @@
   "usage": {
     "title": "Token Kullanımı",
     "total": "Toplam",
-    "error": "Hata",
     "fetchError": "Token kullanım verilerini alırken bir hata oluştu.",
     "retry": "Yeniden Dene",
     "noData": "Henüz kullanım verisi yok."
