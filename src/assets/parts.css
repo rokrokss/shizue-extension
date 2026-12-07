@@ -114,6 +114,8 @@
   .sz-slide-past { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--sz-mint); }
   .sz-slide-track button { position: absolute; top: 50%; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--sz-edge) 3px, transparent 3.5px); transform: translate(-50%, -50%); cursor: inherit; }
   .sz-slide-track .sz-slide-done { background: radial-gradient(circle, var(--sz-mint) 3px, transparent 3.5px); }
+  /* Around the knob, which would cover it. */
+  .sz-slide-track button:focus-visible { outline-offset: 1px; }
   .sz-slide-knob { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--sz-mint); transform: translate(-50%, -50%); pointer-events: none; transition: left .15s; }
 
   /* What Shizue did and is doing: a mint square, which beats while it waits. */
