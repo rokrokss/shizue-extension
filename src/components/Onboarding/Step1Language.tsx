@@ -1,6 +1,6 @@
-import { Language, useLanguage } from '@/hooks/language';
+import Pick from '@/components/Parts/Pick';
+import { useLanguage } from '@/hooks/language';
 import { languageOptions } from '@/lib/language';
-import { Button, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 export default function StepLanguage({
@@ -13,52 +13,18 @@ export default function StepLanguage({
   const { t } = useTranslation();
   const { lang, setLang } = useLanguage();
 
-  const lines = [t('onboarding.selectLanguage.title')];
-
-  const onClickNext = () => {
-    onNext();
-  };
-
-  const handleSelect = (value: string) => {
-    setLang(value as Language);
-  };
-
   return (
-    <div className="sz:flex sz:flex-col sz:pt-30">
-      <div className="sz:text-lg whitespace-pre-wrap sz:min-h-13 sz:w-60 sz:flex sz:items-center sz:justify-center">
-        {lines[0]}
+    <>
+      <h1 className="sz-title">{t('onboarding.selectLanguage.title')}</h1>
+      <Pick wide label={t('settings.language')} value={lang} options={languageOptions(t)} onChange={setLang} />
+      <div className="sz:flex sz:flex-col sz:gap-[8px]">
+        <button type="button" className="sz-filled sz-wide" onClick={onNext}>
+          {t('onboarding.next')}
+        </button>
+        <button type="button" className="sz-quiet sz-wide" onClick={onBack}>
+          {t('onboarding.back')}
+        </button>
       </div>
-      <Select
-        defaultValue={lang}
-        onChange={handleSelect}
-        options={languageOptions(t)}
-        optionRender={(option) => {
-          return (
-            <div>
-              {option.label}
-              {option.label != option.data.desc ? (
-                <span className="sz:text-gray-500 sz:ml-[5px] sz:text-[12px]">
-                  {option.data.desc}
-                </span>
-              ) : null}
-            </div>
-          );
-        }}
-      />
-      <Button
-        className="sz:mt-2 sz:font-semibold sz:text-base"
-        type="primary"
-        onClick={onClickNext}
-      >
-        {t('onboarding.next')}
-      </Button>
-      <Button
-        className="sz:mt-1 sz:font-semibold sz:text-base"
-        type="dashed"
-        onClick={onBack}
-      >
-        {t('onboarding.back')}
-      </Button>
-    </div>
+    </>
   );
 }

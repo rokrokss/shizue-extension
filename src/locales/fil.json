@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Maligayang pagdating!",
     "greeting_1": "Ako si Shizue.",
-    "greeting_2": "Ilang hakbang muna.",
     "answer_0": "Kumusta!",
     "continue": "Magpatuloy",
     "next": "Susunod",
@@ -60,7 +59,8 @@
         "title": "Gamitin ang OpenAI API Key",
         "description_0": "Ideal para sa mga may API key.",
         "description_1": "Stable at usage-based pricing.",
-        "validate": "i-validate"
+        "validate": "i-validate",
+        "invalid": "Hindi ma-verify ang API key."
       },
       "geminiApiKey": "Gamitin ang Gemini API Key",
       "anthropicApiKey": "Gamitin ang Anthropic API Key",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Salin lang",
     "translateTargetLanguage": "Target na Wika ng Pagsasalin",
     "auto": "Awtomatiko",
-    "general": "Pangkalahatan",
-    "models": "Mga Model",
-    "layout": "Layout",
+    "groupChat": "Chat",
+    "groupButtons": "Mga button sa mga page",
+    "groupApp": "App",
     "registered": "Nakarehistro",
     "pageTranslation": "Pagsasalin ng pahina",
     "maskPrivateDescription": "Hindi ipinapadala sa AI ang mga email, numero ng telepono, numero ng card at API key. Ipinapakita ang mga ito gaya ng nasa pahina.",

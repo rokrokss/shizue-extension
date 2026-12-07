@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Benvenuto!",
     "greeting_1": "Sono Shizue.",
-    "greeting_2": "Prima alcuni passaggi.",
     "answer_0": "Ciao!",
     "continue": "Continua",
     "next": "Avanti",
@@ -60,7 +59,8 @@
         "title": "Usa la chiave API di OpenAI",
         "description_0": "Ideale per chi ha una chiave API.",
         "description_1": "Stabile e con prezzi basati sull’utilizzo.",
-        "validate": "Convalida"
+        "validate": "Convalida",
+        "invalid": "Impossibile verificare la chiave API."
       },
       "geminiApiKey": "Usa la chiave API di Gemini",
       "anthropicApiKey": "Usa la chiave API di Anthropic",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Solo traduzione",
     "translateTargetLanguage": "Lingua di destinazione della traduzione",
     "auto": "Automatico",
-    "general": "Generale",
-    "models": "Modelli",
-    "layout": "Layout",
+    "groupChat": "Chat",
+    "groupButtons": "Pulsanti sulle pagine",
+    "groupApp": "App",
     "registered": "Registrato",
     "pageTranslation": "Traduzione della pagina",
     "maskPrivateDescription": "Email, numeri di telefono, numeri di carta e chiavi API non vengono inviati all’IA. Restano come erano nella pagina.",

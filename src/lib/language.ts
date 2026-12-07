@@ -128,7 +128,7 @@ export const determineAppLanguage = (uiLang: string): Language => {
   return uiText ?? 'English';
 };
 
-export const languageOptions = (t: TFunction) => [
+export const languageOptions = (t: TFunction): { value: Language; label: string; desc: string }[] => [
   {
     value: 'English',
     label: t('language.English'),

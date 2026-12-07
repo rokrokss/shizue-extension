@@ -1,13 +1,13 @@
+import Icon from '@/components/Parts/Icon';
+import { Group, KeptRow } from '@/components/Parts/Rows';
 import { STORAGE_BRIDGE_LOG, STORAGE_BRIDGE_PAUSED_TABS } from '@/config/constants';
-import { useThemeValue } from '@/hooks/layout';
 import type { BridgeLogEntry } from '@/services/background/nativeBridge';
-import { Button, List } from 'antd';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type StoppedTab = { id: number; title: string };
 
-const isBridgeBuild = () =>
+export const isBridgeBuild = () =>
   chrome.runtime.getManifest().permissions?.includes('nativeMessaging') ?? false;
 
 // Only in the bridge build (`pnpm build:bridge`): which tabs an agent such as Claude Code or Codex
@@ -17,12 +17,10 @@ const isBridgeBuild = () =>
 // extension reloads; both go when the browser closes.
 export default function BridgeSettings() {
   const { t } = useTranslation();
-  const theme = useThemeValue();
   const [log, setLog] = useState<BridgeLogEntry[]>([]);
   const [stopped, setStopped] = useState<StoppedTab[]>([]);
 
   useEffect(() => {
-    if (!isBridgeBuild()) return;
     const load = async () => {
       const stored = {
         ...(await chrome.storage.session.get(STORAGE_BRIDGE_LOG)),
@@ -51,20 +49,12 @@ export default function BridgeSettings() {
     };
   }, []);
 
-  if (!isBridgeBuild()) return null;
-
   const letBackIn = async (tabId: number) => {
     const stored = await chrome.storage.local.get(STORAGE_BRIDGE_PAUSED_TABS);
     const ids = (stored[STORAGE_BRIDGE_PAUSED_TABS] as number[] | undefined) ?? [];
     await chrome.storage.local.set({
       [STORAGE_BRIDGE_PAUSED_TABS]: ids.filter((id) => id !== tabId),
     });
-  };
-
-  const textColor = theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800';
-  const listStyle = {
-    scrollbarWidth: 'thin' as const,
-    scrollbarColor: `${theme == 'dark' ? '#111' : '#ddd'} transparent`,
   };
 
   const noteOf = (entry: BridgeLogEntry) =>
@@ -75,82 +65,56 @@ export default function BridgeSettings() {
         : entry.note;
 
   return (
-    <div className="sz:flex sz:flex-col sz:items-center sz:gap-2">
-      <div className={`sz:text-base ${textColor}`}>{t('bridge.title')}</div>
-      <div className="sz:w-68 sz:text-xs sz:text-center sz:text-gray-500 sz:break-keep sz:wrap-anywhere">
-        {t('bridge.description')}
-      </div>
+    <>
+      <p className="sz-small">{t('bridge.description')}</p>
       {stopped.length > 0 && (
-        <>
-          <div className={`sz:text-sm ${textColor}`}>{t('bridge.stopped')}</div>
-          <List
-            dataSource={stopped}
-            bordered
-            size="small"
-            className="sz:w-68"
-            renderItem={(tab) => (
-              <List.Item className={`${textColor}`}>
-                <div className="sz:w-full sz:flex sz:flex-row sz:items-center sz:justify-between sz:gap-2">
-                  <div className="sz:text-xs sz:truncate">{tab.title}</div>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    className="sz:text-[12px] sz:shrink-0"
-                    onClick={() => void letBackIn(tab.id)}
-                  >
-                    {t('bridge.resume')}
-                  </Button>
-                </div>
-              </List.Item>
-            )}
-          />
-        </>
+        <Group label={t('bridge.stopped')}>
+          {stopped.map((tab) => (
+            <KeptRow key={tab.id} action={t('bridge.resume')} onAction={() => void letBackIn(tab.id)}>
+              <span className="sz:block sz:truncate">{tab.title}</span>
+            </KeptRow>
+          ))}
+        </Group>
       )}
-      <div className={`sz:text-sm ${textColor}`}>{t('bridge.log')}</div>
       {log.length > 0 ? (
         <>
-          <List
-            dataSource={log}
-            bordered
-            size="small"
-            className="sz:w-68 sz:max-h-[200px] sz:overflow-auto"
-            style={listStyle}
-            renderItem={(entry) => (
-              <List.Item className={`${textColor}`}>
-                <div className="sz:w-full sz:flex sz:flex-col sz:gap-0.5 sz:text-xs sz:break-keep sz:wrap-anywhere">
-                  <div className="sz:flex sz:flex-row sz:gap-2">
-                    <span className={entry.ok ? 'sz:text-green-600' : 'sz:text-red-500'}>
-                      {entry.ok ? '✓' : '✗'}
-                    </span>
-                    <span className="sz:text-gray-500">
-                      {new Date(entry.at).toLocaleTimeString()}
-                    </span>
+          <Group label={t('bridge.log')}>
+            {log.map((entry, index) => (
+              <div key={`${entry.at} ${index}`} className="sz:items-start">
+                <span className={`sz:flex sz:mt-[5px] ${entry.ok ? 'sz:text-action' : 'sz:text-muted'}`}>
+                  <Icon name={entry.ok ? 'tick' : 'close'} size={16} />
+                </span>
+                <span className="sz:flex-1 sz:min-w-0 sz:py-[4px] sz:text-[13px] sz:leading-[18px]">
+                  <span className="sz:flex sz:gap-[8px] sz:text-muted">
+                    <span className="sz:shrink-0">{new Date(entry.at).toLocaleTimeString()}</span>
                     {entry.agent && <span className="sz:shrink-0">{entry.agent}</span>}
                     {entry.host && <span className="sz:truncate">{entry.host}</span>}
-                  </div>
-                  <div>
+                  </span>
+                  <span className="sz:block">
                     {entry.tool}
                     {entry.target ? ` · ${entry.target}` : ''}
-                  </div>
-                  {noteOf(entry) && (
-                    <div className="sz:text-gray-500 sz:line-clamp-2">{noteOf(entry)}</div>
-                  )}
-                </div>
-              </List.Item>
-            )}
-          />
-          <Button
-            type="text"
-            size="small"
-            className="sz:text-[12px]"
-            onClick={() => void chrome.storage.session.set({ [STORAGE_BRIDGE_LOG]: [] })}
-          >
-            {t('bridge.clearLog')}
-          </Button>
+                  </span>
+                  {noteOf(entry) && <span className="sz:line-clamp-2 sz:text-muted">{noteOf(entry)}</span>}
+                </span>
+              </div>
+            ))}
+          </Group>
+          <div className="sz-ends">
+            <button
+              type="button"
+              className="sz-quiet"
+              onClick={() => void chrome.storage.session.set({ [STORAGE_BRIDGE_LOG]: [] })}
+            >
+              {t('bridge.clearLog')}
+            </button>
+          </div>
         </>
       ) : (
-        <div className="sz:text-xs sz:text-gray-500">{t('bridge.logEmpty')}</div>
+        <section className="sz-group">
+          <h2 className="sz-label">{t('bridge.log')}</h2>
+          <p className="sz-small sz:mx-[16px]">{t('bridge.logEmpty')}</p>
+        </section>
       )}
-    </div>
+    </>
   );
 }

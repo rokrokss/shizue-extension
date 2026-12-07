@@ -15,10 +15,12 @@ export default function Onboarding() {
     });
 
   return (
-    <div className="sz:w-screen sz:h-screen sz:flex sz:items-start sz:justify-center">
-      {step === 0 && <StepGetStarted onNext={goNext} isBackClicked={isBackClicked} />}
-      {step === 1 && <StepLanguage onNext={goNext} onBack={goBack} />}
-      {step === 2 && <StepProvider onBack={goBack} />}
+    <div className="sz-paper sz:min-h-screen sz:px-[16px] sz:pt-[120px] sz:pb-[32px]">
+      <div className="sz:flex sz:flex-col sz:gap-[20px] sz:w-full sz:max-w-[320px] sz:mx-auto">
+        {step === 0 && <StepGetStarted onNext={goNext} isBackClicked={isBackClicked} />}
+        {step === 1 && <StepLanguage onNext={goNext} onBack={goBack} />}
+        {step === 2 && <StepProvider onBack={goBack} />}
+      </div>
     </div>
   );
 }

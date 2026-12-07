@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "স্বাগতম!",
     "greeting_1": "আমি Shizue।",
-    "greeting_2": "শুরুতে কয়েকটি ধাপ।",
     "answer_0": "হ্যালো!",
     "continue": "চালিয়ে যান",
     "next": "পরবর্তী",
@@ -60,7 +59,8 @@
         "title": "OpenAI API কী ব্যবহার করুন",
         "description_0": "API কী আছে এমন ব্যক্তিদের জন্য আদর্শ।",
         "description_1": "স্থিতিশীল এবং ব্যবহার-ভিত্তিক মূল্য।",
-        "validate": "যাচাই করুন"
+        "validate": "যাচাই করুন",
+        "invalid": "API কী যাচাই করা যায়নি।"
       },
       "geminiApiKey": "Gemini API কী ব্যবহার করুন",
       "anthropicApiKey": "Anthropic API কী ব্যবহার করুন",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "শুধু অনুবাদ",
     "translateTargetLanguage": "অনুবাদ লক্ষ্য ভাষা",
     "auto": "স্বয়ংক্রিয়",
-    "general": "সাধারণ",
-    "models": "মডেল",
-    "layout": "লেআউট",
+    "groupChat": "চ্যাট",
+    "groupButtons": "পেজের উপরের বোতাম",
+    "groupApp": "অ্যাপ",
     "registered": "নিবন্ধিত",
     "pageTranslation": "পৃষ্ঠা অনুবাদ",
     "maskPrivateDescription": "ইমেল, ফোন নম্বর, কার্ড নম্বর আর API কী AI-কে পাঠানো হয় না। পৃষ্ঠায় যেমন ছিল তেমনই দেখায়।",

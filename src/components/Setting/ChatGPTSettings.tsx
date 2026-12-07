@@ -1,15 +1,12 @@
-import { Button, Alert } from 'antd';
 import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { LoadingLabel } from '@/components/Loader/LoadingLabel';
-import { useThemeValue } from '@/hooks/layout';
+import { BeatLabel } from '@/components/Parts/Beat';
 import { useChatGPTConnectionValue, useChatModel, useTranslateModel } from '@/hooks/models';
 import { chatGPTModelRef, isChatGPTModel, isSelectableChatGPTModelId, chatGPTModelId, type ChatGPTModelRef } from '@/lib/modelRegistry';
 import { chatGPTSettings, chatGPTNeedsSignIn, ChatGPTSettingsError, type ChatGPTConnection, type ChatGPTSettingsOperation } from '@/lib/chatgpt';
 
-export default function ChatGPTSettings({ className, onConnected, onReadyChange, onWelcomeChange, onWelcomeConfirmed }: {
-  className?: string;
+export default function ChatGPTSettings({ onConnected, onReadyChange, onWelcomeChange, onWelcomeConfirmed }: {
   onConnected?: (chat: ChatGPTModelRef, translation: ChatGPTModelRef) => void;
   onReadyChange?: (ready: boolean) => void;
   onWelcomeChange?: (visible: boolean) => void;
@@ -17,7 +14,6 @@ export default function ChatGPTSettings({ className, onConnected, onReadyChange,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const theme = useThemeValue();
   const connection = useChatGPTConnectionValue();
   const [chatModel, setChatModel] = useChatModel();
   const [translateModel, setTranslateModel] = useTranslateModel();
@@ -102,21 +98,13 @@ export default function ChatGPTSettings({ className, onConnected, onReadyChange,
     return () => { mounted.current = false; requestId.current++; foregroundOperation.current = null; };
   }, []);
 
-  const feedback = <>
-    {revocationPending && <Alert className="sz:text-right" type="warning" message={t('chatgpt.revocationPending')} />}
-    {error && <Alert className="sz:text-right" type="error" message={error} />}
-  </>;
-
   if (welcome) return (
-    <section className={`sz:flex sz:flex-col sz:gap-3 sz:text-center sz:min-w-0 sz:max-w-full ${className || ''}`}>
-      <h2 className="sz:text-lg sz:font-semibold">{t('chatgpt.welcomeTitle')}</h2>
-      <p className={`sz:text-sm sz:leading-6 ${theme === 'dark' ? 'sz:text-gray-300' : 'sz:text-gray-600'}`}>
-        {t('chatgpt.welcomeDescription')}
-      </p>
-      <Button
-        type="primary"
-        className="sz:font-semibold sz:text-base sz:h-8 sz:w-full"
-        style={{ color: theme === 'dark' ? '#000' : 'white' }}
+    <section className="sz:flex sz:flex-col sz:gap-[12px] sz:w-full sz:min-w-0">
+      <h2 className="sz:text-[17px] sz:leading-[24px] sz:font-semibold">{t('chatgpt.welcomeTitle')}</h2>
+      <p className="sz-small">{t('chatgpt.welcomeDescription')}</p>
+      <button
+        type="button"
+        className="sz-filled sz-wide"
         onClick={() => {
           void chrome.storage.local.set({ CHATGPT_WELCOME_SEEN: true });
           setWelcome(null);
@@ -125,34 +113,34 @@ export default function ChatGPTSettings({ className, onConnected, onReadyChange,
           onReadyChange?.(true);
           onWelcomeConfirmed?.();
         }}
-      >{t('chatgpt.gotIt')}</Button>
+      >{t('chatgpt.gotIt')}</button>
     </section>
   );
 
   return (
-    <div className={`sz:flex sz:flex-col sz:gap-2 sz:min-w-0 sz:max-w-full ${className || ''}`}>
-      {connection.activeId && <div className="sz:flex sz:flex-col sz:items-center sz:gap-1 sz:w-full sz:min-w-0">
-        <span className={`sz:w-full sz:min-w-0 sz:truncate sz:text-center sz:text-sm ${theme === 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'}`}
-          title={activeAccount ? accountName(activeAccount) : undefined}>
+    <div className="sz:flex sz:flex-col sz:gap-[10px] sz:w-full sz:min-w-0">
+      {connection.activeId && <div className="sz:flex sz:items-center sz:gap-[12px] sz:min-w-0">
+        <span className="sz:flex-1 sz:min-w-0 sz:truncate" title={activeAccount ? accountName(activeAccount) : undefined}>
           {activeAccount ? accountName(activeAccount) : t('chatgpt.account')}
         </span>
-        <Button className="sz:shrink-0" size="small" loading={pendingOperation === 'signOut'} disabled={busy}
-          onClick={() => void run('signOut', connection.activeId!)}>{t('chatgpt.signOut')}</Button>
+        <button type="button" className="sz-quiet" disabled={busy} onClick={() => void run('signOut', connection.activeId!)}>
+          <BeatLabel loading={pendingOperation === 'signOut'}>{t('chatgpt.signOut')}</BeatLabel>
+        </button>
       </div>}
       {!connection.connected && (
-        <Button
-          type="primary"
-          className="sz:min-w-0 sz:font-semibold sz:text-base sz:h-8 sz:w-full"
+        <button
+          type="button"
+          className="sz-filled sz-wide"
           disabled={busy}
-          style={busy ? undefined : { color: theme === 'dark' ? '#000' : 'white' }}
           onClick={() => void run(needsConnectionCheck ? 'status' : 'signIn', savedAccount?.id)}
         >
-          <LoadingLabel loading={pendingOperation === 'signIn' || (needsConnectionCheck && pendingOperation === 'status')}>
+          <BeatLabel loading={pendingOperation === 'signIn' || (needsConnectionCheck && pendingOperation === 'status')}>
             {t(primaryLabel)}
-          </LoadingLabel>
-        </Button>
+          </BeatLabel>
+        </button>
       )}
-      {feedback}
+      {revocationPending && <div role="alert" className="sz:text-[13px] sz:leading-[18px]">{t('chatgpt.revocationPending')}</div>}
+      {error && <div role="alert" className="sz:text-[13px] sz:leading-[18px]">{error}</div>}
     </div>
   );
 }

@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "مرحبًا!",
     "greeting_1": "أنا Shizue.",
-    "greeting_2": "بضع خطوات أولاً.",
     "answer_0": "أهلاً!",
     "continue": "متابعة",
     "next": "التالي",
@@ -60,7 +59,8 @@
         "title": "استخدام مفتاح OpenAI API",
         "description_0": "مثالي لمن لديهم مفتاح API.",
         "description_1": "مستقر وتسعير على أساس الاستخدام.",
-        "validate": "تحقق"
+        "validate": "تحقق",
+        "invalid": "تعذّر التحقق من مفتاح API."
       },
       "geminiApiKey": "استخدام مفتاح Gemini API",
       "anthropicApiKey": "استخدام مفتاح Anthropic API",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "الترجمة فقط",
     "translateTargetLanguage": "لغة الهدف للترجمة",
     "auto": "تلقائي",
-    "general": "عام",
-    "models": "النماذج",
-    "layout": "التخطيط",
+    "groupChat": "الدردشة",
+    "groupButtons": "الأزرار على الصفحات",
+    "groupApp": "التطبيق",
     "registered": "مسجل",
     "pageTranslation": "ترجمة الصفحة",
     "maskPrivateDescription": "لا تُرسَل عناوين البريد وأرقام الهواتف والبطاقات ومفاتيح API إلى الذكاء الاصطناعي، وتظهر كما كانت في الصفحة.",

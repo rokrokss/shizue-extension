@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Hoş geldiniz!",
     "greeting_1": "Ben Shizue.",
-    "greeting_2": "Önce birkaç adım.",
     "answer_0": "Merhaba!",
     "continue": "Devam Et",
     "next": "İleri",
@@ -60,7 +59,8 @@
         "title": "OpenAI API Anahtarını Kullan",
         "description_0": "API anahtarı olanlar için ideal.",
         "description_1": "Kararlı ve kullanıma dayalı fiyatlandırma.",
-        "validate": "Doğrula"
+        "validate": "Doğrula",
+        "invalid": "API anahtarı doğrulanamadı."
       },
       "geminiApiKey": "Gemini API Anahtarını Kullan",
       "anthropicApiKey": "Anthropic API Anahtarını Kullan",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Yalnızca çeviri",
     "translateTargetLanguage": "Çeviri Hedef Dili",
     "auto": "Otomatik",
-    "general": "Genel",
-    "models": "Modeller",
-    "layout": "Düzen",
+    "groupChat": "Sohbet",
+    "groupButtons": "Sayfalardaki düğmeler",
+    "groupApp": "Uygulama",
     "registered": "Kayıtlı",
     "pageTranslation": "Sayfa çevirisi",
     "maskPrivateDescription": "E-postalar, telefon numaraları, kart numaraları ve API anahtarları yapay zekâya gönderilmez. Sayfadaki hâliyle görünür.",

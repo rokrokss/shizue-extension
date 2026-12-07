@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Witaj!",
     "greeting_1": "Jestem Shizue.",
-    "greeting_2": "Najpierw kilka kroków.",
     "answer_0": "Cześć!",
     "continue": "Kontynuuj",
     "next": "Dalej",
@@ -60,7 +59,8 @@
         "title": "Użyj klucza API OpenAI",
         "description_0": "Idealne dla osób posiadających klucz API.",
         "description_1": "Stabilne działanie, opłaty za użycie.",
-        "validate": "Sprawdź"
+        "validate": "Sprawdź",
+        "invalid": "Nie udało się zweryfikować klucza API."
       },
       "geminiApiKey": "Użyj klucza API Gemini",
       "anthropicApiKey": "Użyj klucza API Anthropic",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Tylko tłumaczenie",
     "translateTargetLanguage": "Język docelowy tłumaczenia",
     "auto": "Automatycznie",
-    "general": "Ogólne",
-    "models": "Modele",
-    "layout": "Układ",
+    "groupChat": "Czat",
+    "groupButtons": "Przyciski na stronach",
+    "groupApp": "Aplikacja",
     "registered": "Zarejestrowany",
     "pageTranslation": "Tłumaczenie stron",
     "maskPrivateDescription": "Adresy e-mail, numery telefonów i kart oraz klucze API nie trafiają do AI. Zostają takie, jak na stronie.",

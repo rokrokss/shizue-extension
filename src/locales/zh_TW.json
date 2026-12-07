@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "歡迎！",
     "greeting_1": "我是 Shizue。",
-    "greeting_2": "首先需要幾個步驟。",
     "answer_0": "你好！",
     "continue": "繼續",
     "next": "下一步",
@@ -60,7 +59,8 @@
         "title": "使用 OpenAI API 金鑰",
         "description_0": "非常適合擁有 API 金鑰的使用者。",
         "description_1": "穩定且按使用量計費。",
-        "validate": "驗證"
+        "validate": "驗證",
+        "invalid": "無法驗證 API 金鑰。"
       },
       "geminiApiKey": "使用 Gemini API 金鑰",
       "anthropicApiKey": "使用 Anthropic API 金鑰",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "僅譯文",
     "translateTargetLanguage": "翻譯目標語言",
     "auto": "自動",
-    "general": "一般",
-    "models": "模型",
-    "layout": "版面配置",
+    "groupChat": "對話",
+    "groupButtons": "頁面上的按鈕",
+    "groupApp": "應用程式",
     "registered": "已設定",
     "pageTranslation": "網頁翻譯",
     "maskPrivateDescription": "電子郵件、電話號碼、卡號和 API 金鑰不會傳送給 AI，依頁面原樣顯示。",

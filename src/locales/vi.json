@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Chào mừng!",
     "greeting_1": "Tôi là Shizue.",
-    "greeting_2": "Một vài bước đầu tiên.",
     "answer_0": "Xin chào!",
     "continue": "Tiếp tục",
     "next": "Tiếp theo",
@@ -60,7 +59,8 @@
         "title": "Dùng khóa API OpenAI",
         "description_0": "Lý tưởng cho những ai có khóa API.",
         "description_1": "Ổn định, tính phí theo mức sử dụng.",
-        "validate": "xác thực"
+        "validate": "xác thực",
+        "invalid": "Không thể xác minh khóa API."
       },
       "geminiApiKey": "Dùng khóa API Gemini",
       "anthropicApiKey": "Dùng khóa API Anthropic",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Chỉ bản dịch",
     "translateTargetLanguage": "Ngôn ngữ đích khi dịch",
     "auto": "Tự động",
-    "general": "Chung",
-    "models": "Mô hình",
-    "layout": "Bố cục",
+    "groupChat": "Trò chuyện",
+    "groupButtons": "Nút trên trang",
+    "groupApp": "Ứng dụng",
     "registered": "Đã đăng ký",
     "pageTranslation": "Dịch trang",
     "maskPrivateDescription": "Email, số điện thoại, số thẻ và khóa API không được gửi cho AI mà giữ nguyên như trên trang.",

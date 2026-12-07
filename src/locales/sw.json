@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Karibu!",
     "greeting_1": "Mimi ni Shizue.",
-    "greeting_2": "Hatua chache kwanza.",
     "answer_0": "Hujambo!",
     "continue": "Endelea",
     "next": "Ifuatayo",
@@ -60,7 +59,8 @@
         "title": "Tumia Ufunguo wa API wa OpenAI",
         "description_0": "Bora kwa wale walio na ufunguo wa API.",
         "description_1": "Thabiti na bei ya matumizi.",
-        "validate": "thibitisha"
+        "validate": "thibitisha",
+        "invalid": "Imeshindwa kuthibitisha ufunguo wa API."
       },
       "geminiApiKey": "Tumia Ufunguo wa API wa Gemini",
       "anthropicApiKey": "Tumia Ufunguo wa API wa Anthropic",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Tafsiri pekee",
     "translateTargetLanguage": "Lugha Lengwa ya Tafsiri",
     "auto": "Kiotomatiki",
-    "general": "Jumla",
-    "models": "Modeli",
-    "layout": "Muundo",
+    "groupChat": "Gumzo",
+    "groupButtons": "Vitufe kwenye kurasa",
+    "groupApp": "Programu",
     "registered": "Imeandikishwa",
     "pageTranslation": "Tafsiri ya ukurasa",
     "maskPrivateDescription": "Barua pepe, nambari za simu, nambari za kadi na funguo za API hazitumwi kwa AI. Zinaonekana kama zilivyokuwa kwenye ukurasa.",

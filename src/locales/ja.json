@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "ようこそ！",
     "greeting_1": "私はシズエです。",
-    "greeting_2": "まずは簡単な設定をしましょう。",
     "answer_0": "こんにちは！",
     "continue": "続ける",
     "next": "次へ",
@@ -60,7 +59,8 @@
         "title": "OpenAI APIキーを使用",
         "description_0": "APIキーをお持ちの方に最適です。",
         "description_1": "安定しており、使用量に基づいた価格設定です。",
-        "validate": "検証"
+        "validate": "検証",
+        "invalid": "APIキーを確認できませんでした。"
       },
       "geminiApiKey": "Gemini APIキーを使用",
       "anthropicApiKey": "Anthropic APIキーを使用",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "翻訳のみ",
     "translateTargetLanguage": "翻訳先の言語",
     "auto": "自動",
-    "general": "一般",
-    "models": "モデル",
-    "layout": "レイアウト",
+    "groupChat": "チャット",
+    "groupButtons": "ページ上のボタン",
+    "groupApp": "アプリ",
     "registered": "登録済み",
     "pageTranslation": "ページ翻訳",
     "maskPrivateDescription": "メールアドレス、電話番号、カード番号、APIキーはAIに送らず、ページのまま表示します。",

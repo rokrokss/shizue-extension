@@ -1,72 +1,29 @@
-import { LoadingLabel } from '@/components/Loader/LoadingLabel';
-import LocalModelSettings from '@/components/Setting/LocalModelSettings';
+import Pick from '@/components/Parts/Pick';
+import ApiKeyBox from '@/components/Setting/ApiKeyBox';
 import ChatGPTSettings from '@/components/Setting/ChatGPTSettings';
-import { useThemeValue } from '@/hooks/layout';
-import {
-  useSetAnthropicValidated,
-  useChatModel,
-  useSetGeminiValidated,
-  useSetOpenAIValidated,
-  useSetOpenRouterValidated,
-  useTranslateModel,
-  useProviderModelPreferences,
-} from '@/hooks/models';
-import {
-  useSetAnthropicKey,
-  useSetGeminiKey,
-  useSetOpenAIKey,
-  useSetOpenRouterKey,
-} from '@/hooks/settings';
-import { ApiKeyProvider, LocalModelRef } from '@/lib/modelRegistry';
-import { defaultModelsFor, rememberProviderModels } from '@/lib/modelPreferences';
-import { validateApiKey } from '@/lib/validateApiKey';
+import LocalModelSettings from '@/components/Setting/LocalModelSettings';
+import { PROVIDERS } from '@/components/Setting/providers';
+import { useChatModel, useProviderModelPreferences, useTranslateModel } from '@/hooks/models';
+import { type AIProvider, defaultModelsFor, rememberProviderModels } from '@/lib/modelPreferences';
+import type { LocalModelRef } from '@/lib/modelRegistry';
 import { debugLog } from '@/logs';
-import { SmileOutlined } from '@ant-design/icons';
-import { Button, Input, Select } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 export default function StepProvider({ onBack }: { onBack: () => void }) {
-  const [isLoading, setIsLoading] = useState(false);
-  const [isInvalidApiKey, setIsInvalidApiKey] = useState(false);
   const [canProceed, setCanProceed] = useState(false);
   const [isChatGPTWelcomeVisible, setIsChatGPTWelcomeVisible] = useState(false);
-  const [apiKey, setApiKey] = useState(
-    process.env.NODE_ENV === 'development' ? import.meta.env.WXT_OPENROUTER_API_KEY : ''
-  );
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [selectedProvider, setSelectedProvider] = useState<ApiKeyProvider | 'local' | 'chatgpt'>(
-    'chatgpt'
-  );
-  const setOpenAIKey = useSetOpenAIKey();
-  const setGeminiKey = useSetGeminiKey();
-  const setAnthropicKey = useSetAnthropicKey();
-  const setOpenRouterKey = useSetOpenRouterKey();
+  const [selectedProvider, setSelectedProvider] = useState<AIProvider>('chatgpt');
   const [chatModel, setChatModel] = useChatModel();
   const [translateModel, setTranslateModel] = useTranslateModel();
   const [modelPreferences, setModelPreferences] = useProviderModelPreferences();
-  const theme = useThemeValue();
-  const setOpenAIValidated = useSetOpenAIValidated();
-  const setGeminiValidated = useSetGeminiValidated();
-  const setAnthropicValidated = useSetAnthropicValidated();
-  const setOpenRouterValidated = useSetOpenRouterValidated();
-  const lines = [
-    t('onboarding.selectProvider.title'),
-    selectedProvider === 'chatgpt' ? '' : selectedProvider === 'local'
-      ? t('local.description')
-      : t('onboarding.selectProvider.openaiApiKey.description_0'),
-    selectedProvider === 'local' || selectedProvider === 'chatgpt'
-      ? ''
-      : selectedProvider === 'openrouter-api-key'
-      ? t('onboarding.selectProvider.openRouterApiKey.description')
-      : t('onboarding.selectProvider.openaiApiKey.description_1'),
-  ];
 
-  const handleSelect = (value: string) => {
-    setSelectedProvider(value as ApiKeyProvider | 'local' | 'chatgpt');
-    setApiKey('');
+  const handleSelect = (provider: AIProvider) => {
+    if (provider === selectedProvider) return;
+    setSelectedProvider(provider);
     setCanProceed(false);
   };
 
@@ -76,37 +33,6 @@ export default function StepProvider({ onBack }: { onBack: () => void }) {
     setCanProceed(true);
   };
 
-  const onClickValidate = async () => {
-    if (selectedProvider === 'local' || selectedProvider === 'chatgpt' || isLoading) return;
-    setIsLoading(true);
-    const trimmedKey = apiKey.trim();
-    const isValid = await validateApiKey(trimmedKey, selectedProvider);
-    if (isValid) {
-      const defaults = defaultModelsFor(selectedProvider);
-      setChatModel(defaults.chat);
-      setTranslateModel(defaults.translation);
-      if (selectedProvider === 'openrouter-api-key') {
-        setOpenRouterKey(trimmedKey);
-        setOpenRouterValidated(true);
-      } else if (selectedProvider === 'openai-api-key') {
-        setOpenAIKey(trimmedKey);
-        setOpenAIValidated(true);
-      } else if (selectedProvider === 'gemini-api-key') {
-        setGeminiKey(trimmedKey);
-        setGeminiValidated(true);
-      } else if (selectedProvider === 'anthropic-api-key') {
-        setAnthropicKey(trimmedKey);
-        setAnthropicValidated(true);
-      }
-      setIsInvalidApiKey(false);
-      setCanProceed(true);
-    } else {
-      setIsInvalidApiKey(true);
-      setCanProceed(false);
-    }
-    setIsLoading(false);
-  };
-
   const onClickNext = () => {
     setModelPreferences(rememberProviderModels(modelPreferences, selectedProvider, { chat: chatModel, translation: translateModel }));
     debugLog('Onboarding: [onClickNext] navigate to /chat');
@@ -114,113 +40,65 @@ export default function StepProvider({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="sz:flex sz:flex-col sz:pt-30">
-      {!isChatGPTWelcomeVisible && <>
-      <div className="sz:text-lg whitespace-pre-wrap sz:min-h-13 sz:w-80 sz:flex sz:items-center sz:justify-center">
-        {lines[0]}
-      </div>
-      <Select
-        value={selectedProvider}
-        onChange={handleSelect}
-        className="sz:w-80 sz:min-w-0 sz:max-w-full"
-        options={[
-          { value: 'chatgpt', label: t('chatgpt.providerTitle') },
-          {
-            value: 'openrouter-api-key',
-            label: t('onboarding.selectProvider.openRouterApiKey.title'),
-          },
-          {
-            value: 'openai-api-key',
-            label: t('onboarding.selectProvider.openaiApiKey.title'),
-          },
-          {
-            value: 'gemini-api-key',
-            label: t('onboarding.selectProvider.geminiApiKey'),
-          },
-          {
-            value: 'anthropic-api-key',
-            label: t('onboarding.selectProvider.anthropicApiKey'),
-          },
-          {
-            value: 'local',
-            label: t('local.providerTitle'),
-          },
-        ]}
-      />
-      {(lines[1] || lines[2]) && <div
-        className={`
-          sz:flex
-          sz:flex-col
-          sz:items-start
-          sz:w-80
-          sz:text-sm
-          ${theme === 'dark' ? 'sz:text-gray-400' : 'sz:text-gray-500'}
-          sz:pl-1
-          sz:pt-[3px]
-          sz:mb-3
-        `}
-      >
-        <div>{lines[1]}</div>
-        <div>{lines[2]}</div>
-      </div>}
-      </>}
-      {selectedProvider === 'chatgpt' ? (
-        <ChatGPTSettings className="sz:w-80 sz:mt-1" onReadyChange={setCanProceed} onWelcomeChange={setIsChatGPTWelcomeVisible} onWelcomeConfirmed={onClickNext} onConnected={(chat, translation) => {
-          setChatModel(chat); setTranslateModel(translation); setCanProceed(true);
-        }} />
-      ) : selectedProvider === 'local' ? (
-        <LocalModelSettings className="sz:w-80" pickModel onModelPicked={onLocalModelPicked} />
-      ) : (
-        <div className="sz:flex sz:flex-row sz:items-center sz:w-80">
-          <Input
-            placeholder={
-              selectedProvider === 'openai-api-key'
-                ? 'sk-proj-XXX......'
-                : selectedProvider === 'gemini-api-key'
-                ? 'AQ.XXX......'
-                : selectedProvider === 'anthropic-api-key'
-                ? 'sk-ant-api03-XXX......'
-                : selectedProvider === 'openrouter-api-key'
-                ? 'sk-or-v1-XXX......'
-                : ''
-            }
-            className="sz:mr-[5px]"
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-            status={isInvalidApiKey ? 'error' : undefined}
+    <>
+      {!isChatGPTWelcomeVisible && (
+        <>
+          <h1 className="sz-title">{t('onboarding.selectProvider.title')}</h1>
+          <Pick
+            wide
+            label={t('settings.aiProvider')}
+            value={selectedProvider}
+            onChange={handleSelect}
+            options={PROVIDERS.map(({ id, title }) => ({ value: id, label: t(title) }))}
           />
-          <Button
-            className="sz:font-semibold sz:text-base"
-            type="primary"
-            onClick={onClickValidate}
-          >
-            <LoadingLabel loading={isLoading}>
-              {canProceed ? (
-                <SmileOutlined style={{ fontSize: '20px' }} />
+          {selectedProvider === 'chatgpt' ? null : (
+            <div className="sz-small sz:-mt-[8px] sz:px-[16px]">
+              {selectedProvider === 'local' ? (
+                t('local.description')
               ) : (
-                t('onboarding.selectProvider.openaiApiKey.validate')
+                <>
+                  <div>{t('onboarding.selectProvider.openaiApiKey.description_0')}</div>
+                  <div>
+                    {selectedProvider === 'openrouter-api-key'
+                      ? t('onboarding.selectProvider.openRouterApiKey.description')
+                      : t('onboarding.selectProvider.openaiApiKey.description_1')}
+                  </div>
+                </>
               )}
-            </LoadingLabel>
-          </Button>
-        </div>
+            </div>
+          )}
+        </>
       )}
-      {!isChatGPTWelcomeVisible && <Button
-        className={`sz:mt-2 sz:font-semibold sz:text-base ${
-          theme == 'dark' ? 'sz:text-black' : ''
-        }`}
-        type="primary"
-        disabled={!canProceed || isLoading}
-        onClick={onClickNext}
-      >
-        {t('onboarding.next')}
-      </Button>}
-      <Button
-        className="sz:mt-1 sz:font-semibold sz:text-base"
-        type="dashed"
-        onClick={onBack}
-      >
-        {t('onboarding.back')}
-      </Button>
-    </div>
+      <div className="sz:flex sz:flex-col sz:gap-[8px]">
+        {selectedProvider === 'chatgpt' ? (
+          <ChatGPTSettings onReadyChange={setCanProceed} onWelcomeChange={setIsChatGPTWelcomeVisible} onWelcomeConfirmed={onClickNext} onConnected={(chat, translation) => {
+            setChatModel(chat); setTranslateModel(translation); setCanProceed(true);
+          }} />
+        ) : selectedProvider === 'local' ? (
+          <LocalModelSettings pickModel onModelPicked={onLocalModelPicked} />
+        ) : (
+          <ApiKeyBox
+            key={selectedProvider}
+            provider={selectedProvider}
+            onChecked={(valid) => {
+              if (valid) {
+                const defaults = defaultModelsFor(selectedProvider);
+                setChatModel(defaults.chat);
+                setTranslateModel(defaults.translation);
+              }
+              setCanProceed(Boolean(valid));
+            }}
+          />
+        )}
+        {!isChatGPTWelcomeVisible && (
+          <button type="button" className="sz-filled sz-wide" disabled={!canProceed} onClick={onClickNext}>
+            {t('onboarding.next')}
+          </button>
+        )}
+        <button type="button" className="sz-quiet sz-wide" onClick={onBack}>
+          {t('onboarding.back')}
+        </button>
+      </div>
+    </>
   );
 }

@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "आपका स्वागत है!",
     "greeting_1": "मैं Shizue हूँ।",
-    "greeting_2": "पहले कुछ चरण।",
     "answer_0": "नमस्ते!",
     "continue": "जारी रखें",
     "next": "अगला",
@@ -60,7 +59,8 @@
         "title": "OpenAI API कुंजी का उपयोग करें",
         "description_0": "उन लोगों के लिए आदर्श जिनके पास API कुंजी है।",
         "description_1": "स्थिर और उपयोग-आधारित मूल्य निर्धारण।",
-        "validate": "सत्यापित करें"
+        "validate": "सत्यापित करें",
+        "invalid": "API कुंजी सत्यापित नहीं हो सकी।"
       },
       "geminiApiKey": "Gemini API कुंजी का उपयोग करें",
       "anthropicApiKey": "Anthropic API कुंजी का उपयोग करें",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "केवल अनुवाद",
     "translateTargetLanguage": "अनुवाद लक्ष्य भाषा",
     "auto": "ऑटो",
-    "general": "सामान्य",
-    "models": "मॉडल",
-    "layout": "लेआउट",
+    "groupChat": "चैट",
+    "groupButtons": "पेज पर दिखने वाले बटन",
+    "groupApp": "ऐप",
     "registered": "रजिस्टर्ड",
     "pageTranslation": "पेज अनुवाद",
     "maskPrivateDescription": "ईमेल, फ़ोन नंबर, कार्ड नंबर और API कुंजियाँ AI को नहीं भेजी जातीं। वे पेज पर जैसी थीं वैसी ही दिखती हैं।",

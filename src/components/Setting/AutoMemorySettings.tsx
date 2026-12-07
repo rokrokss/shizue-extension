@@ -1,7 +1,5 @@
-import InfoBadge from '@/components/Text/InfoBadge';
+import { Group, KeptRow, SwitchRow } from '@/components/Parts/Rows';
 import { useAutoMemory } from '@/hooks/autoMemory';
-import { useThemeValue } from '@/hooks/layout';
-import { Button, Checkbox, List } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 // Off until the user turns it on. While on, the background picks lasting facts about the user out
@@ -9,69 +7,40 @@ import { useTranslation } from 'react-i18next';
 // Turning it off keeps the facts but stops both.
 export default function AutoMemorySettings() {
   const { t } = useTranslation();
-  const theme = useThemeValue();
   const [memory, setMemory] = useAutoMemory();
 
-  const deleteFact = (id: string) =>
-    void setMemory({ ...memory, facts: memory.facts.filter((fact) => fact.id !== id) });
-
   return (
-    <div className="sz:flex sz:flex-col sz:items-center sz:gap-2">
-      <div
-        className={`sz:flex sz:items-center sz:gap-1 sz:text-base ${
-          theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-        }`}
-      >
-        {t('settings.autoMemory')}
-        <InfoBadge text={t('settings.autoMemoryDescription')} />
-      </div>
-      <Checkbox
-        checked={memory.enabled}
-        onChange={(e) => void setMemory({ ...memory, enabled: e.target.checked })}
-      >
-        {t('settings.autoMemoryEnable')}
-      </Checkbox>
+    <>
+      <p className="sz-small">{t('settings.autoMemoryDescription')}</p>
+      <Group>
+        <SwitchRow
+          label={t('settings.autoMemoryEnable')}
+          checked={memory.enabled}
+          onChange={(enabled) => void setMemory({ ...memory, enabled })}
+        />
+      </Group>
       {memory.facts.length > 0 ? (
         <>
-          <List
-            dataSource={memory.facts}
-            bordered
-            size="small"
-            className="sz:w-68 sz:max-h-[200px] sz:overflow-auto"
-            style={{
-              scrollbarWidth: 'thin',
-              scrollbarColor: `${theme == 'dark' ? '#111' : '#ddd'} transparent`,
-            }}
-            renderItem={(fact) => (
-              <List.Item
-                className={`${theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'}`}
+          <Group>
+            {memory.facts.map(({ id, text }) => (
+              <KeptRow
+                key={id}
+                action={t('settings.autoMemoryDelete')}
+                onAction={() => void setMemory({ ...memory, facts: memory.facts.filter((fact) => fact.id !== id) })}
               >
-                <div className="sz:w-full sz:flex sz:flex-row sz:items-start sz:justify-between sz:gap-2">
-                  <div className="sz:text-xs sz:break-keep sz:wrap-anywhere">{fact.text}</div>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    className="sz:text-[12px] sz:shrink-0"
-                    onClick={() => deleteFact(fact.id)}
-                  >
-                    {t('settings.autoMemoryDelete')}
-                  </Button>
-                </div>
-              </List.Item>
-            )}
-          />
-          <Button
-            type="text"
-            size="small"
-            className="sz:text-[12px]"
-            onClick={() => void setMemory({ ...memory, facts: [] })}
-          >
-            {t('settings.autoMemoryClear')}
-          </Button>
+                {text}
+              </KeptRow>
+            ))}
+          </Group>
+          <div className="sz-ends">
+            <button type="button" className="sz-quiet" onClick={() => void setMemory({ ...memory, facts: [] })}>
+              {t('settings.autoMemoryClear')}
+            </button>
+          </div>
         </>
       ) : memory.enabled ? (
-        <div className="sz:text-xs sz:text-gray-500">{t('settings.autoMemoryEmpty')}</div>
+        <p className="sz-small">{t('settings.autoMemoryEmpty')}</p>
       ) : null}
-    </div>
+    </>
   );
 }

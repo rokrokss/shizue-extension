@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "خوش آمدید!",
     "greeting_1": "میں Shizue ہوں۔",
-    "greeting_2": "پہلے کچھ قدم۔",
     "answer_0": "ہیلو!",
     "continue": "جاری رکھیں",
     "next": "اگلا",
@@ -60,7 +59,8 @@
         "title": "OpenAI API کلید استعمال کریں",
         "description_0": "API کلید رکھنے والوں کے لیے مثالی۔",
         "description_1": "مستحکم اور استعمال پر مبنی قیمت۔",
-        "validate": "تصدیق کریں"
+        "validate": "تصدیق کریں",
+        "invalid": "API کلید کی تصدیق نہیں ہو سکی۔"
       },
       "geminiApiKey": "Gemini API کلید استعمال کریں",
       "anthropicApiKey": "Anthropic API کلید استعمال کریں",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "صرف ترجمہ",
     "translateTargetLanguage": "ترجمہ ہدف زبان",
     "auto": "خودکار",
-    "general": "عام",
-    "models": "ماڈلز",
-    "layout": "لے آؤٹ",
+    "groupChat": "چیٹ",
+    "groupButtons": "صفحات پر بٹن",
+    "groupApp": "ایپ",
     "registered": "رجسٹرڈ",
     "pageTranslation": "صفحے کا ترجمہ",
     "maskPrivateDescription": "ای میل، فون نمبر، کارڈ نمبر اور API کلیدیں AI کو نہیں بھیجی جاتیں، اور صفحے پر جیسی تھیں ویسی ہی دکھتی ہیں۔",

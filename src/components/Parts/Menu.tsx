@@ -1,17 +1,20 @@
 import Hint from '@/components/Parts/Hint';
 import { Popover, type PopoverProps } from 'antd';
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type KeyboardEvent, type ReactElement, type ReactNode, useRef, useState } from 'react';
 
 // A popover without antd's own box: the list inside draws it.
 export const BARE = { body: { padding: 0, background: 'none', boxShadow: 'none' } };
 
 // A button and the list it opens. `hint` names a button that is only a symbol; it is off while the
 // list is open and stays off until the pointer comes back, so closing the list doesn't flash it.
+// The keyboard starts on what is picked in the list, moves with the arrows, and goes back to the
+// button with Escape.
 const Menu = ({
   trigger,
   hint,
   placement = 'topLeft',
   className = '',
+  wide,
   onOpen,
   children,
 }: {
@@ -19,12 +22,32 @@ const Menu = ({
   hint?: string;
   placement?: NonNullable<PopoverProps['placement']>;
   className?: string;
+  // The button is as wide as what it stands in.
+  wide?: boolean;
   // Gets what the list shows ready before it opens.
   onOpen?: () => void | Promise<void>;
   children: (close: () => void, open: boolean) => ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
   const [hinted, setHinted] = useState(false);
+  const button = useRef<HTMLSpanElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      setOpen(false);
+      button.current?.querySelector('button')?.focus();
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step || e.defaultPrevented) return;
+    e.preventDefault();
+    const items = [...list.current!.querySelectorAll<HTMLElement>('button:not(:disabled)')];
+    const root = list.current!.getRootNode() as Document | ShadowRoot;
+    const at = items.indexOf(root.activeElement as HTMLElement);
+    items[(at + step + items.length) % items.length]?.focus();
+  };
 
   return (
     <Popover
@@ -38,13 +61,22 @@ const Menu = ({
         if (next) await onOpen?.();
         setOpen(next);
       }}
+      afterOpenChange={(next) => {
+        if (!next) return;
+        const first = (which: string) => list.current?.querySelector<HTMLElement>(`button${which}:not(:disabled)`);
+        (first('[role=radio][aria-checked=true]') ?? first(''))?.focus();
+      }}
       content={
-        <div className={`sz-items sz:max-h-[calc(100vh-140px)] ${className}`}>
+        <div
+          ref={list}
+          onKeyDown={onKeyDown}
+          className={`sz-items sz:max-h-[min(400px,calc(100vh-140px))] ${className}`}
+        >
           {children(() => setOpen(false), open)}
         </div>
       }
     >
-      <span className="sz:inline-flex sz:min-w-0">
+      <span ref={button} className={`sz:min-w-0 ${wide ? 'sz:flex sz:w-full' : 'sz:inline-flex'}`}>
         {hint ? (
           <Hint
             title={hint}

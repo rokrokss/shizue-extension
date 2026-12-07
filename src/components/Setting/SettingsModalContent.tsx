@@ -1,118 +1,83 @@
-import { DotCycle } from '@/components/Loader/DotCycle';
-import { LoadingLabel } from '@/components/Loader/LoadingLabel';
-import LocalModelSettings from '@/components/Setting/LocalModelSettings';
-import ChatGPTSettings from '@/components/Setting/ChatGPTSettings';
-import AutoMemorySettings from '@/components/Setting/AutoMemorySettings';
-import CustomInstructionsSettings from '@/components/Setting/CustomInstructionsSettings';
-import ShortcutSettings from '@/components/Setting/ShortcutSettings';
-import BridgeSettings from '@/components/Setting/BridgeSettings';
-import BrowserAgentSettings from '@/components/Setting/BrowserAgentSettings';
-import TranslationSettings from '@/components/Setting/TranslationSettings';
+import EffortSlider from '@/components/Chat/EffortSlider';
+import Mark from '@/components/Parts/Mark';
+import Menu from '@/components/Parts/Menu';
+import PanelPage from '@/components/Parts/PanelPage';
+import { Group, OpenRow, PickRow, Row, SwitchRow } from '@/components/Parts/Rows';
+import Value from '@/components/Parts/Value';
 import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToolbarSettings';
+import AutoMemorySettings from '@/components/Setting/AutoMemorySettings';
+import BridgeSettings, { isBridgeBuild } from '@/components/Setting/BridgeSettings';
+import BrowserAgentSettings, { useBrowserAgentKept } from '@/components/Setting/BrowserAgentSettings';
+import CustomInstructionsSettings from '@/components/Setting/CustomInstructionsSettings';
+import MenuButtonSettings from '@/components/Setting/MenuButtonSettings';
+import { PROVIDER_NAMES, useSelectedProvider } from '@/components/Setting/providers';
+import ProviderSettings from '@/components/Setting/ProviderSettings';
+import type { SettingsScreen } from '@/components/Setting/SettingsModal';
+import ShortcutSettings from '@/components/Setting/ShortcutSettings';
+import TranslationSettings from '@/components/Setting/TranslationSettings';
 import { useReasoningEffort } from '@/hooks/chat';
-import { Language, useLanguage, useTranslateTargetLanguage } from '@/hooks/language';
+import { type Language, useLanguage, useTranslateTargetLanguage } from '@/hooks/language';
 import {
-  ThemeChoice,
-  toggleYPositionAtom,
   useShowNetflixCaptionToggle,
-  useShowToggle,
   useShowTwitchCaptionToggle,
-  useSpeechRecognitionConsent,
   useShowYoutubeCaptionToggle,
+  useSpeechRecognitionConsent,
   useTheme,
-  useThemeValue,
-  useToggleHiddenSiteList,
 } from '@/hooks/layout';
 import {
-  useAnthropicValidated,
-  useChatModel,
   useChatGPTConnectionValue,
-  useConnectionMode,
-  useGeminiValidated,
+  useChatModel,
   useLocalServerValue,
   useModelOptions,
-  useOpenAIValidated,
-  useOpenRouterValidated,
   useProviderModelPreferences,
   useTranslateModel,
 } from '@/hooks/models';
-import {
-  useSetAnthropicKey,
-  useSetGeminiKey,
-  useSetOpenAIKey,
-  useSetOpenRouterKey,
-} from '@/hooks/settings';
 import { languageOptions } from '@/lib/language';
-import {
-  ChatModel,
-  TranslateModel,
-  isChatGPTModel,
-  reasoningEffortsFor,
-} from '@/lib/modelRegistry';
-import { BASE_REASONING_EFFORTS, effortWithin, type ReasoningEffort } from '@/lib/reasoning';
-import { AIProvider, isProviderModel, rememberProviderModels, resolveProviderModels } from '@/lib/modelPreferences';
-import { validateApiKey } from '@/lib/validateApiKey';
-import { debugLog } from '@/logs';
-import { SmileOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Input, List, Select, Tabs, Tag } from 'antd';
-import { useSetAtom } from 'jotai';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { isProviderModel, rememberProviderModels, resolveProviderModels } from '@/lib/modelPreferences';
+import { type ChatModel, reasoningEffortsFor, type TranslateModel } from '@/lib/modelRegistry';
+import { effortWithin } from '@/lib/reasoning';
+import { type ComponentType, lazy, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// recharts loads only when the models tab first opens, not with the preloaded settings.
+// recharts loads only when its screen first opens, not with the preloaded settings.
 const TokenUsageSettings = lazy(() => import('@/components/Setting/TokenUsageSettings'));
 
-const SettingsModalContent = ({ tab }: { tab?: string }) => {
+// The screens behind the lines with an arrow. Each is named as its line is.
+const SCREENS: Record<Exclude<SettingsScreen, 'usage'>, { title: string; Screen: ComponentType }> = {
+  provider: { title: 'settings.aiProvider', Screen: ProviderSettings },
+  instructions: { title: 'settings.customInstructions', Screen: CustomInstructionsSettings },
+  memory: { title: 'settings.autoMemory', Screen: AutoMemorySettings },
+  agent: { title: 'settings.browserAgent', Screen: BrowserAgentSettings },
+  bridge: { title: 'bridge.title', Screen: BridgeSettings },
+  menuButton: { title: 'layout.menuButton', Screen: MenuButtonSettings },
+  selectionToolbar: { title: 'selectionToolbar.settingsTitle', Screen: SelectionToolbarSettings },
+};
+
+const SettingsList = ({ onOpen }: { onOpen: (screen: SettingsScreen) => void }) => {
   const { t } = useTranslation();
   const { lang, setLang } = useLanguage();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
-  const [isLoading, setIsLoading] = useState(false);
-  const [isInvalidApiKey, setIsInvalidApiKey] = useState(false);
-  const [canProceed, setCanProceed] = useState(true);
-  const [apiKey, setApiKey] = useState('');
-  const [isValidateHovered, setIsValidateHovered] = useState(false);
-  const setOpenAIKey = useSetOpenAIKey();
-  const setGeminiKey = useSetGeminiKey();
-  const setAnthropicKey = useSetAnthropicKey();
-  const setOpenRouterKey = useSetOpenRouterKey();
-  const [openAIValidated, setOpenAIValidated] = useOpenAIValidated();
-  const [geminiValidated, setGeminiValidated] = useGeminiValidated();
-  const [anthropicValidated, setAnthropicValidated] = useAnthropicValidated();
-  const [openRouterValidated, setOpenRouterValidated] = useOpenRouterValidated();
-  const [connectionMode, setConnectionMode] = useConnectionMode();
   const [chatModel, setChatModel] = useChatModel();
   const [translateModel, setTranslateModel] = useTranslateModel();
   const [themeChoice, setTheme] = useTheme();
-  const theme = useThemeValue();
-  const [showToggle, setShowToggle] = useShowToggle();
-  const setToggleYPosition = useSetAtom(toggleYPositionAtom);
   const [showYoutubeCaptionToggle, setShowYoutubeCaptionToggle] = useShowYoutubeCaptionToggle();
   const [showTwitchCaptionToggle, setShowTwitchCaptionToggle] = useShowTwitchCaptionToggle();
   const [showNetflixCaptionToggle, setShowNetflixCaptionToggle] = useShowNetflixCaptionToggle();
   const [speechConsent, setSpeechConsent] = useSpeechRecognitionConsent();
   const [modelPreferences, setModelPreferences] = useProviderModelPreferences();
-  const selectedProvider: AIProvider = modelPreferences.provider ?? (
-    isChatGPTModel(chatModel) && isChatGPTModel(translateModel) ? 'chatgpt' : 'openrouter-api-key'
-  );
+  const selectedProvider = useSelectedProvider();
   const localServer = useLocalServerValue();
-  // The same setting as the chat box's tools menu, lowered to the highest the model has.
-  const reasoningEfforts = reasoningEffortsFor(chatModel, localServer);
-  const reasoningSupported = reasoningEfforts.length > 0;
-  const [chosenEffort, setReasoningEffort] = useReasoningEffort();
-  const effortOptions = reasoningSupported ? reasoningEfforts : BASE_REASONING_EFFORTS;
-  const reasoningEffort = effortWithin(chosenEffort, effortOptions);
   const chatGPT = useChatGPTConnectionValue();
-  const [toggleHiddenSiteList, setToggleHiddenSiteList] = useToggleHiddenSiteList();
+  const browserAgentKept = useBrowserAgentKept();
+  // The same setting as the chat field's model list, lowered to the highest the model has.
+  const reasoningEfforts = reasoningEffortsFor(chatModel, localServer);
+  const [chosenEffort, setReasoningEffort] = useReasoningEffort();
+  const reasoningEffort = effortWithin(chosenEffort, reasoningEfforts);
 
-  const chatGPTSelected = selectedProvider === 'chatgpt';
   const modelOptions = useModelOptions()
     .filter(({ value }) => isProviderModel(selectedProvider, value))
-    .map(({ value, label, available }) => ({
-      value,
-      label,
-      disabled: !available,
-    }));
-  const chatGPTModelsUnavailable = chatGPTSelected && !modelOptions.some(({ disabled }) => !disabled);
+    .map(({ value, label, available }) => ({ value, label, disabled: !available }));
+  const modelsUnavailable = selectedProvider === 'chatgpt' && modelOptions.every(({ disabled }) => disabled);
 
   useEffect(() => {
     const selection = resolveProviderModels(
@@ -127,539 +92,158 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
     if (remembered !== modelPreferences) setModelPreferences(remembered);
   }, [selectedProvider, chatGPT, localServer, chatModel, translateModel, modelPreferences, setChatModel, setTranslateModel, setModelPreferences]);
 
-  const handleSelectLanguage = (value: string) => {
-    setLang(value as Language);
-  };
+  return (
+    <>
+      <Group label="AI">
+        <OpenRow
+          label={t('settings.aiProvider')}
+          value={selectedProvider === 'local' ? t('local.tag') : PROVIDER_NAMES[selectedProvider]}
+          onClick={() => onOpen('provider')}
+        />
+        <PickRow<ChatModel>
+          label={t('settings.chatModel')}
+          value={isProviderModel(selectedProvider, chatModel) ? chatModel : undefined}
+          options={modelOptions}
+          onChange={setChatModel}
+          disabled={modelsUnavailable}
+        />
+        <Row
+          label={t('chat.reasoningEffort')}
+          under={reasoningEfforts.length > 0 ? undefined : t('chat.reasoningEffortNotSupported')}
+        >
+          {reasoningEfforts.length > 0 ? (
+            <Menu
+              placement="bottomRight"
+              className="sz:w-[264px]"
+              trigger={(open) => (
+                <Value
+                  open={open}
+                  aria-label={`${t('chat.reasoningEffort')}: ${t(`chat.reasoningEffort_${reasoningEffort}`)}`}
+                >
+                  {t(`chat.reasoningEffort_${reasoningEffort}`)}
+                </Value>
+              )}
+            >
+              {() => <EffortSlider effort={reasoningEffort} efforts={reasoningEfforts} onEffort={setReasoningEffort} />}
+            </Menu>
+          ) : null}
+        </Row>
+        <PickRow<TranslateModel>
+          label={t('settings.translateModel')}
+          value={isProviderModel(selectedProvider, translateModel) ? translateModel : undefined}
+          options={modelOptions}
+          onChange={setTranslateModel}
+          disabled={modelsUnavailable}
+        />
+        <OpenRow label={t('usage.title')} onClick={() => onOpen('usage')} />
+      </Group>
 
-  const handleSelectTargetLanguage = (value: string) => {
-    setTargetLanguage(value as Language);
-  };
+      <Group label={t('settings.groupChat')}>
+        <OpenRow label={t('settings.customInstructions')} onClick={() => onOpen('instructions')} />
+        <OpenRow label={t('settings.autoMemory')} onClick={() => onOpen('memory')} />
+        {browserAgentKept ? <OpenRow label={t('settings.browserAgent')} onClick={() => onOpen('agent')} /> : null}
+        {isBridgeBuild() ? <OpenRow label={t('bridge.title')} onClick={() => onOpen('bridge')} /> : null}
+      </Group>
 
-  const handleSelectProvider = (value: string) => {
-    const provider = value as AIProvider;
-    const current = { chat: chatModel, translation: translateModel };
-    const remembered = rememberProviderModels(modelPreferences, selectedProvider, current);
-    const selection = resolveProviderModels(
-      provider, current, remembered.selections[provider],
-      { chatGPT: chatGPT.models, local: localServer?.models ?? [] },
-    );
-    setModelPreferences(rememberProviderModels(remembered, provider, selection));
-    if (selection.chat) setChatModel(selection.chat);
-    if (selection.translation) setTranslateModel(selection.translation);
-    setApiKey('');
-  };
+      <Group label={t('caption.file.translation')}>
+        <PickRow<Language>
+          label={t('settings.translateTargetLanguage')}
+          value={targetLanguage}
+          options={languageOptions(t)}
+          onChange={setTargetLanguage}
+        />
+        <TranslationSettings />
+      </Group>
 
-  const handleTogglePreferOpenRouter = () => {
-    setConnectionMode(connectionMode === 'openrouter' ? 'direct' : 'openrouter');
-  };
+      <Group
+        label={t('settings.groupButtons')}
+        after={
+          speechConsent ? (
+            <div className="sz-ends sz:mt-[4px]">
+              <button type="button" className="sz-quiet" onClick={() => setSpeechConsent(false)}>
+                {t('twitch.revokeSpeechConsent')}
+              </button>
+            </div>
+          ) : null
+        }
+      >
+        <OpenRow label={t('layout.menuButton')} onClick={() => onOpen('menuButton')} />
+        <OpenRow label={t('selectionToolbar.settingsTitle')} onClick={() => onOpen('selectionToolbar')} />
+        <SwitchRow
+          label={t('youtube.youtubeCaptionButton')}
+          checked={showYoutubeCaptionToggle}
+          onChange={setShowYoutubeCaptionToggle}
+        />
+        <SwitchRow
+          label={t('netflix.netflixCaptionButton')}
+          checked={showNetflixCaptionToggle}
+          onChange={setShowNetflixCaptionToggle}
+        />
+        <SwitchRow
+          label={t('twitch.twitchCaptionButton')}
+          checked={showTwitchCaptionToggle}
+          onChange={setShowTwitchCaptionToggle}
+        />
+      </Group>
 
-  const handleSelectChatModel = (value: string) => {
-    debugLog('handleSelectChatModel', value);
-    setChatModel(value as ChatModel);
-  };
+      <Group label={t('settings.groupApp')}>
+        <Row label={t('layout.theme')}>
+          <div role="radiogroup" aria-label={t('layout.theme')} className="sz-choice">
+            {(['system', 'light', 'dark'] as const).map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                role="radio"
+                aria-checked={choice === themeChoice}
+                onClick={() => setTheme(choice)}
+              >
+                {t(`layout.${choice}Mode`)}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <PickRow<Language> label={t('settings.language')} value={lang} options={languageOptions(t)} onChange={setLang} />
+        <ShortcutSettings />
+      </Group>
+    </>
+  );
+};
 
-  const handleSelectTranslateModel = (value: string) => {
-    debugLog('handleSelectTranslateModel', value);
-    setTranslateModel(value as TranslateModel);
-  };
-
-  const handleToggleShowToggle = () => {
-    setShowToggle(!showToggle);
-  };
-
-  const handleToggleTwitchCaptionToggle = () => {
-    setShowTwitchCaptionToggle(!showTwitchCaptionToggle);
-  };
-
-  const handleToggleNetflixCaptionToggle = () => {
-    setShowNetflixCaptionToggle(!showNetflixCaptionToggle);
-  };
-
-  const handleToggleYoutubeCaptionToggle = () => {
-    setShowYoutubeCaptionToggle(!showYoutubeCaptionToggle);
-  };
-
-  const handleSelectTheme = (value: string) => {
-    setTheme(value as ThemeChoice);
-  };
-
-  const onClickValidate = async () => {
-    if (selectedProvider === 'local' || selectedProvider === 'chatgpt' || isLoading) return;
-    setIsLoading(true);
-    const trimmedKey = apiKey.trim();
-    const isValid = await validateApiKey(trimmedKey, selectedProvider);
-    if (isValid) {
-      if (selectedProvider === 'openrouter-api-key') {
-        setOpenRouterKey(trimmedKey);
-        setOpenRouterValidated(true);
-      } else if (selectedProvider === 'openai-api-key') {
-        setOpenAIKey(trimmedKey);
-        setOpenAIValidated(true);
-      } else if (selectedProvider === 'gemini-api-key') {
-        setGeminiKey(trimmedKey);
-        setGeminiValidated(true);
-      } else if (selectedProvider === 'anthropic-api-key') {
-        setAnthropicKey(trimmedKey);
-        setAnthropicValidated(true);
-      }
-      setIsInvalidApiKey(false);
-      setCanProceed(true);
-    } else {
-      setIsInvalidApiKey(true);
-      setCanProceed(false);
-    }
-    setIsLoading(false);
-  };
-
-  const handleRemoveHiddenSite = (item: string) => {
-    setToggleHiddenSiteList(toggleHiddenSiteList.filter((site) => site !== item));
-  };
+// `screen` opens one of the inner screens right away; the way back from it then leaves the settings.
+const SettingsModalContent = ({ onClose, screen }: { onClose: () => void; screen?: SettingsScreen }) => {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(screen);
+  const [usageRound, setUsageRound] = useState(0);
+  const back = () => (screen ? onClose() : setOpen(undefined));
+  const inner = open && open !== 'usage' ? SCREENS[open] : undefined;
 
   return (
     <>
-      <div
-        className="sz:text-lg sz:font-semibold sz:text-center"
-        style={{
-          color: theme == 'dark' ? 'white' : 'black',
-        }}
-      >
-        {t('settings.title')}
-      </div>
-      <Tabs
-        defaultActiveKey={tab ?? '일반'}
-        centered
-        items={[
-          {
-            key: 'general',
-            label: t('settings.general'),
-            children: (
-              <div className="sz:flex sz:flex-col sz:gap-4">
-                <div className="sz:flex sz:flex-col sz:items-center sz:gap-2">
-                  <div
-                    className={`sz:text-base ${
-                      theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                    }`}
-                  >
-                    {t('settings.language')}
-                  </div>
-                  <Select
-                    value={lang}
-                    onChange={handleSelectLanguage}
-                    className="sz:w-60"
-                    options={languageOptions(t)}
-                    optionRender={(option) => {
-                      return (
-                        <div>
-                          {option.label}
-                          {option.label != option.data.desc ? (
-                            <span className="sz:text-gray-500 sz:ml-[5px] sz:text-[12px]">
-                              {option.data.desc}
-                            </span>
-                          ) : null}
-                        </div>
-                      );
-                    }}
-                  />
-                </div>
-                <div className="sz:flex sz:flex-col sz:items-center sz:gap-2">
-                  <div
-                    className={`sz:text-base ${
-                      theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                    }`}
-                  >
-                    {t('settings.translateTargetLanguage')}
-                  </div>
-                  <Select
-                    value={targetLanguage}
-                    onChange={handleSelectTargetLanguage}
-                    className="sz:w-60"
-                    options={languageOptions(t)}
-                    optionRender={(option) => {
-                      return (
-                        <div>
-                          {option.label}
-                          {option.label != option.data.desc ? (
-                            <span className="sz:text-gray-500 sz:ml-[5px] sz:text-[12px]">
-                              {option.data.desc}
-                            </span>
-                          ) : null}
-                        </div>
-                      );
-                    }}
-                  />
-                </div>
-                <TranslationSettings />
-                <CustomInstructionsSettings />
-                <AutoMemorySettings />
-                <ShortcutSettings />
-                <BrowserAgentSettings />
-                <BridgeSettings />
-                {toggleHiddenSiteList.length > 0 && (
-                  <div className="sz:flex sz:flex-col sz:items-center sz:justify-center sz:gap-2 sz:w-full">
-                    <div
-                      className={`sz:text-base sz:w-full sz:text-center ${
-                        theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                      }`}
-                    >
-                      {t('layout.hiddenSites')}
-                    </div>
-                    <List
-                      dataSource={toggleHiddenSiteList}
-                      bordered
-                      size="small"
-                      className={`sz:w-68 sz:overflow-auto sz:scrollbar-hidden ${
-                        toggleHiddenSiteList.length > 0 ? 'sz:max-h-[125px]' : ''
-                      }`}
-                      style={{
-                        scrollbarWidth: 'thin',
-                        scrollbarColor: `${theme == 'dark' ? '#111' : '#ddd'} transparent`,
-                      }}
-                      renderItem={(item) => (
-                        <List.Item
-                          className={`sz:text-small ${
-                            theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                          }`}
-                        >
-                          <div className="sz:w-68 sz:text-small sz:flex sz:flex-row sz:items-center sz:justify-between">
-                            <div className="sz:text-small">
-                              {item.length > 24 ? `${item.slice(0, 23)}...` : item}
-                            </div>
-                            <div className="sz:text-small">
-                              <Button
-                                type="dashed"
-                                size="small"
-                                className="sz:text-[12px]"
-                                onClick={() => handleRemoveHiddenSite(item)}
-                              >
-                                {t('layout.restore')}
-                              </Button>
-                            </div>
-                          </div>
-                        </List.Item>
-                      )}
-                    />
-                  </div>
-                )}
-              </div>
-            ),
-          },
-          {
-            key: 'models',
-            label: t('settings.models'),
-            children: (
-              <div className="sz:flex sz:flex-col sz:gap-4">
-                <div className="sz:flex sz:flex-col sz:items-center sz:gap-2">
-                  <div
-                    className={`sz:text-base ${
-                      theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                    }`}
-                  >
-                    {t('settings.aiProvider')}
-                  </div>
-                  <Select
-                    value={selectedProvider}
-                    onChange={handleSelectProvider}
-                    className="sz:w-50"
-                    options={[
-                      { value: 'chatgpt', label: t('chatgpt.providerTitle') },
-                      {
-                        value: 'openrouter-api-key',
-                        label: t('onboarding.selectProvider.openRouterApiKey.title'),
-                      },
-                      {
-                        value: 'openai-api-key',
-                        label: t('onboarding.selectProvider.openaiApiKey.title'),
-                      },
-                      {
-                        value: 'gemini-api-key',
-                        label: t('onboarding.selectProvider.geminiApiKey'),
-                      },
-                      {
-                        value: 'anthropic-api-key',
-                        label: t('onboarding.selectProvider.anthropicApiKey'),
-                      },
-                      {
-                        value: 'local',
-                        label: t('local.providerTitle'),
-                      },
-                    ]}
-                  />
-                  {selectedProvider === 'chatgpt' ? (
-                    <ChatGPTSettings className="sz:w-50 sz:mb-1" />
-                  ) : selectedProvider === 'local' ? (
-                    <LocalModelSettings className="sz:w-50 sz:mb-1" />
-                  ) : (
-                    <div className="sz:flex sz:flex-row sz:items-center sz:w-50 sz:mb-1">
-                      <Input
-                        className="sz:text-sm sz:mr-[5px] sz:h-8"
-                        placeholder={
-                          selectedProvider === 'openrouter-api-key'
-                            ? 'sk-or-v1-XXX......'
-                            : selectedProvider === 'openai-api-key'
-                            ? 'sk-proj-XXX......'
-                            : selectedProvider === 'gemini-api-key'
-                            ? 'AQ.XXX......'
-                            : 'sk-ant-api03-XXX......'
-                        }
-                        value={apiKey}
-                        onChange={(e) => setApiKey(e.target.value)}
-                        status={isInvalidApiKey ? 'error' : undefined}
-                      />
-                      <Button
-                        className="sz:font-semibold sz:text-base sz:h-8"
-                        type="primary"
-                        onClick={onClickValidate}
-                        onMouseEnter={() => setIsValidateHovered(true)}
-                        onMouseLeave={() => setIsValidateHovered(false)}
-                        style={{
-                          color: theme == 'dark' ? '#000' : 'white',
-                        }}
-                      >
-                        <LoadingLabel loading={isLoading}>
-                          {isValidateHovered || !canProceed ? (
-                            t('onboarding.selectProvider.openaiApiKey.validate')
-                          ) : (
-                            <SmileOutlined style={{ fontSize: '20px' }} />
-                          )}
-                        </LoadingLabel>
-                      </Button>
-                    </div>
-                  )}
-                  <div
-                    className={`sz:text-base ${
-                      theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                    }`}
-                  >
-                    {t('settings.registered')}
-                  </div>
-                  <div className="sz:flex sz:flex-row sz:items-center sz:w-50 sz:mb-1 sz:wrap-normal sz:flex-wrap sz:gap-[1px]">
-                    <Tag style={{ fontSize: '11px' }} color={localServer ? 'success' : 'default'}>
-                      {t('local.tag')}
-                    </Tag>
-                    <Tag style={{ fontSize: '11px' }} color={chatGPT.connected ? 'success' : 'default'}>ChatGPT</Tag>
-                    <Tag
-                      style={{ fontSize: '11px' }}
-                      color={geminiValidated ? 'success' : 'default'}
-                    >
-                      Gemini
-                    </Tag>
-                    <Tag
-                      style={{ fontSize: '11px' }}
-                      color={anthropicValidated ? 'success' : 'default'}
-                    >
-                      Anthropic
-                    </Tag>
-                    <Tag
-                      style={{ fontSize: '11px' }}
-                      color={openRouterValidated ? 'success' : 'default'}
-                    >
-                      OpenRouter
-                    </Tag>
-                    <Tag
-                      style={{ fontSize: '11px' }}
-                      color={openAIValidated ? 'success' : 'default'}
-                    >
-                      OpenAI API
-                    </Tag>
-                  </div>
-                  {!chatGPTSelected && openRouterValidated &&
-                    (openAIValidated || geminiValidated || anthropicValidated) && (
-                      <Checkbox
-                        checked={connectionMode === 'openrouter'}
-                        onChange={handleTogglePreferOpenRouter}
-                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
-                      >
-                        {t('settings.preferOpenRouter')}
-                      </Checkbox>
-                    )}
-                  <div
-                    className={`sz:text-base ${
-                      theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                    }`}
-                  >
-                    {t('settings.chatModel')}
-                  </div>
-                  <Select
-                    value={isProviderModel(selectedProvider, chatModel) ? chatModel : undefined}
-                    disabled={chatGPTModelsUnavailable}
-                    placeholder={t('settings.chatModel')}
-                    onChange={handleSelectChatModel}
-                    className="sz:w-50"
-                    options={modelOptions}
-                  />
-                  <div
-                    className={`sz:text-base ${
-                      theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                    }`}
-                  >
-                    {t('chat.reasoningEffort')}
-                  </div>
-                  <Select
-                    value={reasoningEffort}
-                    disabled={!reasoningSupported}
-                    onChange={(value: ReasoningEffort) => setReasoningEffort(value)}
-                    className="sz:w-50"
-                    options={effortOptions.map((effort) => ({
-                      value: effort,
-                      label: t(`chat.reasoningEffort_${effort}`),
-                    }))}
-                  />
-                  {reasoningSupported ? null : (
-                    <div className="sz:w-50 sz:text-center sz:text-xs sz:text-gray-500">
-                      {t('chat.reasoningEffortNotSupported')}
-                    </div>
-                  )}
-                  <div
-                    className={`sz:text-base ${
-                      theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                    }`}
-                  >
-                    {t('settings.translateModel')}
-                  </div>
-                  <Select
-                    value={isProviderModel(selectedProvider, translateModel) ? translateModel : undefined}
-                    disabled={chatGPTModelsUnavailable}
-                    placeholder={t('settings.translateModel')}
-                    onChange={handleSelectTranslateModel}
-                    className="sz:w-50"
-                    options={modelOptions}
-                  />
-                </div>
-                <Suspense fallback={<div aria-busy="true"><DotCycle /></div>}>
-                  <TokenUsageSettings />
-                </Suspense>
-              </div>
-            ),
-          },
-          {
-            key: 'layout',
-            label: t('settings.layout'),
-            children: (
-              <div className="sz:flex sz:flex-col sz:gap-4">
-                <div className="sz:flex sz:flex-col sz:items-center sz:gap-2">
-                  <div
-                    className={`sz:text-base ${
-                      theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                    }`}
-                  >
-                    {t('layout.theme')}
-                  </div>
-                  <Select
-                    value={themeChoice}
-                    onChange={handleSelectTheme}
-                    className="sz:w-50"
-                    options={[
-                      {
-                        value: 'system',
-                        label: t('layout.systemMode'),
-                      },
-                      {
-                        value: 'light',
-                        label: t('layout.lightMode'),
-                      },
-                      {
-                        value: 'dark',
-                        label: t('layout.darkMode'),
-                      },
-                    ]}
-                  />
-                  <div className="sz:flex sz:flex-col sz:items-center sz:w-50 sz:mt-1">
-                    <div
-                      className={`sz:text-base ${
-                        theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                      }`}
-                    >
-                      {t('layout.menuButton')}
-                    </div>
-                    <div className="sz:flex sz:flex-col sz:items-center sz:justify-center sz:w-50 sz:mt-2">
-                      <Checkbox
-                        checked={!showToggle}
-                        onChange={handleToggleShowToggle}
-                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
-                      >
-                        {t('layout.hideToggle')}
-                      </Checkbox>
-                      <Button
-                        className="sz:font-semibold sz:text-small sz:mt-2 sz:min-w-27"
-                        type="primary"
-                        onClick={() => setToggleYPosition(defaultToggleYPosition)}
-                        style={{
-                          color: theme == 'dark' ? '#000' : 'white',
-                        }}
-                        size="small"
-                      >
-                        {t('layout.resetPosition')}
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="sz:flex sz:flex-col sz:items-center sz:w-50 sz:mt-1">
-                    <div
-                      className={`sz:text-base ${
-                        theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                      }`}
-                    >
-                      {t('youtube.youtubeCaptionButton')}
-                    </div>
-                    <div className="sz:flex sz:flex-col sz:items-center sz:justify-center sz:w-50 sz:mt-2">
-                      <Checkbox
-                        checked={!showYoutubeCaptionToggle}
-                        onChange={handleToggleYoutubeCaptionToggle}
-                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
-                      >
-                        {t('layout.hideToggle')}
-                      </Checkbox>
-                    </div>
-                  </div>
-                  <div className="sz:flex sz:flex-col sz:items-center sz:w-50 sz:mt-1">
-                    <div
-                      className={`sz:text-base ${
-                        theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                      }`}
-                    >
-                      {t('twitch.twitchCaptionButton')}
-                    </div>
-                    <div className="sz:flex sz:flex-col sz:items-center sz:justify-center sz:w-50 sz:mt-2">
-                      <Checkbox
-                        checked={!showTwitchCaptionToggle}
-                        onChange={handleToggleTwitchCaptionToggle}
-                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
-                      >
-                        {t('layout.hideToggle')}
-                      </Checkbox>
-                      {speechConsent && (
-                        <Button size="small" className="sz:mt-2" onClick={() => setSpeechConsent(false)}>
-                          {t('twitch.revokeSpeechConsent')}
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                  <div className="sz:flex sz:flex-col sz:items-center sz:w-50 sz:mt-1">
-                    <div
-                      className={`sz:text-base ${
-                        theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-                      }`}
-                    >
-                      {t('netflix.netflixCaptionButton')}
-                    </div>
-                    <div className="sz:flex sz:flex-col sz:items-center sz:justify-center sz:w-50 sz:mt-2">
-                      <Checkbox
-                        checked={!showNetflixCaptionToggle}
-                        onChange={handleToggleNetflixCaptionToggle}
-                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
-                      >
-                        {t('layout.hideToggle')}
-                      </Checkbox>
-                    </div>
-                  </div>
-                  <div className="sz:w-68 sz:mt-1">
-                    <SelectionToolbarSettings />
-                  </div>
-                </div>
-              </div>
-            ),
-          },
-        ]}
-      />
+      <PanelPage title={t('settings.title')} onBack={onClose}>
+        <SettingsList onOpen={setOpen} />
+      </PanelPage>
+      {/* Over the list, which keeps its place. */}
+      {inner ? (
+        <PanelPage title={t(inner.title)} onBack={back}>
+          <inner.Screen />
+        </PanelPage>
+      ) : null}
+      {open === 'usage' ? (
+        <PanelPage
+          title={t('usage.title')}
+          onBack={back}
+          end={
+            <Mark
+              label={t('usage.retry')}
+              icon="again"
+              placement="bottomRight"
+              onClick={() => setUsageRound(usageRound + 1)}
+            />
+          }
+        >
+          <TokenUsageSettings round={usageRound} />
+        </PanelPage>
+      ) : null}
     </>
   );
 };

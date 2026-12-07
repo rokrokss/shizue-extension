@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Welcome!",
     "greeting_1": "I'm Shizue.",
-    "greeting_2": "A few steps first.",
     "answer_0": "Hello!",
     "continue": "Continue",
     "next": "Next",
@@ -60,7 +59,8 @@
         "title": "Use OpenAI API Key",
         "description_0": "Ideal for those with an API key.",
         "description_1": "Stable and usage-based pricing.",
-        "validate": "validate"
+        "validate": "validate",
+        "invalid": "Couldn’t verify the API key."
       },
       "geminiApiKey": "Use Gemini API Key",
       "anthropicApiKey": "Use Anthropic API Key",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Translation only",
     "translateTargetLanguage": "Translate Target Language",
     "auto": "Auto",
-    "general": "General",
-    "models": "Models",
-    "layout": "Layout",
+    "groupChat": "Chat",
+    "groupButtons": "Buttons on pages",
+    "groupApp": "App",
     "registered": "Registered",
     "pageTranslation": "Page translation",
     "maskPrivateDescription": "Emails, phone numbers, card numbers and API keys aren't sent to the AI. They show just as they were on the page.",

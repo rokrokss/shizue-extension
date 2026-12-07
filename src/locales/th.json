@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "ยินดีต้อนรับ!",
     "greeting_1": "ฉันชื่อ Shizue",
-    "greeting_2": "เริ่มต้นด้วยไม่กี่ขั้นตอน",
     "answer_0": "สวัสดี!",
     "continue": "ดำเนินการต่อ",
     "next": "ถัดไป",
@@ -60,7 +59,8 @@
         "title": "ใช้คีย์ API ของ OpenAI",
         "description_0": "เหมาะสำหรับผู้ที่มีคีย์ API",
         "description_1": "เสถียรและคิดค่าบริการตามการใช้งาน",
-        "validate": "ตรวจสอบ"
+        "validate": "ตรวจสอบ",
+        "invalid": "ตรวจสอบคีย์ API ไม่สำเร็จ"
       },
       "geminiApiKey": "ใช้คีย์ API ของ Gemini",
       "anthropicApiKey": "ใช้คีย์ API ของ Anthropic",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "คำแปลเท่านั้น",
     "translateTargetLanguage": "ภาษาเป้าหมายในการแปล",
     "auto": "อัตโนมัติ",
-    "general": "ทั่วไป",
-    "models": "โมเดล",
-    "layout": "เค้าโครง",
+    "groupChat": "แชต",
+    "groupButtons": "ปุ่มบนหน้าเว็บ",
+    "groupApp": "แอป",
     "registered": "ลงทะเบียนแล้ว",
     "pageTranslation": "แปลหน้าเว็บ",
     "maskPrivateDescription": "อีเมล เบอร์โทร เลขบัตร และคีย์ API จะไม่ถูกส่งให้ AI และแสดงตามเดิมบนหน้าเว็บ",

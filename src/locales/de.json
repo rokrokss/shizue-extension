@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Willkommen!",
     "greeting_1": "Ich bin Shizue.",
-    "greeting_2": "Zuerst ein paar Schritte.",
     "answer_0": "Hallo!",
     "continue": "Weiter",
     "next": "Weiter",
@@ -60,7 +59,8 @@
         "title": "OpenAI-API-Schlüssel verwenden",
         "description_0": "Ideal, wenn du schon einen API-Schlüssel hast.",
         "description_1": "Stabil, mit nutzungsbasierter Abrechnung.",
-        "validate": "Validieren"
+        "validate": "Validieren",
+        "invalid": "Der API-Schlüssel konnte nicht bestätigt werden."
       },
       "geminiApiKey": "Gemini-API-Schlüssel verwenden",
       "anthropicApiKey": "Anthropic-API-Schlüssel verwenden",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Nur Übersetzung",
     "translateTargetLanguage": "Übersetzungs-Zielsprache",
     "auto": "Automatisch",
-    "general": "Allgemein",
-    "models": "Modelle",
-    "layout": "Layout",
+    "groupChat": "Chat",
+    "groupButtons": "Schaltflächen auf Seiten",
+    "groupApp": "App",
     "registered": "Registriert",
     "pageTranslation": "Seitenübersetzung",
     "maskPrivateDescription": "E-Mail-Adressen, Telefonnummern, Kartennummern und API-Schlüssel werden nicht an die KI gesendet. Sie bleiben, wie sie auf der Seite standen.",

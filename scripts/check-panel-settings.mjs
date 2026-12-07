@@ -110,11 +110,11 @@ try {
       const start = performance.now(), readStart = storageReads.length;
       const resourcesStart = performance.getEntriesByType('resource').length;
       const samples = [];
-      document.querySelector('[aria-label="setting"]').closest('button').click();
+      document.querySelector('[aria-label="설정"]').click();
       while (performance.now() - start < 1000) {
         await new Promise(requestAnimationFrame);
         const busy = [...document.querySelectorAll('[aria-busy="true"]')].some(e => e.getClientRects().length > 0);
-        const visible = [...document.querySelectorAll('[role="tab"]')].some(e => e.getClientRects().length > 0);
+        const visible = [...document.querySelectorAll('.sz-panel-page .sz-rows')].some(e => e.getClientRects().length > 0);
         samples.push({ time: performance.now() - start, busy, visible });
       }
       const firstVisible = samples.find(s => s.visible)?.time;
@@ -127,17 +127,18 @@ try {
         loadingFrames: samples.filter(s => s.busy).length, reads: storageReads.slice(readStart), chunks,
       };
     })()`));
-    await evaluate(`([...document.querySelectorAll('button')].find(b => b.textContent.trim() === '✕')).click()`);
+    await evaluate(`document.querySelector('.sz-panel-page [aria-label="뒤로"]').click()`);
     await delay(100);
   }
   // Changing a setting in another extension context while this screen is closed
   // must reach the reopened UI, even though it does not read Chrome storage again.
   await evaluate(`chrome.storage.local.set({ SHOW_TOGGLE: false })`);
-  await evaluate(`document.querySelector('[aria-label="setting"]').closest('button').click()`);
-  await waitFor(`Boolean(document.querySelector('[role="tab"]'))`);
-  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find(t => t.textContent === '레이아웃').click()`);
-  await waitFor(`Boolean(document.querySelector('[role="tabpanel"] input[type="checkbox"]'))`);
-  assert.equal(await evaluate(`document.querySelector('[role="tabpanel"] input[type="checkbox"]').checked`), true,
+  await evaluate(`document.querySelector('[aria-label="설정"]').click()`);
+  await waitFor(`Boolean(document.querySelector('.sz-panel-page .sz-rows'))`);
+  await evaluate(`[...document.querySelectorAll('.sz-rows > button')].find(b => b.textContent === '메뉴 버튼').click()`);
+  await waitFor(`document.querySelectorAll('.sz-panel-page').length === 2`);
+  await waitFor(`Boolean([...document.querySelectorAll('.sz-panel-page')].at(-1).querySelector('[role="switch"]'))`);
+  assert.equal(await evaluate(`[...document.querySelectorAll('.sz-panel-page')].at(-1).querySelector('[role="switch"]').ariaChecked`), 'false',
     'Settings ignored an external storage update received while closed');
   const errors = await evaluate('smokeErrors');
   assert.deepEqual(errors, []);

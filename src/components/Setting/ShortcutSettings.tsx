@@ -1,5 +1,4 @@
-import { useThemeValue } from '@/hooks/layout';
-import { Button } from 'antd';
+import { Row } from '@/components/Parts/Rows';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,10 +21,9 @@ const shortcutKeys = (shortcut: string) => {
 
 // Chrome lets only the user change an extension's shortcuts, on chrome://extensions/shortcuts.
 // "Change" opens that page beside the panel, and since Chrome reports no change event, the panel
-// polls until the keys change so the new ones show up as soon as they are pressed.
+// polls until the keys change so the new ones show up as soon as they are pressed. Lines for a card.
 export default function ShortcutSettings() {
   const { t } = useTranslation();
-  const theme = useThemeValue();
   const [shortcut, setShortcut] = useState<string>();
   const [waiting, setWaiting] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -80,45 +78,33 @@ export default function ShortcutSettings() {
     });
   };
 
-  const keyColor = saved
-    ? 'sz:border-green-500'
-    : theme == 'dark'
-      ? 'sz:border-gray-600'
-      : 'sz:border-gray-300';
-
   return (
-    <div className="sz:flex sz:flex-col sz:items-center sz:gap-2">
-      <div className={`sz:text-base ${theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'}`}>
-        {t('settings.shortcut')}
-      </div>
-      <div className="sz:w-60 sz:min-h-8 sz:flex sz:items-center sz:justify-between sz:gap-2">
+    <>
+      <Row label={t('settings.shortcut')}>
         {/* Windows and Linux name keys in the browser language ("Strg+Umschalt+…"), so long names wrap. */}
-        <div className="sz:flex sz:flex-wrap sz:items-center sz:gap-1">
-          {shortcut === '' && (
-            <span className="sz:text-sm sz:text-gray-500">{t('settings.shortcutNotSet')}</span>
-          )}
+        <span className="sz:flex sz:flex-wrap sz:items-center sz:justify-end sz:gap-[4px]">
+          {shortcut === '' && <span className="sz-small">{t('settings.shortcutNotSet')}</span>}
           {shortcut &&
             shortcutKeys(shortcut).map((key, index) => (
-              <kbd
-                key={index}
-                className={`sz:min-w-7 sz:h-7 sz:px-1.5 sz:inline-flex sz:items-center sz:justify-center sz:rounded-md sz:border sz:border-b-2 sz:whitespace-nowrap sz:text-sm sz:transition-colors ${keyColor} ${
-                  theme == 'dark' ? 'sz:bg-gray-800 sz:text-gray-100' : 'sz:bg-white sz:text-gray-800'
-                }`}
-              >
+              <kbd key={index} className="sz-key sz:whitespace-nowrap">
                 {key}
               </kbd>
             ))}
-        </div>
-        <Button className="sz:shrink-0" onClick={openShortcutsPage}>
+        </span>
+        <button type="button" className="sz-quiet" onClick={openShortcutsPage}>
           {t('settings.shortcutChange')}
-        </Button>
-      </div>
+        </button>
+      </Row>
       {waiting && (
-        <div className="sz:w-60 sz:text-xs sz:text-center sz:text-gray-500 sz:break-keep sz:wrap-anywhere">
+        <div className="sz-small">
           {t('settings.shortcutHint', { command: chrome.i18n.getMessage('toggle_description') })}
         </div>
       )}
-      {saved && <div className="sz:text-xs sz:text-green-600">✓ {t('settings.shortcutSaved')}</div>}
-    </div>
+      {saved && (
+        <div>
+          <span className="sz-did">{t('settings.shortcutSaved')}</span>
+        </div>
+      )}
+    </>
   );
 }

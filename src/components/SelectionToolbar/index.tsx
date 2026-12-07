@@ -54,6 +54,7 @@ import { selectText, type TextAtPoint, textAtPoint } from '@/lib/textAtPoint';
 import { isInLanguage } from '@/lib/textLanguage';
 import { debugLog } from '@/logs';
 import { panelService } from '@/services/panelService';
+import { ConfigProvider } from 'antd';
 import { CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { LeftOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
@@ -683,10 +684,11 @@ const SelectionToolbar = () => {
             >
               ✕
             </button>
-            <SelectionToolbarSettings
-              compact
-              popupContainer={(trigger) => trigger.closest<HTMLElement>('[role=dialog]') ?? trigger}
-            />
+            <ConfigProvider
+              getPopupContainer={(trigger) => trigger?.closest<HTMLElement>('[role=dialog]') ?? trigger!}
+            >
+              <SelectionToolbarSettings compact />
+            </ConfigProvider>
           </div>
         </div>
       ) : card ? (

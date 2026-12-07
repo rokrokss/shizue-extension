@@ -49,7 +49,6 @@
   "onboarding": {
     "greeting_0": "Вітаємо!",
     "greeting_1": "Я Shizue.",
-    "greeting_2": "Спершу кілька кроків.",
     "answer_0": "Привіт!",
     "continue": "Продовжити",
     "next": "Далі",
@@ -60,7 +59,8 @@
         "title": "Використати API-ключ OpenAI",
         "description_0": "Ідеально, якщо у вас є API-ключ.",
         "description_1": "Стабільно, з оплатою за використання.",
-        "validate": "Перевірити"
+        "validate": "Перевірити",
+        "invalid": "Не вдалося перевірити ключ API."
       },
       "geminiApiKey": "Використати API-ключ Gemini",
       "anthropicApiKey": "Використати API-ключ Anthropic",
@@ -238,9 +238,9 @@
     "translationDisplayTranslationOnly": "Лише переклад",
     "translateTargetLanguage": "Мова перекладу",
     "auto": "Авто",
-    "general": "Загальні",
-    "models": "Моделі",
-    "layout": "Вигляд",
+    "groupChat": "Чат",
+    "groupButtons": "Кнопки на сторінках",
+    "groupApp": "Застосунок",
     "registered": "Зареєстровано",
     "pageTranslation": "Переклад сторінок",
     "maskPrivateDescription": "Адреси пошти, номери телефонів і карток та API-ключі не надсилаються ШІ. Вони залишаються такими, як на сторінці.",

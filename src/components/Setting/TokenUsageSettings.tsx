@@ -1,272 +1,126 @@
+import { Waiting } from '@/components/Parts/Beat';
+import { SERIES_COLORS } from '@/config/seriesColors';
+import { VALUES } from '@/config/values';
 import { useThemeValue } from '@/hooks/layout';
-import { formatModelName, isChatGPTModel, chatGPTModelId } from '@/lib/modelRegistry';
-import { debugLog } from '@/logs';
-import { DailyUsage, fetchUsageData } from '@/services/usageService';
-import { ReloadOutlined } from '@ant-design/icons';
-import { Alert, Button } from 'antd';
-import { useEffect, useState } from 'react';
+import { formatModelName } from '@/lib/modelRegistry';
+import { type DailyUsage, fetchUsageData } from '@/services/usageService';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 
-interface ChartData {
-  date: string;
-  dateFormatted: string;
-  [key: string]: string | number; // Token data by model
-}
+const DAYS = 7;
 
-const MODEL_COLORS = {
-  'gpt-4.1': '#32CCBC',
-  'gpt-4.1-mini': '#ABDCFF',
-  'gemini-2.5-flash': '#FFF6B7',
-  'gemini-2.5-flash-lite-preview-06-17': '#CE9FFC',
-  'claude-sonnet-4-20250514': '#DCC6B7',
-  'claude-3-5-haiku-20241022': '#1FFFFC',
-  gpt: '#32CCBC',
-  'gpt-mini': '#ABDCFF',
-  'gemini-flash': '#FFF6B7',
-  'gemini-flash-lite': '#CE9FFC',
-  'claude-sonnet': '#DCC6B7',
-  'claude-haiku': '#1FFFFC',
-  'gpt-6-sol': '#32CCBC',
-  'gpt-6.1-sol': '#32CCBC',
-  'gpt-6.2-sol': '#32CCBC',
-  'gpt-6-astra': '#2E8B7A',
-  'gpt-6.1-terra': '#90F7EC',
-  'gpt-6-luna': '#ABDCFF',
-  'gemini-4-argon': '#F6C744',
-  'gemini-3.8-flash': '#FFF6B7',
-  'gemini-3.5-flash-lite': '#CE9FFC',
-  'claude-fable-5-1': '#B08968',
-  'claude-fable-5-2': '#B08968',
-  'claude-opus-5-5': '#C4A484',
-  'claude-sonnet-5': '#DCC6B7',
-  'claude-sonnet-5-5': '#DCC6B7',
-  'claude-haiku-4-5': '#1FFFFC',
-  'claude-haiku-5-5': '#1FFFFC',
-  default: '#32CCBC',
-};
-
-const TokenUsageSettings = () => {
+// The tokens each model used on each of the last seven days. `round` goes up to read them again.
+const TokenUsageSettings = ({ round }: { round: number }) => {
   const theme = useThemeValue();
+  const values = VALUES[theme];
   const { t } = useTranslation();
-  const [usageData, setUsageData] = useState<DailyUsage[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
+  const [usage, setUsage] = useState<DailyUsage[]>();
+  const [failed, setFailed] = useState(false);
 
-  const fetchData = async () => {
-    setIsLoading(true);
-    setIsHydrated(true);
-    setError(null);
-
+  const read = useCallback(async () => {
+    setFailed(false);
     try {
-      const data = await fetchUsageData(7); // Changed to 7 days
-      setUsageData(data);
-    } catch (err: any) {
-      console.error('Token usage fetch error:', err);
-      setError(t('usage.fetchError'));
-    } finally {
-      setIsLoading(false);
+      setUsage(await fetchUsageData(DAYS));
+    } catch (error) {
+      console.error('Token usage fetch error:', error);
+      setFailed(true);
     }
-  };
-
-  useEffect(() => {
-    fetchData();
   }, []);
 
-  const chartData: ChartData[] = usageData.map((day) => {
-    const chartItem: ChartData = {
-      date: day.date,
-      dateFormatted: new Date(day.date).toLocaleDateString('ko-KR', {
-        month: '2-digit',
-        day: '2-digit',
-      }),
-    };
+  useEffect(() => void read(), [read, round]);
 
-    // Add actual token count for each model
-    day.modelUsage.forEach((modelUsage) => {
-      const modelName = formatModelName(modelUsage.model);
-      chartItem[modelName] = Number(chartItem[modelName] || 0) + modelUsage.totalTokens;
-    });
-
-    return chartItem;
-  });
-
-  const allModels = Array.from(
-    new Map(usageData.flatMap((day) => day.modelUsage.map((m) => [formatModelName(m.model), m.model] as const))).values()
-  );
-
-  debugLog('TokenUsageTab [allModels]', allModels);
-
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      const total = payload.reduce((sum: number, entry: any) => sum + (entry.value || 0), 0);
-
-      return (
-        <div
-          className={`sz:p-4 sz:rounded-lg sz:border ${
-            theme === 'dark'
-              ? 'sz:bg-gray-800 sz:text-white sz:border-gray-600'
-              : 'sz:bg-white sz:text-black sz:border-gray-200'
-          }`}
-        >
-          <p className="sz:font-semibold sz:mb-2 sz:text-sm">{label}</p>
-          {payload
-            .filter((entry: any) => entry.value > 0)
-            .map((entry: any, index: number) => (
-              <div
-                key={index}
-                className="sz:flex sz:justify-between sz:items-center sz:mb-1"
-              >
-                <div className="sz:flex sz:items-center">
-                  <div
-                    className="sz:w-3 sz:h-3 sz:rounded-full sz:mr-2"
-                    style={{ backgroundColor: entry.color }}
-                  />
-                  <span className="sz:text-xs">{entry.dataKey}</span>
-                </div>
-                <span className="sz:text-xs sz:ml-4">
-                  {entry.value?.toLocaleString()}
-                </span>
-              </div>
-            ))}
-          {total > 0 && (
-            <div
-              className={`sz:border-t sz:mt-2 sz:pt-2 ${
-                theme === 'dark' ? 'sz:border-gray-600' : 'sz:border-gray-200'
-              }`}
-            >
-              <div className="sz:flex sz:justify-between sz:items-center">
-                <span className="sz:text-sm sz:font-semibold">
-                  {t('usage.total')}:
-                </span>
-                <span className="sz:text-xs sz:font-semibold">
-                  {total.toLocaleString()}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-      );
-    }
-    return null;
-  };
-
-  if (error) {
+  if (failed)
     return (
-      <div className="sz:p-4">
-        <Alert
-          message={t('usage.error')}
-          description={error}
-          type="error"
-          showIcon
-          action={
-            <Button size="small" onClick={fetchData}>
-              {t('usage.retry')}
-            </Button>
-          }
-        />
+      <div role="alert" className="sz-card sz-card-in">
+        {t('usage.fetchError')}
+        <div className="sz-ends">
+          <button type="button" className="sz-filled" onClick={read}>
+            {t('usage.retry')}
+          </button>
+        </div>
       </div>
     );
-  }
+  if (!usage) return <Waiting />;
+
+  const models = [...new Set(usage.flatMap((day) => day.modelUsage.map(({ model }) => formatModelName(model))))];
+  if (!models.length) return <p className="sz-small">{t('usage.noData')}</p>;
+
+  // Past the slots, models share the color of an edge; the list over a bar still names them.
+  const colorOf = (name: string) =>
+    models.length > 1 ? (SERIES_COLORS[theme][models.indexOf(name)] ?? values.edge) : values.mint;
+  const days = usage.map((day) => {
+    const tokens: Record<string, number> = {};
+    for (const { model, totalTokens } of day.modelUsage) {
+      const name = formatModelName(model);
+      tokens[name] = (tokens[name] ?? 0) + totalTokens;
+    }
+    const date = new Date(day.date).toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit' });
+    return { date, tokens };
+  });
 
   return (
-    <>
-      <style>
-        {`
-          .recharts-surface:focus {
-            outline: none !important;
-          }
-        `}
-      </style>
-      <div
-        className={`sz:text-base sz:mb-2 sz:text-center ${
-          theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
-        } sz:flex sz:justify-center sz:items-center sz:gap-1`}
-      >
-        {t('usage.title')}
-        <Button
-          icon={<ReloadOutlined />}
-          onClick={fetchData}
-          type="text"
-          size="small"
-        />
+    <div className="sz-card sz-card-in">
+      <div className="sz:flex sz:flex-wrap sz:gap-x-[12px] sz:gap-y-[4px] sz:text-[12px] sz:leading-[16px]">
+        {models.map((name) => (
+          <span key={name} className="sz:flex sz:items-center sz:gap-[6px]">
+            <span aria-hidden className="sz:w-[8px] sz:h-[8px]" style={{ background: colorOf(name) }} />
+            {name}
+          </span>
+        ))}
       </div>
-      <div className="sz:flex sz:flex-col sz:gap-3 sz:overflow-y-auto sz:scrollbar-hidden sz:max-h-[70vh]">
-        {allModels.length > 0 ? (
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={chartData} margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke={theme === 'dark' ? '#2a2a2a' : '#f5f5f5'}
-                vertical={false}
-              />
-              <XAxis
-                dataKey="dateFormatted"
-                axisLine={false}
-                tickLine={false}
-                tick={{
-                  fontSize: 12,
-                  fill: theme === 'dark' ? '#888' : '#666',
-                }}
-              />
-              <YAxis hide={true} />
-              <Tooltip
-                content={<CustomTooltip />}
-                cursor={{ fill: theme === 'dark' ? '#111' : '#eee' }}
+      <div className="sz:h-[260px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={days} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barCategoryGap="20%" accessibilityLayer>
+            <CartesianGrid vertical={false} stroke={values.line} />
+            <XAxis
+              dataKey="date"
+              axisLine={{ stroke: values.line }}
+              tickLine={false}
+              tick={{ fontSize: 11, fill: values.muted }}
+            />
+            <Tooltip
+              isAnimationActive={false}
+              cursor={{ fill: values.paper }}
+              content={({ active, payload, label }) => {
+                const used = (payload ?? []).filter(({ value }) => Number(value) > 0);
+                if (!active || !used.length) return null;
+                const total = used.reduce((sum, { value }) => sum + Number(value), 0);
+                return (
+                  <div className="sz:px-[10px] sz:py-[6px] sz:rounded-[8px] sz:border sz:border-edge sz:bg-surface sz:text-[12px] sz:leading-[18px]">
+                    <div className="sz:text-muted">{label}</div>
+                    {used.map(({ name, value }) => (
+                      <div key={name} className="sz:flex sz:items-center sz:gap-[6px]">
+                        <span className="sz:w-[8px] sz:h-[8px]" style={{ background: colorOf(String(name)) }} />
+                        {name}
+                        <span className="sz:ml-auto sz:pl-[12px] sz:tabular-nums">{Number(value).toLocaleString()}</span>
+                      </div>
+                    ))}
+                    <div className="sz:flex sz:mt-[4px] sz:pt-[4px] sz:border-t sz:border-line sz:font-semibold">
+                      {t('usage.total')}
+                      <span className="sz:ml-auto sz:pl-[12px] sz:tabular-nums">{total.toLocaleString()}</span>
+                    </div>
+                  </div>
+                );
+              }}
+            />
+            {models.map((name) => (
+              <Bar
+                key={name}
+                dataKey={(day: (typeof days)[number]) => day.tokens[name] ?? 0}
+                name={name}
+                stackId="tokens"
+                fill={colorOf(name)}
+                stroke={values.surface}
+                strokeWidth={1}
+                maxBarSize={36}
                 isAnimationActive={false}
               />
-              <Legend
-                wrapperStyle={{
-                  color: theme === 'dark' ? '#ccc' : '#666',
-                  fontSize: '12px',
-                  paddingTop: '12px',
-                }}
-                iconType="circle"
-              />
-              {allModels.map((model, index) => {
-                const modelName = formatModelName(model);
-                const modelId = isChatGPTModel(model) ? chatGPTModelId(model) : model;
-                debugLog('TokenUsageTab [modelName]', modelName);
-                return (
-                  <Bar
-                    isAnimationActive={false}
-                    key={modelName}
-                    dataKey={modelName}
-                    stackId="tokens"
-                    fill={MODEL_COLORS[modelId as keyof typeof MODEL_COLORS] || MODEL_COLORS.default}
-                    name={modelName}
-                    radius={index === allModels.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
-                  />
-                );
-              })}
-            </BarChart>
-          </ResponsiveContainer>
-        ) : (
-          <div
-            className="sz:flex sz:flex-col sz:items-center sz:justify-center sz:text-center"
-            style={{ height: isHydrated && !isLoading ? '100px' : '300px' }}
-          >
-            <div
-              className={`sz:text-base sz:font-medium sz:mb-1 ${
-                theme === 'dark' ? 'sz:text-gray-400' : 'sz:text-gray-600'
-              }`}
-            >
-              {isHydrated && !isLoading && t('usage.noData')}
-            </div>
-          </div>
-        )}
+            ))}
+          </BarChart>
+        </ResponsiveContainer>
       </div>
-    </>
+    </div>
   );
 };
 

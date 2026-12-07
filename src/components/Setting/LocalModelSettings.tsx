@@ -1,5 +1,5 @@
-import { LoadingLabel } from '@/components/Loader/LoadingLabel';
-import { useThemeValue } from '@/hooks/layout';
+import { BeatLabel } from '@/components/Parts/Beat';
+import Pick from '@/components/Parts/Pick';
 import { useLocalServer } from '@/hooks/models';
 import {
   detectLocalServer,
@@ -10,8 +10,8 @@ import {
   probeLocalServer,
 } from '@/lib/localServer';
 import { LocalModelRef, localModelRef, LocalServerConfig } from '@/lib/modelRegistry';
-import { Button, Input, Select, Tag } from 'antd';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { Input } from 'antd';
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // While nothing usable is connected, check again this often, so starting the server or pulling a
@@ -40,16 +40,14 @@ const displayAddress = (baseUrl: string) => baseUrl.replace(/^https?:\/\//, '');
 // appears when the user asks for another address. Onboarding has no pickers, so there it also
 // asks for a model (`pickModel`) and reports it for both uses.
 export default function LocalModelSettings({
-  className,
   pickModel,
   onModelPicked,
 }: {
-  className?: string;
   pickModel?: boolean;
   onModelPicked?: (model: LocalModelRef) => void;
 }) {
   const { t } = useTranslation();
-  const theme = useThemeValue();
+  const addressId = useId();
   const [localServer, setLocalServer] = useLocalServer();
   // A saved server shows as connected right away and is re-checked quietly, so opening the
   // settings doesn't flash a checking state.
@@ -172,85 +170,65 @@ export default function LocalModelSettings({
     onModelPicked?.(localModelRef(id));
   };
 
-  const muted = theme == 'dark' ? 'sz:text-gray-400' : 'sz:text-gray-500';
-  const strong = theme == 'dark' ? 'sz:text-gray-100' : 'sz:text-gray-800';
-  const codeClass = `sz:px-1 sz:py-[2px] sz:rounded sz:break-all sz:select-all ${
-    theme == 'dark' ? 'sz:bg-gray-800 sz:text-gray-200' : 'sz:bg-gray-100 sz:text-gray-800'
-  }`;
-
-  const link = (label: string, onClick: () => void) => (
-    <Button
-      type="link"
-      size="small"
-      className="sz:self-start sz:p-0 sz:h-auto"
-      onClick={onClick}
-    >
-      {label}
-    </Button>
-  );
-
   // Name, address and models each stay on one line; lines break only between them.
   const serverLine = (server: { baseUrl: string; serverName?: string }, online: boolean) => (
-    <div className="sz:flex sz:flex-row sz:flex-wrap sz:items-center sz:gap-x-[6px]">
-      <span
-        className={`sz:inline-block sz:w-[7px] sz:h-[7px] sz:rounded-full ${
-          online ? 'sz:bg-[#32CCBC]' : 'sz:bg-gray-400'
-        }`}
-      />
-      {server.serverName && (
-        <span className={`sz:whitespace-nowrap sz:font-semibold ${strong}`}>
-          {server.serverName}
-        </span>
-      )}
-      <span className={`sz:whitespace-nowrap ${muted}`}>{displayAddress(server.baseUrl)}</span>
+    <div className="sz:flex sz:flex-wrap sz:items-center sz:gap-x-[6px]">
+      <span aria-hidden className={`sz-square ${online ? '' : 'sz-square-off'}`} />
+      {server.serverName && <span className="sz:whitespace-nowrap sz:font-semibold">{server.serverName}</span>}
+      <span className="sz:whitespace-nowrap sz:text-muted">{displayAddress(server.baseUrl)}</span>
     </div>
   );
 
   const message = (title: string, hint: string) => (
     <div className="sz:flex sz:flex-col">
-      <span className={`sz:font-semibold ${strong}`}>{title}</span>
-      <span className={muted}>{hint}</span>
+      <span className="sz:font-semibold">{title}</span>
+      <span className="sz:text-muted">{hint}</span>
     </div>
   );
+
+  const otherAddress = (label: string) => (
+    <div className="sz-ends">
+      <button type="button" className="sz-words" onClick={() => openEditor()}>
+        {label}
+      </button>
+    </div>
+  );
+
+  const code = 'sz:self-start sz:px-[6px] sz:py-[2px] sz:rounded-[4px] sz:border sz:border-line sz:font-mono sz:text-[12px] sz:break-all sz:select-all';
+
+  const connectOnEnter = (e: KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) void onConnect();
+  };
 
   let content: ReactNode = null;
   if (isEditing) {
     content = (
       <>
-        <span className={muted}>{t('local.serverAddress')}</span>
-        <Input
-          className="sz:text-sm sz:h-8"
+        <label htmlFor={addressId} className="sz:text-muted">
+          {t('local.serverAddress')}
+        </label>
+        <input
+          id={addressId}
+          className="sz-typed sz:font-mono"
           placeholder="localhost:11434"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          onPressEnter={onConnect}
+          onKeyDown={connectOnEnter}
           autoFocus
         />
         {(formError === 'unauthorized' || apiKey) && (
           <Input.Password
-            className="sz:text-sm sz:h-8"
             placeholder={t('local.apiKeyOptional')}
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             onPressEnter={onConnect}
           />
         )}
-        <div className="sz:flex sz:flex-row sz:flex-wrap sz:items-center sz:gap-x-3 sz:gap-y-1">
-          <Button
-            className="sz:font-semibold sz:text-base sz:h-8"
-            type="primary"
-            onClick={onConnect}
-            style={{ color: theme == 'dark' ? '#000' : 'white' }}
-          >
-            <LoadingLabel loading={isConnecting}>{t('local.connect')}</LoadingLabel>
-          </Button>
-          {link(t('local.findAutomatically'), onFindAutomatically)}
-        </div>
         {formError && (
-          <div className="sz:flex sz:flex-col sz:gap-1 sz:text-red-500">
+          <div role="alert" className="sz:flex sz:flex-col sz:gap-[4px]">
             <span>{t(`local.${formError}`)}</span>
             {formError === 'forbidden' && (
-              <code className={codeClass}>
+              <code className={code}>
                 {/* chrome-extension:// or moz-extension:// plus the host. Ollama won't start with a
                     safari-web-extension:// origin that has no wildcard ("bad origin"). */}
                 OLLAMA_ORIGINS=
@@ -261,31 +239,37 @@ export default function LocalModelSettings({
             )}
           </div>
         )}
+        <div className="sz-ends sz:items-center sz:gap-x-[16px]">
+          <button type="button" className="sz-words" onClick={onFindAutomatically}>
+            {t('local.findAutomatically')}
+          </button>
+          <button type="button" className="sz-filled" onClick={onConnect}>
+            <BeatLabel loading={isConnecting}>{t('local.connect')}</BeatLabel>
+          </button>
+        </div>
       </>
     );
   } else if (status.state === 'connected') {
     content = (
       <>
         {serverLine(status.server, true)}
-        <div className="sz:flex sz:flex-row sz:flex-wrap sz:gap-y-1">
+        <div className="sz:flex sz:flex-wrap sz:gap-[4px]">
           {status.server.models.map((model) => (
-            <Tag key={model.id} style={{ fontSize: '11px' }}>
+            <span key={model.id} className="sz:px-[6px] sz:rounded-[4px] sz:border sz:border-line sz:font-mono sz:text-[12px]">
               {model.id}
-            </Tag>
+            </span>
           ))}
         </div>
         {pickModel && (
-          <Select
-            placeholder={t('local.selectModel')}
+          <Pick
+            wide
+            label={t('local.selectModel')}
             value={pickedModel}
             onChange={onSelectModel}
-            options={status.server.models.map((model) => ({
-              value: model.id,
-              label: model.id,
-            }))}
+            options={status.server.models.map((model) => ({ value: model.id, label: model.id }))}
           />
         )}
-        {link(t('local.changeAddress'), () => openEditor())}
+        {otherAddress(t('local.changeAddress'))}
       </>
     );
   } else if (status.state === 'noModels') {
@@ -297,15 +281,15 @@ export default function LocalModelSettings({
           t('local.noModelsTitle'),
           t(isOllama ? 'local.noModelsHintOllama' : 'local.noModelsHint')
         )}
-        {isOllama && <code className={`${codeClass} sz:self-start`}>ollama pull gemma4:12b</code>}
-        {link(t('local.useOtherAddress'), () => openEditor())}
+        {isOllama && <code className={code}>ollama pull gemma4:12b</code>}
+        {otherAddress(t('local.useOtherAddress'))}
       </>
     );
   } else if (status.state === 'notFound') {
     content = (
       <>
         {message(t('local.notFoundTitle'), t('local.notFoundHint'))}
-        {link(t('local.useOtherAddress'), () => openEditor())}
+        {otherAddress(t('local.useOtherAddress'))}
       </>
     );
   } else if (status.state === 'offline') {
@@ -313,20 +297,12 @@ export default function LocalModelSettings({
       <>
         {serverLine({ baseUrl: status.baseUrl }, false)}
         {message(t('local.offlineTitle'), t('local.offlineHint'))}
-        {link(t('local.changeAddress'), () => openEditor())}
+        {otherAddress(t('local.changeAddress'))}
       </>
     );
   }
 
-  // keep-all breaks Korean between words; anywhere lets a long unspaced run (Chinese, Japanese,
-  // an address) still wrap instead of overflowing.
   return (
-    <div
-      className={`sz:flex sz:flex-col sz:gap-[6px] sz:text-xs sz:leading-[1.5] sz:break-keep sz:wrap-anywhere ${
-        className ?? ''
-      }`}
-    >
-      {content}
-    </div>
+    <div className="sz:flex sz:flex-col sz:gap-[8px] sz:w-full sz:min-w-0 sz:text-[13px] sz:leading-[18px]">{content}</div>
   );
 }
