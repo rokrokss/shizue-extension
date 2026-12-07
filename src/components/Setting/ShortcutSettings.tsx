@@ -101,7 +101,7 @@ export default function ShortcutSettings() {
             shortcutKeys(shortcut).map((key, index) => (
               <kbd
                 key={index}
-                className={`sz:min-w-7 sz:h-7 sz:px-1.5 sz:inline-flex sz:items-center sz:justify-center sz:rounded-md sz:border sz:border-b-2 sz:whitespace-nowrap sz:text-sm sz:font-ycom sz:transition-colors ${keyColor} ${
+                className={`sz:min-w-7 sz:h-7 sz:px-1.5 sz:inline-flex sz:items-center sz:justify-center sz:rounded-md sz:border sz:border-b-2 sz:whitespace-nowrap sz:text-sm sz:transition-colors ${keyColor} ${
                   theme == 'dark' ? 'sz:bg-gray-800 sz:text-gray-100' : 'sz:bg-white sz:text-gray-800'
                 }`}
               >
@@ -109,7 +109,7 @@ export default function ShortcutSettings() {
               </kbd>
             ))}
         </div>
-        <Button className="sz:font-ycom sz:shrink-0" onClick={openShortcutsPage}>
+        <Button className="sz:shrink-0" onClick={openShortcutsPage}>
           {t('settings.shortcutChange')}
         </Button>
       </div>

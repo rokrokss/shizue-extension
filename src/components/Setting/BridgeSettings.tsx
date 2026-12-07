@@ -89,13 +89,13 @@ export default function BridgeSettings() {
             size="small"
             className="sz:w-68"
             renderItem={(tab) => (
-              <List.Item className={`sz:font-ycom ${textColor}`}>
+              <List.Item className={`${textColor}`}>
                 <div className="sz:w-full sz:flex sz:flex-row sz:items-center sz:justify-between sz:gap-2">
                   <div className="sz:text-xs sz:truncate">{tab.title}</div>
                   <Button
                     type="dashed"
                     size="small"
-                    className="sz:text-[12px] sz:font-ycom sz:shrink-0"
+                    className="sz:text-[12px] sz:shrink-0"
                     onClick={() => void letBackIn(tab.id)}
                   >
                     {t('bridge.resume')}
@@ -116,7 +116,7 @@ export default function BridgeSettings() {
             className="sz:w-68 sz:max-h-[200px] sz:overflow-auto"
             style={listStyle}
             renderItem={(entry) => (
-              <List.Item className={`sz:font-ycom ${textColor}`}>
+              <List.Item className={`${textColor}`}>
                 <div className="sz:w-full sz:flex sz:flex-col sz:gap-0.5 sz:text-xs sz:break-keep sz:wrap-anywhere">
                   <div className="sz:flex sz:flex-row sz:gap-2">
                     <span className={entry.ok ? 'sz:text-green-600' : 'sz:text-red-500'}>
@@ -142,7 +142,7 @@ export default function BridgeSettings() {
           <Button
             type="text"
             size="small"
-            className="sz:text-[12px] sz:font-ycom"
+            className="sz:text-[12px]"
             onClick={() => void chrome.storage.session.set({ [STORAGE_BRIDGE_LOG]: [] })}
           >
             {t('bridge.clearLog')}

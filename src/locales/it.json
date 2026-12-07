@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "Nascondi pulsante",
     "theme": "Tema",
+    "systemMode": "Sistema",
     "lightMode": "Chiaro",
     "darkMode": "Scuro",
     "resetPosition": "Ripristina posizione",

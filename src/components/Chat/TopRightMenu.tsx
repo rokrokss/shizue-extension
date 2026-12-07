@@ -25,12 +25,11 @@ const TopMenu = ({ onSettingsClick }: { onSettingsClick: () => void }) => {
   return (
     <Tooltip
       title={
-        <div className={`sz:font-ycom ${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}>
+        <div className={`${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}>
           {t('settings.title')}
         </div>
       }
       color={theme == 'dark' ? '#505362' : 'white'}
-      className="sz:font-ycom"
       placement="bottomRight"
       arrow={false}
     >

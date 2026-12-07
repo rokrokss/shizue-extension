@@ -534,7 +534,7 @@ const SelectionToolbar = () => {
         value={instruction}
         onChange={(e) => setInstruction(e.target.value)}
         placeholder={t('selectionToolbar.rewriteStyle.custom')}
-        className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-answer sz:text-[13px] sz:text-(color:--sz-card-text)"
+        className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-sans sz:text-[13px] sz:text-(color:--sz-card-text)"
       />
       <button
         type="submit"
@@ -584,7 +584,7 @@ const SelectionToolbar = () => {
       <div
         role="status"
         style={{ position: 'fixed', left, top, zIndex: TOP, ...themeColors(dark) }}
-        className="sz:py-[5px] sz:px-[11px] sz:bg-(color:--sz-card-bg) sz:rounded-[8px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:font-answer sz:text-[13px] sz:text-(color:--sz-card-accent)"
+        className="sz:py-[5px] sz:px-[11px] sz:bg-(color:--sz-card-bg) sz:rounded-[8px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:font-sans sz:text-[13px] sz:text-(color:--sz-card-accent)"
       >
         {flash}
       </div>

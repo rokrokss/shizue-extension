@@ -5,13 +5,11 @@ import { languageCodeToLanguage, languageOptions } from '@/lib/language';
 import { LoadingOutlined, ReadFilled } from '@ant-design/icons';
 import {
   Button,
-  ConfigProvider,
   Divider,
   Dropdown,
   MenuProps,
   Popover,
   Space,
-  theme,
   Tooltip,
 } from 'antd';
 import { TFunction } from 'i18next';
@@ -234,135 +232,124 @@ export const CaptionToggle = ({
   underlineTop,
   menuMaxHeight,
 }: CaptionToggleProps) => (
-  <ConfigProvider
-    prefixCls="sz-ant-"
-    iconPrefixCls="sz-ant-icon-"
-    theme={{
-      token: {
-        colorPrimary: '#32CCBC',
-      },
-      algorithm: theme.darkAlgorithm,
-    }}
-  >
-    <div className={className} ref={triggerRef}>
-      <Tooltip
+  <div className={className} ref={triggerRef}>
+    <Tooltip
+      placement="top"
+      title={tooltip}
+      arrow={false}
+      styles={{
+        body: {
+          color: '#E8E9EA',
+          backgroundColor: 'rgba(0, 0, 0, 0.72)',
+          fontSize: '13px',
+          maxHeight: '24px',
+          marginBottom: '27px',
+          paddingTop: '2px',
+          paddingBottom: '2px',
+          minHeight: '24px',
+          height: '24px',
+          borderRadius: '4px',
+          display: open ? 'none' : 'block',
+        },
+      }}
+    >
+      <Dropdown
         placement="top"
-        title={tooltip}
-        arrow={false}
-        styles={{
-          body: {
-            color: '#E8E9EA',
-            backgroundColor: 'rgba(0, 0, 0, 0.72)',
-            fontSize: '13px',
-            maxHeight: '24px',
-            marginBottom: '27px',
-            paddingTop: '2px',
-            paddingBottom: '2px',
-            minHeight: '24px',
-            height: '24px',
-            borderRadius: '4px',
-            display: open ? 'none' : 'block',
-          },
+        trigger={['click']}
+        overlayStyle={{
+          paddingBottom: '24px',
         }}
-      >
-        <Dropdown
-          placement="top"
-          trigger={['click']}
-          overlayStyle={{
-            paddingBottom: '24px',
-          }}
-          open={open}
-          onOpenChange={onOpenChange}
-          menu={{ items }}
-          popupRender={(menu) => (
-            <div
-              className="
-                sz-dropdown-caption-menu
-                sz:bg-black/72
-                sz:rounded-lg
-              "
-            >
-              {cloneElement(
-                menu as React.ReactElement<{
-                  style: React.CSSProperties;
-                }>,
-                {
-                  style: {
-                    padding: 0,
-                    backgroundColor: 'transparent',
-                    ...(menuMaxHeight ? { maxHeight: menuMaxHeight, overflowY: 'auto' } : {}),
-                  },
-                }
-              )}
-              <Divider style={{ margin: 0 }} />
-              {footer ?? (
-                <Space
-                  style={{ padding: 6 }}
-                  className="sz:w-full sz:flex sz:flex-row sz:justify-center sz:items-center sz:gap-4"
-                >
-                  <Button
-                    type="primary"
-                    size="small"
-                    className="sz:w-full sz:text-[13px]"
-                    onClick={onActivate}
-                  >
-                    {activateLabel}
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    className="sz:w-full sz:text-[13px]"
-                    onClick={onDeactivate}
-                  >
-                    {deactivateLabel}
-                  </Button>
-                </Space>
-              )}
-            </div>
-          )}
-        >
+        open={open}
+        onOpenChange={onOpenChange}
+        menu={{ items }}
+        popupRender={(menu) => (
           <div
             className="
-              sz:flex
-              sz:flex-col
-              sz:justify-center
-              sz:items-center
-              sz:h-full
-              sz:px-3
-              sz:gap-2
-              sz:cursor-pointer
+              sz-dropdown-caption-menu
+              sz:bg-black/72
+              sz:rounded-lg
             "
-            style={underlineTop ? { position: 'relative' } : undefined}
           >
-            {isLoading ? (
-              <LoadingOutlined
-                style={{
-                  fontSize: `calc(${iconSize} * 0.875)`,
-                  color: 'rgb(255, 255, 255)',
-                }}
-              />
-            ) : (
-              <ReadFilled
-                style={{
-                  fontSize: iconSize,
-                  color: 'rgb(255, 255, 255)',
-                }}
-              />
+            {cloneElement(
+              menu as React.ReactElement<{
+                style: React.CSSProperties;
+              }>,
+              {
+                style: {
+                  padding: 0,
+                  backgroundColor: 'transparent',
+                  ...(menuMaxHeight ? { maxHeight: menuMaxHeight, overflowY: 'auto' } : {}),
+                },
+              }
             )}
-            <div
+            <Divider style={{ margin: 0 }} />
+            {footer ?? (
+              <Space
+                style={{ padding: 6 }}
+                className="sz:w-full sz:flex sz:flex-row sz:justify-center sz:items-center sz:gap-4"
+              >
+                <Button
+                  type="primary"
+                  size="small"
+                  className="sz:w-full sz:text-[13px]"
+                  onClick={onActivate}
+                >
+                  {activateLabel}
+                </Button>
+                <Button
+                  type="dashed"
+                  size="small"
+                  className="sz:w-full sz:text-[13px]"
+                  onClick={onDeactivate}
+                >
+                  {deactivateLabel}
+                </Button>
+              </Space>
+            )}
+          </div>
+        )}
+      >
+        <div
+          className="
+            sz:flex
+            sz:flex-col
+            sz:justify-center
+            sz:items-center
+            sz:h-full
+            sz:px-3
+            sz:gap-2
+            sz:cursor-pointer
+          "
+          style={underlineTop ? { position: 'relative' } : undefined}
+        >
+          {isLoading ? (
+            <LoadingOutlined
               style={{
-                position: 'absolute',
-                borderRadius: '20%',
-                height: '3px',
-                width: isActivated ? iconSize : 0,
-                backgroundColor: '#32CCBC',
-                ...(underlineTop ? { top: underlineTop } : { bottom: '10%' }),
-                transition: 'width 0.5s ease-in-out',
+                fontSize: `calc(${iconSize} * 0.875)`,
+                color: 'rgb(255, 255, 255)',
               }}
             />
-          </div>
-        </Dropdown>
-      </Tooltip>
-    </div>
-  </ConfigProvider>
+          ) : (
+            <ReadFilled
+              style={{
+                fontSize: iconSize,
+                color: 'rgb(255, 255, 255)',
+              }}
+            />
+          )}
+          <div
+            style={{
+              position: 'absolute',
+              borderRadius: '20%',
+              height: '3px',
+              width: isActivated ? iconSize : 0,
+              backgroundColor: '#32CCBC',
+              ...(underlineTop ? { top: underlineTop } : { bottom: '10%' }),
+              transition: 'width 0.5s ease-in-out',
+            }}
+          />
+        </div>
+      </Dropdown>
+    </Tooltip>
+  </div>
 );

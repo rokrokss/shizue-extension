@@ -103,19 +103,19 @@ export default function ChatGPTSettings({ className, onConnected, onReadyChange,
   }, []);
 
   const feedback = <>
-    {revocationPending && <Alert className="sz:font-ycom sz:text-right" type="warning" message={t('chatgpt.revocationPending')} />}
-    {error && <Alert className="sz:font-ycom sz:text-right" type="error" message={error} />}
+    {revocationPending && <Alert className="sz:text-right" type="warning" message={t('chatgpt.revocationPending')} />}
+    {error && <Alert className="sz:text-right" type="error" message={error} />}
   </>;
 
   if (welcome) return (
-    <section className={`sz:flex sz:flex-col sz:gap-3 sz:font-ycom sz:text-center sz:min-w-0 sz:max-w-full ${className || ''}`}>
+    <section className={`sz:flex sz:flex-col sz:gap-3 sz:text-center sz:min-w-0 sz:max-w-full ${className || ''}`}>
       <h2 className="sz:text-lg sz:font-semibold">{t('chatgpt.welcomeTitle')}</h2>
       <p className={`sz:text-sm sz:leading-6 ${theme === 'dark' ? 'sz:text-gray-300' : 'sz:text-gray-600'}`}>
         {t('chatgpt.welcomeDescription')}
       </p>
       <Button
         type="primary"
-        className="sz:font-semibold sz:text-base sz:font-ycom sz:h-8 sz:w-full"
+        className="sz:font-semibold sz:text-base sz:h-8 sz:w-full"
         style={{ color: theme === 'dark' ? '#000' : 'white' }}
         onClick={() => {
           void chrome.storage.local.set({ CHATGPT_WELCOME_SEEN: true });
@@ -130,19 +130,19 @@ export default function ChatGPTSettings({ className, onConnected, onReadyChange,
   );
 
   return (
-    <div className={`sz:flex sz:flex-col sz:gap-2 sz:font-ycom sz:min-w-0 sz:max-w-full ${className || ''}`}>
+    <div className={`sz:flex sz:flex-col sz:gap-2 sz:min-w-0 sz:max-w-full ${className || ''}`}>
       {connection.activeId && <div className="sz:flex sz:flex-col sz:items-center sz:gap-1 sz:w-full sz:min-w-0">
         <span className={`sz:w-full sz:min-w-0 sz:truncate sz:text-center sz:text-sm ${theme === 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'}`}
           title={activeAccount ? accountName(activeAccount) : undefined}>
           {activeAccount ? accountName(activeAccount) : t('chatgpt.account')}
         </span>
-        <Button className="sz:font-ycom sz:shrink-0" size="small" loading={pendingOperation === 'signOut'} disabled={busy}
+        <Button className="sz:shrink-0" size="small" loading={pendingOperation === 'signOut'} disabled={busy}
           onClick={() => void run('signOut', connection.activeId!)}>{t('chatgpt.signOut')}</Button>
       </div>}
       {!connection.connected && (
         <Button
           type="primary"
-          className="sz:font-ycom sz:min-w-0 sz:font-semibold sz:text-base sz:h-8 sz:w-full"
+          className="sz:min-w-0 sz:font-semibold sz:text-base sz:h-8 sz:w-full"
           disabled={busy}
           style={busy ? undefined : { color: theme === 'dark' ? '#000' : 'white' }}
           onClick={() => void run(needsConnectionCheck ? 'status' : 'signIn', savedAccount?.id)}

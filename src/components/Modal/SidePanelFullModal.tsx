@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 const ModalError = () => {
   const { t } = useTranslation();
-  return <div role="alert" className="sz:px-4 sz:pt-10 sz:text-center sz:text-sm sz:text-gray-500 sz:font-ycom">{t('modal.error')}</div>;
+  return <div role="alert" className="sz:px-4 sz:pt-10 sz:text-center sz:text-sm sz:text-gray-500">{t('modal.error')}</div>;
 };
 
 // A screen that fails to render (settings, history, memo list) shows a message inside the modal,

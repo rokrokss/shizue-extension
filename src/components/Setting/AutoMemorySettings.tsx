@@ -28,7 +28,6 @@ export default function AutoMemorySettings() {
       <Checkbox
         checked={memory.enabled}
         onChange={(e) => void setMemory({ ...memory, enabled: e.target.checked })}
-        className="sz:font-ycom"
       >
         {t('settings.autoMemoryEnable')}
       </Checkbox>
@@ -45,14 +44,14 @@ export default function AutoMemorySettings() {
             }}
             renderItem={(fact) => (
               <List.Item
-                className={`sz:font-ycom ${theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'}`}
+                className={`${theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'}`}
               >
                 <div className="sz:w-full sz:flex sz:flex-row sz:items-start sz:justify-between sz:gap-2">
                   <div className="sz:text-xs sz:break-keep sz:wrap-anywhere">{fact.text}</div>
                   <Button
                     type="dashed"
                     size="small"
-                    className="sz:text-[12px] sz:font-ycom sz:shrink-0"
+                    className="sz:text-[12px] sz:shrink-0"
                     onClick={() => deleteFact(fact.id)}
                   >
                     {t('settings.autoMemoryDelete')}
@@ -64,7 +63,7 @@ export default function AutoMemorySettings() {
           <Button
             type="text"
             size="small"
-            className="sz:text-[12px] sz:font-ycom"
+            className="sz:text-[12px]"
             onClick={() => void setMemory({ ...memory, facts: [] })}
           >
             {t('settings.autoMemoryClear')}

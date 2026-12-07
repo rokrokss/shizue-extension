@@ -73,13 +73,13 @@ const WordList = () => {
   };
 
   const tooltip = (title: string) => (
-    <div className={`sz:font-ycom ${dark ? 'sz:text-white' : 'sz:text-black'}`}>{title}</div>
+    <div className={`${dark ? 'sz:text-white' : 'sz:text-black'}`}>{title}</div>
   );
   const muted = dark ? 'sz:text-[#aaa]' : 'sz:text-gray-500';
 
   return (
     <div
-      className={`sz-sidepanel sz:flex sz:flex-col sz:h-screen sz:font-ycom ${
+      className={`sz-sidepanel sz:flex sz:flex-col sz:h-screen ${
         dark ? 'sz:bg-[#1C1D26]' : 'sz:bg-white'
       }`}
     >
@@ -124,12 +124,12 @@ const WordList = () => {
           placeholder={t('words.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className={`sz:font-ycom ${dark ? 'dark-input' : ''}`}
+          className={`${dark ? 'dark-input' : ''}`}
           allowClear
         />
       </div>
 
-      <div className="sz:flex-1 sz:overflow-y-auto sz:px-4 sz:font-ddin">
+      <div className="sz:flex-1 sz:overflow-y-auto sz:px-4">
         {words === null ? null : shown.length === 0 ? (
           <div className={`sz:pt-16 sz:px-6 sz:text-center sz:text-sm ${muted}`}>
             {words.length === 0 ? t('words.empty') : t('words.noResults')}

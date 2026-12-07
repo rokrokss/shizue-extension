@@ -473,7 +473,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
         {notice && <div className="sz:w-64 sz:max-w-[calc(100vw-16px)] sz:mr-2 sz:mb-2"
           style={{ filter: theme === 'dark' ? 'invert(1) hue-rotate(180deg)' : 'none' }}>
           <Alert type="warning" showIcon closable onClose={() => setNotice(null)}
-            className="sz:font-ycom" message={t(notice)} />
+            message={t(notice)} />
         </div>}
         <div
           className="sz:flex sz:flex-col sz:items-end sz:z-2147483647"
@@ -541,7 +541,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                     content={
                       <div className="sz:flex sz:flex-col sz:items-center sz:gap-[10px]">
                         <div
-                          className={`sz:font-ycom sz:text-[16px] sz:mb-[2px] sz:mt-0 sz:mr-0 sz:ml-0 sz:text-center sz:leading-[16px] ${
+                          className={`sz:text-[16px] sz:mb-[2px] sz:mt-0 sz:mr-0 sz:ml-0 sz:text-center sz:leading-[16px] ${
                             theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
                           }`}
                         >
@@ -549,7 +549,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                         </div>
                         <div className="sz:flex sz:flex-row sz:items-center sz:gap-[10px] sz:w-full sz:justify-between">
                           <div
-                            className={`sz:font-ycom sz:text-[14px] ${
+                            className={`sz:text-[14px] ${
                               theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-700'
                             }`}
                           >
@@ -558,7 +558,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                           <Select
                             value={translateModel}
                             onChange={handleSelectTranslateModel}
-                            className="sz:font-ycom sz:w-[180px]"
+                            className="sz:w-[180px]"
                             getPopupContainer={(trigger) =>
                               trigger.closest('.sz-toggle-translate-settings-modal') as HTMLElement
                             }
@@ -568,7 +568,6 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                               return {
                                 value,
                                 label,
-                                className: 'sz:font-ycom',
                                 styles: {
                                   color: validated
                                     ? theme == 'dark'
@@ -585,7 +584,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                         </div>
                         <div className="sz:flex sz:flex-row sz:items-center sz:gap-[10px] sz:w-full sz:justify-between">
                           <div
-                            className={`sz:text-[14px] sz:font-ycom ${
+                            className={`sz:text-[14px] ${
                               theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-700'
                             }`}
                           >
@@ -594,7 +593,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                           <Select
                             value={targetLanguage}
                             onChange={handleSelectTargetLanguage}
-                            className="sz:font-ycom sz:w-[180px] sz:text-gray-700"
+                            className="sz:w-[180px] sz:text-gray-700"
                             getPopupContainer={(trigger) =>
                               trigger.closest('.sz-toggle-translate-settings-modal') as HTMLElement
                             }
@@ -603,7 +602,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                             optionRender={(option) => {
                               return (
                                 <div
-                                  className={`sz:font-ycom ${
+                                  className={`${
                                     theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-700'
                                   }`}
                                 >
@@ -620,7 +619,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                         </div>
                         <div className="sz:flex sz:flex-row sz:items-center sz:gap-[10px] sz:w-full sz:justify-between">
                           <div
-                            className={`sz:text-[14px] sz:font-ycom ${
+                            className={`sz:text-[14px] ${
                               theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-700'
                             }`}
                           >
@@ -629,7 +628,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                           <Select
                             value={pageTranslationMode}
                             onChange={(mode: PageTranslationMode) => setPageTranslationMode(mode)}
-                            className="sz:font-ycom sz:w-[180px]"
+                            className="sz:w-[180px]"
                             getPopupContainer={(trigger) =>
                               trigger.closest('.sz-toggle-translate-settings-modal') as HTMLElement
                             }
@@ -638,12 +637,10 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                               {
                                 value: 'bilingual',
                                 label: t('settings.translationDisplayBilingual'),
-                                className: 'sz:font-ycom',
                               },
                               {
                                 value: 'translationOnly',
                                 label: t('settings.translationDisplayTranslationOnly'),
-                                className: 'sz:font-ycom',
                               },
                             ]}
                           />
@@ -728,7 +725,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
               content={
                 <div className="sz:flex sz:flex-col sz:items-center sz:gap-[10px]">
                   <div
-                    className={`sz:font-ycom sz:text-[16px] sz:mb-[2px] sz:mt-0 sz:mr-0 sz:ml-0sz:text-center sz:leading-[16px] ${
+                    className={`sz:text-[16px] sz:mb-[2px] sz:mt-0 sz:mr-0 sz:ml-0sz:text-center sz:leading-[16px] ${
                       theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
                     }`}
                   >
@@ -738,7 +735,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                     <Button
                       type="default"
                       size="middle"
-                      className={`sz:w-full sz:text-[14px] sz:font-ycom`}
+                      className={`sz:w-full sz:text-[14px]`}
                       onMouseEnter={() => setIsHoveringHideFromCurrentSite(true)}
                       onMouseLeave={() => setIsHoveringHideFromCurrentSite(false)}
                       style={{
@@ -755,7 +752,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
                     <Button
                       type="default"
                       size="middle"
-                      className={`sz:w-full sz:text-[14px] sz:font-ycom`}
+                      className={`sz:w-full sz:text-[14px]`}
                       onMouseEnter={() => setIsHoveringHideFromAllSites(true)}
                       onMouseLeave={() => setIsHoveringHideFromAllSites(false)}
                       style={{

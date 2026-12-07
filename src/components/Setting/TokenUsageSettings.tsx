@@ -113,43 +113,43 @@ const TokenUsageSettings = () => {
 
       return (
         <div
-          className={`sz:p-4 sz:rounded-lg sz:border sz:font-ycom ${
+          className={`sz:p-4 sz:rounded-lg sz:border ${
             theme === 'dark'
               ? 'sz:bg-gray-800 sz:text-white sz:border-gray-600'
               : 'sz:bg-white sz:text-black sz:border-gray-200'
           }`}
         >
-          <p className="sz:font-semibold sz:mb-2 sz:text-sm sz:font-ycom">{label}</p>
+          <p className="sz:font-semibold sz:mb-2 sz:text-sm">{label}</p>
           {payload
             .filter((entry: any) => entry.value > 0)
             .map((entry: any, index: number) => (
               <div
                 key={index}
-                className="sz:flex sz:justify-between sz:items-center sz:mb-1 sz:font-ycom"
+                className="sz:flex sz:justify-between sz:items-center sz:mb-1"
               >
                 <div className="sz:flex sz:items-center">
                   <div
                     className="sz:w-3 sz:h-3 sz:rounded-full sz:mr-2"
                     style={{ backgroundColor: entry.color }}
                   />
-                  <span className="sz:text-xs sz:font-ycom">{entry.dataKey}</span>
+                  <span className="sz:text-xs">{entry.dataKey}</span>
                 </div>
-                <span className="sz:text-xs sz:font-ycom sz:ml-4">
+                <span className="sz:text-xs sz:ml-4">
                   {entry.value?.toLocaleString()}
                 </span>
               </div>
             ))}
           {total > 0 && (
             <div
-              className={`sz:border-t sz:mt-2 sz:pt-2 sz:font-ycom ${
+              className={`sz:border-t sz:mt-2 sz:pt-2 ${
                 theme === 'dark' ? 'sz:border-gray-600' : 'sz:border-gray-200'
               }`}
             >
-              <div className="sz:flex sz:justify-between sz:items-center sz:font-ycom">
-                <span className="sz:text-sm sz:font-semibold sz:font-ycom">
+              <div className="sz:flex sz:justify-between sz:items-center">
+                <span className="sz:text-sm sz:font-semibold">
                   {t('usage.total')}:
                 </span>
-                <span className="sz:text-xs sz:font-ycom sz:font-semibold">
+                <span className="sz:text-xs sz:font-semibold">
                   {total.toLocaleString()}
                 </span>
               </div>
@@ -163,15 +163,14 @@ const TokenUsageSettings = () => {
 
   if (error) {
     return (
-      <div className="sz:p-4 sz:font-ycom">
+      <div className="sz:p-4">
         <Alert
           message={t('usage.error')}
           description={error}
           type="error"
           showIcon
-          className="sz:font-ycom"
           action={
-            <Button size="small" onClick={fetchData} className="sz:font-ycom">
+            <Button size="small" onClick={fetchData}>
               {t('usage.retry')}
             </Button>
           }
@@ -200,7 +199,6 @@ const TokenUsageSettings = () => {
           onClick={fetchData}
           type="text"
           size="small"
-          className="sz:font-ycom"
         />
       </div>
       <div className="sz:flex sz:flex-col sz:gap-3 sz:overflow-y-auto sz:scrollbar-hidden sz:max-h-[70vh]">
@@ -255,11 +253,11 @@ const TokenUsageSettings = () => {
           </ResponsiveContainer>
         ) : (
           <div
-            className="sz:flex sz:flex-col sz:items-center sz:justify-center sz:text-center sz:font-ycom"
+            className="sz:flex sz:flex-col sz:items-center sz:justify-center sz:text-center"
             style={{ height: isHydrated && !isLoading ? '100px' : '300px' }}
           >
             <div
-              className={`sz:text-base sz:font-medium sz:mb-1 sz:font-ycom ${
+              className={`sz:text-base sz:font-medium sz:mb-1 ${
                 theme === 'dark' ? 'sz:text-gray-400' : 'sz:text-gray-600'
               }`}
             >

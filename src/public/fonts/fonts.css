@@ -1,24 +1,30 @@
 /* Injected into every page by the manifest (see wxt.config.ts). Content-script UI lives in shadow
    roots, which ignore @font-face, so its fonts are registered on the page here. Keep this file to
-   @font-face rules only: anything else would style the page itself. The Firefox and Safari builds
-   swap the chrome-extension:// scheme for their own (build:publicAssets in wxt.config.ts). */
+   @font-face rules only: anything else would style the page itself. The fonts are the Shizue apps',
+   under names of their own so they can't take the place of a page's (assets/theme.css). The Firefox
+   and Safari builds swap the chrome-extension:// scheme for their own (build:publicAssets in
+   wxt.config.ts). */
 @font-face {
-  font-family: 'Ycomputer-Regular';
-  src: url('chrome-extension://__MSG_@@extension_id__/fonts/Ycomputer-Regular.woff2') format('woff2');
-  font-weight: normal;
+  font-family: 'Shizue Pretendard';
+  src: url('chrome-extension://__MSG_@@extension_id__/fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 45 920;
   font-style: normal;
 }
-/* The chat's answer font for the selection toolbar, its cards and the link preview card, under a
-   name of its own so it can't take the place of a page's own D-DIN. */
 @font-face {
-  font-family: 'Shizue D-DIN';
-  src: url('chrome-extension://__MSG_@@extension_id__/fonts/D-DIN.woff2') format('woff2');
+  font-family: 'Shizue JetBrains Mono';
+  src: url('chrome-extension://__MSG_@@extension_id__/fonts/JetBrainsMono-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
 }
 @font-face {
-  font-family: 'Shizue D-DIN';
-  src: url('chrome-extension://__MSG_@@extension_id__/fonts/D-DIN-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Shizue JetBrains Mono';
+  src: url('chrome-extension://__MSG_@@extension_id__/fonts/JetBrainsMono-Medium.woff2') format('woff2');
+  font-weight: 500 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Shizue Galmuri11';
+  src: url('chrome-extension://__MSG_@@extension_id__/fonts/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 400 700;
   font-style: normal;
 }

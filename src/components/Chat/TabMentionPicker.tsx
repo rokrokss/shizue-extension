@@ -116,7 +116,7 @@ const TabMentionPicker = forwardRef<
   const content = (
     // mousedown would move focus out of the chat box and close the list before the click lands.
     <div
-      className="sz-tab-mention sz:font-ycom sz:w-64 sz:max-h-72 sz:overflow-y-auto sz:flex sz:flex-col"
+      className="sz-tab-mention sz:w-64 sz:max-h-72 sz:overflow-y-auto sz:flex sz:flex-col"
       onMouseDown={(e) => e.preventDefault()}
     >
       {room <= 0 ? (

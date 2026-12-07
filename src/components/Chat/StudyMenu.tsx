@@ -30,7 +30,7 @@ const StudyMenu = ({
   };
 
   const content = (
-    <div className="sz-study-menu sz:font-ycom sz:w-40 sz:flex sz:flex-col">
+    <div className="sz-study-menu sz:w-40 sz:flex sz:flex-col">
       <button type="button" onClick={pick(onTranslateMode)} className={rowClass}>
         <TranslationOutlined className="sz:shrink-0" />
         <div className="sz:text-sm">{t('chat.translateMode')}</div>
@@ -64,7 +64,7 @@ const StudyMenu = ({
           onOpenChange={(next) => setHint(next && !open)}
           title={
             <div
-              className={`sz:font-ycom sz:z-2147483647 ${
+              className={`sz:z-2147483647 ${
                 theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
               }`}
             >
@@ -72,7 +72,6 @@ const StudyMenu = ({
             </div>
           }
           color={theme == 'dark' ? '#505362' : 'white'}
-          className="sz:font-ycom"
         >
           <Button
             type="text"

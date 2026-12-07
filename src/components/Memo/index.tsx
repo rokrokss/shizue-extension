@@ -226,21 +226,20 @@ const Memo = () => {
 
   return (
     <div
-      className={`sz-sidepanel sz:flex sz:flex-col sz:h-screen sz:font-ycom ${
+      className={`sz-sidepanel sz:flex sz:flex-col sz:h-screen ${
         theme == 'dark' ? 'sz:bg-[#1C1D26]' : 'sz:bg-white'
       }`}
     >
       <div
-        className={'sz-pdf sz:w-full sz:h-full sz:flex sz:flex-col sz:items-center sz:font-ycom'}
+        className={'sz-pdf sz:w-full sz:h-full sz:flex sz:flex-col sz:items-center'}
       >
         <Tooltip
           title={
-            <div className={`sz:font-ycom ${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}>
+            <div className={`${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}>
               {t('home.title')}
             </div>
           }
           color={theme == 'dark' ? '#505362' : 'white'}
-          className="sz:font-ycom"
           placement="bottomLeft"
           arrow={false}
         >
@@ -275,13 +274,12 @@ const Memo = () => {
           <Tooltip
             title={
               <div
-                className={`sz:font-ycom ${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}
+                className={`${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}
               >
                 {t('memo.memoList')}
               </div>
             }
             color={theme == 'dark' ? '#505362' : 'white'}
-            className="sz:font-ycom"
             placement="bottom"
             arrow={false}
           >
@@ -312,13 +310,12 @@ const Memo = () => {
           <Tooltip
             title={
               <div
-                className={`sz:font-ycom ${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}
+                className={`${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}
               >
                 {t('memo.newMemo')}
               </div>
             }
             color={theme == 'dark' ? '#505362' : 'white'}
-            className="sz:font-ycom"
             placement="bottom"
             arrow={false}
           >
@@ -352,7 +349,6 @@ const Memo = () => {
             sz:flex-col
             sz:pt-11
             sz:px-4
-            sz:font-ddin 
           "
         >
           {/* 메모 편집기 */}
@@ -375,7 +371,7 @@ const Memo = () => {
                     <Input
                       value={editingTitle}
                       onChange={handleTitleChange}
-                      className="sz:font-semibold sz:text-lg sz:font-ddin"
+                      className="sz:font-semibold sz:text-lg"
                       variant="borderless"
                       placeholder={t('memo.memoTitlePlaceholder')}
                     />
@@ -387,7 +383,7 @@ const Memo = () => {
                   <Input.TextArea
                     value={editingContent}
                     onChange={handleContentChange}
-                    className="sz:h-full sz:font-ddin"
+                    className="sz:h-full"
                     placeholder={t('memo.memoContentPlaceholder')}
                     variant="borderless"
                     style={{ resize: 'none' }}
@@ -422,7 +418,6 @@ const Memo = () => {
                     size="small"
                     icon={<PlusOutlined />}
                     onClick={handleCreateMemo}
-                    className="sz:font-ycom"
                   >
                     {t('memo.createNewMemo')}
                   </Button>

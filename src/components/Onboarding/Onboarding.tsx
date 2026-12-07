@@ -15,7 +15,7 @@ export default function Onboarding() {
     });
 
   return (
-    <div className="sz:w-screen sz:h-screen sz:flex sz:items-start sz:justify-center sz:font-ycom">
+    <div className="sz:w-screen sz:h-screen sz:flex sz:items-start sz:justify-center">
       {step === 0 && <StepGetStarted onNext={goNext} isBackClicked={isBackClicked} />}
       {step === 1 && <StepLanguage onNext={goNext} onBack={goBack} />}
       {step === 2 && <StepProvider onBack={goBack} />}

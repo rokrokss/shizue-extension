@@ -18,7 +18,7 @@ export default function BrowserAgentSettings() {
     scrollbarWidth: 'thin' as const,
     scrollbarColor: `${theme == 'dark' ? '#111' : '#ddd'} transparent`,
   };
-  const itemClass = `sz:font-ycom ${theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'}`;
+  const itemClass = `${theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'}`;
 
   const removeTip = (site: string, text: string) => {
     const left = (tips[site] ?? []).filter((tip) => tip !== text);
@@ -56,7 +56,7 @@ export default function BrowserAgentSettings() {
                   <Button
                     type="dashed"
                     size="small"
-                    className="sz:text-[12px] sz:font-ycom sz:shrink-0"
+                    className="sz:text-[12px] sz:shrink-0"
                     onClick={() => void setSites(sites.filter((kept) => kept !== site))}
                   >
                     {t('settings.autoMemoryDelete')}
@@ -65,7 +65,7 @@ export default function BrowserAgentSettings() {
               </List.Item>
             )}
           />
-          <Button type="text" size="small" className="sz:text-[12px] sz:font-ycom" onClick={() => void setSites([])}>
+          <Button type="text" size="small" className="sz:text-[12px]" onClick={() => void setSites([])}>
             {t('settings.agentClearSites')}
           </Button>
         </>
@@ -89,7 +89,7 @@ export default function BrowserAgentSettings() {
                   <Button
                     type="dashed"
                     size="small"
-                    className="sz:text-[12px] sz:font-ycom sz:shrink-0"
+                    className="sz:text-[12px] sz:shrink-0"
                     onClick={() => removeTip(site, text)}
                   >
                     {t('settings.autoMemoryDelete')}
@@ -98,7 +98,7 @@ export default function BrowserAgentSettings() {
               </List.Item>
             )}
           />
-          <Button type="text" size="small" className="sz:text-[12px] sz:font-ycom" onClick={() => void setTips({})}>
+          <Button type="text" size="small" className="sz:text-[12px]" onClick={() => void setTips({})}>
             {t('settings.agentClearTips')}
           </Button>
         </>

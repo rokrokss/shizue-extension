@@ -157,7 +157,7 @@ const ChatContainer = ({
     messages[idx - 1].summaryMode !== 'detailed';
 
   // The buttons under a summary: its detailed analysis and the questions to ask next.
-  const nextStepClass = `sz:group sz:flex sz:items-center sz:gap-2 sz:max-w-full sz:text-left sz:text-[13px] sz:leading-5 sz:font-ycom sz:px-3 sz:py-1.5 sz:rounded-lg sz:border sz:cursor-pointer sz:transition-colors sz:duration-150 sz:hover:border-sz-cyan sz:focus-visible:outline-2 sz:focus-visible:outline-sz-cyan ${
+  const nextStepClass = `sz:group sz:flex sz:items-center sz:gap-2 sz:max-w-full sz:text-left sz:text-[13px] sz:leading-5 sz:px-3 sz:py-1.5 sz:rounded-lg sz:border sz:cursor-pointer sz:transition-colors sz:duration-150 sz:hover:border-sz-cyan sz:focus-visible:outline-2 sz:focus-visible:outline-sz-cyan ${
     theme == 'dark'
       ? 'sz:border-white/15 sz:text-gray-200 sz:hover:bg-white/5'
       : 'sz:border-black/10 sz:text-gray-700 sz:hover:bg-black/[0.03]'
@@ -180,7 +180,6 @@ const ChatContainer = ({
           sz:flex-col 
           sz:gap-3 
           sz:text-sm 
-          sz:font-ddin 
           sz:overflow-wrap-word
         "
       >

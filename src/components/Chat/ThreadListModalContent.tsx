@@ -159,7 +159,7 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
         placeholder={t('chat.searchChats')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className={`sz:font-ycom sz:mb-4 ${theme === 'dark' ? 'dark-input' : ''}`}
+        className={`sz:mb-4 ${theme === 'dark' ? 'dark-input' : ''}`}
         allowClear
       />
       <div className="sz:flex sz:flex-col sz:gap-3 sz:overflow-y-auto sz:scrollbar-hidden sz:max-h-[70vh]">
@@ -194,7 +194,7 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
                     height: '55px',
                   }}
                 >
-                  <div className="sz:flex sz:flex-col sz:justify-between sz:w-full sz:font-ycom sz:pt-2 sz:pb-2">
+                  <div className="sz:flex sz:flex-col sz:justify-between sz:w-full sz:pt-2 sz:pb-2">
                     <div
                       className="sz:max-w-full sz:flex sz:flex-row sz:min-w-full sz:justify-between sz:gap-2"
                       style={{

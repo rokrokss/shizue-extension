@@ -28,7 +28,7 @@ const MeetingCaptionCard = ({
   const small = Math.round(13 * sizeRatio);
   return (
     <div
-      className="sz:font-ycom sz:flex sz:flex-col sz:gap-2 sz:rounded-xl sz:bg-black/75 sz:px-4 sz:py-2.5 sz:text-white sz:shadow-lg sz:ring-1 sz:ring-white/10 sz:backdrop-blur-md"
+      className="sz:flex sz:flex-col sz:gap-2 sz:rounded-xl sz:bg-black/75 sz:px-4 sz:py-2.5 sz:text-white sz:shadow-lg sz:ring-1 sz:ring-white/10 sz:backdrop-blur-md"
       style={{ maxHeight: `${main * 9}px`, overflow: 'hidden' }}
     >
       {rows.length === 0 && notice ? (

@@ -45,7 +45,6 @@ export default function TranslationSettings() {
         <Checkbox
           checked={maskPrivate}
           onChange={(e) => void setMaskPrivate(e.target.checked)}
-          className="sz:font-ycom"
         >
           {t('settings.maskPrivate')}
         </Checkbox>
@@ -67,15 +66,14 @@ export default function TranslationSettings() {
                 [toneCode]: value === 'auto' ? undefined : value,
               } as TranslationTones)
             }
-            className="sz:font-ycom sz:w-60"
+            className="sz:w-60"
             options={[
-              { value: 'auto', label: t('settings.translationToneAuto'), className: 'sz:font-ycom' },
+              { value: 'auto', label: t('settings.translationToneAuto') },
               ...(TONE_OPTIONS[toneCode] as TranslationTone[]).map((tone) => {
                 const register = t(`settings.translationTone${TONE_REGISTERS[tone]}`);
                 return {
                   value: tone,
                   label: `${TONE_NAMES[tone]} (${register})`,
-                  className: 'sz:font-ycom',
                 };
               }),
             ]}
@@ -85,7 +83,7 @@ export default function TranslationSettings() {
       {saved !== null && saved > 0 && (
         <div className="sz:flex sz:flex-row sz:items-center sz:gap-1 sz:text-xs sz:text-gray-500">
           <span>{t('settings.savedTranslations', { number: saved.toLocaleString(i18n.language.replace('_', '-')) })}</span>
-          <Button type="text" size="small" className="sz:text-[12px] sz:font-ycom" onClick={clear}>
+          <Button type="text" size="small" className="sz:text-[12px]" onClick={clear}>
             {t('settings.savedTranslationsClear')}
           </Button>
         </div>

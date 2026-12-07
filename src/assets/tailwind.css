@@ -1,8 +1,14 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(sz);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(sz);
+@import "./theme.css";
 
 @layer base {
+  /* WXT resets the host itself (all: initial !important), so what the UI over pages shares is set one
+     step in, on the UI's own container and on the one its popups open in. */
+  :host > * {
+    @apply sz:font-sans sz:text-ink;
+  }
   .shizue-preflight {
     @import "tailwindcss/preflight" important;
   }
@@ -14,13 +20,6 @@
 /* No @font-face here: it is ignored inside shadow roots. public/fonts/fonts.css registers the
    content-script fonts on the page through the manifest. */
 @theme {
-  --font-ycom: 'Ycomputer-Regular', 'sans-serif';
-  --font-mono: 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace';
-  --font-sans: 'ui-sans-serif', 'system-ui', 'sans-serif', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-ddin: 'D-DIN', 'ui-sans-serif', 'system-ui', 'sans-serif';
-  /* The chat's answer font: 'Shizue D-DIN' on pages (fonts.css), 'D-DIN' in the side panel. The
-     selection toolbar, its cards and its settings, and the link preview card are set in it. */
-  --font-answer: 'Shizue D-DIN', 'D-DIN', ui-sans-serif, system-ui, sans-serif;
   --font-youtube: Roboto, Arial, Helvetica, sans-serif;
   --color-sz-cyan: #32CCBC;
 }

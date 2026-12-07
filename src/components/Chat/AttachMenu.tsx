@@ -91,7 +91,7 @@ const AttachMenu = ({
 
   const content = (
     // Narrow enough to stay centered over the paperclip, inside a side panel at its 320px minimum.
-    <div className="sz-attach-menu sz:font-ycom sz:w-52 sz:flex sz:flex-col sz:gap-1">
+    <div className="sz-attach-menu sz:w-52 sz:flex sz:flex-col sz:gap-1">
       {full ? (
         <div className="sz:text-xs sz:text-gray-500 sz:px-2">
           {t('chat.attachLimit', { max: MAX_ATTACHED_TABS })}
@@ -198,7 +198,7 @@ const AttachMenu = ({
           onOpenChange={(next) => setHint(next && !open)}
           title={
             <div
-              className={`sz:font-ycom sz:z-2147483647 ${
+              className={`sz:z-2147483647 ${
                 theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
               }`}
             >
@@ -206,7 +206,6 @@ const AttachMenu = ({
             </div>
           }
           color={theme == 'dark' ? '#505362' : 'white'}
-          className="sz:font-ycom"
         >
           <Button
             type="text"

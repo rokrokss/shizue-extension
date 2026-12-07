@@ -24,11 +24,13 @@ import {
 } from '@/config/constants';
 import type { Language } from '@/hooks/language';
 import { atomWithChromeStorage } from '@/lib/atomWithChromeStorage';
-import { useAtom, useAtomValue } from 'jotai';
+import { atom, useAtom, useAtomValue } from 'jotai';
 
 export type Theme = 'light' | 'dark';
+// "system" goes with the computer's look, while the UI is open too.
+export type ThemeChoice = 'system' | Theme;
 
-export const defaultTheme: Theme = 'light';
+export const defaultTheme: ThemeChoice = 'system';
 export const defaultShowToggle = true;
 export const defaultToggleYPosition = -18;
 export const defaultShowYoutubeCaptionToggle = true;
@@ -38,10 +40,28 @@ export const defaultUseYoutubeKeyboardNavigate = true;
 export const defaultCaptionSizeRatio = 1.0;
 export const defaultToggleHiddenSiteList: string[] = [];
 
-export const themeAtom = atomWithChromeStorage<Theme>(
+// What the user picked. public/panel-theme.js reads it too, to draw the panel's first frame.
+export const themeAtom = atomWithChromeStorage<ThemeChoice>(
   STORAGE_THEME,
   defaultTheme
 );
+
+const darkSystem = matchMedia('(prefers-color-scheme: dark)');
+const systemThemeAtom = atom<Theme>(darkSystem.matches ? 'dark' : 'light');
+systemThemeAtom.onMount = (set) => {
+  const follow = () => set(darkSystem.matches ? 'dark' : 'light');
+  follow();
+  darkSystem.addEventListener('change', follow);
+  return () => darkSystem.removeEventListener('change', follow);
+};
+
+// The look to draw in.
+export const themeValueAtom = atom((get) => {
+  const choice = get(themeAtom);
+  const system = get(systemThemeAtom);
+  const look = (picked: ThemeChoice): Theme => (picked === 'system' ? system : picked);
+  return choice instanceof Promise ? choice.then(look) : look(choice);
+});
 
 export const showToggleAtom = atomWithChromeStorage<boolean>(
   STORAGE_SHOW_TOGGLE,
@@ -166,7 +186,7 @@ export const translationMaskPrivateAtom = atomWithChromeStorage<boolean>(
 );
 
 export const useTheme = () => useAtom(themeAtom);
-export const useThemeValue = () => useAtomValue(themeAtom);
+export const useThemeValue = () => useAtomValue(themeValueAtom);
 export const useShowToggle = () => useAtom(showToggleAtom);
 export const useShowToggleValue = () => useAtomValue(showToggleAtom);
 export const useToggleYPosition = () => useAtom(toggleYPositionAtom);

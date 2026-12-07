@@ -271,6 +271,7 @@
   "layout": {
     "hideToggle": "Hide Button",
     "theme": "Theme",
+    "systemMode": "System",
     "lightMode": "Light",
     "darkMode": "Dark",
     "resetPosition": "Reset Position",

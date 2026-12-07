@@ -741,9 +741,9 @@ const ChatInput = ({
   return (
     <div className="sz-chat-input sz:w-full sz:px-2 sz:flex sz:flex-col sz:items-center sz:justify-center">
       {summaryFailed && <Alert type="warning" showIcon closable onClose={() => setSummaryFailed(null)}
-        className="sz:w-full sz:mb-2 sz:font-ycom" message={t(summaryFailed)} />}
+        className="sz:w-full sz:mb-2" message={t(summaryFailed)} />}
       {captureFailed && <Alert type="warning" showIcon closable onClose={() => setCaptureFailed(false)}
-        className="sz:w-full sz:mb-2 sz:font-ycom" message={t('chat.captureFailed')} />}
+        className="sz:w-full sz:mb-2" message={t('chat.captureFailed')} />}
       {pastFinds ? (
         <PastFindsCard
           finds={pastFinds.finds}
@@ -761,7 +761,7 @@ const ChatInput = ({
               placement="top"
               title={
                 <div
-                  className={`sz:font-ycom sz:z-2147483647 ${
+                  className={`sz:z-2147483647 ${
                     theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
                   }`}
                 >
@@ -769,7 +769,6 @@ const ChatInput = ({
                 </div>
               }
               color={theme == 'dark' ? '#505362' : 'white'}
-              className="sz:font-ycom"
             >
               <Button
                 onClick={() => onOpenHistory()}
@@ -790,7 +789,7 @@ const ChatInput = ({
               placement="top"
               title={
                 <div
-                  className={`sz:font-ycom sz:z-2147483647 ${
+                  className={`sz:z-2147483647 ${
                     theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
                   }`}
                 >
@@ -798,7 +797,6 @@ const ChatInput = ({
                 </div>
               }
               color={theme == 'dark' ? '#505362' : 'white'}
-              className="sz:font-ycom"
             >
               <Button
                 onClick={() => onNewChat()}
@@ -825,7 +823,7 @@ const ChatInput = ({
               placement="top"
               title={
                 <div
-                  className={`sz:font-ycom sz:z-2147483647 ${
+                  className={`sz:z-2147483647 ${
                     theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
                   }`}
                 >
@@ -833,7 +831,6 @@ const ChatInput = ({
                 </div>
               }
               color={theme == 'dark' ? '#505362' : 'white'}
-              className="sz:font-ycom"
             >
               <Button
                 onClick={() => handleCaptureRegion()}
@@ -864,7 +861,7 @@ const ChatInput = ({
               placement="top"
               title={
                 <div
-                  className={`sz:font-ycom sz:z-2147483647 ${
+                  className={`sz:z-2147483647 ${
                     theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
                   }`}
                 >
@@ -878,7 +875,6 @@ const ChatInput = ({
                 </div>
               }
               color={theme == 'dark' ? '#505362' : 'white'}
-              className="sz:font-ycom"
             >
               <Button
                 onClick={() => handleSummaryClick()}
@@ -1049,7 +1045,6 @@ const ChatInput = ({
             className="
               sz:w-full
               sz:flex-1
-              sz:font-ycom
               sz:flex
               sz:flex-col
               sz:items-start

@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "Скрыть кнопку",
     "theme": "Тема",
+    "systemMode": "Системная",
     "lightMode": "Светлая",
     "darkMode": "Тёмная",
     "resetPosition": "Сбросить положение",

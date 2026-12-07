@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "Düğmeyi Gizle",
     "theme": "Tema",
+    "systemMode": "Sistem",
     "lightMode": "Açık",
     "darkMode": "Koyu",
     "resetPosition": "Pozisyonu Sıfırla",

@@ -118,7 +118,7 @@ export default function StepShortcut({
       </div>
       {(isThirdLineComplete || isBackClicked) && (
         <Button
-          className="sz:mt-3 sz:font-semibold sz:text-base sz:font-ycom"
+          className="sz:mt-3 sz:font-semibold sz:text-base"
           type="primary"
           onClick={onNext}
         >

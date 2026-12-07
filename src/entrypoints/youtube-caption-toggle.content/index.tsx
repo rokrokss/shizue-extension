@@ -115,7 +115,7 @@ export default defineContentScript({
                 <JotaiProvider>
                   <LanguageProvider loadingComponent={null}>
                     <AntdStyleProvider container={popupShadow} cache={createCache()}>
-                      <AntdProvider>
+                      <AntdProvider look="dark">
                         <ConfigProvider getPopupContainer={() => popupContainer}>
                           <YoutubeSubtitleToggle />
                         </ConfigProvider>

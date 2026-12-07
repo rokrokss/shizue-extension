@@ -85,7 +85,6 @@ const ToggleClosePopoverModal = ({
           sz:cursor-pointer
           sz:bg-transparent
           sz:text-[12px]
-          sz:font-ycom
           ${theme == 'dark' ? 'sz:text-white sz:hover:text-gray-300' : 'sz:text-gray-600 sz:hover:text-black'}`}
         onClick={onClose}
       >

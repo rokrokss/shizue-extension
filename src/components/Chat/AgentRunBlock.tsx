@@ -198,7 +198,7 @@ const AgentRunBlock = ({
 
   return (
     <div
-      className="sz-agent-run sz:flex sz:flex-col sz:items-start sz:pb-2 sz:font-ycom"
+      className="sz-agent-run sz:flex sz:flex-col sz:items-start sz:pb-2"
       style={
         {
           '--sz-thinking-dim': dark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.4)',

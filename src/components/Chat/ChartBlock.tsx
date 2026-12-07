@@ -148,7 +148,7 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
     );
 
   return (
-    <figure className="sz-chart sz:my-2 sz:mx-0 sz:w-full sz:font-ddin" style={{ color: tokens.text }}>
+    <figure className="sz-chart sz:my-2 sz:mx-0 sz:w-full" style={{ color: tokens.text }}>
       <div className="sz:flex sz:items-start sz:justify-between sz:gap-2">
         <figcaption className="sz:text-sm sz:font-semibold">
           {spec.title ?? (spec.series.length === 1 ? spec.series[0].name : '')}
@@ -156,7 +156,7 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
         <Button
           type="text"
           size="small"
-          className="sz:font-ycom sz:text-xs sz:shrink-0"
+          className="sz:text-xs sz:shrink-0"
           onClick={() => setAsTable((value) => !value)}
         >
           {asTable ? t('chat.showChart') : t('chat.showTable')}

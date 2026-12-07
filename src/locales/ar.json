@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "إخفاء الزر",
     "theme": "السمة",
+    "systemMode": "النظام",
     "lightMode": "فاتح",
     "darkMode": "داكن",
     "resetPosition": "إعادة تعيين الموضع",

@@ -2,7 +2,7 @@ const EmptyPage = () => {
   return <div className="sz-panel-loading" role="status" aria-label="Loading Shizue" aria-busy="true" style={{
     width: '100%',
     minHeight: '100vh',
-    background: 'var(--sz-panel-background, #1c1d26)',
+    background: 'var(--sz-paper)',
   }}>
     <div className="sz-panel-loading-lines" aria-hidden="true">
       <div className="sz-panel-loading-line" />

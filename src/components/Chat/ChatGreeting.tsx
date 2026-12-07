@@ -65,7 +65,7 @@ const ContinueCards = () => {
 
   if (cards.length === 0) return null;
   return (
-    <div className="sz:flex sz:flex-col sz:gap-1.5 sz:mt-6 sz:w-full sz:max-w-72 sz:px-4 sz:font-ycom">
+    <div className="sz:flex sz:flex-col sz:gap-1.5 sz:mt-6 sz:w-full sz:max-w-72 sz:px-4">
       <div className="sz:text-xs sz:text-gray-500">{t('chat.continueTitle')}</div>
       {cards.map((card) => (
         <button

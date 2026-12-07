@@ -26,7 +26,7 @@ const OverlayMenuItem = forwardRef<HTMLDivElement, OverlayMenuItemProps>(
           placement="left"
           title={
             <div
-              className={`sz:text-black sz:font-ycom sz:z-2147483647 ${
+              className={`sz:text-black sz:z-2147483647 ${
                 theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
               }`}
             >

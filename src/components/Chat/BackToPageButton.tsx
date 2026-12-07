@@ -14,12 +14,11 @@ const BackToPageButton = () => {
   return (
     <Tooltip
       title={
-        <div className={`sz:font-ycom ${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}>
+        <div className={`${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}>
           {t('chat.backToPage')}
         </div>
       }
       color={theme == 'dark' ? '#505362' : 'white'}
-      className="sz:font-ycom"
       placement="bottomLeft"
       arrow={false}
     >

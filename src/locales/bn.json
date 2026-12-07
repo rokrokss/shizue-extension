@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "বোতাম লুকান",
     "theme": "থিম",
+    "systemMode": "সিস্টেম",
     "lightMode": "হালকা",
     "darkMode": "গাঢ়",
     "resetPosition": "অবস্থান রিসেট করুন",

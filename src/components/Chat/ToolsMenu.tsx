@@ -137,7 +137,7 @@ const ToolsMenu = ({
   const content = (
     // The checkboxes are drawn by Chrome after the color scheme, so it follows Shizue's theme here.
     <div
-      className={`sz-tools-menu sz:font-ycom sz:w-52 sz:flex sz:flex-col ${
+      className={`sz-tools-menu sz:w-52 sz:flex sz:flex-col ${
         theme == 'dark' ? 'sz:[color-scheme:dark]' : 'sz:[color-scheme:light]'
       }`}
     >
@@ -298,9 +298,9 @@ const ToolsMenu = ({
           aria-label={t('settings.chatModel')}
           value={chatModelOptions.some(({ value }) => value === chatModel) ? chatModel : undefined}
           placeholder={t('settings.chatModel')}
-          options={chatModelOptions.map(({ value, label }) => ({ value, label, className: 'sz:font-ycom' }))}
+          options={chatModelOptions.map(({ value, label }) => ({ value, label }))}
           onChange={onChatModel}
-          className="sz:w-full sz:font-ycom"
+          className="sz:w-full"
         />
       </div>
       <div
@@ -389,7 +389,7 @@ const ToolsMenu = ({
           onOpenChange={(next) => setHint(next && !open)}
           title={
             <div
-              className={`sz:font-ycom sz:z-2147483647 ${
+              className={`sz:z-2147483647 ${
                 theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
               }`}
             >
@@ -397,7 +397,6 @@ const ToolsMenu = ({
             </div>
           }
           color={theme == 'dark' ? '#505362' : 'white'}
-          className="sz:font-ycom"
         >
           <Button
             type="text"

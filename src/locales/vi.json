@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "Ẩn nút",
     "theme": "Chủ đề",
+    "systemMode": "Hệ thống",
     "lightMode": "Sáng",
     "darkMode": "Tối",
     "resetPosition": "Đặt lại vị trí",

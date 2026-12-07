@@ -13,7 +13,7 @@ export default function InfoBadge({ text }: { text: string }) {
       trigger={['hover', 'focus']}
       title={
         <div
-          className={`sz:font-ycom sz:z-2147483647 sz:break-keep sz:wrap-anywhere ${
+          className={`sz:z-2147483647 sz:break-keep sz:wrap-anywhere ${
             theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
           }`}
         >
@@ -21,7 +21,6 @@ export default function InfoBadge({ text }: { text: string }) {
         </div>
       }
       color={theme == 'dark' ? '#505362' : 'white'}
-      className="sz:font-ycom"
     >
       <button
         type="button"

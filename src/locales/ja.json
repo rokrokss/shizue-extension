@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "ボタンを非表示",
     "theme": "テーマ",
+    "systemMode": "システム",
     "lightMode": "ライト",
     "darkMode": "ダーク",
     "resetPosition": "位置をリセット",

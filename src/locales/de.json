@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "Schaltfläche ausblenden",
     "theme": "Design",
+    "systemMode": "System",
     "lightMode": "Hell",
     "darkMode": "Dunkel",
     "resetPosition": "Position zurücksetzen",

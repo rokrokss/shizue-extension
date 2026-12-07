@@ -182,7 +182,7 @@ export default function LocalModelSettings({
     <Button
       type="link"
       size="small"
-      className="sz:font-ycom sz:self-start sz:p-0 sz:h-auto"
+      className="sz:self-start sz:p-0 sz:h-auto"
       onClick={onClick}
     >
       {label}
@@ -219,7 +219,7 @@ export default function LocalModelSettings({
       <>
         <span className={muted}>{t('local.serverAddress')}</span>
         <Input
-          className="sz:font-ycom sz:text-sm sz:h-8"
+          className="sz:text-sm sz:h-8"
           placeholder="localhost:11434"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
@@ -228,7 +228,7 @@ export default function LocalModelSettings({
         />
         {(formError === 'unauthorized' || apiKey) && (
           <Input.Password
-            className="sz:font-ycom sz:text-sm sz:h-8"
+            className="sz:text-sm sz:h-8"
             placeholder={t('local.apiKeyOptional')}
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
@@ -237,7 +237,7 @@ export default function LocalModelSettings({
         )}
         <div className="sz:flex sz:flex-row sz:flex-wrap sz:items-center sz:gap-x-3 sz:gap-y-1">
           <Button
-            className="sz:font-semibold sz:text-base sz:font-ycom sz:h-8"
+            className="sz:font-semibold sz:text-base sz:h-8"
             type="primary"
             onClick={onConnect}
             style={{ color: theme == 'dark' ? '#000' : 'white' }}
@@ -276,14 +276,12 @@ export default function LocalModelSettings({
         </div>
         {pickModel && (
           <Select
-            className="sz:font-ycom"
             placeholder={t('local.selectModel')}
             value={pickedModel}
             onChange={onSelectModel}
             options={status.server.models.map((model) => ({
               value: model.id,
               label: model.id,
-              className: 'sz:font-ycom',
             }))}
           />
         )}

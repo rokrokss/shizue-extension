@@ -51,7 +51,7 @@ export default function CustomInstructionsSettings() {
         maxLength={CUSTOM_INSTRUCTIONS_MAX_CHARS}
         showCount
         autoSize={{ minRows: 3, maxRows: 8 }}
-        className="sz:font-ycom sz:w-68"
+        className="sz:w-68"
       />
     </div>
   );

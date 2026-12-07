@@ -63,7 +63,7 @@ const ThinkingLabel = () => {
     return () => clearInterval(timer);
   }, []);
   return (
-    <div className="sz-thinking-live sz:font-answer sz:text-[13px]">
+    <div className="sz-thinking-live sz:font-sans sz:text-[13px]">
       <span className="sz-thinking-label">
         {t('chat.thinking', { seconds: thinkingSeconds(now - startedAt) })}
       </span>
@@ -272,7 +272,7 @@ const Card = ({
         ...themeColors(dark),
         ...position,
       }}
-      className={`${POPOVER} sz:flex sz:flex-col sz:overflow-hidden sz:box-border sz:font-answer sz:text-[14px] sz:leading-[1.5] sz:text-(color:--sz-card-text)`}
+      className={`${POPOVER} sz:flex sz:flex-col sz:overflow-hidden sz:box-border sz:font-sans sz:text-[14px] sz:leading-[1.5] sz:text-(color:--sz-card-text)`}
     >
       <div className="sz:flex sz:items-center sz:gap-[6px] sz:py-[3px] sz:pr-[3px] sz:pl-[8px] sz:bg-(color:--sz-card-head) sz:border-0 sz:border-b sz:border-solid sz:border-(color:--sz-card-head-line) sz:shrink-0">
         <div className="sz:flex-1 sz:min-w-0 sz:flex sz:items-center sz:gap-[6px] sz:text-[13px] sz:text-(color:--sz-card-head-text)">
@@ -296,7 +296,7 @@ const Card = ({
                 }}
                 // As wide as the language shown, not the longest one.
                 style={{ fieldSizing: 'content' } as CSSProperties}
-                className="sz:appearance-none sz:bg-transparent sz:border-0 sz:p-0 sz:min-w-0 sz:max-w-[140px] sz:font-answer sz:text-[12px] sz:text-(color:--sz-card-accent) sz:outline-none sz:cursor-pointer"
+                className="sz:appearance-none sz:bg-transparent sz:border-0 sz:p-0 sz:min-w-0 sz:max-w-[140px] sz:font-sans sz:text-[12px] sz:text-(color:--sz-card-accent) sz:outline-none sz:cursor-pointer"
               >
                 {languageOptions(t).map((option) => (
                   <option key={option.value} value={option.value}>
@@ -354,7 +354,7 @@ const Card = ({
                 key={key}
                 type="button"
                 onClick={() => ask(t(`selectionToolbar.suggest.${key}`))}
-                className="sz:font-answer sz:text-[12px] sz:py-[2px] sz:px-[8px] sz:rounded-[10px] sz:border-0 sz:bg-(color:--sz-card-soft) sz:text-(color:--sz-card-soft-text) sz:cursor-pointer sz:hover:bg-(color:--sz-card-hover)"
+                className="sz:font-sans sz:text-[12px] sz:py-[2px] sz:px-[8px] sz:rounded-[10px] sz:border-0 sz:bg-(color:--sz-card-soft) sz:text-(color:--sz-card-soft-text) sz:cursor-pointer sz:hover:bg-(color:--sz-card-hover)"
               >
                 {t(`selectionToolbar.suggest.${key}`)}
               </button>
@@ -372,7 +372,7 @@ const Card = ({
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={t('selectionToolbar.askPlaceholder')}
-              className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-answer sz:text-[13px] sz:text-(color:--sz-card-text)"
+              className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-sans sz:text-[13px] sz:text-(color:--sz-card-text)"
             />
             <button
               type="submit"
@@ -392,7 +392,7 @@ const Card = ({
                 type="button"
                 disabled={!result || !edit || unchanged}
                 onClick={() => put('replace')}
-                className="sz:h-[26px] sz:pr-[10px] sz:pl-[8px] sz:ml-[2px] sz:mr-[4px] sz:border sz:border-solid sz:border-[#32ccbc] sz:rounded-[6px] sz:bg-[#32ccbc] sz:font-answer sz:text-[13px] sz:inline-flex sz:items-center sz:gap-[5px] sz:text-[#10302b] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
+                className="sz:h-[26px] sz:pr-[10px] sz:pl-[8px] sz:ml-[2px] sz:mr-[4px] sz:border sz:border-solid sz:border-[#32ccbc] sz:rounded-[6px] sz:bg-[#32ccbc] sz:font-sans sz:text-[13px] sz:inline-flex sz:items-center sz:gap-[5px] sz:text-[#10302b] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
               >
                 <ReplaceIcon className={SMALL_ICON} />
                 {t('selectionToolbar.replace')}
@@ -401,7 +401,7 @@ const Card = ({
                 type="button"
                 disabled={!result || !edit || unchanged}
                 onClick={() => put('below')}
-                className="sz:h-[26px] sz:pr-[10px] sz:pl-[8px] sz:mr-[4px] sz:border sz:border-solid sz:border-(color:--sz-card-line) sz:rounded-[6px] sz:bg-(color:--sz-card-bg) sz:font-answer sz:text-[13px] sz:inline-flex sz:items-center sz:gap-[5px] sz:text-(color:--sz-card-text) sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
+                className="sz:h-[26px] sz:pr-[10px] sz:pl-[8px] sz:mr-[4px] sz:border sz:border-solid sz:border-(color:--sz-card-line) sz:rounded-[6px] sz:bg-(color:--sz-card-bg) sz:font-sans sz:text-[13px] sz:inline-flex sz:items-center sz:gap-[5px] sz:text-(color:--sz-card-text) sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default"
               >
                 <BelowIcon className={SMALL_ICON} />
                 {t('selectionToolbar.insertBelow')}
@@ -456,7 +456,7 @@ const Card = ({
               type="button"
               disabled={!answer?.done || !answer.text}
               onClick={() => answer && onContinue(request(), answer.text)}
-              className="sz:ml-auto sz:h-[26px] sz:rounded-[6px] sz:hover:bg-(color:--sz-card-hover) sz:border-0 sz:bg-transparent sz:font-answer sz:text-[13px] sz:text-(color:--sz-card-accent) sz:inline-flex sz:items-center sz:gap-[5px] sz:px-[6px] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default sz:shrink-0"
+              className="sz:ml-auto sz:h-[26px] sz:rounded-[6px] sz:hover:bg-(color:--sz-card-hover) sz:border-0 sz:bg-transparent sz:font-sans sz:text-[13px] sz:text-(color:--sz-card-accent) sz:inline-flex sz:items-center sz:gap-[5px] sz:px-[6px] sz:cursor-pointer sz:disabled:opacity-50 sz:disabled:cursor-default sz:shrink-0"
             >
               <ChatIcon className={SMALL_ICON} />
               {t('selectionToolbar.continueInChat')}

@@ -1,0 +1,40 @@
+/* Made from screens/values.json in the repository of the Shizue apps by `cargo run -p shizue-screens -- <this folder>`. Change a value there, not here. */
+:root,
+:host {
+  --sz-row: 50px;
+  --sz-button-least: 64px;
+  --sz-process-height: 224px;
+}
+:root,
+:host,
+[data-sz-look='light'] {
+  --sz-paper: #f7f7f5;
+  --sz-dot: #deded8;
+  --sz-surface: #ffffff;
+  --sz-ink: #111111;
+  --sz-on-ink: #ffffff;
+  --sz-picked: #c2f0eb;
+  --sz-on-picked: #111111;
+  --sz-muted: #5e5e5a;
+  --sz-line: #e6e6e2;
+  --sz-edge: #8a8a85;
+  --sz-action: #0b7a6e;
+  --sz-mint: #32ccbc;
+  --sz-button: #10302b;
+}
+[data-sz-look='dark'],
+:host([data-sz-look='dark']) {
+  --sz-paper: #121211;
+  --sz-dot: #262624;
+  --sz-surface: #262624;
+  --sz-ink: #f2f2ee;
+  --sz-on-ink: #121211;
+  --sz-picked: #214641;
+  --sz-on-picked: #f2f2ee;
+  --sz-muted: #a3a39d;
+  --sz-line: #30302d;
+  --sz-edge: #70706b;
+  --sz-action: #5ad6c8;
+  --sz-mint: #32ccbc;
+  --sz-button: #10302b;
+}

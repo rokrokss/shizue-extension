@@ -175,7 +175,7 @@ const ThinkingBlock = ({
         type="button"
         aria-expanded={expanded}
         onClick={() => setOpen(!expanded)}
-        className={`sz:flex sz:items-center sz:gap-1.5 sz:max-w-full sz:min-w-0 sz:text-[13px] sz:font-ycom sz:rounded-md sz:py-0.5 sz:px-0.5 sz:-ml-0.5 sz:cursor-pointer ${
+        className={`sz:flex sz:items-center sz:gap-1.5 sz:max-w-full sz:min-w-0 sz:text-[13px] sz:rounded-md sz:py-0.5 sz:px-0.5 sz:-ml-0.5 sz:cursor-pointer ${
           thinking ? 'sz-thinking-live' : `sz:text-gray-500 ${hover}`
         }`}
       >

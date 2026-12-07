@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "Ukryj przycisk",
     "theme": "Motyw",
+    "systemMode": "Systemowy",
     "lightMode": "Jasny",
     "darkMode": "Ciemny",
     "resetPosition": "Zresetuj pozycję",

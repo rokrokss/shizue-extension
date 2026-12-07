@@ -151,7 +151,7 @@ const MemoListModalContent = ({
           placeholder={t('memo.searchMemo')}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className={`sz:font-ycom ${theme === 'dark' ? 'dark-input' : ''}`}
+          className={`${theme === 'dark' ? 'dark-input' : ''}`}
           allowClear
         />
         <Button
@@ -162,7 +162,7 @@ const MemoListModalContent = ({
             onClose();
           }}
           size="middle"
-          className="sz:w-full sz:font-ycom"
+          className="sz:w-full"
         >
           {t('memo.newMemo')}
         </Button>
@@ -200,7 +200,7 @@ const MemoListModalContent = ({
                     height: '60px',
                   }}
                 >
-                  <div className="sz:flex sz:flex-col sz:justify-between sz:w-full sz:font-ycom sz:pt-2 sz:pb-2">
+                  <div className="sz:flex sz:flex-col sz:justify-between sz:w-full sz:pt-2 sz:pb-2">
                     <div
                       className="sz:max-w-full sz:flex sz:flex-row sz:min-w-full sz:justify-between sz:gap-2 sz:items-center"
                       style={{

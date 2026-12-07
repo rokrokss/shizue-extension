@@ -196,7 +196,7 @@ export const Menu = ({
           onClick={entry.onClick}
           className={[
             'sz:min-h-[28px] sz:px-[9px] sz:flex sz:items-center sz:gap-[8px] sz:border-0',
-            'sz:rounded-[6px] sz:font-answer sz:text-[13px] sz:text-(color:--sz-card-text) sz:text-left',
+            'sz:rounded-[6px] sz:font-sans sz:text-[13px] sz:text-(color:--sz-card-text) sz:text-left',
             'sz:cursor-pointer sz:hover:bg-(color:--sz-card-menu-hover)',
             entry.active ? 'sz:bg-(color:--sz-card-menu-hover)' : 'sz:bg-transparent',
           ].join(' ')}

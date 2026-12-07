@@ -25,7 +25,7 @@ const Footer = () => {
       <Tooltip
         title={
           <div
-            className={`sz:text-black sz:font-ycom sz:z-2147483647 ${
+            className={`sz:text-black sz:z-2147483647 ${
               theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
             }`}
           >
@@ -35,7 +35,6 @@ const Footer = () => {
         placement="topRight"
         arrow={false}
         color={theme == 'dark' ? '#505362' : 'white'}
-        className="sz:font-ycom"
       >
         <div
           className="sz:absolute sz:right-[17px] sz:cursor-pointer"

@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "隱藏按鈕",
     "theme": "主題",
+    "systemMode": "跟隨系統",
     "lightMode": "日間模式",
     "darkMode": "夜間模式",
     "resetPosition": "重設位置",

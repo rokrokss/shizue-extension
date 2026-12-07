@@ -1,0 +1,33 @@
+// Made from screens/values.json in the repository of the Shizue apps by `cargo run -p shizue-screens -- <this folder>`. Change a value there, not here.
+export const VALUES = {
+  light: {
+    paper: '#f7f7f5',
+    dot: '#deded8',
+    surface: '#ffffff',
+    ink: '#111111',
+    onInk: '#ffffff',
+    picked: '#c2f0eb',
+    onPicked: '#111111',
+    muted: '#5e5e5a',
+    line: '#e6e6e2',
+    edge: '#8a8a85',
+    action: '#0b7a6e',
+    mint: '#32ccbc',
+    button: '#10302b',
+  },
+  dark: {
+    paper: '#121211',
+    dot: '#262624',
+    surface: '#262624',
+    ink: '#f2f2ee',
+    onInk: '#121211',
+    picked: '#214641',
+    onPicked: '#f2f2ee',
+    muted: '#a3a39d',
+    line: '#30302d',
+    edge: '#70706b',
+    action: '#5ad6c8',
+    mint: '#32ccbc',
+    button: '#10302b',
+  },
+} as const;

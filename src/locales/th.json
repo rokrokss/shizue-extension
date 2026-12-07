@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "ซ่อนปุ่ม",
     "theme": "ธีม",
+    "systemMode": "ระบบ",
     "lightMode": "สว่าง",
     "darkMode": "มืด",
     "resetPosition": "รีเซ็ตตำแหน่ง",

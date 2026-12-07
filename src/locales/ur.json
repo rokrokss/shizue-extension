@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "بٹن چھپائیں",
     "theme": "تھیم",
+    "systemMode": "سسٹم",
     "lightMode": "لائٹ",
     "darkMode": "ڈارک",
     "resetPosition": "پوزیشن ری سیٹ کریں",

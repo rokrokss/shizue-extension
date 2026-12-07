@@ -42,7 +42,7 @@ const PastFindsCard = ({
     <div
       role="dialog"
       aria-label={t('chat.searchPast')}
-      className={`sz:w-full sz:mb-2 sz:p-2 sz:rounded-lg sz:border sz:font-ycom sz:text-sm ${
+      className={`sz:w-full sz:mb-2 sz:p-2 sz:rounded-lg sz:border sz:text-sm ${
         theme == 'dark'
           ? 'sz:border-white/15 sz:bg-[#2A2C38] sz:text-white'
           : 'sz:border-black/10 sz:bg-gray-50'
@@ -95,15 +95,15 @@ const PastFindsCard = ({
       <div className="sz:flex sz:justify-end sz:gap-2 sz:mt-2">
         {found ? (
           <>
-            <Button size="small" onClick={onSkip} className="sz:font-ycom">
+            <Button size="small" onClick={onSkip}>
               {t('chat.pastFindsSkip')}
             </Button>
-            <Button size="small" type="primary" onClick={onSend} className="sz:font-ycom">
+            <Button size="small" type="primary" onClick={onSend}>
               {t('chat.pastFindsSend')}
             </Button>
           </>
         ) : (
-          <Button size="small" type="primary" onClick={onSkip} className="sz:font-ycom">
+          <Button size="small" type="primary" onClick={onSkip}>
             {t('chat.pastFindsAskAnyway')}
           </Button>
         )}

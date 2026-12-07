@@ -45,7 +45,7 @@ const Toolbar = ({
     <div
       onMouseDown={keepSelection}
       style={{ position: 'fixed', left, top, zIndex: TOP, ...themeColors(dark) }}
-      className="sz:font-answer sz:text-[14px] sz:leading-[1.5] sz:text-(color:--sz-card-text)"
+      className="sz:font-sans sz:text-[14px] sz:leading-[1.5] sz:text-(color:--sz-card-text)"
     >
       <div
         role="toolbar"

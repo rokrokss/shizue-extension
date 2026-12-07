@@ -122,33 +122,28 @@ export default function StepProvider({ onBack }: { onBack: () => void }) {
       <Select
         value={selectedProvider}
         onChange={handleSelect}
-        className="sz:font-ycom sz:w-80 sz:min-w-0 sz:max-w-full"
+        className="sz:w-80 sz:min-w-0 sz:max-w-full"
         options={[
-          { value: 'chatgpt', label: t('chatgpt.providerTitle'), className: 'sz:font-ycom' },
+          { value: 'chatgpt', label: t('chatgpt.providerTitle') },
           {
             value: 'openrouter-api-key',
             label: t('onboarding.selectProvider.openRouterApiKey.title'),
-            className: 'sz:font-ycom',
           },
           {
             value: 'openai-api-key',
             label: t('onboarding.selectProvider.openaiApiKey.title'),
-            className: 'sz:font-ycom',
           },
           {
             value: 'gemini-api-key',
             label: t('onboarding.selectProvider.geminiApiKey'),
-            className: 'sz:font-ycom',
           },
           {
             value: 'anthropic-api-key',
             label: t('onboarding.selectProvider.anthropicApiKey'),
-            className: 'sz:font-ycom',
           },
           {
             value: 'local',
             label: t('local.providerTitle'),
-            className: 'sz:font-ycom',
           },
         ]}
       />
@@ -189,13 +184,13 @@ export default function StepProvider({ onBack }: { onBack: () => void }) {
                 ? 'sk-or-v1-XXX......'
                 : ''
             }
-            className="sz:font-ycom sz:mr-[5px]"
+            className="sz:mr-[5px]"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             status={isInvalidApiKey ? 'error' : undefined}
           />
           <Button
-            className="sz:font-semibold sz:text-base sz:font-ycom"
+            className="sz:font-semibold sz:text-base"
             type="primary"
             onClick={onClickValidate}
           >
@@ -210,7 +205,7 @@ export default function StepProvider({ onBack }: { onBack: () => void }) {
         </div>
       )}
       {!isChatGPTWelcomeVisible && <Button
-        className={`sz:mt-2 sz:font-semibold sz:text-base sz:font-ycom ${
+        className={`sz:mt-2 sz:font-semibold sz:text-base ${
           theme == 'dark' ? 'sz:text-black' : ''
         }`}
         type="primary"
@@ -220,7 +215,7 @@ export default function StepProvider({ onBack }: { onBack: () => void }) {
         {t('onboarding.next')}
       </Button>}
       <Button
-        className="sz:mt-1 sz:font-semibold sz:text-base sz:font-ycom"
+        className="sz:mt-1 sz:font-semibold sz:text-base"
         type="dashed"
         onClick={onBack}
       >

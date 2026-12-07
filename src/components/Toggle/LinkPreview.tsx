@@ -207,7 +207,7 @@ const LinkPreview = () => {
           ? 'sz:bg-[#1A1B22] sz:text-[#e5e7eb] sz:border-[#2e2f38]'
           : 'sz:bg-white sz:text-[#1f1f1f] sz:border-[#e5e5e5]',
         'sz:shadow-[0_6px_24px_rgba(0,0,0,0.18)] sz:border',
-        'sz:font-answer sz:text-[13px] sz:leading-[1.5]',
+        'sz:font-sans sz:text-[13px] sz:leading-[1.5]',
       ].join(' ')}
     >
       <div className="sz:flex sz:flex-row sz:items-start sz:gap-2">

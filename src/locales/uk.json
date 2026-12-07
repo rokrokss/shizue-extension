@@ -271,6 +271,7 @@
   "layout": {
     "hideToggle": "Сховати кнопку",
     "theme": "Тема",
+    "systemMode": "Системна",
     "lightMode": "Світла",
     "darkMode": "Темна",
     "resetPosition": "Скинути положення",

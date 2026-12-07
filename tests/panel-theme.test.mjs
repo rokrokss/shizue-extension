@@ -12,12 +12,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const bootstrap = await readFile(new URL('../src/public/panel-theme.js', import.meta.url), 'utf8');
 const panelHTML = await readFile(new URL('../src/entrypoints/sidepanel/index.html', import.meta.url), 'utf8');
 
-function runBootstrap(cached, blockCache = false) {
-  const styles = {}, listeners = [];
+function runBootstrap(cached, { blockCache = false, darkSystem = false } = {}) {
+  const attributes = {}, style = {}, listeners = [], systemListeners = [];
+  const system = { matches: darkSystem, addEventListener: (_type, fn) => systemListeners.push(fn) };
   let resolveRead;
   const storageRead = new Promise(resolve => { resolveRead = resolve; });
   vm.runInNewContext(bootstrap, {
-    document: { documentElement: { style: { setProperty: (key, value) => { styles[key] = value; } } } },
+    document: { documentElement: { style, setAttribute: (key, value) => { attributes[key] = value; } } },
+    matchMedia: () => system,
     localStorage: {
       getItem: () => { if (blockCache) throw new Error('Unavailable'); return cached; },
       setItem: (_key, value) => { if (blockCache) throw new Error('Unavailable'); cached = value; },
@@ -27,21 +29,35 @@ function runBootstrap(cached, blockCache = false) {
       onChanged: { addListener: fn => listeners.push(fn) },
     } },
   });
-  return { styles, resolveRead, cache: () => cached,
-    change(theme) { for (const fn of listeners) fn({ THEME: { newValue: theme } }, 'local'); } };
+  return { resolveRead, cache: () => cached,
+    look() { assert.equal(style.colorScheme, attributes['data-sz-look']); return attributes['data-sz-look']; },
+    change(theme) { for (const fn of listeners) fn({ THEME: { newValue: theme } }, 'local'); },
+    changeSystem(dark) { system.matches = dark; for (const fn of systemListeners) fn(); } };
 }
 
-test('panel bootstrap applies cached dark or light synchronously before storage resolves', () => {
-  assert.equal(runBootstrap('dark').styles['--sz-panel-background'], '#1c1d26');
-  assert.equal(runBootstrap('light').styles['--sz-panel-background'], '#ffffff');
+test('the panel is drawn in the values\' colors before their stylesheet loads', async () => {
+  const values = await readFile(new URL('../src/assets/values.css', import.meta.url), 'utf8');
+  const inline = panelHTML.match(/:root \{(.*?)\}\s*\[data-sz-look='dark'\] \{(.*?)\}/s);
+  const blocks = [values.match(/\[data-sz-look='light'\] \{(.*?)\}/s), values.match(/:host\(\[data-sz-look='dark'\]\) \{(.*?)\}/s)];
+  for (const [index, [, block]] of blocks.entries()) {
+    const lines = inline[index + 1].split(';').map(line => line.trim()).filter(Boolean);
+    assert.equal(lines.length, 2);
+    for (const line of lines) assert.ok(block.includes(line + ';'), line + ' is not in values.css');
+  }
 });
 
-test('an uncached or inaccessible cache starts dark while waiting for the app preference', async () => {
-  for (const fixture of [runBootstrap(null), runBootstrap(null, true)]) {
-    assert.equal(fixture.styles['--sz-panel-background'], '#1c1d26');
+test('panel bootstrap applies cached dark or light synchronously before storage resolves', () => {
+  assert.equal(runBootstrap('dark').look(), 'dark');
+  assert.equal(runBootstrap('light', { darkSystem: true }).look(), 'light');
+});
+
+test('an uncached or inaccessible cache goes with the computer while waiting for the app preference', async () => {
+  for (const options of [{ darkSystem: true }, { darkSystem: true, blockCache: true }, {}, { blockCache: true }]) {
+    const fixture = runBootstrap(null, options);
+    assert.equal(fixture.look(), options.darkSystem ? 'dark' : 'light');
     fixture.resolveRead({ THEME: 'dark' });
     await new Promise(setImmediate);
-    assert.equal(fixture.styles['--sz-panel-background'], '#1c1d26');
+    assert.equal(fixture.look(), 'dark');
   }
 });
 
@@ -50,21 +66,31 @@ test('a stale initial theme read cannot overwrite a newer setting or its next-op
   fixture.change('dark');
   fixture.resolveRead({ THEME: 'light' });
   await new Promise(setImmediate);
-  assert.equal(fixture.styles['--sz-panel-background'], '#1c1d26');
+  assert.equal(fixture.look(), 'dark');
   assert.equal(fixture.cache(), 'dark');
   fixture.change('light');
-  assert.equal(fixture.styles['--sz-panel-background'], '#ffffff');
+  assert.equal(fixture.look(), 'light');
   assert.equal(fixture.cache(), 'light');
 });
 
-test('missing or removed preferences still use the existing light app default', async () => {
+test('a missing or removed preference goes with the computer, also when the computer changes', async () => {
   const fixture = runBootstrap(null);
   fixture.resolveRead({});
   await new Promise(setImmediate);
-  assert.equal(fixture.styles['--sz-panel-background'], '#ffffff');
-  fixture.change('dark');
+  assert.equal(fixture.look(), 'light');
+  fixture.changeSystem(true);
+  assert.equal(fixture.look(), 'dark');
+  fixture.change('light');
+  assert.equal(fixture.look(), 'light');
   fixture.change(undefined);
-  assert.equal(fixture.styles['--sz-panel-background'], '#ffffff');
+  assert.equal(fixture.look(), 'dark');
+  assert.equal(fixture.cache(), 'system');
+});
+
+test('a picked look does not go with the computer', () => {
+  const fixture = runBootstrap('light');
+  fixture.changeSystem(true);
+  assert.equal(fixture.look(), 'light');
 });
 
 const candidates = [process.env.CHROME_BIN, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -89,7 +115,7 @@ const host = document.getElementById('root');
 const store = createStore();
 const frames = [];
 let settingsOpened = 0;
-const color = theme => theme === 'dark' ? 'rgb(28, 29, 38)' : 'rgb(255, 255, 255)';
+const color = theme => theme === 'dark' ? 'rgb(18, 18, 17)' : 'rgb(247, 247, 245)';
 const background = element => getComputedStyle(element).backgroundColor;
 const assertDocumentTheme = theme => {
   for (const element of [document.documentElement, document.body, host]) {
@@ -110,7 +136,7 @@ function assertSettingsContrast(theme) {
   const style = getComputedStyle(icon);
   const channels = style.color.match(/[\\d.]+/g).map(Number);
   const alpha = channels[3] ?? 1;
-  const surface = theme === 'dark' ? [28, 29, 38] : [255, 255, 255];
+  const surface = theme === 'dark' ? [18, 18, 17] : [247, 247, 245];
   // Account for the legacy invert filter: currentColor can already be white
   // under color-scheme: dark, which turns an inherited icon back to black.
   const inverted = /invert\\(1\\)/.test(style.filter);

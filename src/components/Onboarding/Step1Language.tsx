@@ -31,11 +31,10 @@ export default function StepLanguage({
       <Select
         defaultValue={lang}
         onChange={handleSelect}
-        className="sz:font-ycom"
         options={languageOptions(t)}
         optionRender={(option) => {
           return (
-            <div className="sz:font-ycom">
+            <div>
               {option.label}
               {option.label != option.data.desc ? (
                 <span className="sz:text-gray-500 sz:ml-[5px] sz:text-[12px]">
@@ -47,14 +46,14 @@ export default function StepLanguage({
         }}
       />
       <Button
-        className="sz:mt-2 sz:font-semibold sz:text-base sz:font-ycom"
+        className="sz:mt-2 sz:font-semibold sz:text-base"
         type="primary"
         onClick={onClickNext}
       >
         {t('onboarding.next')}
       </Button>
       <Button
-        className="sz:mt-1 sz:font-semibold sz:text-base sz:font-ycom"
+        className="sz:mt-1 sz:font-semibold sz:text-base"
         type="dashed"
         onClick={onBack}
       >

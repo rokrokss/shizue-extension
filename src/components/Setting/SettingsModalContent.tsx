@@ -12,7 +12,7 @@ import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToo
 import { useReasoningEffort } from '@/hooks/chat';
 import { Language, useLanguage, useTranslateTargetLanguage } from '@/hooks/language';
 import {
-  Theme,
+  ThemeChoice,
   toggleYPositionAtom,
   useShowNetflixCaptionToggle,
   useShowToggle,
@@ -20,6 +20,7 @@ import {
   useSpeechRecognitionConsent,
   useShowYoutubeCaptionToggle,
   useTheme,
+  useThemeValue,
   useToggleHiddenSiteList,
 } from '@/hooks/layout';
 import {
@@ -81,7 +82,8 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
   const [connectionMode, setConnectionMode] = useConnectionMode();
   const [chatModel, setChatModel] = useChatModel();
   const [translateModel, setTranslateModel] = useTranslateModel();
-  const [theme, setTheme] = useTheme();
+  const [themeChoice, setTheme] = useTheme();
+  const theme = useThemeValue();
   const [showToggle, setShowToggle] = useShowToggle();
   const setToggleYPosition = useSetAtom(toggleYPositionAtom);
   const [showYoutubeCaptionToggle, setShowYoutubeCaptionToggle] = useShowYoutubeCaptionToggle();
@@ -108,7 +110,6 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
     .map(({ value, label, available }) => ({
       value,
       label,
-      className: 'sz:font-ycom',
       disabled: !available,
     }));
   const chatGPTModelsUnavailable = chatGPTSelected && !modelOptions.some(({ disabled }) => !disabled);
@@ -179,7 +180,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
   };
 
   const handleSelectTheme = (value: string) => {
-    setTheme(value as Theme);
+    setTheme(value as ThemeChoice);
   };
 
   const onClickValidate = async () => {
@@ -227,7 +228,6 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
       <Tabs
         defaultActiveKey={tab ?? '일반'}
         centered
-        className="sz:font-ycom"
         items={[
           {
             key: 'general',
@@ -245,11 +245,11 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                   <Select
                     value={lang}
                     onChange={handleSelectLanguage}
-                    className="sz:font-ycom sz:w-60"
+                    className="sz:w-60"
                     options={languageOptions(t)}
                     optionRender={(option) => {
                       return (
-                        <div className="sz:font-ycom">
+                        <div>
                           {option.label}
                           {option.label != option.data.desc ? (
                             <span className="sz:text-gray-500 sz:ml-[5px] sz:text-[12px]">
@@ -272,11 +272,11 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                   <Select
                     value={targetLanguage}
                     onChange={handleSelectTargetLanguage}
-                    className="sz:font-ycom sz:w-60"
+                    className="sz:w-60"
                     options={languageOptions(t)}
                     optionRender={(option) => {
                       return (
-                        <div className="sz:font-ycom">
+                        <div>
                           {option.label}
                           {option.label != option.data.desc ? (
                             <span className="sz:text-gray-500 sz:ml-[5px] sz:text-[12px]">
@@ -316,19 +316,19 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                       }}
                       renderItem={(item) => (
                         <List.Item
-                          className={`sz:font-ycom sz:text-small ${
+                          className={`sz:text-small ${
                             theme == 'dark' ? 'sz:text-gray-200' : 'sz:text-gray-800'
                           }`}
                         >
-                          <div className="sz:w-68 sz:text-small sz:font-ycom sz:flex sz:flex-row sz:items-center sz:justify-between">
-                            <div className="sz:text-small sz:font-ycom">
+                          <div className="sz:w-68 sz:text-small sz:flex sz:flex-row sz:items-center sz:justify-between">
+                            <div className="sz:text-small">
                               {item.length > 24 ? `${item.slice(0, 23)}...` : item}
                             </div>
-                            <div className="sz:text-small sz:font-ycom">
+                            <div className="sz:text-small">
                               <Button
                                 type="dashed"
                                 size="small"
-                                className="sz:text-[12px] sz:font-ycom"
+                                className="sz:text-[12px]"
                                 onClick={() => handleRemoveHiddenSite(item)}
                               >
                                 {t('layout.restore')}
@@ -359,33 +359,28 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                   <Select
                     value={selectedProvider}
                     onChange={handleSelectProvider}
-                    className="sz:font-ycom sz:w-50"
+                    className="sz:w-50"
                     options={[
-                      { value: 'chatgpt', label: t('chatgpt.providerTitle'), className: 'sz:font-ycom' },
+                      { value: 'chatgpt', label: t('chatgpt.providerTitle') },
                       {
                         value: 'openrouter-api-key',
                         label: t('onboarding.selectProvider.openRouterApiKey.title'),
-                        className: 'sz:font-ycom',
                       },
                       {
                         value: 'openai-api-key',
                         label: t('onboarding.selectProvider.openaiApiKey.title'),
-                        className: 'sz:font-ycom',
                       },
                       {
                         value: 'gemini-api-key',
                         label: t('onboarding.selectProvider.geminiApiKey'),
-                        className: 'sz:font-ycom',
                       },
                       {
                         value: 'anthropic-api-key',
                         label: t('onboarding.selectProvider.anthropicApiKey'),
-                        className: 'sz:font-ycom',
                       },
                       {
                         value: 'local',
                         label: t('local.providerTitle'),
-                        className: 'sz:font-ycom',
                       },
                     ]}
                   />
@@ -396,7 +391,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                   ) : (
                     <div className="sz:flex sz:flex-row sz:items-center sz:w-50 sz:mb-1">
                       <Input
-                        className="sz:font-ycom sz:text-sm sz:mr-[5px] sz:h-8"
+                        className="sz:text-sm sz:mr-[5px] sz:h-8"
                         placeholder={
                           selectedProvider === 'openrouter-api-key'
                             ? 'sk-or-v1-XXX......'
@@ -411,7 +406,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                         status={isInvalidApiKey ? 'error' : undefined}
                       />
                       <Button
-                        className="sz:font-semibold sz:text-base sz:font-ycom sz:h-8"
+                        className="sz:font-semibold sz:text-base sz:h-8"
                         type="primary"
                         onClick={onClickValidate}
                         onMouseEnter={() => setIsValidateHovered(true)}
@@ -472,7 +467,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                       <Checkbox
                         checked={connectionMode === 'openrouter'}
                         onChange={handleTogglePreferOpenRouter}
-                        className="sz:font-ycom sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
+                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
                       >
                         {t('settings.preferOpenRouter')}
                       </Checkbox>
@@ -489,7 +484,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                     disabled={chatGPTModelsUnavailable}
                     placeholder={t('settings.chatModel')}
                     onChange={handleSelectChatModel}
-                    className="sz:font-ycom sz:w-50"
+                    className="sz:w-50"
                     options={modelOptions}
                   />
                   <div
@@ -503,11 +498,10 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                     value={reasoningEffort}
                     disabled={!reasoningSupported}
                     onChange={(value: ReasoningEffort) => setReasoningEffort(value)}
-                    className="sz:font-ycom sz:w-50"
+                    className="sz:w-50"
                     options={effortOptions.map((effort) => ({
                       value: effort,
                       label: t(`chat.reasoningEffort_${effort}`),
-                      className: 'sz:font-ycom',
                     }))}
                   />
                   {reasoningSupported ? null : (
@@ -527,7 +521,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                     disabled={chatGPTModelsUnavailable}
                     placeholder={t('settings.translateModel')}
                     onChange={handleSelectTranslateModel}
-                    className="sz:font-ycom sz:w-50"
+                    className="sz:w-50"
                     options={modelOptions}
                   />
                 </div>
@@ -551,19 +545,21 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                     {t('layout.theme')}
                   </div>
                   <Select
-                    value={theme}
+                    value={themeChoice}
                     onChange={handleSelectTheme}
-                    className="sz:font-ycom sz:w-50"
+                    className="sz:w-50"
                     options={[
+                      {
+                        value: 'system',
+                        label: t('layout.systemMode'),
+                      },
                       {
                         value: 'light',
                         label: t('layout.lightMode'),
-                        className: 'sz:font-ycom',
                       },
                       {
                         value: 'dark',
                         label: t('layout.darkMode'),
-                        className: 'sz:font-ycom',
                       },
                     ]}
                   />
@@ -579,12 +575,12 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                       <Checkbox
                         checked={!showToggle}
                         onChange={handleToggleShowToggle}
-                        className="sz:font-ycom sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
+                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
                       >
                         {t('layout.hideToggle')}
                       </Checkbox>
                       <Button
-                        className="sz:font-semibold sz:text-small sz:font-ycom sz:mt-2 sz:min-w-27"
+                        className="sz:font-semibold sz:text-small sz:mt-2 sz:min-w-27"
                         type="primary"
                         onClick={() => setToggleYPosition(defaultToggleYPosition)}
                         style={{
@@ -608,7 +604,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                       <Checkbox
                         checked={!showYoutubeCaptionToggle}
                         onChange={handleToggleYoutubeCaptionToggle}
-                        className="sz:font-ycom sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
+                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
                       >
                         {t('layout.hideToggle')}
                       </Checkbox>
@@ -626,7 +622,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                       <Checkbox
                         checked={!showTwitchCaptionToggle}
                         onChange={handleToggleTwitchCaptionToggle}
-                        className="sz:font-ycom sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
+                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
                       >
                         {t('layout.hideToggle')}
                       </Checkbox>
@@ -649,7 +645,7 @@ const SettingsModalContent = ({ tab }: { tab?: string }) => {
                       <Checkbox
                         checked={!showNetflixCaptionToggle}
                         onChange={handleToggleNetflixCaptionToggle}
-                        className="sz:font-ycom sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
+                        className="sz:w-50 sz:flex sz:flex-row sz:items-center sz:justify-center"
                       >
                         {t('layout.hideToggle')}
                       </Checkbox>

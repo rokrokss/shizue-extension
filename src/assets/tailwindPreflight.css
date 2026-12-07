@@ -1,42 +1,30 @@
 @import "tailwindcss" prefix(sz) important;
+@import "./theme.css";
 
+/* As public/fonts/fonts.css registers them on pages. */
 @font-face {
-  font-family: 'Ycomputer-Regular';
-  src: url('/fonts/Ycomputer-Regular.woff2') format('woff2');
-  font-weight: normal;
+  font-family: 'Shizue Pretendard';
+  src: url('/fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 45 920;
   font-style: normal;
 }
-
 @font-face {
-  font-family: 'D-DIN';
-  src: url('/src/assets/fonts/D-DIN/D-DIN.woff2') format('woff2');
+  font-family: 'Shizue JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
 }
-
 @font-face {
-  font-family: 'D-DIN';
-  src: url('/src/assets/fonts/D-DIN/D-DIN-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Shizue JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Medium.woff2') format('woff2');
+  font-weight: 500 700;
   font-style: normal;
 }
-
 @font-face {
-  font-family: 'D-DIN';
-  src: url('/src/assets/fonts/D-DIN/D-DIN-Italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-}
-
-@theme {
-  --font-ycom: 'Ycomputer-Regular', 'sans-serif';
-  --font-mono: 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace';
-  --font-sans: 'ui-sans-serif', 'system-ui', 'sans-serif', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-ddin: 'D-DIN', 'ui-sans-serif', 'system-ui', 'sans-serif';
-  /* As in tailwind.css: the selection toolbar's settings are set in it here too. */
-  --font-answer: 'Shizue D-DIN', 'D-DIN', ui-sans-serif, system-ui, sans-serif;
-  --font-youtube: Roboto, Arial, Helvetica, sans-serif;
-  --color-sz-cyan: #32CCBC;
+  font-family: 'Shizue Galmuri11';
+  src: url('/fonts/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
 }
 
 @utility scrollbar-hidden {

@@ -263,6 +263,7 @@
   "layout": {
     "hideToggle": "बटन छिपाएँ",
     "theme": "थीम",
+    "systemMode": "सिस्टम",
     "lightMode": "लाइट",
     "darkMode": "डार्क",
     "resetPosition": "पोज़ीशन रीसेट",

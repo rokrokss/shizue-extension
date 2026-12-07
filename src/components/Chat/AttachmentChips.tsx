@@ -149,7 +149,7 @@ const AttachmentChips = ({
               e.preventDefault();
               onBrowserAgentOff();
             }}
-            className="sz:font-ycom sz:m-0 sz:flex sz:items-center"
+            className="sz:m-0 sz:flex sz:items-center"
           >
             {autoApprove ? t('chat.browserAgentAutoApprove') : t('chat.browserAgent')}
           </Tag>
@@ -164,7 +164,7 @@ const AttachmentChips = ({
             e.preventDefault();
             onFindTabsOff();
           }}
-          className="sz:font-ycom sz:m-0 sz:flex sz:items-center"
+          className="sz:m-0 sz:flex sz:items-center"
         >
           {looking === 'tabs' ? t('chat.findingInTabs') : t('chat.findInTabs')}
         </Tag>
@@ -178,7 +178,7 @@ const AttachmentChips = ({
             e.preventDefault();
             onSearchPastOff();
           }}
-          className="sz:font-ycom sz:m-0 sz:flex sz:items-center"
+          className="sz:m-0 sz:flex sz:items-center"
         >
           {looking === 'past' ? t('chat.searchingPast') : t('chat.searchPast')}
         </Tag>
@@ -192,7 +192,7 @@ const AttachmentChips = ({
             e.preventDefault();
             onReasoningEffortReset();
           }}
-          className="sz:font-ycom sz:m-0 sz:flex sz:items-center"
+          className="sz:m-0 sz:flex sz:items-center"
         >
           {t('chat.reasoningEffortChip', { level: t(`chat.reasoningEffort_${reasoningEffort}`) })}
         </Tag>
@@ -206,7 +206,7 @@ const AttachmentChips = ({
             e.preventDefault();
             onVideoMoment(false);
           }}
-          className="sz:font-ycom sz:m-0 sz:flex sz:items-center"
+          className="sz:m-0 sz:flex sz:items-center"
         >
           {t('chat.videoMoment')}
           {videoMoment.seconds !== null ? (
@@ -218,7 +218,7 @@ const AttachmentChips = ({
           placement="top"
           title={
             <div
-              className={`sz:font-ycom sz:z-2147483647 ${
+              className={`sz:z-2147483647 ${
                 theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
               }`}
             >
@@ -232,7 +232,6 @@ const AttachmentChips = ({
             size="small"
             icon={<ClockCircleOutlined />}
             onClick={() => onVideoMoment(true)}
-            className="sz:font-ycom"
           >
             {t('chat.videoMoment')}
           </Button>
@@ -243,7 +242,7 @@ const AttachmentChips = ({
           placement="top"
           title={
             <div
-              className={`sz:font-ycom sz:z-2147483647 ${
+              className={`sz:z-2147483647 ${
                 theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
               }`}
             >
@@ -254,7 +253,7 @@ const AttachmentChips = ({
         >
           <Tag
             color={usage >= CONTEXT_USAGE_FULL ? 'warning' : undefined}
-            className="sz:font-ycom sz:m-0 sz:flex sz:items-center sz:gap-1.5 sz:cursor-default"
+            className="sz:m-0 sz:flex sz:items-center sz:gap-1.5 sz:cursor-default"
           >
             <UsageRing value={usage} />
             <span className="sz:tabular-nums">{t('chat.contextUsage', { percent })}</span>
@@ -286,7 +285,7 @@ const AttachmentChips = ({
             onRemove(item.key);
           }}
           title={item.url || item.title}
-          className="sz:font-ycom sz:m-0 sz:flex sz:items-center"
+          className="sz:m-0 sz:flex sz:items-center"
         >
           <span className="sz:inline-block sz:max-w-36 sz:truncate sz:align-bottom">
             {item.title || item.url}
@@ -319,7 +318,7 @@ const AttachmentChips = ({
           placement="top"
           title={
             <div
-              className={`sz:font-ycom sz:z-2147483647 ${
+              className={`sz:z-2147483647 ${
                 theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
               }`}
             >
@@ -334,7 +333,6 @@ const AttachmentChips = ({
             icon={<PlusOutlined />}
             aria-label={`${attachLabel}: ${suggestion.title || suggestion.url}`}
             onClick={() => onAttach(suggestion)}
-            className="sz:font-ycom"
           >
             <span className="sz:inline-block sz:max-w-36 sz:truncate sz:align-bottom">
               {suggestion.title || suggestion.url}
