@@ -1,27 +1,9 @@
 import { MESSAGE_AGENT_STOP, STORAGE_AGENT_SITE_TIPS } from '@/config/constants';
-import { useThemeValue } from '@/hooks/layout';
+import { Fold, Turn } from '@/components/Chat/ThinkingBlock';
 import { type AgentRun, type AgentSiteTips, type AgentStep, withSiteTip } from '@/lib/browserAgent';
 import { db } from '@/lib/indexDB';
-import {
-  AimOutlined,
-  BulbOutlined,
-  CheckOutlined,
-  CloseOutlined,
-  ExportOutlined,
-  MessageOutlined,
-  OrderedListOutlined,
-  QuestionCircleOutlined,
-  InfoCircleOutlined,
-  LoadingOutlined,
-  RightOutlined,
-  SafetyCertificateOutlined,
-  SelectOutlined,
-  StopOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
-import { Button } from 'antd';
 import type { TFunction } from 'i18next';
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const clip = (text: string | undefined, max: number) => {
@@ -95,28 +77,37 @@ const showRunTab = async (tabId: number, live: boolean) => {
   if (tab?.windowId !== undefined) await chrome.windows.update(tab.windowId, { focused: true }).catch(() => {});
 };
 
-const StepIcon = ({ step }: { step: AgentStep }) => {
-  const className = 'sz:text-[11px] sz:shrink-0 sz:mt-[3px]';
-  if (step.action.kind === 'steer') return <MessageOutlined className={`${className} sz:text-gray-400`} />;
-  if (step.action.kind === 'ask' && step.status === 'awaiting') {
-    return <QuestionCircleOutlined className={`${className} sz:text-sz-cyan`} />;
-  }
-  if ((step.action.kind === 'handoff' || step.action.kind === 'point') && step.status === 'awaiting') {
-    return <UserOutlined className={`${className} sz:text-sz-cyan`} />;
-  }
-  switch (step.status) {
-    case 'running':
-      return <LoadingOutlined className={`${className} sz:text-sz-cyan`} />;
-    case 'done':
-      return <CheckOutlined className={`${className} sz:text-sz-cyan`} />;
-    case 'failed':
-      return <CloseOutlined className={`${className} sz:text-red-400`} />;
-    case 'denied':
-      return <StopOutlined className={`${className} sz:text-gray-400`} />;
-    default:
-      return <SafetyCertificateOutlined className={`${className} sz:text-amber-500`} />;
-  }
-};
+// What the agent waits for: what it is, what it would do, and the buttons that answer it.
+const AskCard = ({
+  id,
+  role,
+  title,
+  hint,
+  body,
+  children,
+}: {
+  id: string;
+  role: 'alertdialog' | 'status' | 'group';
+  title: string;
+  hint: string;
+  body: string;
+  children?: ReactNode;
+}) => (
+  <div
+    role={role}
+    aria-labelledby={id}
+    className="sz-agent-card sz-card sz-card-in sz:mt-[10px] sz:w-full sz:animate-[sz-fade-in_0.25s_ease-out] sz:motion-reduce:animate-none"
+  >
+    <div>
+      <div id={id} className="sz:font-semibold">
+        {title}
+      </div>
+      <div className="sz-small">{hint}</div>
+    </div>
+    <div className="sz:text-[13px] sz:leading-[18px] sz:whitespace-pre-wrap">{body}</div>
+    {children ? <div className="sz-ends">{children}</div> : null}
+  </div>
+);
 
 // The browser agent's actions above its answer (lib/browserAgent.ts), like the model's thinking:
 // open while it works, folded into "5 steps on example.com" once it is done. An action that sends,
@@ -137,8 +128,6 @@ const AgentRunBlock = ({
   onApproval: (stepId: string, approved: boolean | 'always') => void;
 }) => {
   const { t } = useTranslation();
-  const theme = useThemeValue();
-  const dark = theme == 'dark';
   const [open, setOpen] = useState(false);
   // The card answered, until the agent moves on.
   const [answered, setAnswered] = useState<string | null>(null);
@@ -184,261 +173,160 @@ const AgentRunBlock = ({
     }
     if (messageId) await db.messages.update(messageId, { agentRun: { ...run, tip: { ...tip, state } } }).catch(() => {});
   };
-  const cardClass = (tone: 'amber' | 'cyan') =>
-    `sz:mt-2 sz:w-full sz:rounded-xl sz:border sz:p-3 sz:animate-[sz-fade-in_0.25s_ease-out] sz:motion-reduce:animate-none ${
-      tone === 'amber'
-        ? dark
-          ? 'sz:border-amber-400/40 sz:bg-amber-400/10'
-          : 'sz:border-amber-500/40 sz:bg-amber-50'
-        : dark
-          ? 'sz:border-sz-cyan/40 sz:bg-sz-cyan/10'
-          : 'sz:border-sz-cyan/40 sz:bg-cyan-50'
-    }`;
-  const bodyClass = `sz:mt-1.5 sz:text-[13px] sz:break-words ${dark ? 'sz:text-gray-100' : 'sz:text-gray-800'}`;
+  const approvalId = awaiting ? `sz-agent-approval-${awaiting.id}` : '';
+  const off = awaiting ? answered === cardOf(awaiting) : false;
+  const stepNote = (step: AgentStep) =>
+    [
+      step.autoApproved ? t('agent.autoApproved') : '',
+      step.alwaysAllowed ? t('agent.alwaysAllowedNote', { site: step.alwaysAllowed }) : '',
+      step.reply ? t('agent.replied', { text: clip(step.reply, 120) }) : '',
+      step.status === 'failed'
+        ? t(`agent.error.${step.error ?? 'failed'}`)
+        : step.status === 'denied'
+          ? step.site
+            ? t('agent.siteDenied', { site: step.site })
+            : t('agent.denied')
+          : (step.thought ?? ''),
+    ].filter(Boolean);
 
   return (
-    <div
-      className="sz-agent-run sz:flex sz:flex-col sz:items-start sz:pb-2"
-      style={
-        {
-          '--sz-thinking-dim': dark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.4)',
-          '--sz-thinking-bright': dark ? 'rgba(255,255,255,0.95)' : 'rgba(0,0,0,0.85)',
-        } as CSSProperties
-      }
-    >
-      <button
-        type="button"
-        aria-expanded={expanded}
-        disabled={live || count === 0}
-        onClick={() => setOpen((value) => !value)}
-        className={`sz:flex sz:items-center sz:gap-1.5 sz:text-xs sz:rounded-md sz:py-0.5 sz:pr-1.5 sz:-ml-0.5 sz:pl-0.5 sz:max-w-full ${
-          live
-            ? 'sz-thinking-live sz:cursor-default'
-            : `sz:text-gray-500 ${count ? `sz:cursor-pointer ${dark ? 'sz:hover:text-gray-300' : 'sz:hover:text-gray-700'}` : 'sz:cursor-default'}`
-        }`}
-      >
-        {count ? (
-          <RightOutlined
-            className={`sz:text-[9px] sz:transition-transform sz:duration-200 sz:motion-reduce:transition-none ${
-              expanded ? 'sz:rotate-90' : ''
-            }`}
-          />
-        ) : null}
-        <SelectOutlined className={`sz:text-[11px] ${live ? 'sz:text-sz-cyan' : ''}`} />
-        <span className="sz-thinking-label sz:truncate">{label}</span>
-      </button>
-      {run.tabId !== undefined ? (
+    <div className="sz-agent-run sz:flex sz:flex-col sz:items-start sz:pb-[10px]">
+      <div className="sz:flex sz:items-center sz:justify-between sz:gap-[8px] sz:w-full">
         <button
           type="button"
-          onClick={() => void showRunTab(run.tabId!, live)}
-          className={`sz:flex sz:items-center sz:gap-1 sz:text-[11px] sz:text-gray-500 sz:rounded-md sz:py-0.5 sz:cursor-pointer ${
-            dark ? 'sz:hover:text-gray-300' : 'sz:hover:text-gray-700'
-          }`}
+          aria-expanded={expanded}
+          disabled={live || count === 0}
+          onClick={() => setOpen((value) => !value)}
+          className={`sz-did ${live ? 'sz-did-live' : count ? 'sz:cursor-pointer sz:hover:text-ink' : ''}`}
         >
-          <ExportOutlined className="sz:text-[10px]" />
-          {live ? t('agent.takeOver') : t('agent.showTab')}
+          <span className="sz:truncate">{label}</span>
+          {count && !live ? <Turn open={expanded} /> : null}
         </button>
-      ) : null}
+        {run.tabId !== undefined ? (
+          <button type="button" className="sz-quiet" onClick={() => void showRunTab(run.tabId!, live)}>
+            {live ? t('agent.takeOver') : t('agent.showTab')}
+          </button>
+        ) : null}
+      </div>
       {count ? (
-        <div
-          className={`sz:grid sz:w-full sz:transition-[grid-template-rows,opacity] sz:duration-300 sz:ease-out sz:motion-reduce:transition-none ${
-            expanded ? 'sz:grid-rows-[1fr] sz:opacity-100' : 'sz:grid-rows-[0fr] sz:opacity-0'
-          }`}
-        >
-          <div className="sz:overflow-hidden">
-            <ol
-              className={`sz:mt-1 sz:ml-1 sz:pl-3 sz:border-l-2 sz:flex sz:flex-col sz:gap-1.5 sz:text-xs sz:leading-5 ${
-                dark ? 'sz:border-white/15' : 'sz:border-black/10'
-              }`}
-            >
-              {run.steps.map((step) => (
-                <li key={step.id} className="sz:flex sz:items-start sz:gap-2 sz:animate-[sz-fade-in_0.25s_ease-out] sz:motion-reduce:animate-none">
-                  <StepIcon step={step} />
-                  <div className="sz:min-w-0 sz:flex-1">
-                    <div
-                      className={`sz:break-words ${
-                        step.status === 'denied' ? 'sz:text-gray-500 sz:line-through' : dark ? 'sz:text-gray-200' : 'sz:text-gray-700'
-                      }`}
-                    >
-                      {agentStepLabel(step, t)}
-                    </div>
-                    {step.autoApproved ? (
-                      <div className="sz:text-[11px] sz:text-amber-500">{t('agent.autoApproved')}</div>
-                    ) : null}
-                    {step.alwaysAllowed ? (
-                      <div className="sz:text-[11px] sz:text-gray-500">{t('agent.alwaysAllowedNote', { site: step.alwaysAllowed })}</div>
-                    ) : null}
-                    {step.reply ? (
-                      <div className="sz:text-[11px] sz:text-gray-500 sz:break-words">
-                        {t('agent.replied', { text: clip(step.reply, 120) })}
-                      </div>
-                    ) : null}
-                    {step.status === 'failed' ? (
-                      <div className="sz:text-[11px] sz:text-red-400">{t(`agent.error.${step.error ?? 'failed'}`)}</div>
-                    ) : step.status === 'denied' ? (
-                      <div className="sz:text-[11px] sz:text-gray-500">
-                        {step.site ? t('agent.siteDenied', { site: step.site }) : t('agent.denied')}
-                      </div>
-                    ) : step.thought ? (
-                      <div className="sz:text-[11px] sz:text-gray-500 sz:break-words">{step.thought}</div>
-                    ) : null}
+        <Fold open={expanded}>
+          <ol className="sz-steps sz:mt-[6px] sz:flex sz:flex-col sz:gap-[6px] sz:list-none">
+            {run.steps.map((step) => (
+              <li
+                key={step.id}
+                className="sz:text-[13px] sz:leading-[18px] sz:animate-[sz-fade-in_0.25s_ease-out] sz:motion-reduce:animate-none"
+              >
+                <div className={step.status === 'denied' ? 'sz:text-muted sz:line-through' : ''}>{agentStepLabel(step, t)}</div>
+                {stepNote(step).map((note) => (
+                  <div key={note} className="sz:text-[12px] sz:leading-[16px] sz:text-muted">
+                    {note}
                   </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
+                ))}
+              </li>
+            ))}
+          </ol>
+        </Fold>
       ) : null}
       {awaiting?.action.kind === 'plan' ? (
-        <div role="alertdialog" aria-labelledby={`sz-agent-approval-${awaiting.id}`} className={cardClass('cyan')}>
-          <div
-            id={`sz-agent-approval-${awaiting.id}`}
-            className="sz:flex sz:items-center sz:gap-1.5 sz:text-[13px] sz:font-semibold"
-          >
-            <OrderedListOutlined className="sz:text-sz-cyan" />
-            {t('agent.planTitle')}
-          </div>
-          <div className={`${bodyClass} sz:whitespace-pre-wrap`}>{awaiting.action.text}</div>
-          {awaiting.action.sites?.length ? (
-            <div className="sz:mt-1.5 sz:text-xs sz:text-gray-500 sz:break-words">
-              {t('agent.planSites', { sites: awaiting.action.sites.join(', ') })}
-            </div>
-          ) : null}
-          <div className="sz:mt-0.5 sz:text-xs sz:text-gray-500">{t('agent.planHint')}</div>
-          <div className="sz:flex sz:gap-2 sz:mt-2.5">
-            <Button color="cyan" variant="solid" size="small" disabled={answered === cardOf(awaiting)} onClick={() => answer(true)}>
-              {t('agent.planStart')}
-            </Button>
-            <Button size="small" disabled={answered === cardOf(awaiting)} onClick={() => answer(false)}>
-              {t('agent.planCancel')}
-            </Button>
-          </div>
-        </div>
+        <AskCard
+          id={approvalId}
+          role="alertdialog"
+          title={t('agent.planTitle')}
+          hint={[
+            awaiting.action.sites?.length ? t('agent.planSites', { sites: awaiting.action.sites.join(', ') }) : '',
+            t('agent.planHint'),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          body={awaiting.action.text ?? ''}
+        >
+          <button type="button" className="sz-quiet" disabled={off} onClick={() => answer(false)}>
+            {t('agent.planCancel')}
+          </button>
+          <button type="button" className="sz-filled" disabled={off} onClick={() => answer(true)}>
+            {t('agent.planStart')}
+          </button>
+        </AskCard>
       ) : awaiting?.site ? (
-        <div role="alertdialog" aria-labelledby={`sz-agent-approval-${awaiting.id}`} className={cardClass('amber')}>
-          <div
-            id={`sz-agent-approval-${awaiting.id}`}
-            className="sz:flex sz:items-center sz:gap-1.5 sz:text-[13px] sz:font-semibold sz:break-words"
-          >
-            <SafetyCertificateOutlined className="sz:text-amber-500" />
-            {t('agent.siteTitle', { site: awaiting.site })}
-          </div>
-          <div className={bodyClass}>{agentStepLabel(awaiting, t)}</div>
-          <div className="sz:mt-0.5 sz:text-xs sz:text-gray-500">{t('agent.siteHint')}</div>
-          <div className="sz:flex sz:flex-wrap sz:gap-2 sz:mt-2.5">
-            <Button color="cyan" variant="solid" size="small" disabled={answered === cardOf(awaiting)} onClick={() => answer(true)}>
-              {t('agent.allowOnce')}
-            </Button>
-            <Button size="small" disabled={answered === cardOf(awaiting)} onClick={() => answer('always')}>
-              {t('agent.allowAlways')}
-            </Button>
-            <Button size="small" disabled={answered === cardOf(awaiting)} onClick={() => answer(false)}>
-              {t('agent.deny')}
-            </Button>
-          </div>
-        </div>
+        <AskCard
+          id={approvalId}
+          role="alertdialog"
+          title={t('agent.siteTitle', { site: awaiting.site })}
+          hint={t('agent.siteHint')}
+          body={agentStepLabel(awaiting, t)}
+        >
+          <button type="button" className="sz-quiet" disabled={off} onClick={() => answer(false)}>
+            {t('agent.deny')}
+          </button>
+          <button type="button" className="sz-quiet" disabled={off} onClick={() => answer('always')}>
+            {t('agent.allowAlways')}
+          </button>
+          <button type="button" className="sz-filled" disabled={off} onClick={() => answer(true)}>
+            {t('agent.allowOnce')}
+          </button>
+        </AskCard>
       ) : awaiting ? (
-        <div role="alertdialog" aria-labelledby={`sz-agent-approval-${awaiting.id}`} className={cardClass('amber')}>
-          <div
-            id={`sz-agent-approval-${awaiting.id}`}
-            className="sz:flex sz:items-center sz:gap-1.5 sz:text-[13px] sz:font-semibold"
-          >
-            <SafetyCertificateOutlined className="sz:text-amber-500" />
-            {t('agent.approvalTitle')}
-          </div>
-          <div className={bodyClass}>{agentStepLabel(awaiting, t)}</div>
-          <div className="sz:mt-0.5 sz:text-xs sz:text-gray-500 sz:break-words">
-            {host ? `${host} · ` : ''}
-            {t('agent.approvalHint')}
-          </div>
-          <div className="sz:flex sz:gap-2 sz:mt-2.5">
-            <Button
-              color="cyan"
-              variant="solid"
-              size="small"
-              disabled={answered === cardOf(awaiting)}
-              onClick={() => answer(true)}
-            >
-              {t('agent.allow')}
-            </Button>
-            <Button size="small" disabled={answered === cardOf(awaiting)} onClick={() => answer(false)}>
-              {t('agent.deny')}
-            </Button>
-          </div>
-        </div>
+        <AskCard
+          id={approvalId}
+          role="alertdialog"
+          title={t('agent.approvalTitle')}
+          hint={`${host ? `${host} · ` : ''}${t('agent.approvalHint')}`}
+          body={agentStepLabel(awaiting, t)}
+        >
+          <button type="button" className="sz-quiet" disabled={off} onClick={() => answer(false)}>
+            {t('agent.deny')}
+          </button>
+          <button type="button" className="sz-filled" disabled={off} onClick={() => answer(true)}>
+            {t('agent.allow')}
+          </button>
+        </AskCard>
       ) : null}
       {turn ? (
-        <div role="status" className={cardClass('cyan')}>
-          <div className="sz:flex sz:items-center sz:gap-1.5 sz:text-[13px] sz:font-semibold">
-            {turn.action.kind === 'point' ? (
-              <AimOutlined className="sz:text-sz-cyan" />
-            ) : (
-              <UserOutlined className="sz:text-sz-cyan" />
-            )}
-            {t(turn.action.kind === 'point' ? 'agent.pointTitle' : 'agent.handoffTitle')}
-          </div>
-          <div className={bodyClass}>{turn.action.text}</div>
-          <div className="sz:mt-0.5 sz:text-xs sz:text-gray-500">
-            {t(turn.action.kind === 'point' ? 'agent.pointHint' : 'agent.handoffHint')}
-          </div>
-          <div className="sz:flex sz:gap-2 sz:mt-2.5">
-            {turn.action.kind === 'handoff' ? (
-              <Button color="cyan" variant="solid" size="small" disabled={answered === cardOf(turn)} onClick={() => answer(true, turn)}>
-                {t('agent.resume')}
-              </Button>
-            ) : null}
-            <Button size="small" disabled={answered === cardOf(turn)} onClick={() => answer(false, turn)}>
-              {t('agent.cancelTurn')}
-            </Button>
-          </div>
-        </div>
+        <AskCard
+          id={`sz-agent-turn-${turn.id}`}
+          role="status"
+          title={t(turn.action.kind === 'point' ? 'agent.pointTitle' : 'agent.handoffTitle')}
+          hint={t(turn.action.kind === 'point' ? 'agent.pointHint' : 'agent.handoffHint')}
+          body={turn.action.text ?? ''}
+        >
+          <button type="button" className="sz-quiet" disabled={answered === cardOf(turn)} onClick={() => answer(false, turn)}>
+            {t('agent.cancelTurn')}
+          </button>
+          {turn.action.kind === 'handoff' ? (
+            <button type="button" className="sz-filled" disabled={answered === cardOf(turn)} onClick={() => answer(true, turn)}>
+              {t('agent.resume')}
+            </button>
+          ) : null}
+        </AskCard>
       ) : null}
       {question ? (
-        <div
+        <AskCard
+          id={`sz-agent-question-${question.id}`}
           role="status"
-          className={`sz:mt-2 sz:w-full sz:rounded-xl sz:border sz:p-3 sz:animate-[sz-fade-in_0.25s_ease-out] sz:motion-reduce:animate-none ${
-            dark ? 'sz:border-sz-cyan/40 sz:bg-sz-cyan/10' : 'sz:border-sz-cyan/40 sz:bg-cyan-50'
-          }`}
-        >
-          <div className="sz:flex sz:items-center sz:gap-1.5 sz:text-[13px] sz:font-semibold">
-            <QuestionCircleOutlined className="sz:text-sz-cyan" />
-            {t('agent.questionTitle')}
-          </div>
-          <div className={`sz:mt-1.5 sz:text-[13px] sz:break-words ${dark ? 'sz:text-gray-100' : 'sz:text-gray-800'}`}>
-            {question.action.text}
-          </div>
-          <div className="sz:mt-0.5 sz:text-xs sz:text-gray-500">{t('agent.questionHint')}</div>
-        </div>
+          title={t('agent.questionTitle')}
+          hint={t('agent.questionHint')}
+          body={question.action.text ?? ''}
+        />
       ) : null}
       {!live && run.tip && !tipState ? (
-        <div role="group" aria-labelledby={`sz-agent-tip-${messageId}`} className={cardClass('cyan')}>
-          <div id={`sz-agent-tip-${messageId}`} className="sz:flex sz:items-center sz:gap-1.5 sz:text-[13px] sz:font-semibold">
-            <BulbOutlined className="sz:text-sz-cyan" />
-            {t('agent.tipTitle', { site: run.tip.host })}
-          </div>
-          <div className={bodyClass}>{run.tip.text}</div>
-          <div className="sz:mt-0.5 sz:text-xs sz:text-gray-500">{t('agent.tipHint')}</div>
-          <div className="sz:flex sz:gap-2 sz:mt-2.5">
-            <Button color="cyan" variant="solid" size="small" onClick={() => void answerTip(true)}>
-              {t('agent.tipKeep')}
-            </Button>
-            <Button size="small" onClick={() => void answerTip(false)}>
-              {t('agent.tipSkip')}
-            </Button>
-          </div>
-        </div>
+        <AskCard
+          id={`sz-agent-tip-${messageId}`}
+          role="group"
+          title={t('agent.tipTitle', { site: run.tip.host })}
+          hint={t('agent.tipHint')}
+          body={run.tip.text}
+        >
+          <button type="button" className="sz-quiet" onClick={() => void answerTip(false)}>
+            {t('agent.tipSkip')}
+          </button>
+          <button type="button" className="sz-filled" onClick={() => void answerTip(true)}>
+            {t('agent.tipKeep')}
+          </button>
+        </AskCard>
       ) : !live && run.tip && tipState === 'saved' ? (
-        <div className="sz:flex sz:flex-row sz:items-start sz:gap-1 sz:text-xs sz:text-gray-500 sz:pt-1.5">
-          <BulbOutlined className="sz:pt-[2px]" />
-          <span>{t('agent.tipKept', { site: run.tip.host })}</span>
-        </div>
+        <div className="sz-small sz:pt-[6px]">{t('agent.tipKept', { site: run.tip.host })}</div>
       ) : null}
-      {outcome ? (
-        <div className="sz:flex sz:flex-row sz:items-start sz:gap-1 sz:text-xs sz:text-gray-500 sz:pt-1.5">
-          <InfoCircleOutlined className="sz:pt-[2px]" />
-          <span>{t(`agent.outcome.${outcome}`)}</span>
-        </div>
-      ) : null}
+      {outcome ? <div className="sz-small sz:pt-[6px]">{t(`agent.outcome.${outcome}`)}</div> : null}
     </div>
   );
 };

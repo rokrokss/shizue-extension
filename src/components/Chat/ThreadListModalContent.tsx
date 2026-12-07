@@ -1,16 +1,14 @@
+import Icon from '@/components/Parts/Icon';
 import { isSelectionActionType } from '@/config/constants';
 import { initialMessagesForAllThreadsAtom, switchThreadAtom } from '@/hooks/chat';
 import { threadIdAtom } from '@/hooks/global';
 import { getI8NLanguage, useLanguage } from '@/hooks/language';
-import { useThemeValue } from '@/hooks/layout';
 import {
   deleteThread,
   searchThreads,
   ThreadSearchHit,
   ThreadWithInitialMessages,
 } from '@/lib/indexDB';
-import { DeleteOutlined } from '@ant-design/icons';
-import { Button, Input } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
@@ -34,36 +32,20 @@ dayjs.extend(relativeTime);
 dayjs.extend(localizedFormat);
 
 // A line of the matching message from a little before the match, with the match marked.
-const SearchSnippet = ({
-  hit,
-  length,
-  theme,
-}: {
-  hit: ThreadSearchHit;
-  length: number;
-  theme: string;
-}) => {
+const SearchSnippet = ({ hit, length }: { hit: ThreadSearchHit; length: number }) => {
   const start = Math.max(0, hit.index - 10);
   const line = (text: string) => text.replace(/\s+/g, ' ');
   return (
     <>
       {start > 0 ? '…' : ''}
       {line(hit.text.slice(start, hit.index))}
-      <mark
-        className={`sz:rounded-sm sz:px-0.5 ${
-          theme == 'dark' ? 'sz:bg-sz-cyan/35 sz:text-white' : 'sz:bg-sz-cyan/30 sz:text-black'
-        }`}
-      >
-        {line(hit.text.slice(hit.index, hit.index + length))}
-      </mark>
+      <mark className="sz:bg-mint sz:text-button">{line(hit.text.slice(hit.index, hit.index + length))}</mark>
       {line(hit.text.slice(hit.index + length))}
     </>
   );
 };
 
 const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
-  const theme = useThemeValue();
-  const [hoveredThreadId, setHoveredThreadId] = useState<string | null>(null);
   const threadId = useAtomValue(threadIdAtom);
   const switchThread = useSetAtom(switchThreadAtom);
   const threadsWithMessages = useAtomValue(initialMessagesForAllThreadsAtom);
@@ -148,120 +130,57 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
 
   return (
     <>
-      <div
-        className={`sz:text-lg sz:font-semibold sz:mb-4 sz:text-center ${
-          theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-        }`}
-      >
-        {t('chat.history')}
-      </div>
-      <Input
-        placeholder={t('chat.searchChats')}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        className={`sz:mb-4 ${theme === 'dark' ? 'dark-input' : ''}`}
-        allowClear
-      />
-      <div className="sz:flex sz:flex-col sz:gap-3 sz:overflow-y-auto sz:scrollbar-hidden sz:max-h-[70vh]">
-        {shownThreads && shownThreads.length > 0 ? (
-          shownThreads.map((thread) => {
+      <label className="sz-look">
+        <Icon name="search" size={18} />
+        <input placeholder={t('chat.searchChats')} value={query} onChange={(e) => setQuery(e.target.value)} />
+        {query ? (
+          <button type="button" aria-label={t('words.close')} className="sz-mark sz:-mr-[10px]" onClick={() => setQuery('')}>
+            <Icon name="close" size={16} />
+          </button>
+        ) : null}
+      </label>
+      {shownThreads && shownThreads.length > 0 ? (
+        <div className="sz-card sz-rows">
+          {shownThreads.map((thread) => {
             const hit = hits?.get(thread.threadId);
             const isSelected = thread.threadId === threadId;
-            const isHovered = hoveredThreadId === thread.threadId;
+            const title = getThreadTitle(thread);
             return (
-              <div
-                key={thread.threadId}
-                className="sz:flex sz:items-center"
-                onMouseEnter={() => setHoveredThreadId(thread.threadId)}
-                onMouseLeave={() => setHoveredThreadId(null)}
-              >
-                <Button
-                  type="text"
-                  className="sz:flex-1 sz:text-left sz:max-w-full"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleClickThread(thread.threadId);
-                  }}
-                  style={{
-                    backgroundColor:
-                      isSelected || isHovered
-                        ? theme == 'dark'
-                          ? '#141414'
-                          : '#e0f0f0'
-                        : 'transparent',
-                    paddingTop: '10px',
-                    paddingBottom: '10px',
-                    height: '55px',
-                  }}
+              // The bin lies over the row's end beside its button, under the time, while the pointer is
+              // on the row.
+              <div key={thread.threadId} className={`sz-thread sz:group sz:relative sz:p-0 ${isSelected ? 'sz-item-picked' : ''}`}>
+                <button
+                  type="button"
+                  aria-current={isSelected}
+                  onClick={() => handleClickThread(thread.threadId)}
+                  className="sz-row-press"
                 >
-                  <div className="sz:flex sz:flex-col sz:justify-between sz:w-full sz:pt-2 sz:pb-2">
-                    <div
-                      className="sz:max-w-full sz:flex sz:flex-row sz:min-w-full sz:justify-between sz:gap-2"
-                      style={{
-                        color: isSelected ? (theme == 'dark' ? 'white' : 'black') : '#777',
-                      }}
-                    >
-                      <div
-                        className={`sz:text-sm sz:overflow-hidden sz:text-ellipsis sz:whitespace-nowrap ${
-                          theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-                        }`}
-                      >
-                        {getThreadTitle(thread)}
-                      </div>
-                      <div
-                        className={`sz:text-xs ${
-                          theme == 'dark' ? 'sz:text-[#ccc]' : 'sz:text-gray-500'
-                        }`}
-                      >
-                        {dayjs(thread.updatedAt).fromNow()}
-                      </div>
-                    </div>
-                    <div
-                      className="sz:max-w-full sz:flex sz:flex-row sz:min-w-full sz:justify-between sz:gap-2"
-                      style={{
-                        color: isSelected
-                          ? theme == 'dark'
-                            ? 'white'
-                            : 'black'
-                          : theme == 'dark'
-                          ? '#ccc'
-                          : '#777',
-                      }}
-                    >
-                      <div className="sz:text-sm sz:overflow-hidden sz:text-ellipsis sz:whitespace-nowrap sz:pt-[3px]">
-                        {hit ? (
-                          <SearchSnippet hit={hit} length={searched.length} theme={theme} />
-                        ) : (
-                          '> ' + thread.secondMessage?.content
-                        )}
-                      </div>
-                      <div className="sz:text-xs sz:text-gray-500 sz:flex sz:flex-row sz:gap-1 sz:w-6">
-                        <div
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteThread(thread.threadId);
-                          }}
-                          className="sz:text-gray-400 sz:hover:text-red-400 sz:cursor-pointer sz:w-6 sz:h-6 sz:flex sz:items-center sz:justify-center"
-                          style={{
-                            fontSize: '15px',
-                            visibility: isHovered || isSelected ? 'visible' : 'hidden',
-                          }}
-                        >
-                          <DeleteOutlined />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Button>
+                  <span className="sz:flex sz:items-baseline sz:gap-[8px]">
+                    <span className="sz:flex-1 sz:min-w-0 sz:truncate">{title}</span>
+                    <span className={`sz:shrink-0 sz:text-[13px] ${isSelected ? '' : 'sz:text-muted'}`}>
+                      {dayjs(thread.updatedAt).fromNow()}
+                    </span>
+                  </span>
+                  <span className={`sz:block sz:truncate sz:pr-[32px] sz:text-[13px] sz:leading-[18px] ${isSelected ? '' : 'sz:text-muted'}`}>
+                    {hit ? <SearchSnippet hit={hit} length={searched.length} /> : thread.secondMessage?.content}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`${t('memo.delete')}: ${title}`}
+                  title={t('memo.delete')}
+                  onClick={() => handleDeleteThread(thread.threadId)}
+                  className="sz-mark sz:absolute sz:right-[8px] sz:bottom-[1px] sz:w-[32px] sz:h-[32px] sz:opacity-0 sz:group-hover:opacity-100 sz:focus-visible:opacity-100"
+                >
+                  <Icon name="bin" size={18} />
+                </button>
               </div>
             );
-          })
-        ) : shownThreads ? (
-          <div className="sz:text-center sz:text-gray-500 sz:text-base">
-            {hits ? t('memo.noSearchResults') : t('chat.empty')}
-          </div>
-        ) : null}
-      </div>
+          })}
+        </div>
+      ) : shownThreads ? (
+        <div className="sz:text-muted">{hits ? t('memo.noSearchResults') : t('chat.empty')}</div>
+      ) : null}
     </>
   );
 };

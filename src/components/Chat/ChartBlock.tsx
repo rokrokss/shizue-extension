@@ -1,6 +1,6 @@
+import { VALUES } from '@/config/values';
 import { useThemeValue } from '@/hooks/layout';
 import type { ChartSpec } from '@/lib/chartSpec';
-import { Button } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -17,16 +17,11 @@ import {
   YAxis,
 } from 'recharts';
 
-// The categorical slots in their fixed order, each stepped for its surface; checked with the
-// dataviz palette validator against the chat's white and #1C1D26 backgrounds.
+// One series is mint. Several need telling apart: the categorical slots in their fixed order, each
+// stepped for its surface.
 const SERIES_COLORS = {
   light: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300'],
   dark: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300'],
-};
-
-const TOKENS = {
-  light: { surface: '#ffffff', text: '#0b0b0b', muted: '#898781', grid: '#e1e0d9', cursor: '#f3f3f1' },
-  dark: { surface: '#1C1D26', text: '#f0efec', muted: '#898781', grid: '#2E303B', cursor: '#262833' },
 };
 
 const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
@@ -37,18 +32,18 @@ const full = new Intl.NumberFormat();
 const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
   const { t } = useTranslation();
   const theme = useThemeValue() === 'dark' ? 'dark' : 'light';
-  const tokens = TOKENS[theme];
-  const colors = SERIES_COLORS[theme];
+  const values = VALUES[theme];
+  const colors = spec.series.length > 1 ? SERIES_COLORS[theme] : [values.mint];
   const [asTable, setAsTable] = useState(false);
 
   const axes = [
-    <CartesianGrid key="grid" vertical={false} stroke={tokens.grid} strokeWidth={1} />,
+    <CartesianGrid key="grid" vertical={false} stroke={values.line} strokeWidth={1} />,
     <XAxis
       key="x"
       dataKey={spec.x}
-      axisLine={{ stroke: tokens.grid }}
+      axisLine={{ stroke: values.line }}
       tickLine={false}
-      tick={{ fontSize: 11, fill: tokens.muted }}
+      tick={{ fontSize: 11, fill: values.muted }}
       interval="preserveStartEnd"
       minTickGap={8}
     />,
@@ -57,26 +52,23 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
       axisLine={false}
       tickLine={false}
       width={40}
-      tick={{ fontSize: 11, fill: tokens.muted }}
+      tick={{ fontSize: 11, fill: values.muted }}
       tickFormatter={(value: number) => compact.format(value)}
     />,
     <Tooltip
       key="tooltip"
       isAnimationActive={false}
-      cursor={spec.type === 'bar' ? { fill: tokens.cursor } : { stroke: tokens.muted, strokeWidth: 1 }}
+      cursor={spec.type === 'bar' ? { fill: values.paper } : { stroke: values.muted, strokeWidth: 1 }}
       content={({ active, label, payload }) =>
         active && payload?.length ? (
           <div
-            className="sz:rounded-md sz:px-2.5 sz:py-1.5 sz:text-xs sz:shadow-md"
-            style={{ background: tokens.surface, color: tokens.text, border: `1px solid ${tokens.grid}` }}
+            className="sz:px-[10px] sz:py-[6px] sz:rounded-[8px] sz:border sz:border-edge sz:bg-surface sz:text-ink sz:text-[12px] sz:leading-[16px]"
           >
-            <div className="sz:mb-1" style={{ color: tokens.muted }}>
-              {label}
-            </div>
+            <div className="sz:mb-[4px] sz:text-muted">{label}</div>
             {payload.map((item, index) => (
-              <div key={String(item.dataKey)} className="sz:flex sz:items-center sz:gap-1.5">
+              <div key={String(item.dataKey)} className="sz:flex sz:items-center sz:gap-[6px]">
                 <span
-                  className="sz:inline-block sz:w-2 sz:h-2 sz:rounded-full"
+                  className="sz:inline-block sz:w-[8px] sz:h-[8px]"
                   style={{ background: colors[spec.series.findIndex((s) => s.key === item.dataKey)] ?? colors[index] }}
                 />
                 <span>{item.name}</span>
@@ -102,8 +94,7 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
             dataKey={series.key}
             name={series.name}
             fill={colors[index]}
-            maxBarSize={24}
-            radius={[4, 4, 0, 0]}
+            maxBarSize={36}
             isAnimationActive={false}
           />
         ))}
@@ -122,7 +113,7 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
             strokeLinecap="round"
             strokeLinejoin="round"
             dot={false}
-            activeDot={{ r: 4, fill: colors[index], stroke: tokens.surface, strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: colors[index], stroke: values.surface, strokeWidth: 2 }}
             isAnimationActive={false}
           />
         ))}
@@ -140,7 +131,7 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
             strokeWidth={2}
             fill={colors[index]}
             fillOpacity={0.1}
-            activeDot={{ r: 4, fill: colors[index], stroke: tokens.surface, strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: colors[index], stroke: values.surface, strokeWidth: 2 }}
             isAnimationActive={false}
           />
         ))}
@@ -148,38 +139,31 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
     );
 
   return (
-    <figure className="sz-chart sz:my-2 sz:mx-0 sz:w-full" style={{ color: tokens.text }}>
-      <div className="sz:flex sz:items-start sz:justify-between sz:gap-2">
-        <figcaption className="sz:text-sm sz:font-semibold">
-          {spec.title ?? (spec.series.length === 1 ? spec.series[0].name : '')}
-        </figcaption>
-        <Button
-          type="text"
-          size="small"
-          className="sz:text-xs sz:shrink-0"
-          onClick={() => setAsTable((value) => !value)}
-        >
+    <figure className="sz-chart sz-card sz:my-[8px] sz:mx-0 sz:px-[16px] sz:py-[12px] sz:w-full">
+      <div className="sz:flex sz:items-center sz:justify-between sz:gap-[8px]">
+        <figcaption className="sz-small">{spec.title ?? (spec.series.length === 1 ? spec.series[0].name : '')}</figcaption>
+        <button type="button" className="sz-quiet" onClick={() => setAsTable((value) => !value)}>
           {asTable ? t('chat.showChart') : t('chat.showTable')}
-        </Button>
+        </button>
       </div>
       {spec.series.length > 1 ? (
-        <div className="sz:flex sz:flex-wrap sz:gap-x-3 sz:gap-y-1 sz:text-xs sz:mt-1">
+        <div className="sz:flex sz:flex-wrap sz:gap-x-[12px] sz:gap-y-[4px] sz:mt-[4px] sz:text-[12px] sz:leading-[16px]">
           {spec.series.map((series, index) => (
-            <span key={series.key} className="sz:flex sz:items-center sz:gap-1.5">
-              <span className="sz:inline-block sz:w-2 sz:h-2 sz:rounded-full" style={{ background: colors[index] }} />
+            <span key={series.key} className="sz:flex sz:items-center sz:gap-[6px]">
+              <span className="sz:inline-block sz:w-[8px] sz:h-[8px]" style={{ background: colors[index] }} />
               {series.name}
             </span>
           ))}
         </div>
       ) : null}
       {asTable ? (
-        <div className="sz:overflow-x-auto sz:mt-2">
-          <table className="sz:w-full sz:text-xs sz:border-collapse">
+        <div className="sz-chart-table sz:overflow-x-auto sz:mt-[8px]">
+          <table className="sz:w-full">
             <thead>
-              <tr style={{ color: tokens.muted }}>
-                <th className="sz:text-left sz:font-normal sz:py-1 sz:pr-3">{spec.x}</th>
+              <tr>
+                <th>{spec.x}</th>
                 {spec.series.map((series) => (
-                  <th key={series.key} className="sz:text-right sz:font-normal sz:py-1 sz:pl-3">
+                  <th key={series.key} className="sz:text-right">
                     {series.name}
                   </th>
                 ))}
@@ -187,10 +171,10 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
             </thead>
             <tbody>
               {spec.data.map((row, index) => (
-                <tr key={index} style={{ borderTop: `1px solid ${tokens.grid}` }}>
-                  <td className="sz:py-1 sz:pr-3">{row[spec.x]}</td>
+                <tr key={index}>
+                  <td>{row[spec.x]}</td>
                   {spec.series.map((series) => (
-                    <td key={series.key} className="sz:text-right sz:py-1 sz:pl-3 sz:tabular-nums">
+                    <td key={series.key} className="sz:text-right sz:tabular-nums">
                       {full.format(Number(row[series.key]))}
                     </td>
                   ))}
@@ -200,7 +184,7 @@ const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
           </table>
         </div>
       ) : (
-        <div className="sz:h-52 sz:mt-2">
+        <div className="sz:h-[208px] sz:mt-[8px]">
           <ResponsiveContainer width="100%" height="100%">
             {chart}
           </ResponsiveContainer>

@@ -3,6 +3,7 @@
    take the place of the page's: tailwindPreflight.css registers them in the panel, public/fonts/fonts.css
    on pages. */
 @import './values.css';
+@import './parts.css';
 
 @theme inline {
   --color-paper: var(--sz-paper);
@@ -20,6 +21,11 @@
   --color-button: var(--sz-button);
   /* Text, then times, counts and shortcuts, then the greeting beside the rabbit. */
   --font-sans: 'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-mono: 'Shizue JetBrains Mono', 'Shizue Pretendard', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: var(--sz-mono);
   --font-pixel: 'Shizue Galmuri11', 'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root,
+:host {
+  --sz-mono: 'Shizue JetBrains Mono', 'Shizue Pretendard', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }

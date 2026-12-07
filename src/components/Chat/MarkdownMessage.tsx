@@ -1,7 +1,7 @@
 import SceneThumbnail from '@/components/Chat/SceneThumbnail';
-import { DotCycle } from '@/components/Loader/DotCycle';
+import { Waiting } from '@/components/Parts/Beat';
+import Icon from '@/components/Parts/Icon';
 import { switchThreadAtom } from '@/hooks/chat';
-import { useThemeValue } from '@/hooks/layout';
 import { CHAT_LINK_PATTERN } from '@/lib/chatLookup';
 import { db } from '@/lib/indexDB';
 import { parseChartSpec } from '@/lib/chartSpec';
@@ -11,7 +11,6 @@ import { seekPageLine } from '@/lib/pageSeek';
 import { seekVideo } from '@/lib/videoSeek';
 import { formatVideoTime, linkVideoTimes } from '@/lib/videoTranscript';
 import { CITATION_TITLE, tidyCitations } from '@/lib/webSources';
-import { CaretRightOutlined, LinkOutlined } from '@ant-design/icons';
 import { useSetAtom } from 'jotai';
 import { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -63,11 +62,6 @@ const PageContext = createContext<{ url: string; prompt: string } | null>(null);
 // Whether the answer's web links cite what it found on the web (a detailed analysis with web search).
 const CitationContext = createContext(false);
 
-const chipClass = (theme: string) =>
-  `sz:inline-flex sz:items-center sz:gap-0.5 sz:px-1.5 sz:rounded-full sz:text-xs sz:align-[1px] sz:cursor-pointer sz:border-0 ${
-    theme == 'dark' ? 'sz:bg-[#32CCBC]/20 sz:text-[#7ee3d8]' : 'sz:bg-[#32CCBC]/15 sz:text-[#14806f]'
-  }`;
-
 // Defined once, so a re-render keeps a drawn chart (and its table toggle) instead of mounting a
 // new one; whether the answer is still coming arrives through StreamingContext.
 const components: Components = {
@@ -75,7 +69,6 @@ const components: Components = {
     const video = useContext(VideoContext);
     const page = useContext(PageContext);
     const citations = useContext(CitationContext);
-    const theme = useThemeValue();
     const { t } = useTranslation();
     const switchThread = useSetAtom(switchThreadAtom);
     // An earlier chat that Search past chats and history found (lib/chatLookup.ts): opens it here.
@@ -89,7 +82,7 @@ const components: Components = {
             // The model may write a chat link it made up; only a chat that is still here opens.
             if (await db.threads.get(chat)) switchThread(chat);
           }}
-          className="sz:cursor-pointer sz:underline sz:text-inherit sz:bg-transparent sz:border-0 sz:p-0"
+          className="sz:cursor-pointer sz:underline sz:underline-offset-2"
         >
           {children}
         </button>
@@ -104,7 +97,7 @@ const components: Components = {
           type="button"
           title={line.trim().slice(0, 200)}
           onClick={() => void seekPageLine(page.url, line).catch(() => {})}
-          className={chipClass(theme)}
+          className="sz-cite"
         >
           {t('chat.inPage')}
         </button>
@@ -118,7 +111,7 @@ const components: Components = {
           target="_blank"
           rel="noopener noreferrer"
           title={site ? `${site} · ${href}` : href}
-          className={chipClass(theme)}
+          className="sz-cite"
         >
           {t('chat.webSource')}
         </a>
@@ -134,11 +127,11 @@ const components: Components = {
           target="_blank"
           rel="noopener noreferrer"
           title={href}
-          className={`sz:inline-flex sz:items-center sz:gap-1 sz:max-w-full sz:align-middle sz:text-xs sz:text-gray-500 sz:cursor-pointer ${
-            theme == 'dark' ? 'sz:hover:text-gray-300' : 'sz:hover:text-gray-700'
-          }`}
+          className="sz:inline-flex sz:items-center sz:gap-[4px] sz:max-w-full sz:align-middle sz:text-[13px] sz:leading-[18px] sz:text-muted sz:hover:text-ink"
         >
-          <LinkOutlined className="sz:shrink-0" />
+          <span className="sz:flex sz:shrink-0">
+            <Icon name="link" size={14} />
+          </span>
           <span className="sz:truncate">{children}</span>
         </a>
       );
@@ -162,8 +155,7 @@ const components: Components = {
     const play = () => void seekVideo(video.key, seconds).catch(() => {});
     return (
       <>
-        <button type="button" title={title} onClick={play} className={chipClass(theme)}>
-          <CaretRightOutlined />
+        <button type="button" title={title} onClick={play} className="sz-cite">
           {children}
         </button>
         {kind === 's' && video.storyboard ? (
@@ -184,12 +176,12 @@ const components: Components = {
     const spec = parseChartSpec(source);
     if (spec) {
       return (
-        <Suspense fallback={<DotCycle />}>
+        <Suspense fallback={<Waiting />}>
           <ChartBlock spec={spec} />
         </Suspense>
       );
     }
-    return streaming ? <DotCycle /> : <pre {...props}>{children}</pre>;
+    return streaming ? <Waiting /> : <pre {...props}>{children}</pre>;
   },
 };
 

@@ -1,7 +1,5 @@
-import { useThemeValue } from '@/hooks/layout';
+import Icon from '@/components/Parts/Icon';
 import type { PastFinds } from '@/lib/chatLookup';
-import { CloseOutlined, GlobalOutlined, MessageOutlined } from '@ant-design/icons';
-import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 const hostOf = (url: string) => {
@@ -12,7 +10,7 @@ const hostOf = (url: string) => {
   }
 };
 
-// Above the chat box, each time Search past chats and history found something for a question:
+// Over the field, each time Search past chats and history found something for a question:
 // what it found, which goes to the model with the question only if the user says so.
 const PastFindsCard = ({
   finds,
@@ -28,7 +26,6 @@ const PastFindsCard = ({
   onCancel: () => void;
 }) => {
   const { t, i18n } = useTranslation();
-  const theme = useThemeValue();
   const pages = finds.pages.length;
   const chats = finds.chats.length;
   const found = pages + chats > 0;
@@ -39,17 +36,9 @@ const PastFindsCard = ({
     });
 
   return (
-    <div
-      role="dialog"
-      aria-label={t('chat.searchPast')}
-      className={`sz:w-full sz:mb-2 sz:p-2 sz:rounded-lg sz:border sz:text-sm ${
-        theme == 'dark'
-          ? 'sz:border-white/15 sz:bg-[#2A2C38] sz:text-white'
-          : 'sz:border-black/10 sz:bg-gray-50'
-      }`}
-    >
-      <div className="sz:flex sz:items-start sz:gap-2">
-        <div className="sz:flex-1">
+    <div role="dialog" aria-label={t('chat.searchPast')} className="sz-card sz-card-in sz:text-[13px] sz:leading-[18px]">
+      <div className="sz:flex sz:items-start sz:gap-[8px]">
+        <div className="sz:flex-1 sz:text-[15px] sz:leading-[22px]">
           {pages && chats
             ? t('chat.pastFindsFound', { pages, chats })
             : pages
@@ -63,49 +52,57 @@ const PastFindsCard = ({
           aria-label={t('chat.pastFindsCancel')}
           title={t('chat.pastFindsCancel')}
           onClick={onCancel}
-          className="sz:cursor-pointer sz:text-gray-500 sz:shrink-0"
+          className="sz-mark sz:-mt-[7px] sz:-mr-[10px] sz:text-muted"
         >
-          <CloseOutlined />
+          <Icon name="close" size={18} />
         </button>
       </div>
       {found ? (
-        <ul className="sz:mt-1.5 sz:max-h-40 sz:overflow-y-auto sz:flex sz:flex-col sz:gap-0.5">
+        <ul className="sz:max-h-[200px] sz:overflow-y-auto sz:flex sz:flex-col sz:gap-[8px] sz:[scrollbar-width:thin]">
           {finds.pages.map((page) => (
-            <li key={page.url} className="sz:flex sz:items-center sz:gap-1.5 sz:min-w-0">
-              <GlobalOutlined className="sz:shrink-0 sz:text-gray-500" />
-              <span className="sz:truncate" title={page.url}>
-                {page.title || page.url}
+            <li key={page.url} className="sz:flex sz:items-start sz:gap-[8px] sz:min-w-0">
+              <span className="sz:flex sz:pt-[1px] sz:text-muted">
+                <Icon name="globe" size={16} />
               </span>
-              <span className="sz:shrink-0 sz:text-xs sz:text-gray-500">
-                {hostOf(page.url)} · {date(page.lastVisitTime)}
+              <span className="sz:min-w-0">
+                <span className="sz:block sz:truncate" title={page.url}>
+                  {page.title || page.url}
+                </span>
+                <span className="sz:block sz:truncate sz:text-[12px] sz:leading-[16px] sz:text-muted">
+                  {hostOf(page.url)} · {date(page.lastVisitTime)}
+                </span>
               </span>
             </li>
           ))}
           {finds.chats.map((chat) => (
-            <li key={chat.threadId} className="sz:flex sz:items-center sz:gap-1.5 sz:min-w-0">
-              <MessageOutlined className="sz:shrink-0 sz:text-gray-500" />
-              <span className="sz:truncate" title={chat.snippet}>
-                {chat.title}
+            <li key={chat.threadId} className="sz:flex sz:items-start sz:gap-[8px] sz:min-w-0">
+              <span className="sz:flex sz:pt-[1px] sz:text-muted">
+                <Icon name="chat" size={16} />
               </span>
-              <span className="sz:shrink-0 sz:text-xs sz:text-gray-500">{date(chat.at)}</span>
+              <span className="sz:min-w-0">
+                <span className="sz:block sz:truncate" title={chat.snippet}>
+                  {chat.title}
+                </span>
+                <span className="sz:block sz:text-[12px] sz:leading-[16px] sz:text-muted">{date(chat.at)}</span>
+              </span>
             </li>
           ))}
         </ul>
       ) : null}
-      <div className="sz:flex sz:justify-end sz:gap-2 sz:mt-2">
+      <div className="sz-ends">
         {found ? (
           <>
-            <Button size="small" onClick={onSkip}>
+            <button type="button" className="sz-quiet" onClick={onSkip}>
               {t('chat.pastFindsSkip')}
-            </Button>
-            <Button size="small" type="primary" onClick={onSend}>
+            </button>
+            <button type="button" className="sz-filled" onClick={onSend}>
               {t('chat.pastFindsSend')}
-            </Button>
+            </button>
           </>
         ) : (
-          <Button size="small" type="primary" onClick={onSkip}>
+          <button type="button" className="sz-filled" onClick={onSkip}>
             {t('chat.pastFindsAskAnyway')}
-          </Button>
+          </button>
         )}
       </div>
     </div>

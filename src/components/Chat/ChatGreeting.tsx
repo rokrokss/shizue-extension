@@ -1,4 +1,5 @@
 import CharacterStanding from '@/components/Character/CharacterStanding';
+import Icon from '@/components/Parts/Icon';
 import { isSelectionActionType, MAX_ATTACHED_TABS } from '@/config/constants';
 import { switchThreadAtom } from '@/hooks/chat';
 import { continueTabsAtom } from '@/hooks/global';
@@ -48,7 +49,6 @@ const loadContinueCards = async (): Promise<ContinueCard[]> => {
 // those tabs attached to the chat box, read again as they are now when the next question goes.
 const ContinueCards = () => {
   const { t } = useTranslation();
-  const theme = useThemeValue();
   const switchThread = useSetAtom(switchThreadAtom);
   const setContinueTabs = useSetAtom(continueTabsAtom);
   const [cards, setCards] = useState<ContinueCard[]>([]);
@@ -65,30 +65,28 @@ const ContinueCards = () => {
 
   if (cards.length === 0) return null;
   return (
-    <div className="sz:flex sz:flex-col sz:gap-1.5 sz:mt-6 sz:w-full sz:max-w-72 sz:px-4">
-      <div className="sz:text-xs sz:text-gray-500">{t('chat.continueTitle')}</div>
-      {cards.map((card) => (
-        <button
-          key={card.threadId}
-          type="button"
-          onClick={() => {
-            setContinueTabs(card.tabIds);
-            switchThread(card.threadId);
-          }}
-          className={`sz:flex sz:items-center sz:w-full sz:px-3 sz:py-2 sz:rounded-lg sz:border sz:text-left sz:cursor-pointer ${
-            theme == 'dark'
-              ? 'sz:border-white/15 sz:text-white sz:hover:bg-white/5'
-              : 'sz:border-black/10 sz:text-black sz:hover:bg-black/[0.03]'
-          }`}
-        >
-          <span className="sz:min-w-0 sz:flex-1">
-            <span className="sz:block sz:truncate sz:text-sm">{card.title}</span>
-            <span className="sz:block sz:text-xs sz:text-gray-500">
-              {t('chat.continueTabsOpen', { count: card.tabIds.length })}
+    <div className="sz-group sz:w-full">
+      <div className="sz-label">{t('chat.continueTitle')}</div>
+      <div className="sz-card sz-rows">
+        {cards.map((card) => (
+          <button
+            key={card.threadId}
+            type="button"
+            onClick={() => {
+              setContinueTabs(card.tabIds);
+              switchThread(card.threadId);
+            }}
+          >
+            <span className="sz:min-w-0 sz:flex-1 sz:py-[4px]">
+              <span className="sz:block sz:truncate">{card.title}</span>
+              <span className="sz-small sz:block">{t('chat.continueTabsOpen', { count: card.tabIds.length })}</span>
             </span>
-          </span>
-        </button>
-      ))}
+            <span className="sz:flex sz:text-muted">
+              <Icon name="next" size={16} />
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 };
@@ -98,19 +96,10 @@ const ChatGreeting = () => {
   const theme = useThemeValue();
 
   return (
-    <div className="sz-chat-greeting-container sz:flex sz:flex-col sz:items-center sz:justify-center sz:h-full sz:w-full sz:pb-35">
-      <div className="sz-chat-greeting sz:flex sz:flex-row sz:items-center sz:justify-center">
-        <CharacterStanding
-          scale={3}
-          marginLeft="0"
-          invert={theme == 'dark'}
-          dark={theme == 'dark'}
-        />
-        <div
-          className={`sz-chat-greeting-message sz:text-xl sz:ml-3 sz:pt-2 ${
-            theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-          }`}
-        >
+    <div className="sz-chat-greeting-container sz:flex sz:flex-col sz:items-center sz:justify-center sz:gap-[32px] sz:min-h-full sz:w-full sz:max-w-[480px] sz:px-[16px] sz:py-[16px]">
+      <div className="sz-chat-greeting sz:flex sz:items-end sz:justify-center sz:gap-[14px]">
+        <CharacterStanding scale={4} marginLeft="0" invert={theme == 'dark'} dark={theme == 'dark'} />
+        <div className="sz-chat-greeting-message sz:font-pixel sz:text-[20px] sz:leading-[30px] sz:font-bold">
           <div>{t('chat.greeting')}</div>
           <div>{t('chat.main_0')}</div>
         </div>

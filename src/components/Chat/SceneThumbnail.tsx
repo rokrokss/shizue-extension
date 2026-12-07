@@ -22,7 +22,7 @@ const SceneThumbnail = ({
       role="button"
       title={title}
       onClick={onClick}
-      className="sz:relative sz:block sz:w-full sz:max-w-[240px] sz:mt-1.5 sz:mb-1 sz:overflow-hidden sz:rounded-md sz:cursor-pointer sz:bg-black/5"
+      className="sz:relative sz:block sz:w-full sz:max-w-[240px] sz:mt-[6px] sz:mb-[4px] sz:overflow-hidden sz:rounded-[8px] sz:cursor-pointer sz:bg-line"
       style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
     >
       <img

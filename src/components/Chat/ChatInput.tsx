@@ -1,15 +1,17 @@
-import AttachMenu, { toolbarButtonStyle } from '@/components/Chat/AttachMenu';
+import AttachMenu from '@/components/Chat/AttachMenu';
 import AttachmentChips, { AttachedItem } from '@/components/Chat/AttachmentChips';
+import ModelMenu from '@/components/Chat/ModelMenu';
 import TabMentionPicker, { TabMentionPickerHandle } from '@/components/Chat/TabMentionPicker';
 import PastFindsCard from '@/components/Chat/PastFindsCard';
-import StudyMenu from '@/components/Chat/StudyMenu';
 import ToolsMenu from '@/components/Chat/ToolsMenu';
 import Footer from '@/components/Footer';
+import Icon from '@/components/Parts/Icon';
+import Mark from '@/components/Parts/Mark';
+import Notice from '@/components/Parts/Notice';
 import { LONG_PASTE_CHARS, MAX_ATTACHED_TABS, SUMMARY_PAGE_TEXT_MAX_CHARS } from '@/config/constants';
 import { PDF_UNREADABLE, requestPageSummary } from '@/services/pageSummary';
 import { useActiveWebTab } from '@/hooks/activeTab';
 import { ChatStatus, isChatWaiting, useReasoningEffort, useWebSearch } from '@/hooks/chat';
-import { useThemeValue } from '@/hooks/layout';
 import { continueSelectionAtom, continueTabsAtom, threadIdAtom } from '@/hooks/global';
 import { draftKeyOf, loadChatDraft, saveChatDraft } from '@/lib/chatDrafts';
 import { pastFindsText, type PastFinds } from '@/lib/chatLookup';
@@ -44,20 +46,10 @@ import { currentVideoTime } from '@/lib/videoSeek';
 import { isWebStorePage } from '@/lib/webStore';
 import type { VideoMoment } from '@/components/Chat';
 import { debugLog } from '@/logs';
-import Icon, { FolderOutlined, SmileOutlined, UnorderedListOutlined } from '@ant-design/icons';
-import { Alert, Button, Input, Tooltip } from 'antd';
+import { Input } from 'antd';
 import { useAtom, useAtomValue } from 'jotai';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-
-// antd has no crop icon: two corner brackets crossing, on the outlined icons' grid and line width.
-const CropOutlined = ({ style }: { style?: React.CSSProperties }) => (
-  <Icon viewBox="64 64 896 896" style={style}>
-    <path d="M272 112h72v568h568v72H272z" />
-    <path d="M112 272h640v640h-72V344H112z" />
-  </Icon>
-);
 
 // The "@word" the caret is at the end of: an @ at the start or after a space, with no space after
 // it, so e-mail addresses don't open the tab list.
@@ -77,9 +69,6 @@ const ChatInput = ({
   onSteerAgent,
   onSubmit,
   onCancel,
-  onOpenHistory,
-  onNewChat,
-  onTranslateMode,
   summaryPending,
   onSummaryStart,
   onSummaryFailed,
@@ -109,9 +98,6 @@ const ChatInput = ({
     autoApprove?: boolean
   ) => Promise<void>;
   onCancel: () => Promise<void>;
-  onOpenHistory: () => void;
-  onNewChat: () => Promise<void>;
-  onTranslateMode: () => Promise<void>;
   // A summary request shows in the chat while its page is read; the summary button waits for it.
   summaryPending: boolean;
   onSummaryStart: (tab: chrome.tabs.Tab, pdf: boolean) => void;
@@ -239,12 +225,8 @@ const ChatInput = ({
     !threadPageUrls.includes(activeTab.url!)
       ? activeTab
       : undefined;
-  const theme = useThemeValue();
-  const iconColor = theme === 'dark' ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.88)';
-  const disabledIconColor = theme === 'dark' ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.25)';
-  const navigate = useNavigate();
   const [chatModel, setChatModel] = useChatModel();
-  // The tools menu's models: the usable ones on the current model's side, the ChatGPT plan's or the
+  // The model list's: the usable ones on the current model's side, the ChatGPT plan's or the
   // keys' and local server's. Changing side is the AI provider in settings.
   const chatModelOptions = useModelOptions().filter(
     ({ value, available }) => available && isChatGPTModel(value) === isChatGPTModel(chatModel)
@@ -351,6 +333,7 @@ const ChatInput = ({
         tabId: tab.id!,
         title: tab.title ?? '',
         url: tab.url!,
+        favicon: tab.favIconUrl,
         ...(video ? { video: true, loading: true } : {}),
       },
     ]);
@@ -373,13 +356,13 @@ const ChatInput = ({
   // sent, like any tab.
   useEffect(() => {
     const onUpdated = (tabId: number, change: chrome.tabs.TabChangeInfo, tab: chrome.tabs.Tab) => {
-      if (change.title === undefined && change.url === undefined) return;
+      if (change.title === undefined && change.url === undefined && change.favIconUrl === undefined) return;
       setAttached((current) =>
         current.some((item) => item.tabId === tabId)
           ? current.map((item) => {
               if (item.tabId !== tabId) return item;
               const url = tab.url ?? item.url;
-              const shown = { ...item, title: tab.title ?? item.title, url };
+              const shown = { ...item, title: tab.title ?? item.title, url, favicon: tab.favIconUrl };
               if (videoKey(url) === videoKey(item.url)) return shown;
               return {
                 ...shown,
@@ -424,7 +407,7 @@ const ChatInput = ({
     else setAttached((current) => current.filter((item) => item.tabId !== tab.id));
   };
 
-  // The tools menu's "Select all": the tabs not attached yet, in their order, as many as still
+  // The attach list's "Select all": the tabs not attached yet, in their order, as many as still
   // fit; "Clear all" takes every one of them off.
   const handleToggleAllTabs = (tabs: chrome.tabs.Tab[], attach: boolean) => {
     if (!attach) {
@@ -647,15 +630,6 @@ const ChatInput = ({
     }
   };
 
-  const handleMemoClick = () => {
-    debugLog('ChatInput: [handleMemoClick] navigate to /shizue-memo');
-    navigate('/shizue-memo');
-  };
-
-  const handleWordListClick = () => {
-    navigate('/shizue-words');
-  };
-
   const handleSummaryClick = async () => {
     debugLog('ChatInput: [handleSummaryClick] trigger summarize page');
 
@@ -678,11 +652,6 @@ const ChatInput = ({
         (error as { reason?: string }).reason === PDF_UNREADABLE ? 'chat.pdfUnreadable' : 'chat.pageUnavailable'
       );
     }
-  };
-
-  const handleTranslateModeClick = () => {
-    debugLog('ChatInput: [handleTranslateModeClick]');
-    onTranslateMode();
   };
 
   const handlePickImages = (files: File[]) => {
@@ -738,12 +707,21 @@ const ChatInput = ({
     handlePickFiles(files.filter((file) => !file.type.startsWith('image/')));
   };
 
+  const attachedTabIds = attached.flatMap((item) => (item.tabId !== undefined ? [item.tabId] : []));
+  const nothingToSend = chatInput.trim() === '' && uploadedImages.length === 0 && attached.length === 0;
+  // The summary button says what it would read, or why it can't.
+  const summaryLabel = t(
+    videoKey(activeTab?.url)
+      ? 'overlayMenu.summarizeVideo'
+      : activePdf
+        ? 'overlayMenu.summarizePdf'
+        : 'overlayMenu.summarizePage'
+  );
+
   return (
-    <div className="sz-chat-input sz:w-full sz:px-2 sz:flex sz:flex-col sz:items-center sz:justify-center">
-      {summaryFailed && <Alert type="warning" showIcon closable onClose={() => setSummaryFailed(null)}
-        className="sz:w-full sz:mb-2" message={t(summaryFailed)} />}
-      {captureFailed && <Alert type="warning" showIcon closable onClose={() => setCaptureFailed(false)}
-        className="sz:w-full sz:mb-2" message={t('chat.captureFailed')} />}
+    <div className="sz-chat-input sz:w-full sz:px-[12px] sz:pt-[8px] sz:pb-[12px] sz:flex sz:flex-col sz:gap-[8px]">
+      {summaryFailed && <Notice onClose={() => setSummaryFailed(null)}>{t(summaryFailed)}</Notice>}
+      {captureFailed && <Notice onClose={() => setCaptureFailed(false)}>{t('chat.captureFailed')}</Notice>}
       {pastFinds ? (
         <PastFindsCard
           finds={pastFinds.finds}
@@ -752,199 +730,7 @@ const ChatInput = ({
           onCancel={() => pastFinds.answer(null)}
         />
       ) : null}
-      {/* Grows past its usual height when chips and images take room, rather than push the chat box
-          into the footer. */}
-      <div className="sz:flex sz:flex-col sz:w-full sz:min-h-45 sz:px-2">
-        <div className="sz:flex sz:items-center sz:justify-center">
-          <div className="sz:flex sz:w-full sz:items-center sz:justify-start">
-            <Tooltip
-              placement="top"
-              title={
-                <div
-                  className={`sz:z-2147483647 ${
-                    theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-                  }`}
-                >
-                  {t('chat.history')}
-                </div>
-              }
-              color={theme == 'dark' ? '#505362' : 'white'}
-            >
-              <Button
-                onClick={() => onOpenHistory()}
-                type="text"
-                icon={
-                  <FolderOutlined
-                    style={{
-                      fontSize: '20px',
-                      color: iconColor,
-                    }}
-                  />
-                }
-                size="middle"
-                style={toolbarButtonStyle}
-              ></Button>
-            </Tooltip>
-            <Tooltip
-              placement="top"
-              title={
-                <div
-                  className={`sz:z-2147483647 ${
-                    theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-                  }`}
-                >
-                  {t('chat.newChat')}
-                </div>
-              }
-              color={theme == 'dark' ? '#505362' : 'white'}
-            >
-              <Button
-                onClick={() => onNewChat()}
-                type="text"
-                icon={
-                  <SmileOutlined
-                    style={{
-                      fontSize: '20px',
-                      color: iconColor,
-                    }}
-                  />
-                }
-                size="middle"
-                style={toolbarButtonStyle}
-              ></Button>
-            </Tooltip>
-            <StudyMenu
-              iconColor={iconColor}
-              onTranslateMode={handleTranslateModeClick}
-              onMemo={handleMemoClick}
-              onWordList={handleWordListClick}
-            />
-            <Tooltip
-              placement="top"
-              title={
-                <div
-                  className={`sz:z-2147483647 ${
-                    theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-                  }`}
-                >
-                  {imagesSupported ? t('chat.captureRegion') : t('chat.imageUploadNotSupported')}
-                </div>
-              }
-              color={theme == 'dark' ? '#505362' : 'white'}
-            >
-              <Button
-                onClick={() => handleCaptureRegion()}
-                type="text"
-                aria-label={t('chat.captureRegion')}
-                disabled={!imagesSupported}
-                icon={
-                  <CropOutlined
-                    style={{
-                      fontSize: '20px',
-                      color: imagesSupported ? iconColor : disabledIconColor,
-                    }}
-                  />
-                }
-                size="middle"
-                style={toolbarButtonStyle}
-              ></Button>
-            </Tooltip>
-            <AttachMenu
-              full={attached.length >= MAX_ATTACHED_TABS}
-              imagesSupported={imagesSupported}
-              iconColor={iconColor}
-              onPickFiles={handlePickFiles}
-              onPickImages={handlePickImages}
-              onCapture={handleCapture}
-            />
-            <Tooltip
-              placement="top"
-              title={
-                <div
-                  className={`sz:z-2147483647 ${
-                    theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-                  }`}
-                >
-                  {webStorePage
-                    ? t('chat.webStoreSummary')
-                    : videoKey(activeTab?.url)
-                      ? t('overlayMenu.summarizeVideo')
-                      : activePdf
-                        ? t('overlayMenu.summarizePdf')
-                        : t('overlayMenu.summarizePage')}
-                </div>
-              }
-              color={theme == 'dark' ? '#505362' : 'white'}
-            >
-              <Button
-                onClick={() => handleSummaryClick()}
-                type="text"
-                disabled={webStorePage || summaryPending}
-                icon={
-                  <UnorderedListOutlined
-                    style={{
-                      fontSize: '20px',
-                      color: webStorePage || summaryPending ? disabledIconColor : iconColor,
-                    }}
-                  />
-                }
-                size="middle"
-                style={toolbarButtonStyle}
-              ></Button>
-            </Tooltip>
-            {/* Set apart at the end: it sets how the next answers are made, the rest act at once. */}
-            <div className="sz:ml-auto">
-              <ToolsMenu
-                iconColor={iconColor}
-                attachedTabIds={attached.flatMap((item) => (item.tabId !== undefined ? [item.tabId] : []))}
-                attachedTotal={attached.length}
-                onToggleTab={handleToggleTab}
-                onToggleAllTabs={handleToggleAllTabs}
-                webSearch={webSearch}
-                webSearchSupported={webSearchSupported}
-                onToggleWebSearch={() => {
-                  // The row is "Turn off web search". Unchecked while the browser agent is on, which
-                  // answers without search, it turns the agent off.
-                  void setWebSearch(!webSearch);
-                  if (!webSearch) setBrowserAgent(false);
-                }}
-                browserAgent={browserAgent}
-                webStorePage={webStorePage}
-                onToggleBrowserAgent={() => {
-                  setBrowserAgent((on) => !on);
-                  setFindTabs(false);
-                  setSearchPastOn(false);
-                }}
-                findTabs={findTabs}
-                onToggleFindTabs={() => {
-                  setFindTabs((on) => !on);
-                  setBrowserAgent(false);
-                }}
-                searchPast={searchPastOn}
-                historyAllowed={historyAllowed}
-                onToggleSearchPast={() => {
-                  if (searchPastOn) {
-                    setSearchPastOn(false);
-                    return;
-                  }
-                  // Asked for first, while the click still counts as the user's gesture. Without
-                  // it, past chats are still searched.
-                  void requestHistoryPermission().then(setHistoryAllowed);
-                  setSearchPastOn(true);
-                  setBrowserAgent(false);
-                }}
-                autoApprove={autoApprove}
-                onToggleAutoApprove={() => setAutoApprove((on) => !on)}
-                chatModel={chatModel}
-                chatModelOptions={chatModelOptions}
-                onChatModel={(model) => void setChatModel(model)}
-                reasoningEffort={reasoningEffort}
-                reasoningEfforts={reasoningEfforts}
-                onReasoningEffort={(effort) => void setReasoningEffort(effort)}
-              />
-            </div>
-          </div>
-        </div>
+      <div className="sz-field" onDragOver={handleDragOver} onDrop={handleDrop}>
         <AttachmentChips
           attached={attached}
           suggestion={suggestedTab}
@@ -967,36 +753,21 @@ const ChatInput = ({
           }}
         />
         {uploadedImages.length > 0 && (
-          <div className="sz:flex sz:flex-wrap sz:gap-2 sz:mb-2 sz:p-2">
+          <div className="sz:flex sz:flex-wrap sz:gap-[8px] sz:pt-[8px] sz:px-[8px]">
             {uploadedImages.map((file, index) => (
-              <div key={index} className="sz:relative sz:inline-block">
+              <div key={index} className="sz:relative">
                 <img
                   src={URL.createObjectURL(file)}
                   alt={`Preview ${index + 1}`}
-                  className="sz:w-16 sz:h-16 sz:object-cover sz:rounded sz:border"
+                  className="sz:w-[64px] sz:h-[64px] sz:object-cover sz:rounded-[8px] sz:border sz:border-line"
                 />
                 <button
-                  onClick={() => handleRemoveImage(index)}
-                  className="
-                    sz:cursor-pointer 
-                    sz:absolute 
-                    sz:-top-[5px]
-                    sz:-right-[5px]
-                    sz:w-4 
-                    sz:h-4 
-                    sz:bg-gray-400 
-                    sz:text-white 
-                    sz:rounded-full 
-                    sz:text-[10px] 
-                    sz:flex 
-                    sz:items-center 
-                    sz:justify-center 
-                    sz:leading-none 
-                    sz:hover:bg-gray-500
-                  "
                   type="button"
+                  aria-label={t('words.close')}
+                  onClick={() => handleRemoveImage(index)}
+                  className="sz:absolute sz:-top-[6px] sz:-right-[6px] sz:grid sz:place-items-center sz:w-[20px] sz:h-[20px] sz:rounded-full sz:bg-ink sz:text-paper sz:cursor-pointer"
                 >
-                  ×
+                  <Icon name="close" size={12} width={2.5} />
                 </button>
               </div>
             ))}
@@ -1005,13 +776,14 @@ const ChatInput = ({
         <TabMentionPicker
           ref={mentionPicker}
           query={mention?.query ?? null}
-          attachedTabIds={attached.flatMap((item) => (item.tabId !== undefined ? [item.tabId] : []))}
+          attachedTabIds={attachedTabIds}
           attachedCount={attached.length}
           onPick={handleMentionPick}
           onClose={() => setMention(null)}
         >
           <Input.TextArea
             value={chatInput}
+            variant="borderless"
             // The question and its tabs stay as they were sent while they are looked up.
             readOnly={Boolean(looking || pastFinds)}
             onChange={(e) => {
@@ -1028,8 +800,6 @@ const ChatInput = ({
             onCompositionEnd={() => setIsComposing(false)}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
             placeholder={
               agentWorking
                 ? t('chat.agentSteerPlaceholder')
@@ -1041,41 +811,99 @@ const ChatInput = ({
                   ? t('chat.askAboutVideos')
                   : t('chat.askAboutPages')
             }
-            autoSize
-            className="
-              sz:w-full
-              sz:flex-1
-              sz:flex
-              sz:flex-col
-              sz:items-start
-              sz:justify-start
-              sz:pt-2
-              sz:placeholder:text-base
-              sz:placeholder:text-gray-400
-            "
+            autoSize={{ minRows: 1, maxRows: 10 }}
+            className="sz-write sz:min-h-[44px] sz:px-[12px] sz:pt-[8px] sz:pb-0 sz:text-[15px] sz:leading-[22px] sz:text-ink sz:[scrollbar-width:thin]"
           />
         </TabMentionPicker>
-      </div>
-      {isChatWaiting(chatStatus) && (
-        // A stop square inside a spinning cyan ring: the ring shows the answer is still coming.
-        <button
-          type="button"
-          onClick={() => onCancel()}
-          className={`sz-stop-button sz:absolute sz:bottom-8 sz:right-6 sz:w-8 sz:h-8 sz:rounded-full sz:cursor-pointer sz:flex sz:items-center sz:justify-center ${
-            theme == 'dark' ? 'sz:bg-[#2A2C38] sz:hover:bg-[#363948]' : 'sz:bg-gray-100 sz:hover:bg-gray-200'
-          }`}
-        >
-          <span className="sz:absolute sz:inset-0 sz:rounded-full sz:border-2 sz:border-transparent sz:border-t-sz-cyan sz:border-r-sz-cyan sz:animate-spin sz:motion-reduce:animate-none" />
-          <span
-            className={`sz:w-2.5 sz:h-2.5 sz:rounded-[2.5px] ${
-              theme == 'dark' ? 'sz:bg-white' : 'sz:bg-[#1C1D26]'
-            }`}
+        <div className="sz:flex sz:items-center sz:gap-[6px]">
+          <AttachMenu
+            attachedTabIds={attachedTabIds}
+            attachedTotal={attached.length}
+            imagesSupported={imagesSupported}
+            onPickFiles={handlePickFiles}
+            onPickImages={handlePickImages}
+            onCapture={handleCapture}
+            onToggleTab={handleToggleTab}
+            onToggleAllTabs={handleToggleAllTabs}
           />
-        </button>
-      )}
-      <div className="sz-sidepanel-footer sz:h-6 sz:w-full sz:flex sz:items-center sz:justify-center">
-        <Footer />
+          <Mark
+            label={t('chat.captureRegion')}
+            hint={imagesSupported ? undefined : t('chat.imageUploadNotSupported')}
+            icon="region"
+            disabled={!imagesSupported}
+            onClick={() => handleCaptureRegion()}
+          />
+          <Mark
+            label={summaryLabel}
+            hint={webStorePage ? t('chat.webStoreSummary') : undefined}
+            icon="sum"
+            disabled={webStorePage || summaryPending}
+            onClick={() => handleSummaryClick()}
+          />
+          <ToolsMenu
+            webSearch={webSearch}
+            webSearchSupported={webSearchSupported}
+            onToggleWebSearch={() => {
+              // Off while the browser agent is on, which answers without search: turned on, it turns
+              // the agent off.
+              void setWebSearch(!webSearch);
+              if (!webSearch) setBrowserAgent(false);
+            }}
+            browserAgent={browserAgent}
+            webStorePage={webStorePage}
+            onToggleBrowserAgent={() => {
+              setBrowserAgent((on) => !on);
+              setFindTabs(false);
+              setSearchPastOn(false);
+            }}
+            findTabs={findTabs}
+            onToggleFindTabs={() => {
+              setFindTabs((on) => !on);
+              setBrowserAgent(false);
+            }}
+            searchPast={searchPastOn}
+            historyAllowed={historyAllowed}
+            onToggleSearchPast={() => {
+              if (searchPastOn) {
+                setSearchPastOn(false);
+                return;
+              }
+              // Asked for first, while the click still counts as the user's gesture. Without
+              // it, past chats are still searched.
+              void requestHistoryPermission().then(setHistoryAllowed);
+              setSearchPastOn(true);
+              setBrowserAgent(false);
+            }}
+            autoApprove={autoApprove}
+            onToggleAutoApprove={() => setAutoApprove((on) => !on)}
+          />
+          <span className="sz:flex-1" />
+          <ModelMenu
+            chatModel={chatModel}
+            chatModelOptions={chatModelOptions}
+            onChatModel={(model) => void setChatModel(model)}
+            reasoningEffort={reasoningEffort}
+            reasoningEfforts={reasoningEfforts}
+            onReasoningEffort={(effort) => void setReasoningEffort(effort)}
+          />
+          {isChatWaiting(chatStatus) ? (
+            <button type="button" aria-label={t('agent.overlayStop')} className="sz-send sz-stop-button" onClick={() => onCancel()}>
+              <span aria-hidden className="sz:w-[12px] sz:h-[12px] sz:rounded-[1px] sz:bg-current" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label={t('chat.pastFindsSend')}
+              disabled={nothingToSend || Boolean(looking || pastFinds)}
+              className="sz-send sz-send-button"
+              onClick={() => void handleSubmit(chatInput.trim())}
+            >
+              <Icon name="up" width={2} />
+            </button>
+          )}
+        </div>
       </div>
+      <Footer />
     </div>
   );
 };

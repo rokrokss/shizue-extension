@@ -1,25 +1,10 @@
-import { useThemeValue } from '@/hooks/layout';
+import Beat from '@/components/Parts/Beat';
+import Hint from '@/components/Parts/Hint';
+import Icon, { type IconName } from '@/components/Parts/Icon';
 import type { ReasoningEffort } from '@/lib/reasoning';
-import { formatVideoTime } from '@/lib/videoTranscript';
 import type { PageReadError, PageText } from '@/lib/tabText';
-import { videoKey, youtubeVideoId } from '@/lib/videoTranscript';
-import {
-  BulbOutlined,
-  ClockCircleOutlined,
-  FileOutlined,
-  FilePdfOutlined,
-  FileSearchOutlined,
-  FileTextOutlined,
-  HistoryOutlined,
-  LoadingOutlined,
-  PlaySquareOutlined,
-  PlusOutlined,
-  SelectOutlined,
-  SnippetsOutlined,
-  ThunderboltOutlined,
-  YoutubeOutlined,
-} from '@ant-design/icons';
-import { Button, Tag, Tooltip } from 'antd';
+import { formatVideoTime, videoKey } from '@/lib/videoTranscript';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // A tab, read when the message is sent; a PDF or text file, read when it was picked; or long
@@ -30,6 +15,8 @@ export interface AttachedItem {
   page?: PageText;
   title: string;
   url: string;
+  // The tab's own icon.
+  favicon?: string;
   pdf?: boolean;
   file?: boolean;
   pasted?: boolean;
@@ -47,15 +34,13 @@ export interface AttachedItem {
 
 // Shown once a chat fills this much of the model's context.
 const CONTEXT_USAGE_SHOWN = 0.5;
-// From here older turns are folded into a summary (lib/chatCompaction.ts).
-const CONTEXT_USAGE_FULL = 0.7;
 
 // A small ring filled to `value` (0–1), in the text's color.
 const UsageRing = ({ value }: { value: number }) => {
   const r = 5;
   const length = 2 * Math.PI * r;
   return (
-    <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden className="sz:-rotate-90 sz:shrink-0">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden className="sz:-rotate-90 sz:shrink-0">
       <circle cx="7" cy="7" r={r} fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
       <circle
         cx="7"
@@ -72,7 +57,43 @@ const UsageRing = ({ value }: { value: number }) => {
   );
 };
 
-// Above the chat box: the browser agent while it is on, a thinking effort other than the default, how
+// One thing the next question goes with, and the × that takes it off.
+const Chip = ({
+  icon,
+  favicon,
+  loading = false,
+  title,
+  onOff,
+  children,
+}: {
+  icon: IconName;
+  favicon?: string;
+  loading?: boolean;
+  title?: string;
+  onOff?: () => void;
+  children: ReactNode;
+}) => {
+  const { t } = useTranslation();
+  return (
+    <span className="sz-clip" title={title}>
+      {loading ? (
+        <Beat />
+      ) : favicon ? (
+        <img src={favicon} alt="" className="sz:w-[16px] sz:h-[16px] sz:shrink-0" />
+      ) : (
+        <Icon name={icon} size={16} />
+      )}
+      {children}
+      {onOff ? (
+        <button type="button" aria-label={t('words.close')} onClick={onOff}>
+          <Icon name="close" size={14} />
+        </button>
+      ) : null}
+    </span>
+  );
+};
+
+// At the top of the field: the browser agent while it is on, a thinking effort other than the default, how
 // full a long chat has made the model's context, the tabs, files and pasted text attached to the
 // next message, and the current tab offered as a dashed chip until it is attached.
 const AttachmentChips = ({
@@ -100,8 +121,8 @@ const AttachmentChips = ({
   // The browser agent doesn't ask before it sends, deletes or pays: the chip warns of it.
   autoApprove: boolean;
   onBrowserAgentOff: () => void;
-  // Find in open tabs and Search past chats and history, while on, with a spinner while they look
-  // for the question going out.
+  // Find in open tabs and Search past chats and history, while on, with a beating square while they
+  // look for the question going out.
   findTabs: boolean;
   onFindTabsOff: () => void;
   searchPast: boolean;
@@ -119,7 +140,6 @@ const AttachmentChips = ({
   onRemove: (key: string) => void;
 }) => {
   const { t } = useTranslation();
-  const theme = useThemeValue();
 
   const effortChip = reasoningEffort && reasoningEffort !== 'medium';
   const usage = contextUsage != null && contextUsage >= CONTEXT_USAGE_SHOWN ? contextUsage : null;
@@ -138,207 +158,101 @@ const AttachmentChips = ({
   const attachLabel = t(videoKey(suggestion?.url) ? 'chat.attachVideo' : 'chat.attachPage');
 
   return (
-    <div className="sz:flex sz:flex-wrap sz:shrink-0 sz:gap-1 sz:pt-1 sz:pb-1">
+    <div className="sz-chips sz:flex sz:flex-wrap sz:shrink-0 sz:gap-[6px] sz:pt-[6px] sz:px-[8px]">
       {browserAgent ? (
-        <Tooltip title={autoApprove ? t('chat.autoApproveHint') : t('chat.browserAgentHint')}>
-          <Tag
-            icon={autoApprove ? <ThunderboltOutlined /> : <SelectOutlined />}
-            color={autoApprove ? 'orange' : 'cyan'}
-            closable
-            onClose={(e) => {
-              e.preventDefault();
-              onBrowserAgentOff();
-            }}
-            className="sz:m-0 sz:flex sz:items-center"
-          >
-            {autoApprove ? t('chat.browserAgentAutoApprove') : t('chat.browserAgent')}
-          </Tag>
-        </Tooltip>
+        <Hint title={autoApprove ? t('chat.autoApproveHint') : t('chat.browserAgentHint')}>
+          <span className="sz:inline-flex sz:min-w-0 sz:max-w-full">
+            <Chip icon="press" onOff={onBrowserAgentOff}>
+              <span className="sz-clip-cut">
+                {autoApprove ? t('chat.browserAgentAutoApprove') : t('chat.browserAgent')}
+              </span>
+            </Chip>
+          </span>
+        </Hint>
       ) : null}
       {findTabs ? (
-        <Tag
-          icon={looking === 'tabs' ? <LoadingOutlined /> : <FileSearchOutlined />}
-          color="cyan"
-          closable={looking !== 'tabs'}
-          onClose={(e) => {
-            e.preventDefault();
-            onFindTabsOff();
-          }}
-          className="sz:m-0 sz:flex sz:items-center"
-        >
-          {looking === 'tabs' ? t('chat.findingInTabs') : t('chat.findInTabs')}
-        </Tag>
+        <Chip icon="tab" loading={looking === 'tabs'} onOff={looking === 'tabs' ? undefined : onFindTabsOff}>
+          <span className="sz-clip-cut">{looking === 'tabs' ? t('chat.findingInTabs') : t('chat.findInTabs')}</span>
+        </Chip>
       ) : null}
       {searchPast ? (
-        <Tag
-          icon={looking === 'past' ? <LoadingOutlined /> : <HistoryOutlined />}
-          color="cyan"
-          closable={looking !== 'past'}
-          onClose={(e) => {
-            e.preventDefault();
-            onSearchPastOff();
-          }}
-          className="sz:m-0 sz:flex sz:items-center"
-        >
-          {looking === 'past' ? t('chat.searchingPast') : t('chat.searchPast')}
-        </Tag>
+        <Chip icon="history" loading={looking === 'past'} onOff={looking === 'past' ? undefined : onSearchPastOff}>
+          <span className="sz-clip-cut">{looking === 'past' ? t('chat.searchingPast') : t('chat.searchPast')}</span>
+        </Chip>
       ) : null}
       {effortChip ? (
-        <Tag
-          icon={<BulbOutlined />}
-          color="cyan"
-          closable
-          onClose={(e) => {
-            e.preventDefault();
-            onReasoningEffortReset();
-          }}
-          className="sz:m-0 sz:flex sz:items-center"
-        >
-          {t('chat.reasoningEffortChip', { level: t(`chat.reasoningEffort_${reasoningEffort}`) })}
-        </Tag>
+        <Chip icon="bulb" onOff={onReasoningEffortReset}>
+          <span className="sz-clip-cut">
+            {t('chat.reasoningEffortChip', { level: t(`chat.reasoningEffort_${reasoningEffort}`) })}
+          </span>
+        </Chip>
       ) : null}
       {videoMoment?.on ? (
-        <Tag
-          icon={<ClockCircleOutlined />}
-          color="cyan"
-          closable
-          onClose={(e) => {
-            e.preventDefault();
-            onVideoMoment(false);
-          }}
-          className="sz:m-0 sz:flex sz:items-center"
-        >
-          {t('chat.videoMoment')}
-          {videoMoment.seconds !== null ? (
-            <span className="sz:ml-1 sz:tabular-nums">· {formatVideoTime(videoMoment.seconds)}</span>
-          ) : null}
-        </Tag>
-      ) : videoMoment ? (
-        <Tooltip
-          placement="top"
-          title={
-            <div
-              className={`sz:z-2147483647 ${
-                theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-              }`}
-            >
-              {t('chat.videoMomentHint')}
-            </div>
-          }
-          color={theme == 'dark' ? '#505362' : 'white'}
-        >
-          <Button
-            type="dashed"
-            size="small"
-            icon={<ClockCircleOutlined />}
-            onClick={() => onVideoMoment(true)}
-          >
+        <Chip icon="clock" onOff={() => onVideoMoment(false)}>
+          <span className="sz-clip-cut sz:tabular-nums">
             {t('chat.videoMoment')}
-          </Button>
-        </Tooltip>
+            {videoMoment.seconds !== null ? ` · ${formatVideoTime(videoMoment.seconds)}` : ''}
+          </span>
+        </Chip>
+      ) : videoMoment ? (
+        <Hint title={t('chat.videoMomentHint')}>
+          <button type="button" className="sz-clip sz-clip-offer" onClick={() => onVideoMoment(true)}>
+            <Icon name="clock" size={16} />
+            <span className="sz-clip-cut">{t('chat.videoMoment')}</span>
+          </button>
+        </Hint>
       ) : null}
       {usage !== null ? (
-        <Tooltip
-          placement="top"
-          title={
-            <div
-              className={`sz:z-2147483647 ${
-                theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-              }`}
-            >
-              {t('chat.contextUsageHint', { percent })}
-            </div>
-          }
-          color={theme == 'dark' ? '#505362' : 'white'}
-        >
-          <Tag
-            color={usage >= CONTEXT_USAGE_FULL ? 'warning' : undefined}
-            className="sz:m-0 sz:flex sz:items-center sz:gap-1.5 sz:cursor-default"
-          >
+        <Hint title={t('chat.contextUsageHint', { percent })}>
+          <span className="sz-clip sz:cursor-default">
             <UsageRing value={usage} />
-            <span className="sz:tabular-nums">{t('chat.contextUsage', { percent })}</span>
-          </Tag>
-        </Tooltip>
-      ) : null}
-      {attached.map((item) => (
-        <Tag
-          key={item.key}
-          icon={
-            item.loading ? (
-              <LoadingOutlined />
-            ) : item.video ? (
-              youtubeVideoId(item.url) ? <YoutubeOutlined /> : <PlaySquareOutlined />
-            ) : item.pdf ? (
-              <FilePdfOutlined />
-            ) : item.file ? (
-              <FileOutlined />
-            ) : item.pasted ? (
-              <SnippetsOutlined />
-            ) : (
-              <FileTextOutlined />
-            )
-          }
-          color={item.error ? 'error' : undefined}
-          closable
-          onClose={(e) => {
-            e.preventDefault();
-            onRemove(item.key);
-          }}
-          title={item.url || item.title}
-          className="sz:m-0 sz:flex sz:items-center"
-        >
-          <span className="sz:inline-block sz:max-w-36 sz:truncate sz:align-bottom">
-            {item.title || item.url}
+            <span className="sz-clip-cut sz:tabular-nums">{t('chat.contextUsage', { percent })}</span>
           </span>
-          {item.pasted && item.page ? (
-            <span className="sz:ml-1">
-              · {t('chat.pastedChars', { count: item.page.text.length.toLocaleString() })}
-            </span>
-          ) : null}
-          {/* Not known for a video the tab went to after it was attached, until it is sent. */}
-          {item.video && item.captions !== undefined && !item.loading && !item.error ? (
-            <span className="sz:ml-1">
-              · {item.captions ? t('chat.withCaptions') : t('chat.withoutCaptions')}
-            </span>
-          ) : null}
-          {item.error ? (
-            <span className="sz:ml-1">
-              ·{' '}
-              {item.error === 'empty'
-                ? t('chat.attachmentEmpty')
-                : item.error === 'hwp'
-                ? t('chat.attachmentOldHwp')
-                : t('chat.attachmentUnreadable')}
-            </span>
-          ) : null}
-        </Tag>
-      ))}
+        </Hint>
+      ) : null}
+      {attached.map((item) => {
+        const note = [
+          item.pasted && item.page ? t('chat.pastedChars', { count: item.page.text.length.toLocaleString() }) : '',
+          // Not known for a video the tab went to after it was attached, until it is sent.
+          item.video && item.captions !== undefined && !item.loading && !item.error
+            ? t(item.captions ? 'chat.withCaptions' : 'chat.withoutCaptions')
+            : '',
+          item.error
+            ? t(
+                item.error === 'empty'
+                  ? 'chat.attachmentEmpty'
+                  : item.error === 'hwp'
+                    ? 'chat.attachmentOldHwp'
+                    : 'chat.attachmentUnreadable'
+              )
+            : '',
+        ].filter(Boolean);
+        return (
+          <Chip
+            key={item.key}
+            icon={item.video ? 'play' : item.pdf || item.file ? 'file' : item.pasted ? 'memo' : 'tab'}
+            favicon={item.favicon}
+            loading={item.loading}
+            title={item.url || item.title}
+            onOff={() => onRemove(item.key)}
+          >
+            <span className="sz-clip-cut sz:max-w-[160px]">{item.title || item.url}</span>
+            {note.length ? <span className="sz-clip-cut sz:shrink-[0.2] sz:text-muted">· {note.join(' · ')}</span> : null}
+          </Chip>
+        );
+      })}
       {suggestion ? (
-        <Tooltip
-          placement="top"
-          title={
-            <div
-              className={`sz:z-2147483647 ${
-                theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-              }`}
-            >
-              {attachLabel}
-            </div>
-          }
-          color={theme == 'dark' ? '#505362' : 'white'}
-        >
-          <Button
-            type="dashed"
-            size="small"
-            icon={<PlusOutlined />}
+        <Hint title={attachLabel}>
+          <button
+            type="button"
+            className="sz-clip sz-clip-offer"
             aria-label={`${attachLabel}: ${suggestion.title || suggestion.url}`}
             onClick={() => onAttach(suggestion)}
           >
-            <span className="sz:inline-block sz:max-w-36 sz:truncate sz:align-bottom">
-              {suggestion.title || suggestion.url}
-            </span>
-          </Button>
-        </Tooltip>
+            <Icon name="plus" size={14} />
+            <span className="sz-clip-cut sz:max-w-[200px]">{suggestion.title || suggestion.url}</span>
+          </button>
+        </Hint>
       ) : null}
     </div>
   );

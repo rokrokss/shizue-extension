@@ -1,42 +1,103 @@
-.sz-message p {
-  margin-bottom: 0.3rem;
-  margin-top: 0.3rem;
+/* An answer's text (components/Chat/MarkdownMessage), at 15/22. Tailwind's preflight removes list
+   markers, indents and headings' sizes. */
+.sz-message p,
+.sz-message ul,
+.sz-message ol,
+.sz-message pre,
+.sz-message table,
+.sz-message blockquote {
+  margin: 8px 0;
 }
-
-/* Tailwind's preflight removes list markers and indents (list-style: none, padding: 0). */
+.sz-message > :first-child,
+.sz-message li > p:first-child {
+  margin-top: 0;
+}
+.sz-message > :last-child,
+.sz-message li > p:last-child {
+  margin-bottom: 0;
+}
 .sz-message ul,
 .sz-message ol {
-  padding-left: 1.25rem;
-  margin-bottom: 0.3rem;
-  margin-top: 0.3rem;
+  padding-left: 20px;
 }
-
 .sz-message ul {
   list-style: disc;
 }
-
 .sz-message ol {
   list-style: decimal;
 }
+.sz-message li {
+  margin: 4px 0;
+}
+.sz-message li::marker {
+  color: var(--sz-muted);
+}
+.sz-message :is(h1, h2) {
+  margin: 16px 0 8px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.sz-message :is(h3, h4, h5, h6) {
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+.sz-message strong {
+  font-weight: 600;
+}
+.sz-message hr {
+  margin: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--sz-line);
+}
+.sz-message blockquote {
+  padding-left: 12px;
+  border-left: 2px solid var(--sz-line);
+  color: var(--sz-muted);
+}
+.sz-message code {
+  font-family: var(--sz-mono);
+  font-size: 13px;
+}
+.sz-message :not(pre) > code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--sz-surface);
+}
+.sz-message pre {
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--sz-surface);
+  line-height: 20px;
+  scrollbar-width: thin;
+}
+.sz-message table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 18px;
+  scrollbar-width: thin;
+}
+.sz-message :is(th, td) {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--sz-line);
+  text-align: left;
+  vertical-align: top;
+}
+.sz-message th {
+  color: var(--sz-muted);
+  font-weight: 500;
+}
+.sz-message .sz-chart-table table {
+  display: table;
+  margin: 0;
+}
 
-/* "Thinking · 4s" while the model thinks: a light sweeps across the words (components/Chat/ThinkingBlock). */
-.sz-thinking-live .sz-thinking-label {
-  background: linear-gradient(90deg, var(--sz-thinking-dim) 0%, var(--sz-thinking-bright) 50%, var(--sz-thinking-dim) 100%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: sz-thinking-sweep 1.8s linear infinite;
+.sz-thinking-body p {
+  margin: 0 0 6px;
 }
-@keyframes sz-thinking-sweep {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sz-thinking-live .sz-thinking-label { animation: none; color: var(--sz-thinking-dim); background: none; }
-}
-.sz-thinking-body .sz-message p,
-.sz-thinking-body p { margin: 0 0 0.375rem; }
 
 /* Suggested questions under a summary come in softly (components/Chat/ChatContainer). */
 @keyframes sz-fade-in {

@@ -1,15 +1,13 @@
 import ChatGreeting from '@/components/Chat/ChatGreeting';
+import ChatHead from '@/components/Chat/ChatHead';
 import ChatInput from '@/components/Chat/ChatInput';
-import { DotCycle } from '@/components/Loader/DotCycle';
-import TopMenu from '@/components/Chat/TopRightMenu';
-import BackToPageButton from '@/components/Chat/BackToPageButton';
-import SidePanelFullModal from '@/components/Modal/SidePanelFullModal';
+import { Waiting } from '@/components/Parts/Beat';
+import PanelPage from '@/components/Parts/PanelPage';
 import SettingsModal from '@/components/Setting/SettingsModal';
 import { isSelectionActionType, MESSAGE_LOAD_THREAD, MESSAGE_REMEMBER_THREAD } from '@/config/constants';
 import { useAutoMemoryValue } from '@/hooks/autoMemory';
 import { chatStatusAtom, createThreadMessageCountAtom, isChatIdle, isChatWaiting, switchThreadAtom } from '@/hooks/chat';
 import { ActionType, browserControlRequestedAtom, formFillRequestAtom, threadIdAtom } from '@/hooks/global';
-import { useThemeValue } from '@/hooks/layout';
 import { useChromePortStream } from '@/hooks/portStream';
 import { convertFilesToBase64Array } from '@/lib/imageUtils';
 import {
@@ -83,7 +81,6 @@ export interface Message {
 export type VideoMoment = { video: string; seconds: number };
 
 const Chat = () => {
-  const theme = useThemeValue();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   // The settings tab to open at; the first one when undefined.
   const [settingsTab, setSettingsTab] = useState<string>();
@@ -911,13 +908,13 @@ const Chat = () => {
   };
 
   return (
-    <div
-      className={`sz-chat sz:w-full sz:h-full sz:flex sz:flex-col sz:items-center ${
-        theme == 'dark' ? 'sz:bg-[#1C1D26]' : 'sz:bg-white'
-      }`}
-    >
-      <BackToPageButton />
-      <TopMenu onSettingsClick={handleTopMenuSettingsClick} />
+    <div className="sz-chat sz-paper sz:w-full sz:h-full sz:flex sz:flex-col sz:items-center">
+      <ChatHead
+        onHistory={handleOpenHistory}
+        onTranslateMode={() => void handleTranslateMode()}
+        onNewChat={() => void handleNewChat()}
+        onSettings={handleTopMenuSettingsClick}
+      />
       <div
         className="
         sz-chat-main
@@ -936,9 +933,9 @@ const Chat = () => {
         {/* A summary request asked in a new chat shows before its chat is made, and stays while
             that chat loads. */}
         {threadId && messagesThreadId !== threadId && !summaryPending ? (
-          <div className="sz:pt-15" aria-busy="true"><DotCycle /></div>
+          <Waiting />
         ) : (threadId || summaryPending) && messages.length > 0 ? (
-          <Suspense fallback={<div className="sz:pt-15" aria-busy="true"><DotCycle /></div>}>
+          <Suspense fallback={<Waiting />}>
             <ChatContainer
               key={threadId}
               messages={messages}
@@ -969,9 +966,6 @@ const Chat = () => {
           onSteerAgent={steerAgent}
           onSubmit={handleSubmit}
           onCancel={handleCancel}
-          onOpenHistory={handleOpenHistory}
-          onNewChat={handleNewChat}
-          onTranslateMode={handleTranslateMode}
           summaryPending={summaryPending}
           onSummaryStart={handleSummaryStart}
           onSummaryFailed={handleSummaryFailed}
@@ -981,18 +975,14 @@ const Chat = () => {
         <SettingsModal onClose={closeSettings} tab={settingsTab} />
       )}
       {isHistoryOpen && (
-        <SidePanelFullModal
-          onClose={handleCloseHistory}
-          size="large"
-          content={<ThreadListModalContent onClose={handleCloseHistory} />}
-        />
+        <PanelPage title={t('chat.history')} onBack={handleCloseHistory}>
+          <ThreadListModalContent onClose={handleCloseHistory} />
+        </PanelPage>
       )}
       {formFillRequest && (
-        <SidePanelFullModal
-          onClose={closeFormFill}
-          size="large"
-          content={<FormFillCard key={formFillRequest.at} request={formFillRequest} onClose={closeFormFill} />}
-        />
+        <PanelPage title={t('formFill.title')} onBack={closeFormFill}>
+          <FormFillCard key={formFillRequest.at} request={formFillRequest} onClose={closeFormFill} />
+        </PanelPage>
       )}
     </div>
   );

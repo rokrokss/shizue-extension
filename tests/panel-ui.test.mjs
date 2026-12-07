@@ -66,8 +66,10 @@ const stubs = {
       return React.createElement('div', { 'data-messages': true }, text);
     }`,
   '@/components/Chat/ChatInput': 'export default props => { fixture.input = props; return null; };',
+  '@/components/Chat/ChatHead': 'export default props => { fixture.head = props; return null; };',
   '@/components/Chat/ChatGreeting': `import React from 'react'; export default () => React.createElement('div', null, 'GREETING');`,
-  '@/components/Loader/DotCycle': `import React from 'react'; export const DotCycle = () => React.createElement('span', null, 'LOADING THREAD');`,
+  '@/components/Parts/Beat': `import React from 'react'; export const Waiting = () => React.createElement('span', null, 'LOADING THREAD');`,
+  '@/components/Parts/PanelPage': 'export default () => null;',
   '@/hooks/layout': `export const useThemeValue = () => 'light';`,
   '@/hooks/language': `export const useTranslateTargetLanguageValue = () => 'en';`,
   'react-i18next': `const t = key => key; export const useTranslation = () => ({ t });`,
@@ -108,7 +110,7 @@ const stubs = {
   '@/services/chatService': 'export const chatService = { cancelNotStartedMessage: async () => {} };',
 };
 for (const path of ['@/components/Chat/ThreadListModalContent', '@/components/Chat/TokenUsageModalContent',
-  '@/components/Chat/TopRightMenu', '@/components/Modal/SidePanelFullModal', '@/components/Setting/SettingsModal']) {
+  '@/components/Setting/SettingsModal']) {
   stubs[path] = 'export default () => null;';
 }
 
@@ -223,7 +225,7 @@ async function run() {
   fixture.rows.get('B').push(ai('DETAILED ANSWER'));
 
   await flush(() => fixture.store.set(fixture.countAtom('B'), 4));
-  await flush(() => fixture.input.onNewChat());
+  await flush(() => fixture.head.onNewChat());
   await flush(() => resolveLoads('B'));
   check(host.textContent.includes('GREETING') && !host.textContent.includes('B CONTENT'), 'A cleared chat reappeared');
 
@@ -232,7 +234,7 @@ async function run() {
   await flush(() => resolveLoads('B'));
   await flush(() => fixture.input.onSubmit('ASKED IN B'));
   check(fixture.input.chatStatus === 'waiting', 'Sending did not start an answer');
-  await flush(() => fixture.input.onNewChat());
+  await flush(() => fixture.head.onNewChat());
   check(fixture.input.chatStatus === 'idle', 'A new chat mid-answer kept the input blocked');
   check(host.textContent.includes('GREETING') && !host.textContent.includes('ASKED IN B'), 'A new chat mid-answer kept the old thread');
   await flush(() => fixture.store.set(threadIdAtom, 'B'));
@@ -244,7 +246,7 @@ async function run() {
   check(fixture.input.chatStatus === 'idle', 'Picking a thread mid-answer kept the input blocked');
   await flush(() => resolveLoads('C'));
   check(host.textContent.includes('C CONTENT') && !host.textContent.includes('ASKED AGAIN'), 'The picked thread did not replace the answering one');
-  await flush(() => fixture.input.onNewChat());
+  await flush(() => fixture.head.onNewChat());
 
   // Deleting a sent message deletes it and everything after it, but not while an answer streams.
   // Deleting the first one deletes the chat.
@@ -287,7 +289,7 @@ async function run() {
   await flush(() => fixture.input.onSummaryStart({ title: 'Unreadable', url: 'https://example.com/u' }));
   await flush(() => fixture.input.onSummaryFailed());
   check(!fixture.input.summaryPending && !host.textContent.includes('SUMMARY Unreadable'), 'A failed summary request stayed on screen');
-  await flush(() => fixture.input.onNewChat());
+  await flush(() => fixture.head.onNewChat());
 
   // A selection toolbar card continued in chat comes in as its question and answer together, in a
   // new chat, and the answer the card already has is not asked for again.
@@ -308,7 +310,7 @@ async function run() {
   await flush(() => chrome.storage.local.set({ GLOBAL_STATE: { actionType: 'attachSelection', selectionText: 'PASTED PART' } }));
   check(fixture.store.get(continueSelectionAtom) === 'PASTED PART', 'The selection did not reach the chat box');
   check(fixture.streams.length === cardStreams, 'Attaching a selection started an answer');
-  await flush(() => fixture.input.onNewChat());
+  await flush(() => fixture.head.onNewChat());
   const streams = fixture.streams.length;
 
   await flush(() => fixture.store.set(threadIdAtom, 'A'));

@@ -1,12 +1,10 @@
-import { useThemeValue } from '@/hooks/layout';
+import Mark from '@/components/Parts/Mark';
 import { preloadSettings } from '@/components/Setting/SettingsModal';
-import { SettingOutlined } from '@ant-design/icons';
-import { Tooltip } from 'antd';
-import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
+// The settings button at the end of a screen's head.
 const TopMenu = ({ onSettingsClick }: { onSettingsClick: () => void }) => {
-  const theme = useThemeValue();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -23,44 +21,14 @@ const TopMenu = ({ onSettingsClick }: { onSettingsClick: () => void }) => {
   }, []);
 
   return (
-    <Tooltip
-      title={
-        <div className={`${theme == 'dark' ? 'sz:text-white' : 'sz:text-black'}`}>
-          {t('settings.title')}
-        </div>
-      }
-      color={theme == 'dark' ? '#505362' : 'white'}
+    <Mark
+      label={t('settings.title')}
+      icon="gear"
       placement="bottomRight"
-      arrow={false}
-    >
-      <button
-        type="button"
-        aria-label={t('settings.title')}
-        className={`
-        sz:fixed
-        sz:top-3
-        sz:right-3
-        sz:z-10
-        sz:p-[3px]
-        sz:rounded
-        sz:cursor-pointer
-        sz:flex
-        sz:flex-col
-        sz:gap-2
-        ${theme == 'dark' ? 'sz:bg-[#1C1D26]' : 'sz:bg-white'}
-      `}
-        onClick={onSettingsClick}
-        onPointerEnter={preloadSettings}
-        onFocus={preloadSettings}
-      >
-        <SettingOutlined
-          style={{
-            fontSize: 22,
-            color: theme === 'dark' ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.88)',
-          }}
-        />
-      </button>
-    </Tooltip>
+      onClick={onSettingsClick}
+      onPointerEnter={preloadSettings}
+      onFocus={preloadSettings}
+    />
   );
 };
 

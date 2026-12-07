@@ -1,11 +1,10 @@
-import { attachRowClass, isWebTab, TabSummary } from '@/components/Chat/AttachMenu';
-import { DotCycle } from '@/components/Loader/DotCycle';
-import { useThemeValue } from '@/hooks/layout';
+import { isWebTab, TabSummary } from '@/components/Chat/AttachMenu';
+import Beat from '@/components/Parts/Beat';
+import Icon from '@/components/Parts/Icon';
 import type { FormField, FormFillProposal } from '@/lib/formFill';
 import { isWebStorePage } from '@/lib/webStore';
 import { fillForm, proposeValues, readForm, type FillOutcome } from '@/services/formFill';
-import { FormOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Input, Select } from 'antd';
+import { Input, Select } from 'antd';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -33,7 +32,6 @@ const FormFillCard = ({
   onClose: () => void;
 }) => {
   const { t } = useTranslation();
-  const theme = useThemeValue();
   const [step, setStep] = useState<Step>({ kind: 'reading' });
 
   const listTabs = async (form: Form) => {
@@ -87,53 +85,45 @@ const FormFillCard = ({
     });
   };
 
-  const muted = 'sz:text-xs sz:text-gray-500';
   const busy = (text: string) => (
-    <div className="sz:flex sz:flex-col sz:items-center sz:gap-2 sz:py-6" aria-busy="true">
-      <DotCycle />
-      <div className={`${muted} sz:text-center sz:break-words`}>{text}</div>
+    <div className="sz:flex sz:items-start sz:gap-[8px]" aria-busy="true">
+      <span className="sz:flex sz:pt-[7px]">
+        <Beat />
+      </span>
+      {text}
     </div>
+  );
+  const close = (
+    <button type="button" className="sz-quiet sz-wide" onClick={onClose}>
+      {t('formFill.close')}
+    </button>
   );
 
   return (
-    <div className="sz:flex sz:flex-col sz:gap-3 sz:max-h-[70vh] sz:overflow-y-auto sz:scrollbar-hidden">
-      <div className="sz:flex sz:items-center sz:gap-1.5 sz:text-sm sz:font-semibold sz:pr-6">
-        <FormOutlined className="sz:text-sz-cyan" />
-        {t('formFill.title')}
-      </div>
-
+    <>
       {step.kind === 'reading' && busy(t('formFill.reading'))}
 
       {step.kind === 'error' && (
         <>
-          <div className="sz:text-[13px] sz:break-words">{step.message}</div>
-          <div>
-            <Button size="small" onClick={onClose}>
-              {t('formFill.close')}
-            </Button>
-          </div>
+          <div>{step.message}</div>
+          {close}
         </>
       )}
 
       {step.kind === 'pick' && (
         <>
-          <div className={muted}>{t('formFill.fieldsFound', { count: step.form.fields.length })}</div>
-          <div className="sz:text-[13px]">{t('formFill.pickSource')}</div>
+          <div className="sz-small">{t('formFill.fieldsFound', { count: step.form.fields.length })}</div>
+          <div>{t('formFill.pickSource')}</div>
           {step.tabs.length ? (
-            <div className="sz:flex sz:flex-col">
+            <div className="sz-card sz-rows">
               {step.tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  className={attachRowClass(false, theme)}
-                  onClick={() => void propose(step.form, tab)}
-                >
+                <button key={tab.id} type="button" onClick={() => void propose(step.form, tab)}>
                   <TabSummary tab={tab} />
                 </button>
               ))}
             </div>
           ) : (
-            <div className={muted}>{t('formFill.noTabs')}</div>
+            <div className="sz-small">{t('formFill.noTabs')}</div>
           )}
         </>
       )}
@@ -142,11 +132,11 @@ const FormFillCard = ({
 
       {step.kind === 'review' && (
         <>
-          <div className={`${muted} sz:break-words`}>{t('formFill.reviewSource', { title: step.source })}</div>
+          <div className="sz-small">{t('formFill.reviewSource', { title: step.source })}</div>
           {step.rows.length ? (
             <>
-              <div className="sz:text-[13px]">{t('formFill.reviewHint')}</div>
-              <div className="sz:flex sz:flex-col sz:gap-2">
+              <div>{t('formFill.reviewHint')}</div>
+              <div className="sz-card sz-rows">
                 {step.rows.map((row, index) => {
                   const field = step.form.fields.find((candidate) => candidate.ref === row.ref)!;
                   const update = (change: Partial<Row>) =>
@@ -155,18 +145,23 @@ const FormFillCard = ({
                       rows: step.rows.map((other, i) => (i === index ? { ...other, ...change } : other)),
                     });
                   return (
-                    <div key={row.ref} className="sz:flex sz:items-start sz:gap-2">
-                      <Checkbox
-                        className="sz:mt-1"
-                        checked={row.checked}
+                    <div key={row.ref}>
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={row.checked}
                         aria-label={field.label}
-                        onChange={(event) => update({ checked: event.target.checked })}
-                      />
-                      <div className="sz:min-w-0 sz:flex-1">
-                        <div className={`${muted} sz:truncate`}>{field.label}</div>
+                        onClick={() => update({ checked: !row.checked })}
+                        className="sz:flex sz:shrink-0 sz:cursor-pointer"
+                      >
+                        <span className="sz-tick">
+                          <Icon name="tick" size={12} width={2.5} />
+                        </span>
+                      </button>
+                      <div className="sz:min-w-0 sz:flex-1 sz:py-[4px]">
+                        <div className="sz-small sz:truncate sz:pb-[4px]">{field.label}</div>
                         {field.kind === 'select' ? (
                           <Select
-                            size="small"
                             className="sz:w-full"
                             value={row.value}
                             disabled={!row.checked}
@@ -175,7 +170,6 @@ const FormFillCard = ({
                           />
                         ) : field.type === 'textarea' ? (
                           <Input.TextArea
-                            size="small"
                             autoSize={{ minRows: 1, maxRows: 5 }}
                             value={row.value}
                             disabled={!row.checked}
@@ -183,7 +177,6 @@ const FormFillCard = ({
                           />
                         ) : (
                           <Input
-                            size="small"
                             value={row.value}
                             disabled={!row.checked}
                             onChange={(event) => update({ value: event.target.value })}
@@ -194,26 +187,25 @@ const FormFillCard = ({
                   );
                 })}
               </div>
-              <div className={muted}>{t('formFill.noSubmit')}</div>
+              <div className="sz-small">{t('formFill.noSubmit')}</div>
             </>
           ) : (
-            <div className="sz:text-[13px]">{t('formFill.nothingFound')}</div>
+            <div>{t('formFill.nothingFound')}</div>
           )}
-          <div className="sz:flex sz:gap-2">
+          <div className="sz:flex sz:flex-col sz:gap-[8px]">
             {step.rows.length > 0 && (
-              <Button
-                color="cyan"
-                variant="solid"
-                size="small"
+              <button
+                type="button"
+                className="sz-filled sz-wide"
                 disabled={!step.rows.some((row) => row.checked && row.value.trim())}
                 onClick={() => void fill(step.form, step.rows)}
               >
                 {t('formFill.fill', { count: step.rows.filter((row) => row.checked && row.value.trim()).length })}
-              </Button>
+              </button>
             )}
-            <Button size="small" onClick={() => void listTabs(step.form)}>
+            <button type="button" className="sz-quiet sz-wide" onClick={() => void listTabs(step.form)}>
               {t('formFill.otherTab')}
-            </Button>
+            </button>
           </div>
         </>
       )}
@@ -222,9 +214,9 @@ const FormFillCard = ({
 
       {step.kind === 'done' && (
         <>
-          <div className="sz:text-[13px]">{t('formFill.filled', { count: step.filled })}</div>
+          <div>{t('formFill.filled', { count: step.filled })}</div>
           {step.skipped.length > 0 && (
-            <ul className={`${muted} sz:list-disc sz:pl-4 sz:break-words`}>
+            <ul className="sz-small sz:list-disc sz:pl-[16px]">
               {step.skipped.map((skipped, index) => (
                 <li key={index}>
                   {skipped.label} · {t(`formFill.skipped.${skipped.outcome}`)}
@@ -232,15 +224,11 @@ const FormFillCard = ({
               ))}
             </ul>
           )}
-          <div className={muted}>{t('formFill.noSubmit')}</div>
-          <div>
-            <Button size="small" onClick={onClose}>
-              {t('formFill.close')}
-            </Button>
-          </div>
+          <div className="sz-small">{t('formFill.noSubmit')}</div>
+          {close}
         </>
       )}
-    </div>
+    </>
   );
 };
 

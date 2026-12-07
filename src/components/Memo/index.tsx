@@ -267,7 +267,9 @@ const Memo = () => {
             />
           </button>
         </Tooltip>
-        <TopMenu onSettingsClick={handleTopMenuSettingsClick} />
+        <div className="sz:fixed sz:top-2 sz:right-2 sz:z-10">
+          <TopMenu onSettingsClick={handleTopMenuSettingsClick} />
+        </div>
 
         {/* 메모 목록 버튼 */}
         <div className="sz:fixed sz:top-3 sz:left-12 sz:z-10">

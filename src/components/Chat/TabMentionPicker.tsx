@@ -1,8 +1,8 @@
-import { attachRowClass, isWebTab, TabSummary } from '@/components/Chat/AttachMenu';
+import { isWebTab, TabSummary } from '@/components/Chat/AttachMenu';
+import Icon from '@/components/Parts/Icon';
+import { BARE } from '@/components/Parts/Menu';
 import { MAX_ATTACHED_TABS } from '@/config/constants';
-import { useThemeValue } from '@/hooks/layout';
 import { isWebStorePage } from '@/lib/webStore';
-import { AppstoreAddOutlined } from '@ant-design/icons';
 import { Popover } from 'antd';
 import { forwardRef, ReactNode, useEffect, useImperativeHandle, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +45,6 @@ const TabMentionPicker = forwardRef<
   }
 >(({ query, attachedTabIds, attachedCount, onPick, onClose, children }, ref) => {
   const { t } = useTranslation();
-  const theme = useThemeValue();
   const [tabs, setTabs] = useState<chrome.tabs.Tab[]>([]);
   const [groups, setGroups] = useState<chrome.tabGroups.TabGroup[] | null>(null);
   const [active, setActive] = useState(0);
@@ -116,18 +115,16 @@ const TabMentionPicker = forwardRef<
   const content = (
     // mousedown would move focus out of the chat box and close the list before the click lands.
     <div
-      className="sz-tab-mention sz:w-64 sz:max-h-72 sz:overflow-y-auto sz:flex sz:flex-col"
+      className="sz-tab-mention sz-items sz:w-[304px] sz:max-h-[288px]"
       onMouseDown={(e) => e.preventDefault()}
     >
       {room <= 0 ? (
-        <div className="sz:text-xs sz:text-gray-500 sz:px-2 sz:py-1">
+        <div className="sz-small sz:px-[10px] sz:py-[6px]">
           {t('chat.attachLimit', { max: MAX_ATTACHED_TABS })}
         </div>
       ) : null}
       {rows.length === 0 ? (
-        <div className="sz:text-xs sz:text-gray-500 sz:px-2 sz:py-2">
-          {t('chat.noMatchingTabs')}
-        </div>
+        <div className="sz-small sz:px-[10px] sz:py-[6px]">{t('chat.noMatchingTabs')}</div>
       ) : (
         rows.map((row, index) => (
           <button
@@ -142,36 +139,30 @@ const TabMentionPicker = forwardRef<
             disabled={row.kind !== 'allowGroups' && room <= 0}
             onMouseEnter={() => setActive(index)}
             onClick={() => void pick(row)}
-            className={attachRowClass(
-              row.kind !== 'allowGroups' && room <= 0,
-              theme,
-              index === active
-            )}
+            className={`sz-item sz:min-h-[48px] ${index === active ? 'sz-item-under' : ''}`}
           >
             {row.kind === 'group' ? (
               <>
                 <span
-                  className="sz:w-3 sz:h-3 sz:shrink-0 sz:rounded-full sz:mx-0.5"
+                  className="sz:w-[12px] sz:h-[12px] sz:shrink-0 sz:rounded-full sz:mx-[2px]"
                   style={{ backgroundColor: GROUP_COLORS[row.group.color] ?? GROUP_COLORS.grey }}
                 />
-                <div className="sz:min-w-0 sz:flex-1">
-                  <div className="sz:truncate sz:text-sm">
-                    {row.group.title || t('chat.untitledGroup')}
-                  </div>
-                  <div className="sz:truncate sz:text-xs sz:text-gray-500">
+                <span className="sz:min-w-0 sz:flex-1">
+                  <span className="sz:block sz:truncate">{row.group.title || t('chat.untitledGroup')}</span>
+                  <span className="sz:block sz:truncate sz:text-[12px] sz:leading-[16px] sz:text-muted">
                     {t('chat.groupTabs', { count: row.tabs.length })}
-                  </div>
-                </div>
+                  </span>
+                </span>
               </>
             ) : row.kind === 'tab' ? (
               <TabSummary tab={row.tab} />
             ) : (
               <>
-                <AppstoreAddOutlined className="sz:shrink-0" />
-                <div className="sz:min-w-0 sz:flex-1">
-                  <div className="sz:text-sm">{t('chat.showTabGroups')}</div>
-                  <div className="sz:text-xs sz:text-gray-500">{t('chat.showTabGroupsHint')}</div>
-                </div>
+                <Icon name="group" size={16} />
+                <span className="sz:min-w-0 sz:flex-1">
+                  <span className="sz:block">{t('chat.showTabGroups')}</span>
+                  <span className="sz:block sz:text-[12px] sz:leading-[16px] sz:text-muted">{t('chat.showTabGroupsHint')}</span>
+                </span>
               </>
             )}
           </button>
@@ -181,10 +172,9 @@ const TabMentionPicker = forwardRef<
   );
 
   return (
-    <Popover content={content} open={open} placement="topLeft" arrow={false} trigger={[]}>
-      {/* The list is placed against a DOM element; the chat box's ref is not one. The chat box
-          keeps room for a couple of lines however much sits above it. */}
-      <div className="sz:flex sz:flex-col sz:flex-1 sz:min-h-15 sz:w-full">{children}</div>
+    <Popover content={content} open={open} placement="topLeft" arrow={false} trigger={[]} styles={BARE}>
+      {/* The list is placed against a DOM element; the chat box's ref is not one. */}
+      <div className="sz:w-full">{children}</div>
     </Popover>
   );
 });
