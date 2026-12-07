@@ -84,6 +84,8 @@ export const makeCaptionMovable = (box: HTMLElement, { area, position, sizeRatio
     cursor: 'nesw-resize',
     opacity: '0',
     transition: 'opacity 0.15s',
+    // Over the captions, which come after it and would take the presses on its inner part.
+    zIndex: '1',
   });
   box.appendChild(handle);
   const showHandle = (shown: boolean) => (handle.style.opacity = shown ? '1' : '0');

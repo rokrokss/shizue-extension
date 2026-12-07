@@ -154,7 +154,7 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
                       {dayjs(thread.updatedAt).fromNow()}
                     </span>
                   </span>
-                  <span className={`sz:block sz:truncate sz:pr-[32px] sz:text-[13px] sz:leading-[18px] ${isSelected ? '' : 'sz:text-muted'}`}>
+                  <span className={`sz:block sz:truncate sz:min-h-[18px] sz:pr-[32px] sz:text-[13px] sz:leading-[18px] ${isSelected ? '' : 'sz:text-muted'}`}>
                     {hit ? <SearchSnippet hit={hit} length={searched.length} /> : thread.secondMessage?.content}
                   </span>
                 </button>

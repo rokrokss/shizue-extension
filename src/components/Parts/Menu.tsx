@@ -8,6 +8,9 @@ export const BARE = { body: { padding: 0, background: 'none', boxShadow: 'none' 
 // The least room between a list and the panel's sides.
 const EDGE = 8;
 
+// A list longer than this scrolls.
+const MOST = 400;
+
 // A list that would run out of the panel moves in from its side.
 const alignOf = (placement: string): PopoverProps['align'] => ({
   offset: [placement.endsWith('Left') ? -EDGE : placement.endsWith('Right') ? EDGE : 0, placement.startsWith('bottom') ? 4 : -4],
@@ -43,6 +46,8 @@ const Menu = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [hinted, setHinted] = useState(false);
+  // The height of the larger side of the button, over or under it, which the list stays within.
+  const [room, setRoom] = useState(MOST);
   const button = useRef<HTMLSpanElement>(null);
   const list = useRef<HTMLDivElement>(null);
 
@@ -72,7 +77,11 @@ const Menu = ({
       open={open}
       onOpenChange={async (next) => {
         setHinted(false);
-        if (next) await onOpen?.();
+        if (next) {
+          await onOpen?.();
+          const { top, bottom } = button.current!.getBoundingClientRect();
+          setRoom(Math.max(top, window.innerHeight - bottom) - 4 - EDGE);
+        }
         setOpen(next);
       }}
       afterOpenChange={(next) => {
@@ -85,7 +94,8 @@ const Menu = ({
           <div
             ref={list}
             onKeyDown={onKeyDown}
-            className={`sz-items sz:max-h-[min(400px,calc(100vh-140px))] ${className}`}
+            className={`sz-items ${className}`}
+            style={{ maxHeight: Math.min(MOST, room) }}
           >
             {children(() => setOpen(false), open)}
           </div>

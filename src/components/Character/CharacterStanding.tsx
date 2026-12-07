@@ -34,7 +34,7 @@ const CharacterStanding = ({
 
   return (
     <div
-      className="sz:mr-[0px] sz:mb-[0px] sz:mt-[0px]"
+      className="sz:shrink-0 sz:mr-[0px] sz:mb-[0px] sz:mt-[0px]"
       style={{
         width: `${frameWidth * scale}px`,
         height: `${frameHeight * scale}px`,

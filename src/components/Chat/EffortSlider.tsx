@@ -40,7 +40,9 @@ const EffortSlider = ({
           if (!supported || !step) return;
           e.preventDefault();
           const next = stops[index + step];
-          if (next) onEffort(next);
+          if (!next) return;
+          onEffort(next);
+          e.currentTarget.querySelectorAll('button')[index + step].focus();
         }}
         className={`sz-slide ${supported ? 'sz:cursor-pointer' : 'sz:cursor-not-allowed'}`}
         onPointerDown={(e) => supported && pickAt(e.currentTarget.firstElementChild as HTMLElement, e.clientX)}

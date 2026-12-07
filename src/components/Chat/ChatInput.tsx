@@ -848,7 +848,7 @@ const ChatInput = ({
             disabled={webStorePage || summaryPending}
             onClick={() => handleSummaryClick()}
           />
-          <span className="sz:flex-1 sz:min-w-[6px]" />
+          <span className="sz:flex-1 sz:min-w-[16px]" />
           <ToolsMenu
             webSearch={webSearch}
             webSearchSupported={webSearchSupported}
