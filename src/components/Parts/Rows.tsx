@@ -19,6 +19,7 @@ export const Row = ({
   info,
   under,
   htmlFor,
+  first,
   children,
 }: {
   label: ReactNode;
@@ -27,10 +28,14 @@ export const Row = ({
   under?: string;
   // The control the words press.
   htmlFor?: string;
+  // The words keep their width, and the control's own words are cut where both don't fit.
+  first?: boolean;
   children?: ReactNode;
 }) => (
-  <div>
-    <span className="sz:flex sz:flex-1 sz:items-center sz:gap-[8px] sz:min-w-0">
+  <div className="sz:justify-between">
+    <span
+      className={`sz:flex sz:items-center sz:gap-[8px] ${first ? 'sz:shrink-0 sz:max-w-[65%]' : 'sz:flex-1 sz:min-w-0'}`}
+    >
       {htmlFor ? (
         <label htmlFor={htmlFor} className={`sz:cursor-pointer ${info ? '' : 'sz:flex-1'}`}>
           {label}
@@ -69,7 +74,7 @@ export const SwitchRow = ({
 // A line whose value is picked from a list.
 export function PickRow<T extends string>({ info, ...pick }: { info?: string } & PickProps<T>) {
   return (
-    <Row label={pick.label} info={info}>
+    <Row label={pick.label} info={info} first>
       <Pick {...pick} />
     </Row>
   );

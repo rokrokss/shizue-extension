@@ -475,7 +475,7 @@ const Toggle = () => {
             } ${delayedVisible && !isDragging ? 'sz:opacity-100' : 'sz:opacity-0 sz:invisible'}`}
           >
             <div className="sz:relative">
-              <div className="sz-float sz:w-max sz:min-w-[184px] sz:max-w-[min(280px,calc(100vw-16px))]">
+              <div className="sz-float sz:w-max sz:min-w-[184px] sz:max-w-[min(320px,calc(100vw-16px))]">
                 <Item
                   icon={BookIcon}
                   label={
@@ -519,12 +519,12 @@ const Toggle = () => {
                   role="dialog"
                   aria-label={t(inner === 'translate' ? 'overlayMenu.translateSettings' : 'layout.hideToggle')}
                   // Over the list where the window has no room beside it.
-                  className="sz-float sz:absolute sz:bottom-0 sz:right-full sz:mr-[8px] sz:w-max sz:max-[560px]:right-0 sz:max-[560px]:mr-0"
+                  className="sz-float sz:absolute sz:bottom-0 sz:right-full sz:mr-[8px] sz:w-max sz:max-[640px]:right-0 sz:max-[640px]:mr-0"
                 >
                   {inner === 'translate' ? (
                     // Their lists open inside the button's own box, so they stay above it.
                     <ConfigProvider getPopupContainer={() => toggleRef.current!}>
-                      <div className="sz-lines sz:w-[256px]">
+                      <div className="sz-lines sz:w-[288px]">
                         <PickRow<TranslateModel>
                           label={t('settings.translateModel')}
                           value={translateModel}

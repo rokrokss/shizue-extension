@@ -13,7 +13,8 @@ import { Fragment, type MouseEvent, type ReactNode, type RefObject, useRef, useS
 // same. Each site supplies its own menu rows and actions. Over a video the menu is dark, whichever
 // look the user picked.
 
-const ROW = 'sz:flex sz:items-center sz:gap-[12px] sz:min-h-[32px] sz:px-[10px] sz:cursor-default';
+const ROW =
+  'sz:flex sz:items-center sz:gap-[12px] sz:min-h-[32px] sz:px-[10px] sz:py-[4px] sz:leading-[18px] sz:cursor-default';
 
 export const CaptionMenuTitle = ({ label }: { label: string }) => (
   <>
@@ -41,9 +42,10 @@ export const CaptionMenuNumber = (props: InputNumberProps<number>) => (
   />
 );
 
-// What has to be known before captions can start, above the buttons or in their place.
+// What has to be known before captions can start, above the buttons or in their place. It is as wide
+// as the rows make the menu, rather than making the menu wider.
 export const CaptionMenuNote = ({ children }: { children: ReactNode }) => (
-  <div className="sz:px-[10px] sz:py-[6px] sz:text-muted">{children}</div>
+  <div className="sz:w-0 sz:min-w-full sz:px-[10px] sz:py-[6px] sz:text-muted">{children}</div>
 );
 
 type ButtonClick = (e: MouseEvent<HTMLButtonElement>) => void;
@@ -200,8 +202,9 @@ export const CaptionMenuLanguageRow = ({
         ref={rowRef}
         className={`${ROW} sz:rounded-[4px] ${open ? 'sz:bg-under' : ''} ${side === 'below' ? 'sz:cursor-pointer' : ''}`}
       >
-        <span className="sz:flex-1 sz:min-w-0">{label}</span>
-        <span className="sz:flex sz:items-center sz:gap-[4px] sz:min-w-0 sz:max-w-[60%] sz:text-muted">
+        {/* The value is cut before the label takes a second line. */}
+        <span className="sz:shrink-0 sz:max-w-[65%]">{label}</span>
+        <span className="sz:flex sz:flex-1 sz:items-center sz:justify-end sz:gap-[4px] sz:min-w-0 sz:text-muted">
           {side === 'left' && <Icon name="back" size={14} />}
           <span className="sz:min-w-0 sz:truncate">{valueLabel}</span>
           {side !== 'left' && <Icon name={side === 'below' ? 'down' : 'next'} size={14} />}
@@ -282,7 +285,7 @@ export const CaptionToggle = ({
         onOpenChange={onOpenChange}
         popupRender={() => (
           <div
-            className="sz-dropdown-caption-menu sz-items sz:w-[280px] sz:overflow-visible"
+            className="sz-dropdown-caption-menu sz-items sz:w-max sz:min-w-[280px] sz:max-w-[340px] sz:overflow-visible"
             onClick={(e) => e.stopPropagation()}
           >
             <div style={menuMaxHeight ? { maxHeight: menuMaxHeight, overflowY: 'auto' } : undefined}>

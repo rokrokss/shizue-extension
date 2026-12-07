@@ -80,6 +80,15 @@ site/build.sh            # shizue.net landing page into _site/
 - The flow requires the redirect `http://127.0.0.1:<port>/auth/callback`, where nothing listens. A DNR session rule redirects that navigation to the web-accessible `chatgpt-callback.html`, which hands the query to the background and closes its tab.
 - Shizue Plot (`plot.shizue.net`) uses the same loopback trick through static rules in `public/plot-signin-rules.json`, and the extension only answers the site's presence ping. `PLOT_ORIGINS` in `lib/plotSignIn.ts`, `externally_connectable` in `wxt.config.ts` and the rule targets must list the same origins.
 
+## Look
+
+- The extension is drawn with the Shizue apps' design system. `src/assets/values.css` and `src/config/values.ts` (the same colors for code that can't read CSS) are written by the apps' repository from its `screens/values.json`, so change a color there. `src/assets/theme.css` gives them Tailwind names (`sz:bg-surface`, `sz:text-muted`), `src/config/antdTheme.ts` gives them to antd, and `data-sz-look="light|dark"` picks the look.
+- Draw with `src/assets/parts.css` (classes `sz-…`) and `src/components/Parts/` before writing new styles. Colors written in code are only for what isn't ours or isn't UI: brand logos, the caption styles, a chart's series, Chrome's tab group colors and the marks drawn on the browser agent's screenshots.
+- Mint is for what Shizue does: filled buttons, switches, the square before what it did, which beats while it waits. Words are never mint on white (`action` is for those), and what stands on mint is `on-ink`. There is no red, amber or green.
+- A button with a box never stands alone in the left corner of its line: it is as wide as the screen that is there for it (`sz-wide`), or small at the line's end (`sz-ends`).
+- What stands over a page gets a hairline and a faint shadow (`sz-float`), as the page's color isn't known. Over a video the menus are dark in both looks, and the button among the player's controls is a white outline.
+- A list's arrow points to the side the list opens on.
+
 ## Content script UI
 
 - In-page UI renders inside shadow roots (`cssInjectionMode: 'ui'` + `createShadowRootUi`). CSS injected into pages once reordered a page's cascade layers, and page CSS restyled the toggle. The only CSS injected into pages is `public/fonts/fonts.css`, because shadow roots ignore `@font-face`, the one unlayered rule set that hides originals in page translation's "translation only" mode (`components/Translation/ShizueTranslationOverlay.ts`), and drag free's `user-select` rule (`lib/dragFree.ts`), which goes in through `chrome.scripting.insertCSS` with `origin: 'USER'` and so adds nothing to the page's DOM or layers.
@@ -89,7 +98,7 @@ site/build.sh            # shizue.net landing page into _site/
 
 ## Store images, landing page and sprites
 
-- `store/src/*.html` recreate the extension UI with styles from the components and strings from `src/locales/en.json`. When UI text, model names or the features they show change, update them and run `store/render.sh`. The landing page reuses `store/out`, and each of its languages the screenshots in `store/out/<code>` (`store/render.sh --lang all`), so re-render every language when an image changes.
+- `store/src/*.html` recreate the extension UI with its own stylesheets (`values.css`, `parts.css`, `global.css`), the markup of the components and strings from `src/locales/en.json`. When UI text, model names or the features they show change, update them and run `store/render.sh`. The landing page reuses `store/out`, and each of its languages the screenshots in `store/out/<code>` (`store/render.sh --lang all`), so re-render every language when an image changes.
 - `store/out/store-icon-128.png` (the store listing icon) and `github-social-1280x640.png` (the repo's social preview) are uploaded by hand. Neither is a manifest icon; those are in `src/public/icon/`.
 - `site/index.html` is a template that `site/render.mjs` fills from `site/locales/<lang>.json` (English at `/`, other languages at `/<lang>/`). Strings are HTML fragments. Change copy in every locale file; the build fails when a locale misses a key or changes the tags of `en.json`. Asset paths in the template are root-absolute (`/img/...`).
 - `/` redirects to the language last picked in the header menu, or else to the browser's language. To see `/` in English locally, pick English in the menu. `.github/workflows/pages.yml` deploys the site on push to `main`.

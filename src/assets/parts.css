@@ -92,6 +92,8 @@
   button.sz-item:active:not(:disabled) { background: color-mix(in srgb, var(--sz-mint) 28%, var(--sz-surface)); }
   button.sz-item:disabled, .sz-item-off { opacity: .5; cursor: not-allowed; }
   .sz-item-picked, button.sz-item-picked:hover:not(:disabled) { background: var(--sz-picked); color: var(--sz-on-picked); }
+  /* The muted gray is too faint on the picked color in the dark look. */
+  .sz-item-picked, .sz-rows > .sz-row-picked, .sz-bubble { --sz-muted: color-mix(in srgb, var(--sz-on-picked) 80%, var(--sz-picked)); }
   .sz-items .sz-label { padding: 8px 10px 4px; }
   /* What stands over a page, whose color isn't known: a hairline and a faint shadow part them. */
   .sz-float { padding: 4px; border: 1px solid var(--sz-line); border-radius: 8px; background: var(--sz-surface); color: var(--sz-ink); box-shadow: 0 8px 24px rgb(17 17 17 / 16%); font-size: 13px; line-height: 18px; word-break: keep-all; overflow-wrap: anywhere; }
