@@ -1,4 +1,5 @@
 import { MESSAGE_AGENT_STOP, STORAGE_AGENT_SITE_TIPS } from '@/config/constants';
+import Beat from '@/components/Parts/Beat';
 import { Fold, Turn } from '@/components/Chat/ThinkingBlock';
 import { type AgentRun, type AgentSiteTips, type AgentStep, withSiteTip } from '@/lib/browserAgent';
 import { db } from '@/lib/indexDB';
@@ -216,7 +217,14 @@ const AgentRunBlock = ({
                 key={step.id}
                 className="sz:text-[13px] sz:leading-[18px] sz:animate-[sz-fade-in_0.25s_ease-out] sz:motion-reduce:animate-none"
               >
-                <div className={step.status === 'denied' ? 'sz:text-muted sz:line-through' : ''}>{agentStepLabel(step, t)}</div>
+                <div className={step.status === 'denied' ? 'sz:text-muted sz:line-through' : ''}>
+                  {agentStepLabel(step, t)}
+                  {step.status === 'running' ? (
+                    <span className="sz:inline-flex sz:ml-[6px]">
+                      <Beat />
+                    </span>
+                  ) : null}
+                </div>
                 {stepNote(step).map((note) => (
                   <div key={note} className="sz:text-[12px] sz:leading-[16px] sz:text-muted">
                     {note}

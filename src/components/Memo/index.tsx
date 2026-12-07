@@ -2,6 +2,7 @@ import TopMenu from '@/components/Chat/TopRightMenu';
 import Footer from '@/components/Footer';
 import MemoListModalContent from '@/components/Memo/MemoListModalContent';
 import Mark from '@/components/Parts/Mark';
+import PanelPage from '@/components/Parts/PanelPage';
 import SettingsModal from '@/components/Setting/SettingsModal';
 import { switchThreadAtom } from '@/hooks/chat';
 import { getI8NLanguage, useLanguage } from '@/hooks/language';
@@ -261,13 +262,29 @@ const Memo = () => {
       </div>
       {isSettingsOpen && <SettingsModal onClose={closeSettings} />}
       {isMemoListOpen && (
-        <MemoListModalContent
-          onClose={handleCloseMemoList}
-          onSelectMemo={handleSelectMemo}
-          onCreateMemo={handleCreateMemo}
-          onDeleteMemo={handleDeleteMemo}
-          selectedMemoId={selectedMemo?.id}
-        />
+        <PanelPage
+          title={t('memo.memoList')}
+          onBack={handleCloseMemoList}
+          end={
+            <button
+              type="button"
+              className="sz-quiet sz:mr-[8px]"
+              onClick={() => {
+                handleCreateMemo();
+                handleCloseMemoList();
+              }}
+            >
+              {t('memo.newMemo')}
+            </button>
+          }
+        >
+          <MemoListModalContent
+            onClose={handleCloseMemoList}
+            onSelectMemo={handleSelectMemo}
+            onDeleteMemo={handleDeleteMemo}
+            selectedMemoId={selectedMemo?.id}
+          />
+        </PanelPage>
       )}
     </div>
   );

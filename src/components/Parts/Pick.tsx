@@ -33,6 +33,8 @@ function Pick<T extends string>({
   wide,
   placement = wide ? 'bottom' : 'bottomRight',
 }: PickProps<T>) {
+  // Nothing to pick from, as with a local server that has no models.
+  const off = disabled || options.length === 0;
   const picked = options.find((option) => option.value === value)?.label ?? label;
 
   return (
@@ -47,14 +49,14 @@ function Pick<T extends string>({
             aria-haspopup="true"
             aria-expanded={open}
             aria-label={`${label}: ${picked}`}
-            disabled={disabled}
+            disabled={off}
             className="sz-card sz-pick"
           >
             <span className="sz:flex-1 sz:min-w-0">{picked}</span>
             <Arrow />
           </button>
         ) : (
-          <Value open={open} aria-label={`${label}: ${picked}`} disabled={disabled}>
+          <Value open={open} aria-label={`${label}: ${picked}`} disabled={off}>
             {picked}
           </Value>
         )

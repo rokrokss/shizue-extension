@@ -5,6 +5,10 @@ import { type KeyboardEvent, type ReactElement, type ReactNode, useRef, useState
 // A popover without antd's own box: the list inside draws it.
 export const BARE = { body: { padding: 0, background: 'none', boxShadow: 'none' } };
 
+// What the arrows move between: not an (i), which explains itself on focus, nor a slider's stops, which
+// have arrows of their own.
+const ITEMS = ':is(button, [role=checkbox]):not(:disabled, [aria-disabled=true], .sz-info, .sz-slide button)';
+
 // A button and the list it opens. `hint` names a button that is only a symbol; it is off while the
 // list is open and stays off until the pointer comes back, so closing the list doesn't flash it.
 // The keyboard starts on what is picked in the list, moves with the arrows, and goes back to the
@@ -43,7 +47,7 @@ const Menu = ({
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (!step || e.defaultPrevented) return;
     e.preventDefault();
-    const items = [...list.current!.querySelectorAll<HTMLElement>('button:not(:disabled)')];
+    const items = [...list.current!.querySelectorAll<HTMLElement>(ITEMS)];
     const root = list.current!.getRootNode() as Document | ShadowRoot;
     const at = items.indexOf(root.activeElement as HTMLElement);
     items[(at + step + items.length) % items.length]?.focus();
@@ -63,7 +67,7 @@ const Menu = ({
       }}
       afterOpenChange={(next) => {
         if (!next) return;
-        const first = (which: string) => list.current?.querySelector<HTMLElement>(`button${which}:not(:disabled)`);
+        const first = (which: string) => list.current?.querySelector<HTMLElement>(`${ITEMS}${which}`);
         (first('[role=radio][aria-checked=true]') ?? first(''))?.focus();
       }}
       content={

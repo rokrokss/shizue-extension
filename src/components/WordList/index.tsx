@@ -125,7 +125,7 @@ const WordList = () => {
                 aria-label={`${t('words.delete')}: ${word.lemma || word.word}`}
                 title={t('words.delete')}
                 onClick={() => void deleteWord(word.id)}
-                className="sz-mark sz:absolute sz:right-[8px] sz:top-[6px] sz:w-[32px] sz:h-[32px] sz:opacity-0 sz:group-hover:opacity-100 sz:focus-visible:opacity-100"
+                className="sz-mark sz:absolute sz:right-[8px] sz:top-[6px] sz:w-[32px] sz:h-[32px] sz-late"
               >
                 <Icon name="bin" size={18} />
               </button>

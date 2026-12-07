@@ -19,6 +19,11 @@
   .sz-head-lined { background: var(--sz-paper); border-bottom: 1px solid var(--sz-line); }
   .sz-mark { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
   .sz-mark:hover:not(:disabled) { background: color-mix(in srgb, var(--sz-mint) 14%, transparent); }
+  /* A button of a row (its group) that shows while the pointer is on the row, or by the keyboard, and takes
+     no press until then. Where nothing hovers, as on a phone, it always shows. */
+  @media (hover: hover) {
+    .sz\:group:not(:hover) .sz-late:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  }
   .sz-mark[aria-expanded='true'] { background: var(--sz-picked); color: var(--sz-on-picked); }
   .sz-mark:disabled { opacity: .35; cursor: not-allowed; }
   :is(.sz-mark, .sz-row-press, .sz-item, .sz-slide-track button, .sz-quiet, .sz-filled, .sz-value, .sz-words, .sz-switch, .sz-choice button, .sz-rows > button, .sz-pick, .sz-items button, .sz-clip, .sz-clip button, .sz-send, .sz-info, .sz-cite, .sz-did):focus-visible { outline: 2px solid var(--sz-ink); outline-offset: -2px; }

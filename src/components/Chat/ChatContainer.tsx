@@ -29,13 +29,25 @@ type AnswerContext = {
 };
 
 // A line under a message's words: a small symbol and what it says, as a link when it has an address.
-const SmallLine = ({ icon, href, children }: { icon: IconName; href?: string; children: ReactNode }) => {
+// `note` stays whole when the rest is cut.
+const SmallLine = ({
+  icon,
+  href,
+  note,
+  children,
+}: {
+  icon: IconName;
+  href?: string;
+  note?: string | null;
+  children: ReactNode;
+}) => {
   const inner = (
     <>
       <span className="sz:flex sz:shrink-0">
         <Icon name={icon} size={16} />
       </span>
       <span className="sz:min-w-0 sz:truncate">{children}</span>
+      {note ? <span className="sz:shrink-0">· {note}</span> : null}
     </>
   );
   const className = 'sz:flex sz:items-center sz:gap-[6px] sz:min-w-0 sz:mt-[2px] sz:min-h-[24px] sz:text-[13px] sz:leading-[18px]';
@@ -100,9 +112,7 @@ const ChatContainer = ({
   };
 
   // Whether a video's captions went with the question.
-  const captionsNote = (captions?: boolean) => (
-    <> · {captions ? t('chat.withCaptions') : t('chat.withoutCaptions')}</>
-  );
+  const captionsNote = (captions?: boolean) => t(captions ? 'chat.withCaptions' : 'chat.withoutCaptions');
 
   // The summary prompt of `url` with numbered lines, at or before `from`: a detailed summary's own
   // prompt has none and refers to the earlier one.
@@ -330,9 +340,7 @@ const ChatContainer = ({
                 title={t('chat.deleteMessage')}
                 disabled={!idle || m.pending}
                 onClick={() => void onDelete(idx)}
-                className={`sz-mark sz:ml-auto sz:text-muted sz:opacity-0 ${
-                  idle && !m.pending ? 'sz:group-hover:opacity-100 sz:focus-visible:opacity-100' : ''
-                }`}
+                className={`sz-mark sz:ml-auto sz:text-muted ${idle && !m.pending ? 'sz-late' : 'sz:invisible'}`}
               >
                 <Icon name="bin" size={18} />
               </button>
@@ -370,6 +378,7 @@ const ChatContainer = ({
                       <SmallLine
                         key={`${idx}-page-${pageIdx}`}
                         href={page.url || undefined}
+                        note={page.video ? captionsNote(page.captions) : null}
                         icon={
                           page.video
                             ? 'play'
@@ -383,7 +392,6 @@ const ChatContainer = ({
                         }
                       >
                         {page.title || page.url}
-                        {page.video ? captionsNote(page.captions) : null}
                       </SmallLine>
                     ))}
                     {m.attachments?.some((page) => page.truncated) ? (
@@ -406,10 +414,13 @@ const ChatContainer = ({
                             : 'chat.summaryRequestText'
                     )}
                     {m.webSearch ? <SmallLine icon="globe">{t('chat.webSearch')}</SmallLine> : null}
-                    <SmallLine icon={m.summaryVideo ? 'play' : m.summaryPdf ? 'file' : 'link'} href={m.summaryPageLink}>
+                    <SmallLine
+                      icon={m.summaryVideo ? 'play' : m.summaryPdf ? 'file' : 'link'}
+                      href={m.summaryPageLink}
+                      // Whether the video has captions is known once it is read.
+                      note={m.summaryVideo && !m.pending ? captionsNote(m.summaryCaptions) : null}
+                    >
                       {m.summaryTitle}
-                      {/* Whether the video has captions is known once it is read. */}
-                      {m.summaryVideo && !m.pending ? captionsNote(m.summaryCaptions) : null}
                     </SmallLine>
                   </>
                 ) : isSelectionActionType(m.actionType) ? (

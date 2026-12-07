@@ -34,6 +34,8 @@ export interface AttachedItem {
 
 // Shown once a chat fills this much of the model's context.
 const CONTEXT_USAGE_SHOWN = 0.5;
+// From here older turns are folded into a summary (lib/chatCompaction.ts).
+const CONTEXT_USAGE_FULL = 0.7;
 
 // A small ring filled to `value` (0–1), in the text's color.
 const UsageRing = ({ value }: { value: number }) => {
@@ -162,7 +164,7 @@ const AttachmentChips = ({
       {browserAgent ? (
         <Hint title={autoApprove ? t('chat.autoApproveHint') : t('chat.browserAgentHint')}>
           <span className="sz:inline-flex sz:min-w-0 sz:max-w-full">
-            <Chip icon="press" onOff={onBrowserAgentOff}>
+            <Chip icon={autoApprove ? 'bolt' : 'press'} onOff={onBrowserAgentOff}>
               <span className="sz-clip-cut">
                 {autoApprove ? t('chat.browserAgentAutoApprove') : t('chat.browserAgent')}
               </span>
@@ -204,7 +206,7 @@ const AttachmentChips = ({
       ) : null}
       {usage !== null ? (
         <Hint title={t('chat.contextUsageHint', { percent })}>
-          <span className="sz-clip sz:cursor-default">
+          <span className={`sz-clip sz:cursor-default ${usage >= CONTEXT_USAGE_FULL ? 'sz:font-semibold' : ''}`}>
             <UsageRing value={usage} />
             <span className="sz-clip-cut sz:tabular-nums">{t('chat.contextUsage', { percent })}</span>
           </span>

@@ -43,14 +43,27 @@ const OpenTabs = ({
   attachedTotal,
   onToggleTab,
   onToggleAllTabs,
+  open,
+  onChanged,
 }: {
   tabs: chrome.tabs.Tab[];
   attachedTabIds: number[];
   attachedTotal: number;
   onToggleTab: (tab: chrome.tabs.Tab, attach: boolean) => void;
   onToggleAllTabs: (tabs: chrome.tabs.Tab[], attach: boolean) => void;
+  open: boolean;
+  onChanged: () => void;
 }) => {
   const { t } = useTranslation();
+  // While the list is open, a tab that goes to another page or changes its title shows it there.
+  useEffect(() => {
+    if (!open) return;
+    const refresh = (_tabId: number, change: chrome.tabs.TabChangeInfo) => {
+      if (change.title || change.url || change.favIconUrl) onChanged();
+    };
+    chrome.tabs.onUpdated.addListener(refresh);
+    return () => chrome.tabs.onUpdated.removeListener(refresh);
+  }, [open]);
   const full = attachedTotal >= MAX_ATTACHED_TABS;
   // "Select all" takes the tabs with a page to read, as many as still fit; once they are all in,
   // or no more fit, it becomes "Clear all".
@@ -142,14 +155,6 @@ const AttachMenu = ({
   const imageInput = useRef<HTMLInputElement>(null);
   const [tabs, setTabs] = useState<chrome.tabs.Tab[]>([]);
   const readTabs = async () => setTabs((await chrome.tabs.query({ currentWindow: true })).filter(isWebTab));
-  // A tab that goes to another page or changes its title shows it in the list.
-  useEffect(() => {
-    const refresh = (_tabId: number, change: chrome.tabs.TabChangeInfo) => {
-      if (change.title || change.url || change.favIconUrl) void readTabs();
-    };
-    chrome.tabs.onUpdated.addListener(refresh);
-    return () => chrome.tabs.onUpdated.removeListener(refresh);
-  }, []);
   const full = attachedTotal >= MAX_ATTACHED_TABS;
   const picked = (close: () => void, onPick: (files: File[]) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -181,7 +186,7 @@ const AttachMenu = ({
         </button>
       )}
     >
-      {(close) => (
+      {(close, open) => (
         <>
           {full ? (
             <div className="sz-small sz:px-[10px] sz:py-[6px]">{t('chat.attachLimit', { max: MAX_ATTACHED_TABS })}</div>
@@ -218,6 +223,8 @@ const AttachMenu = ({
             attachedTotal={attachedTotal}
             onToggleTab={onToggleTab}
             onToggleAllTabs={onToggleAllTabs}
+            open={open}
+            onChanged={() => void readTabs()}
           />
         </>
       )}

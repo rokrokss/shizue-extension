@@ -1,6 +1,5 @@
 import Icon from '@/components/Parts/Icon';
 import Look from '@/components/Parts/Look';
-import PanelPage from '@/components/Parts/PanelPage';
 import { getI8NLanguage, useLanguage } from '@/hooks/language';
 import {
   deleteMemo,
@@ -31,7 +30,6 @@ dayjs.extend(relativeTime);
 interface MemoListModalContentProps {
   onClose: () => void;
   onSelectMemo: (memo: Memo) => void;
-  onCreateMemo: () => void;
   onDeleteMemo?: (memoId: string) => void;
   selectedMemoId?: string;
 }
@@ -39,7 +37,6 @@ interface MemoListModalContentProps {
 const MemoListModalContent = ({ 
   onClose, 
   onSelectMemo, 
-  onCreateMemo,
   onDeleteMemo,
   selectedMemoId 
 }: MemoListModalContentProps) => {
@@ -130,22 +127,7 @@ const MemoListModalContent = ({
   }, [filteredMemos]);
 
   return (
-    <PanelPage
-      title={t('memo.memoList')}
-      onBack={onClose}
-      end={
-        <button
-          type="button"
-          className="sz-quiet sz:mr-[8px]"
-          onClick={() => {
-            onCreateMemo();
-            onClose();
-          }}
-        >
-          {t('memo.newMemo')}
-        </button>
-      }
-    >
+    <>
       <Look placeholder={t('memo.searchMemo')} value={searchTerm} onChange={setSearchTerm} />
       {/* A reload (e.g. after a delete) keeps the current list until the new one replaces it. */}
       {sortedMemos.length > 0 ? (
@@ -153,7 +135,7 @@ const MemoListModalContent = ({
           {sortedMemos.map((memo) => {
             const isSelected = memo.id === selectedMemoId;
             const muted = isSelected ? '' : 'sz:text-muted';
-            const shown = 'sz:opacity-0 sz:group-hover:opacity-100 sz:focus-visible:opacity-100';
+            const shown = 'sz-late';
             const mark = 'sz-mark sz:w-[32px] sz:h-[32px]';
             return (
               // The bin and the pin lie over the row's end, under the time, while the pointer is on the
@@ -200,7 +182,7 @@ const MemoListModalContent = ({
       ) : isLoading ? null : (
         <div className="sz:text-muted">{searchTerm ? t('memo.noSearchResults') : t('memo.noMemos')}</div>
       )}
-    </PanelPage>
+    </>
   );
 };
 

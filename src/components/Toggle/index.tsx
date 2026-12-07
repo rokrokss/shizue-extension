@@ -191,7 +191,14 @@ const Toggle = () => {
   const handleClick = () => {
     debugLog('Toggle clicked');
     if (isDragging) return;
+    setInner(null);
     setPanelOpenOrNot();
+  };
+
+  // A line that does something also closes what is open beside the list.
+  const closing = (run: () => void) => () => {
+    setInner(null);
+    run();
   };
 
   const handleTranslateSettings = () => {
@@ -467,6 +474,8 @@ const Toggle = () => {
             setIsHovering(true);
           }}
           onMouseLeave={() => setIsHovering(false)}
+          // Not the page's to answer.
+          onClick={(event) => event.stopPropagation()}
         >
           {/* The room between the list and the button is the list's, so the pointer can cross it. */}
           <div
@@ -487,18 +496,18 @@ const Toggle = () => {
                         ? t('overlayMenu.summarizePdf')
                         : t('overlayMenu.summarizePage')
                   }
-                  onClick={handleSummarizePage}
+                  onClick={closing(handleSummarizePage)}
                 />
                 <Item
                   icon={isTranslationActive ? TranslateCheckIcon : TranslateIcon}
                   label={isTranslationActive ? t('overlayMenu.removeTranslation') : t('overlayMenu.translatePage')}
-                  onClick={handleTranslatePage}
+                  onClick={closing(handleTranslatePage)}
                 />
-                <Item icon={BrowserControlIcon} label={t('chat.browserAgent')} onClick={handleBrowserControlClick} />
+                <Item icon={BrowserControlIcon} label={t('chat.browserAgent')} onClick={closing(handleBrowserControlClick)} />
                 <Item
                   icon={isDragFreeActive ? DragFreeOpenIcon : DragFreeIcon}
                   label={isDragFreeActive ? t('overlayMenu.dragFreeOff') : t('overlayMenu.dragFree')}
-                  onClick={handleDragFreeClick}
+                  onClick={closing(handleDragFreeClick)}
                 />
                 <div className="sz-apart" />
                 <Item
@@ -569,7 +578,7 @@ const Toggle = () => {
           <div
             onPointerDown={(event) => dragControls.start(event)}
             onClick={handleClick}
-            className={`sz:relative sz:flex sz:items-center sz:justify-center sz:h-[43px] sz:rounded-l-full sz:bg-mint sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:transition-[width] sz:duration-300 ${
+            className={`sz:relative sz:flex sz:items-center sz:justify-center sz:h-[43px] sz:rounded-l-full sz:bg-mint sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:select-none sz:transition-[width] sz:duration-300 ${
               delayedVisible ? 'sz:w-[55px]' : 'sz:w-[43px]'
             }`}
           >

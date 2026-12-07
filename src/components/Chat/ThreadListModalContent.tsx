@@ -140,7 +140,7 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
             const title = getThreadTitle(thread);
             return (
               // The bin lies over the row's end beside its button, under the time, while the pointer is
-              // on the row.
+              // on the row; the open chat's stays.
               <div key={thread.threadId} className={`sz-thread sz:group sz:relative sz:p-0 ${isSelected ? 'sz-item-picked' : ''}`}>
                 <button
                   type="button"
@@ -163,7 +163,7 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
                   aria-label={`${t('memo.delete')}: ${title}`}
                   title={t('memo.delete')}
                   onClick={() => handleDeleteThread(thread.threadId)}
-                  className="sz-mark sz:absolute sz:right-[8px] sz:bottom-[1px] sz:w-[32px] sz:h-[32px] sz:opacity-0 sz:group-hover:opacity-100 sz:focus-visible:opacity-100"
+                  className={`sz-mark sz:absolute sz:right-[8px] sz:bottom-[1px] sz:w-[32px] sz:h-[32px] ${isSelected ? '' : 'sz-late'}`}
                 >
                   <Icon name="bin" size={18} />
                 </button>

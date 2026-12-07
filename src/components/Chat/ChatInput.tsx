@@ -712,6 +712,9 @@ const ChatInput = ({
 
   const attachedTabIds = attached.flatMap((item) => (item.tabId !== undefined ? [item.tabId] : []));
   const nothingToSend = chatInput.trim() === '' && uploadedImages.length === 0 && attached.length === 0;
+  const focusField = (button: HTMLElement) =>
+    button.closest('.sz-chat-input')?.querySelector<HTMLElement>('textarea')?.focus();
+
   // The summary button says what it would read, or why it can't.
   const summaryLabel = t(
     videoKey(activeTab?.url)
@@ -889,17 +892,34 @@ const ChatInput = ({
             reasoningEfforts={reasoningEfforts}
             onReasoningEffort={(effort) => void setReasoningEffort(effort)}
           />
+          {/* One takes the other's place under the pointer, so the second press of a double click is
+              neither's, and the focus goes to the field rather than from one to the other. */}
           {isChatWaiting(chatStatus) ? (
-            <button type="button" aria-label={t('agent.overlayStop')} className="sz-send sz-stop-button" onClick={() => onCancel()}>
+            <button
+              key="stop"
+              type="button"
+              aria-label={t('agent.overlayStop')}
+              className="sz-send sz-stop-button"
+              onClick={(e) => {
+                if (e.detail > 1) return;
+                focusField(e.currentTarget);
+                onCancel();
+              }}
+            >
               <span aria-hidden className="sz:w-[12px] sz:h-[12px] sz:rounded-[1px] sz:bg-current" />
             </button>
           ) : (
             <button
+              key="send"
               type="button"
               aria-label={t('chat.pastFindsSend')}
               disabled={nothingToSend || Boolean(looking || pastFinds)}
               className="sz-send sz-send-button"
-              onClick={() => void handleSubmit(chatInput.trim())}
+              onClick={(e) => {
+                if (e.detail > 1) return;
+                focusField(e.currentTarget);
+                void handleSubmit(chatInput.trim());
+              }}
             >
               <Icon name="up" width={2} />
             </button>
