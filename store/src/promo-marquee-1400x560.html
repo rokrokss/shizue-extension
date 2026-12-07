@@ -26,7 +26,7 @@
   .chip { background: rgba(255, 255, 255, 0.85); border-color: rgba(16, 48, 43, 0.25); }
 
   .card {
-    position: absolute; background: #fff; border-radius: 16px; overflow: hidden;
+    position: absolute; border-radius: 16px; overflow: hidden;
     box-shadow: 0 30px 60px -18px rgba(16, 48, 43, 0.45), 0 10px 20px -10px rgba(16, 48, 43, 0.3);
     border: 1px solid rgba(16, 48, 43, 0.12);
   }
@@ -37,9 +37,9 @@
   .art .article p { font-size: 15.5px; line-height: 1.5; margin-bottom: 3px; }
   .art .article p.tr { font-size: 14px; margin-bottom: 12px; }
 
-  .side { left: 1010px; top: 118px; width: 320px; height: 370px; transform: rotate(2deg); display: flex; flex-direction: column; }
+  .side { left: calc(1010px / var(--z)); top: calc(118px / var(--z)); width: calc(320px / var(--z)); height: calc(370px / var(--z)); transform: rotate(2deg); display: flex; flex-direction: column; }
   .side.panel { border-left: 1px solid rgba(16, 48, 43, 0.12); }
-  .side .msgs { padding: 14px 14px; font-size: 13.5px; }
+  .side .msgs { padding: 14px 16px; }
 
   .grass { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #1f8f83; }
   .grass::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; background: repeating-linear-gradient(90deg, #1f8f83 0 10px, transparent 10px 20px); }
@@ -66,14 +66,14 @@
     </div>
   </div>
 
-  <div class="card side panel" data-overlap-ok>
+  <div class="card side panel sz-paper" data-overlap-ok>
     <div class="ph"><img src="../../src/public/icon.svg">Shizue</div>
     <div class="msgs">
       <div class="human">
-        <div class="sprite sp-sheep" style="--s:2.13;margin:2px 0 0 2px"></div>
-        <div class="bubble" data-ui="chat.summaryRequestText">Summarize this page! Shizue!</div>
+        <div class="sprite sp-sheep" style="--s:2.13"></div>
+        <div class="sz-bubble" data-ui="chat.summaryRequestText">Summarize this page! Shizue!</div>
       </div>
-      <div class="ai" data-t="pm.answer">
+      <div class="sz-message" data-t="pm.answer">
         <p><b>Octopuses may dream.</b> Their sleep has REM-like phases.</p>
         <ul>
           <li><b>Skin patterns</b> replay while asleep.</li>

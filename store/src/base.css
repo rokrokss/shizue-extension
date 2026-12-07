@@ -1,21 +1,23 @@
 /* Shared design system for Chrome Web Store images.
-   Rendered by store/render.sh with headless Chrome at exact pixel sizes. */
+   Rendered by store/render.sh with headless Chrome at exact pixel sizes.
+   The extension's own screens in them are drawn with its stylesheets (classes sz-…), so a change to
+   its parts shows here at the next render. ui.js draws their symbols. */
 
+@layer reset, components;
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Silkscreen:wght@400;700&display=block');
+@import url('../../src/assets/values.css');
+@import url('../../src/assets/parts.css');
+@import url('../../src/assets/global.css');
 
+/* As src/assets/tailwindPreflight.css registers them in the panel. */
 @font-face {
-  font-family: 'Ycomputer';
-  src: url('../../src/public/fonts/Ycomputer-Regular.woff2') format('woff2');
+  font-family: 'Shizue Pretendard';
+  src: url('../../src/public/fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 45 920;
 }
 @font-face {
-  font-family: 'D-DIN';
-  src: url('../../src/assets/fonts/D-DIN/D-DIN.woff2') format('woff2');
-  font-weight: 400;
-}
-@font-face {
-  font-family: 'D-DIN';
-  src: url('../../src/assets/fonts/D-DIN/D-DIN-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Shizue JetBrains Mono';
+  src: url('../../src/public/fonts/JetBrainsMono-Regular.woff2') format('woff2');
 }
 
 :root {
@@ -31,12 +33,19 @@
   --peach: #f3d8c5;
   --pixel: 'Silkscreen', -apple-system, system-ui, sans-serif;
   --head: 'Bricolage Grotesque', system-ui, sans-serif;
-  --ui: 'D-DIN', system-ui, sans-serif;
-  --ycom: 'Ycomputer', system-ui, sans-serif;
+  /* src/assets/theme.css's. */
+  --ui: 'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif;
+  /* The panel and the button's list are drawn a little smaller, so that a window in the image shows as
+     much as one on a screen. */
+  --z: 0.88;
+  --sz-mono: 'Shizue JetBrains Mono', 'Shizue Pretendard', ui-monospace, monospace;
   --sys: -apple-system, 'SF Pro Text', 'Apple SD Gothic Neo', system-ui, sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* In a layer, as it would otherwise win over the extension's parts, which are in one. */
+@layer reset {
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+}
 html, body { background: var(--cream); }
 body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 /* Korean breaks lines between words, not inside them (store/src/i18n.js sets the language). */
@@ -44,10 +53,15 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 /* Japanese breaks between phrases (Chrome's BudouX), not inside a word. */
 :lang(ja) { word-break: auto-phrase; }
 /* Chrome knows neither -apple-system nor SF Pro Text by name, so --sys draws Latin with Apple SD
-   Gothic Neo, whose « » look like ≪ ≫: other languages (i18n.js sets lang) take the system font.
-   D-DIN has no proper Polish, Turkish or Vietnamese accents. */
+   Gothic Neo, whose « » look like ≪ ≫: other languages (i18n.js sets lang) take the system font. */
 :root[lang] { --sys: system-ui, sans-serif; }
-:root:is(:lang(pl), :lang(tr), :lang(vi)) { --ui: system-ui, sans-serif; }
+/* Urdu's system font is Nastaliq, whose tall words run into the lines above. */
+:root:lang(ur) {
+  --sys: 'SF Pro Text', 'Geeza Pro', system-ui, sans-serif;
+  --head: 'Bricolage Grotesque', 'Geeza Pro', system-ui, sans-serif;
+  --ui: 'Shizue Pretendard', 'Geeza Pro', system-ui, sans-serif;
+  --pixel: 'Silkscreen', 'Geeza Pro', system-ui, sans-serif;
+}
 /* Silkscreen has Latin letters only; wide tracking breaks up joined scripts. */
 :is(:lang(ar), :lang(fa), :lang(ur), :lang(hi), :lang(bn), :lang(th)) :is(.eyebrow, .lbl) { letter-spacing: 0; }
 
@@ -199,12 +213,13 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .browser .body { flex: 1; display: flex; min-height: 0; }
 .browser .page { flex: 1; min-width: 0; position: relative; overflow: hidden; }
 
-/* ---------- Shizue side panel (mirrors Chat/ChatContainer + ChatInput) ---------- */
+/* ---------- the extension's side panel, under the bar the browser gives it (Chat/ChatContainer, ChatHead, ChatInput) ---------- */
 .panel {
-  width: 360px;
+  width: calc(360px / var(--z));
+  zoom: var(--z);
   flex: none;
-  border-left: 1px solid #e6e6e2;
-  background: #fff;
+  border-left: 1px solid var(--sz-line);
+  font-family: var(--ui);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -227,85 +242,69 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding: 18px 16px 8px;
+  padding: 8px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  font: 400 14px/1.45 var(--ui);
-  color: #000;
+  gap: 16px;
 }
-.human { display: flex; align-items: flex-start; }
-.human .bubble {
-  margin-left: auto;
-  max-width: 72%;
-  background: #f3f4f6;
-  color: #4b5563;
-  border-radius: 8px;
-  padding: 9px 14px 8px;
-  text-align: right;
-}
-.human .bubble .link { color: #6b7280; font-size: 13px; display: flex; gap: 5px; align-items: center; justify-content: flex-end; margin-top: 3px; }
-.ai p { margin: 4px 0; }
-.ai b { font-weight: 700; }
-.ai ul { padding-left: 18px; margin: 4px 0; }
-.ai li { margin: 3px 0; }
-.ai h4 { font: 700 14px var(--ui); margin: 8px 0 2px; }
+.human { display: flex; align-items: flex-end; gap: 4px; }
+.human .sz-bubble { margin-left: auto; max-width: 76%; }
+.human .link { display: flex; align-items: center; gap: 6px; margin-top: 2px; min-height: 24px; font-size: 13px; line-height: 18px; white-space: nowrap; }
+.human .link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sz-message b { font-weight: 600; }
+.grow { flex: 1; min-width: 0; }
+.panel svg { flex: none; }
 
-.composer { flex: none; padding: 0 16px 6px; }
-.composer .tools { display: flex; gap: 2px; padding: 6px 0 6px; }
-.composer .tools span {
-  width: 32px; height: 32px; display: grid; place-items: center;
-  border-radius: 6px; color: rgba(0, 0, 0, 0.82);
-}
-.composer .tools svg { width: 19px; height: 19px; }
-.composer .input {
-  height: 92px;
-  border: 1px solid var(--mint);
-  border-radius: 6px;
-  font: 400 16px var(--ycom);
-  color: #9ca3af;
-  padding: 9px 11px;
-  box-shadow: 0 0 0 2px rgba(50, 204, 188, 0.12);
-}
-.composer .foot { height: 26px; display: grid; place-items: center; font: 400 12px var(--ycom); color: #555; }
+.composer { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; }
+.composer .ask { min-height: 44px; padding: 8px 12px 0; color: var(--sz-muted); }
+.composer .clips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 4px 0; }
+.composer .line { display: flex; align-items: center; }
+.composer .line .grow { min-width: 6px; }
+.composer .line .grow + .sz-value { flex: 0 1 auto; margin-right: 6px; }
+.composer .line .sz-value { flex: none; }
+/* What can't be pressed yet, as there is nothing to send. */
+.composer .sz-send { background: var(--sz-surface); color: var(--sz-edge); box-shadow: inset 0 0 0 1px var(--sz-edge); }
+.composer .foot { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--sz-muted); }
 
-/* toggle floating menu (mirrors Toggle/OverlayMenu) */
-.toggle-menu {
-  position: absolute;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-.toggle-menu .stack {
-  width: 34px;
-  border-radius: 17px;
-  background: linear-gradient(135deg, #90f7ec 10%, #32ccbc 100%);
-  box-shadow: 0 8px 18px -6px rgba(34, 211, 238, 0.45);
-  display: flex; flex-direction: column;
-  margin-right: 6px;
-}
-.toggle-menu .stack span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
-.toggle-menu .stack span.on { background: rgba(255, 255, 255, 0.55); }
-.toggle-menu .stack img { width: 21px; height: 21px; }
+/* The button on pages and its list (Toggle). */
+.toggle-menu { position: absolute; right: 0; zoom: var(--z); font-family: var(--ui); }
 .toggle-menu .fab {
   width: 55px; height: 43px;
   border-radius: 22px 0 0 22px;
-  background: linear-gradient(135deg, #90f7ec 10%, #32ccbc 100%);
-  box-shadow: 0 8px 18px -6px rgba(34, 211, 238, 0.45);
-  display: flex; align-items: center; padding-left: 12px;
+  background: var(--sz-mint);
+  box-shadow: 0 2px 8px rgb(17 17 17 / 18%);
+  display: grid; place-items: center;
 }
-.tip {
-  position: absolute;
-  background: #fff;
-  border-radius: 6px;
-  padding: 6px 10px;
-  font: 400 14px var(--ycom);
-  color: #000;
-  white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12), 0 3px 6px -4px rgba(0, 0, 0, 0.12);
-}
+.toggle-menu .fab.still { width: 43px; }
+.toggle-menu .list { position: absolute; right: 8px; bottom: calc(100% + 8px); }
+.toggle-menu .sz-float { width: max-content; min-width: 184px; max-width: 320px; }
+.toggle-menu .sz-item { position: relative; padding-left: 18px; }
+.toggle-menu .sz-item img { width: 18px; height: 18px; }
+.toggle-menu .sz-item > svg { position: absolute; left: 3px; color: var(--sz-muted); }
+.toggle-menu .sz-item-picked > svg { color: inherit; }
+.toggle-menu .beside { max-width: none; position: absolute; right: calc(100% + 8px); bottom: 0; }
+.sz-lines > * { justify-content: space-between; }
+.sz-lines > * > span:first-child { flex: none; max-width: 65%; }
+
+/* The captions over a video (Youtube/CaptionDisplay, on every site). */
+.caps { position: absolute; text-align: center; font-size: 25px; line-height: 1.4; font-weight: 600; white-space: nowrap; color: var(--sz-ink); }
+.caps .box { display: inline-block; padding: 0.35em 0.65em; border-radius: 8px; background: color-mix(in srgb, var(--sz-paper) 78%, transparent); }
+.caps .orig { font-size: 0.75em; font-weight: 400; opacity: 0.8; }
+
+/* The caption button's menu over a video (Caption/CaptionToggle), dark in either look. */
+.menu { position: absolute; width: max-content; min-width: 280px; max-width: 340px; font-family: var(--ui); }
+.menu .row { display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 4px 10px; line-height: 18px; }
+.menu .row.title { gap: 8px; font-weight: 600; }
+.menu .row.title img { width: 18px; height: 18px; flex: none; }
+.menu .row:has(.v) > :first-child { flex: none; max-width: 65%; }
+.menu .row > .sz-switch, .menu .num { margin-left: auto; }
+.menu .v { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; color: var(--sz-muted); white-space: nowrap; }
+.menu .v > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.menu .v svg { flex: none; }
+.menu .num { width: 64px; height: 24px; flex: none; padding: 0 7px; border: 1px solid var(--sz-edge); border-radius: 4px; text-align: right; font: 400 13px/22px var(--sz-mono); }
+.menu .btns { display: flex; gap: 8px; padding: 4px; }
+.menu .btns span { flex: 1; }
+.controls .sz svg { fill: none; stroke: #fff; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* small badge row */
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }

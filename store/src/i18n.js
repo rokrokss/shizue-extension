@@ -90,8 +90,8 @@
         if (lineBoxes(el).some((line) => meets(line, box))) report.push(`runs into ${block.className.split(' ')[0]}: ${name(el)}`);
       }
     }
-    // Words that should keep to one line: chips, menu rows, buttons, tabs.
-    const oneLine = '.eyebrow, .chip, .pill, .menu .row, .popover .row, .btns, .cm, .tabs, .srow, .composer .tag, .send, .facts, .lbl, .head, .input';
+    // Words that should keep to one line: chips, menu rows, buttons.
+    const oneLine = '.eyebrow, .chip, .pill, .menu .row, .sz-item, .sz-filled, .sz-quiet, .sz-clip, .sz-value, .cm, .send, .facts, .lbl, .head';
     for (const el of texts) {
       if (!el.closest(oneLine)) continue;
       const boxes = lineBoxes(el);

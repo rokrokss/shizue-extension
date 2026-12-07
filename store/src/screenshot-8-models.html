@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="base.css">
+<script src="ui.js"></script>
 <script src="i18n.js"></script>
 <style>
   .canvas { width: 1280px; height: 800px; }
@@ -29,40 +30,29 @@
   .tile p.d { font: 500 15px/1.4 var(--head); color: #9fb5b1; margin-top: 6px; letter-spacing: -0.005em; }
   .tile .lbl { font: 400 12px var(--pixel); text-transform: uppercase; color: var(--mint-2); letter-spacing: 0.04em; margin-bottom: 8px; }
 
-  /* settings (Models tab) */
+  /* the settings (Setting/SettingsModalContent), with the list of models open */
   .A { grid-row: span 2; padding: 0; display: flex; flex-direction: column; }
   .A .head { padding: 22px 24px 14px; }
-  .settings { flex: 1; margin: 0 24px; background: #1c1d26; border-radius: 12px 12px 0 0; border: 1px solid #2c2f3c; border-bottom: 0; padding: 14px 18px; font-family: var(--ycom); color: #e5e7eb; }
-  .tabs { display: flex; gap: 22px; font-size: 14px; color: #9ca3af; border-bottom: 1px solid #2c2f3c; margin: 0 -18px 14px; padding: 0 18px; }
-  .tabs span { padding-bottom: 8px; }
-  .tabs .on { color: var(--mint); border-bottom: 2px solid var(--mint); }
-  .srow { display: flex; align-items: center; justify-content: space-between; font-size: 14px; margin: 10px 0; }
-  .sel { width: 210px; height: 30px; border: 1px solid #424242; border-radius: 6px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #f3f4f6; background: #141414; }
-  .sel.focus { border-color: var(--mint); box-shadow: 0 0 0 2px rgba(50, 204, 188, 0.2); }
-  .sel small { color: #6b7280; }
-  .sel > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tags { display: flex; gap: 4px; }
-  .tag { font: 400 11px var(--sys); padding: 1px 7px; border-radius: 4px; border: 1px solid #424242; color: #a3a3a3; background: #1f1f1f; }
-  .tag.ok { color: #49aa19; border-color: #274916; background: #162312; }
-  .dd { position: absolute; left: 212px; width: 210px; top: 248px; background: #1f1f1f; border-radius: 8px; padding: 4px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); font: 400 13px var(--ycom); }
-  .dd div { height: 24px; display: flex; align-items: center; padding: 0 10px; border-radius: 4px; color: #e5e7eb; }
-  .dd .bar { position: absolute; right: 3px; top: 6px; width: 4px; height: 170px; border-radius: 2px; background: #4b4f5c; }
-  .dd div.on { background: rgba(50, 204, 188, 0.22); color: #fff; }
-  .dd div i { margin-left: auto; font-style: normal; font: 400 10px var(--pixel); color: #7b8a87; }
+  .settings { position: relative; flex: 1; margin: 0 calc(24px / 0.86); zoom: 0.86; border: 1px solid var(--sz-line); border-bottom: 0; border-radius: 16px 16px 0 0; overflow: hidden; font-family: var(--ui); }
+  .settings .in { display: flex; flex-direction: column; gap: 16px; padding: 12px 16px; }
+  .settings .sz-rows > div > :first-child { flex: 1; min-width: 0; }
+  .settings .sz-rows svg { flex: none; color: var(--sz-muted); }
+  .settings .sz-items { position: absolute; right: 30px; top: 243px; width: 210px; }
+  .settings .sz-item { min-height: 32px; }
 
   /* token usage */
   .bars { position: absolute; left: 24px; right: 24px; bottom: 22px; height: 84px; display: flex; align-items: flex-end; gap: 10px; }
-  .bars b { flex: 1; background: linear-gradient(180deg, var(--mint-2), var(--mint)); border-radius: 3px 3px 0 0; }
+  .bars b { flex: 1; background: var(--mint); border-radius: 3px 3px 0 0; }
   .bars b.lo { opacity: 0.45; }
 
   /* privacy */
   .lock { position: absolute; right: 22px; bottom: 20px; image-rendering: pixelated; }
 
   /* memo */
-  .memo { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-family: var(--ycom); }
-  .memo .s { height: 28px; border: 1px solid #2c2f3c; border-radius: 6px; font-size: 13px; color: #6b7280; padding: 0 10px; display: flex; align-items: center; }
-  .memo .m { background: #1c1d26; border-radius: 6px; padding: 7px 10px; font-size: 13px; color: #e5e7eb; display: flex; justify-content: space-between; }
-  .memo .m span { color: #6b7280; font-size: 11px; }
+  .memo { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; zoom: 0.86; font-family: var(--ui); font-size: 15px; line-height: 22px; }
+  .memo .m { flex: 1; display: flex; align-items: baseline; gap: 8px; }
+  .memo .m span { margin-left: auto; font-size: 13px; color: var(--sz-muted); }
+  .memo .sz-rows svg { flex: none; color: var(--sz-action); }
 
   .E { background: linear-gradient(135deg, #90f7ec 0%, #32ccbc 100%); border: 0; color: var(--ink); }
   .E h3 { color: var(--ink); font-size: 26px; }
@@ -87,23 +77,29 @@
         <div class="lbl" data-t="md.count">14 models · 4 providers</div>
         <h3 data-t="md.pick">Pick any model, switch anytime</h3>
       </div>
-      <div class="settings">
-        <div class="tabs"><span data-ui="settings.general">General</span><span class="on" data-ui="settings.models">Models</span><span data-ui="settings.layout">Layout</span></div>
-        <div class="srow"><span data-ui="settings.aiProvider">AI Provider</span><span class="sel"><span data-ui="onboarding.selectProvider.openRouterApiKey.title" data-clip-ok>Use OpenRouter API Key</span> <small>▾</small></span></div>
-        <div class="srow"><span data-ui="settings.registered">Registered</span><span class="tags"><span class="tag ok">OpenAI</span><span class="tag">Gemini</span><span class="tag ok">Anthropic</span><span class="tag ok">OpenRouter</span></span></div>
-        <div class="srow"><span data-ui="settings.chatModel">Chat Model</span><span class="sel focus">Claude Opus 5.5 <small>▴</small></span></div>
-        <div class="dd">
-          <div>GPT-6.2 Sol</div>
-          <div>GPT-6 Astra</div>
-          <div>GPT-6.1 Terra</div>
-          <div>GPT-6 Luna</div>
-          <div>Gemini 4 Argon</div>
-          <div>Gemini 3.8 Flash</div>
-          <div>Gemini 3.5 Flash-Lite</div>
-          <div>Gemma 4 31B</div>
-          <div>Claude Fable 5.2</div>
-          <div class="on">Claude Opus 5.5</div>
-          <span class="bar"></span>
+      <div class="settings sz-paper" data-sz-look="dark">
+        <div class="sz-head sz-head-lined"><span class="sz-mark"><i data-icon="back"></i></span></div>
+        <div class="in">
+          <div class="sz-title" data-ui="settings.title">Settings</div>
+          <div class="sz-group">
+            <div class="sz-label">AI</div>
+            <div class="sz-card sz-rows">
+              <div><span data-ui="settings.aiProvider">AI Provider</span><span class="sz-small">OpenRouter</span><i data-icon="next" data-size="16" data-width="2"></i></div>
+              <div><span data-ui="settings.chatModel">Chat Model</span><span class="sz-value" aria-expanded="true"><span>Claude Opus 5.5</span><i data-icon="arrow"></i></span></div>
+              <div><span data-ui="chat.reasoningEffort">Thinking effort</span></div>
+              <div><span data-ui="settings.translateModel">Translation Model</span></div>
+              <div><span data-ui="usage.title">Token Usage</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sz-items">
+          <div class="sz-item">Gemini 4 Argon</div>
+          <div class="sz-item">Gemini 3.8 Flash</div>
+          <div class="sz-item">Gemini 3.5 Flash-Lite</div>
+          <div class="sz-item">Gemma 4 31B</div>
+          <div class="sz-item">Claude Fable 5.2</div>
+          <div class="sz-item sz-item-picked">Claude Opus 5.5</div>
+          <div class="sz-item">Claude Sonnet 5.5</div>
         </div>
       </div>
     </div>
@@ -129,10 +125,12 @@
     <div class="tile">
       <div class="lbl" data-t="md.memoLbl">Memo</div>
       <h3 data-t="md.memoTitle">Notes beside every tab</h3>
-      <div class="memo">
-        <div class="s">🔍&nbsp;<span data-ui="memo.searchMemo">Search memo</span></div>
-        <div class="m" data-t="md.memo1">📌 Kyoto café list <span>2h ago</span></div>
-        <div class="m" data-t="md.memo2">Octopus sleep — sources <span>1d ago</span></div>
+      <div class="memo" data-sz-look="dark">
+        <div class="sz-look"><i data-icon="search" data-size="18"></i><span data-ui="memo.searchMemo">Search memo</span></div>
+        <div class="sz-card sz-rows" style="color:var(--sz-ink)">
+          <div><span class="m" data-t="md.memo1">Kyoto café list <span>2h ago</span></span><i data-icon="pin" data-size="18"></i></div>
+          <div><span class="m" data-t="md.memo2">Octopus sleep — sources <span>1d ago</span></span></div>
+        </div>
       </div>
     </div>
 
