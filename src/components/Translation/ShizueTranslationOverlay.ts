@@ -1,4 +1,5 @@
 import { STORAGE_PAGE_TRANSLATION_MODE } from '@/config/constants';
+import { VALUES } from '@/config/values';
 import type { Language } from '@/hooks/language';
 import { restorePlaceholders, TEXT_ELEMENTS } from '@/lib/html';
 import { translationAttributes } from '@/lib/language';
@@ -78,11 +79,11 @@ const ERROR_STYLE = `
   .shizue-failed-text { display: inline-flex; align-items: center; gap: 4px; opacity: 0.6; }
   .shizue-retry {
     all: unset; display: inline-flex; align-items: center; gap: 3px; cursor: pointer;
-    color: #1fa898; font-size: 12px; line-height: 18px; border-radius: 4px; padding: 0 2px;
+    color: ${VALUES.light.action}; font-size: 12px; line-height: 18px; border-radius: 4px; padding: 0 2px;
   }
   .shizue-retry:hover { text-decoration: underline; text-underline-offset: 2px; }
-  .shizue-retry:focus-visible { outline: 2px solid #32CCBC; outline-offset: 1px; }
-  @media (prefers-color-scheme: dark) { .shizue-retry { color: #32CCBC; } }
+  .shizue-retry:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+  @media (prefers-color-scheme: dark) { .shizue-retry { color: ${VALUES.dark.action}; } }
 `;
 
 const setTranslationOnly = (mode: unknown) => {
@@ -203,34 +204,16 @@ export class ShizueTranslationOverlay {
       }, 0);
       el.innerHTML = `
         <style>
-          .shizue-spinner-wrapper {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 18px;
-            padding: 1px 0;
-          }
-          .shizue-spinner {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            border: 2px solid #f3f3f3;
-            border-top: 2px solid #32CCBC;
-            border-radius: 50%;
-            animation: shizue-spin 0.8s linear infinite;
-          }
-          
-          @keyframes shizue-spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-          }
-          
+          .shizue-waiting { display: flex; align-items: center; height: 18px; padding: 1px 0; }
+          .shizue-waiting::before { content: ''; width: 8px; height: 8px; background: ${VALUES.light.mint}; animation: shizue-beating 1.2s ease-in-out infinite; }
+          @keyframes shizue-beating { 50% { opacity: .25; } }
+          @media (prefers-reduced-motion: reduce) { .shizue-waiting::before { animation: none; } }
         </style>
-        <div class="shizue-spinner-wrapper"><div class="shizue-spinner"></div></div>
+        <div class="shizue-waiting"></div>
       `;
       el.style.lineHeight = 'normal';
       // Under an inherited `white-space: pre-wrap` the template's line breaks render as a blank
-      // line that pushes the spinner out of the 20px box (e.g. cerebras.ai blog paragraphs).
+      // line that pushes the square out of the 20px box (e.g. cerebras.ai blog paragraphs).
       el.style.whiteSpace = 'normal';
       setTimeout(() => {
         el.style.maxHeight = '20px';

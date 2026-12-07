@@ -18,6 +18,8 @@
   --color-edge: var(--sz-edge);
   --color-action: var(--sz-action);
   --color-mint: var(--sz-mint);
+  /* Under the pointer. */
+  --color-under: color-mix(in srgb, var(--sz-mint) 8%, var(--sz-surface));
   --color-button: var(--sz-button);
   /* Text, then times, counts and shortcuts, then the greeting beside the rabbit. */
   --font-sans: 'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';

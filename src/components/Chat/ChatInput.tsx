@@ -9,10 +9,12 @@ import Icon from '@/components/Parts/Icon';
 import Mark from '@/components/Parts/Mark';
 import Notice from '@/components/Parts/Notice';
 import { LONG_PASTE_CHARS, MAX_ATTACHED_TABS, SUMMARY_PAGE_TEXT_MAX_CHARS } from '@/config/constants';
+import { VALUES } from '@/config/values';
 import { PDF_UNREADABLE, requestPageSummary } from '@/services/pageSummary';
 import { useActiveWebTab } from '@/hooks/activeTab';
 import { ChatStatus, isChatWaiting, useReasoningEffort, useWebSearch } from '@/hooks/chat';
 import { continueSelectionAtom, continueTabsAtom, threadIdAtom } from '@/hooks/global';
+import { useThemeValue } from '@/hooks/layout';
 import { draftKeyOf, loadChatDraft, saveChatDraft } from '@/lib/chatDrafts';
 import { pastFindsText, type PastFinds } from '@/lib/chatLookup';
 import { findOpenTabPages, requestHistoryPermission, searchPast } from '@/services/chatLookup';
@@ -104,6 +106,7 @@ const ChatInput = ({
   onSummaryFailed: () => void;
 }) => {
   const { t } = useTranslation();
+  const theme = useThemeValue();
   const [chatInput, setChatInput] = useState('');
   // The message key of a failed summary's alert.
   const [summaryFailed, setSummaryFailed] = useState<string | null>(null);
@@ -474,7 +477,7 @@ const ChatInput = ({
         const [injection] = await chrome.scripting.executeScript({
           target: { tabId: tab.id! },
           func: selectRegion,
-          args: [t('chat.captureRegionHint')],
+          args: [t('chat.captureRegionHint'), VALUES[theme]],
         });
         const region = injection?.result;
         if (!region) return undefined;

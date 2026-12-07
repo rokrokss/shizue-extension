@@ -10,7 +10,10 @@ export interface CaptureRegion {
 // Injected into the tab, so it must not use anything from outside. Dims the page and lets the
 // user drag a rectangle; resolves with it, or null on Escape, a right click or a bare click.
 // The dimming is gone (and painted away) before it resolves, so the capture doesn't show it.
-export function selectRegion(hint: string): Promise<CaptureRegion | null> {
+export function selectRegion(
+  hint: string,
+  colors: { surface: string; ink: string; line: string; mint: string }
+): Promise<CaptureRegion | null> {
   const id = '__shizue_region_capture__';
   if (document.getElementById(id)) return Promise.resolve(null);
   return new Promise((resolve) => {
@@ -25,13 +28,13 @@ export function selectRegion(hint: string): Promise<CaptureRegion | null> {
     const box = document.createElement('div');
     box.setAttribute(
       'style',
-      `all: initial; position: fixed; display: none; border: 2px solid #32CCBC; box-sizing: border-box; box-shadow: 0 0 0 100vmax ${dim};`
+      `all: initial; position: fixed; display: none; border: 2px solid ${colors.mint}; box-sizing: border-box; box-shadow: 0 0 0 100vmax ${dim};`
     );
     const label = document.createElement('div');
     label.textContent = hint;
     label.setAttribute(
       'style',
-      'all: initial; position: fixed; top: 16px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: #1C1D26; color: #fff; font: 13px/1.4 system-ui, sans-serif; pointer-events: none; white-space: nowrap;'
+      `all: initial; position: fixed; top: 16px; left: 50%; transform: translateX(-50%); padding: 8px 12px; border: 1px solid ${colors.line}; border-radius: 8px; background: ${colors.surface}; color: ${colors.ink}; font: 13px/18px 'Shizue Pretendard', system-ui, sans-serif; pointer-events: none; white-space: nowrap;`
     );
     root.append(box, label);
 

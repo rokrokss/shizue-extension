@@ -1,5 +1,5 @@
 import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
-import { keepSelection, themeColors, TOP } from '@/components/SelectionToolbar/parts';
+import { keepSelection, TOP } from '@/components/SelectionToolbar/parts';
 import { ComponentType, ReactNode, SVGProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -20,21 +20,19 @@ export const TOOLBAR_HEIGHT = 32;
 export const toolbarWidth = (buttons: ToolbarButton[]) =>
   39 + buttons.reduce((width, b) => width + ('sep' in b ? 7 : 26), 0);
 
-// A row in the cards' white style: icons only, since labels run long in many languages,
+// A row in the cards' style: icons only, since labels run long in many languages,
 // with each name in a tooltip, as compact as Sider's.
 // Pixel icons are drawn at 1.5 times their grid, whole device pixels on a Retina screen. A menu opened from it (more, rewrite) hangs under or over it.
 const Toolbar = ({
   buttons,
   left,
   top,
-  dark,
   menu,
   menuAbove,
 }: {
   buttons: ToolbarButton[];
   left: number;
   top: number;
-  dark: boolean;
   menu: ReactNode;
   menuAbove: boolean;
 }) => {
@@ -44,24 +42,23 @@ const Toolbar = ({
   return (
     <div
       onMouseDown={keepSelection}
-      style={{ position: 'fixed', left, top, zIndex: TOP, ...themeColors(dark) }}
-      className="sz:font-sans sz:text-[14px] sz:leading-[1.5] sz:text-(color:--sz-card-text)"
+      style={{ position: 'fixed', left, top, zIndex: TOP }}
+      className="sz:font-sans sz:text-[14px] sz:leading-[1.5] sz:text-ink"
     >
       <div
         role="toolbar"
         aria-label={t('selectionToolbar.toolbar')}
         style={{ height: TOOLBAR_HEIGHT }}
-        className={`sz:bg-(color:--sz-card-bg) sz:rounded-[8px] sz:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.18),0_2px_5px_rgba(0,0,0,0.06)] sz:inline-flex sz:items-center sz:pr-[3px] sz:border sz:border-solid sz:border-(color:--sz-card-edge) sz:whitespace-nowrap sz:box-border`}
+        className="sz-float sz:inline-flex sz:items-center sz:p-0 sz:pr-[3px] sz:whitespace-nowrap sz:box-border"
       >
-        {/* The rabbit on the cards' mint header color. */}
-        <span className="sz:w-[32px] sz:self-stretch sz:mr-[2px] sz:rounded-l-[7px] sz:flex sz:items-center sz:justify-center sz:bg-(color:--sz-card-head) sz:border-0 sz:border-r sz:border-solid sz:border-(color:--sz-card-head-line)">
+        <span className="sz:w-[32px] sz:self-stretch sz:mr-[2px] sz:flex sz:items-center sz:justify-center sz:border-0 sz:border-r sz:border-solid sz:border-line">
           <RabbitIcon className="sz:w-[16px] sz:h-[16px] sz:block" />
         </span>
         {buttons.map((button) =>
           'sep' in button ? (
             <span
               key={button.key}
-              className="sz:w-px sz:h-[14px] sz:bg-(color:--sz-card-rule) sz:mx-[3px]"
+              className="sz:w-px sz:h-[14px] sz:bg-line sz:mx-[3px]"
             />
           ) : (
             <span key={button.key} className="sz:relative sz:flex">
@@ -72,11 +69,11 @@ const Toolbar = ({
                 onMouseEnter={() => setHovered(button.key)}
                 onMouseLeave={() => setHovered(null)}
                 className={[
-                  'sz:w-[26px] sz:h-[26px] sz:p-0 sz:border-0 sz:rounded-[6px] sz:flex sz:items-center',
-                  'sz:justify-center sz:cursor-pointer sz:hover:bg-(color:--sz-card-hover)',
+                  'sz:w-[26px] sz:h-[26px] sz:p-0 sz:border-0 sz:rounded-[4px] sz:flex sz:items-center',
+                  'sz:justify-center sz:cursor-pointer',
                   button.active
-                    ? 'sz:bg-(color:--sz-card-hover) sz:text-(color:--sz-card-accent)'
-                    : 'sz:bg-transparent sz:text-(color:--sz-card-text)',
+                    ? 'sz:bg-picked sz:text-on-picked'
+                    : 'sz:bg-transparent sz:text-ink sz:hover:bg-under',
                 ].join(' ')}
               >
                 <button.icon className="sz:w-[16.5px] sz:h-[16.5px] sz:block" />
@@ -84,7 +81,7 @@ const Toolbar = ({
               {hovered === button.key && !menu && (
                 <span
                   role="tooltip"
-                  className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-(color:--sz-card-tip) sz:rounded-[5px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:text-[12px] sz:whitespace-nowrap sz:text-(color:--sz-card-tip-text) sz:pointer-events-none"
+                  className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-ink sz:rounded-[4px] sz:text-[12px] sz:whitespace-nowrap sz:text-paper sz:pointer-events-none"
                 >
                   {button.label}
                 </span>

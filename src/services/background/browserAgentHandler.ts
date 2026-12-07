@@ -46,6 +46,7 @@ import {
   takeDialogs,
   waitForText,
 } from '@/lib/browserAgentPage';
+import { floatStyle, pickedTheme } from '@/lib/floatStyle';
 import { formatImageForProvider } from '@/lib/imageFormatHelper';
 import { db } from '@/lib/indexDB';
 import { BASE_REASONING_EFFORTS, chunkParts, effortWithin } from '@/lib/reasoning';
@@ -218,6 +219,8 @@ export const screenshot = async (tabId: number): Promise<{ dataUrl: string; scal
 // `handBack`: the user's turn, which the pill's button ends.
 const overlay = async (tabId: number, labels: AgentLabels | undefined, waitingNow: boolean | null, handBack = false) => {
   if (!labels && waitingNow !== null) return;
+  // Taking it away reads the theme too, so that it can't overtake a showing asked for just before.
+  const css = floatStyle(await pickedTheme());
   await chrome.scripting
     .executeScript({
       target: { tabId, frameIds: [0] },
@@ -231,6 +234,7 @@ const overlay = async (tabId: number, labels: AgentLabels | undefined, waitingNo
               stop: labels.stop,
               stopAction: MESSAGE_AGENT_STOP,
               waitingNow,
+              css,
               ...(handBack && labels.resume ? { resume: labels.resume, resumeAction: MESSAGE_AGENT_RESUME } : {}),
             },
       ],

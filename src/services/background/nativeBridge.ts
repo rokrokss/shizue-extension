@@ -20,6 +20,7 @@ import {
 } from '@/lib/browserAgent';
 import { showAgentOverlay } from '@/lib/browserAgentPage';
 import { askInPage } from '@/lib/bridgePage';
+import { floatStyle, pickedTheme } from '@/lib/floatStyle';
 import { MAIN_TEXT_EXCLUDE, readPageContent } from '@/lib/mainText';
 import { transcriptText, videoKey, type VideoTranscript } from '@/lib/videoTranscript';
 import { activityOf, askedDialogs, execute, screenshot, settle, snapshotOf } from '@/services/background/browserAgentHandler';
@@ -188,10 +189,17 @@ const overlayState = (waitingNow: boolean, agent: string) => ({
   waitingNow,
 });
 
-const injectOverlay = (tabId: number, state: ReturnType<typeof overlayState> | null) =>
-  chrome.scripting
-    .executeScript({ target: { tabId, frameIds: [0] }, func: showAgentOverlay, args: [state] })
+// Taking it away reads the theme too, so that it can't overtake a showing asked for just before.
+const injectOverlay = async (tabId: number, state: ReturnType<typeof overlayState> | null) => {
+  const css = floatStyle(await pickedTheme());
+  await chrome.scripting
+    .executeScript({
+      target: { tabId, frameIds: [0] },
+      func: showAgentOverlay,
+      args: [state && { ...state, css }],
+    })
     .catch(() => {});
+};
 
 // Again on every call, since a new page has none.
 const showOverlay = async (tabId: number, agent: string, waitingNow = false) => {
@@ -280,6 +288,7 @@ const confirmInPage = async (
           allow: i18n.t('agent.allow'),
           deny: i18n.t('agent.deny'),
           timeoutMs: CONFIRM_TIMEOUT_MS,
+          css: floatStyle(await pickedTheme()),
         },
       ],
     })

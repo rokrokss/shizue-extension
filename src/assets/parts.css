@@ -93,6 +93,8 @@
   button.sz-item:disabled, .sz-item-off { opacity: .5; cursor: not-allowed; }
   .sz-item-picked, button.sz-item-picked:hover:not(:disabled) { background: var(--sz-picked); color: var(--sz-on-picked); }
   .sz-items .sz-label { padding: 8px 10px 4px; }
+  /* What stands over a page, whose color isn't known: a hairline and a faint shadow part them. */
+  .sz-float { padding: 4px; border: 1px solid var(--sz-line); border-radius: 8px; background: var(--sz-surface); color: var(--sz-ink); box-shadow: 0 8px 24px rgb(17 17 17 / 16%); font-size: 13px; line-height: 18px; word-break: keep-all; overflow-wrap: anywhere; }
   /* Lines with their own controls in such a list. */
   .sz-lines > * { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 2px 10px; font-size: 13px; line-height: 18px; }
   .sz-apart { height: 1px; margin: 4px 6px; background: var(--sz-line); }

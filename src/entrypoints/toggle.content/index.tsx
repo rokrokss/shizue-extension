@@ -66,6 +66,7 @@ export default defineContentScript({
           // Popovers, tooltips and antd styles also stay inside the shadow root. Popovers go
           // before the toggle so the toggle still paints over them, as when they were on <body>.
           const portalContainer = document.createElement('div');
+          portalContainer.classList.add('shizue-preflight');
           shadow.insertBefore(portalContainer, container);
 
           root = createRoot(container);
@@ -76,7 +77,7 @@ export default defineContentScript({
                   <AntdStyleProvider container={shadow} cache={createCache()}>
                     <AntdProvider>
                       <ConfigProvider getPopupContainer={() => portalContainer}>
-                        <Toggle portalContainer={portalContainer} />
+                        <Toggle />
                         <LinkPreview />
                         <SelectionToolbar />
                       </ConfigProvider>

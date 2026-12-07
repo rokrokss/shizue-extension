@@ -1,18 +1,17 @@
 import BookIcon from '@/assets/icons/book.svg?react';
 import BrowserControlIcon from '@/assets/icons/browser_control.svg?react';
-import CloseIcon from '@/assets/icons/close.svg?react';
 import DragFreeIcon from '@/assets/icons/drag_free.svg?react';
 import DragFreeOpenIcon from '@/assets/icons/drag_free_open.svg?react';
+import CloseIcon from '@/assets/icons/selection/s_close.svg?react';
 import SettingIcon from '@/assets/icons/setting.svg?react';
 import TranslateIcon from '@/assets/icons/translate.svg?react';
 import TranslateCheckIcon from '@/assets/icons/translate_check.svg?react';
 import CharacterPickToggle, {
   characterCountChat,
 } from '@/components/Character/CharacterPickToggle';
-import ToggleClosePopoverModal from '@/components/Modal/ToggleClosePopoverModal';
-import TogglePopoverModal from '@/components/Modal/TogglePopoverModal';
-import OverlayMenu from '@/components/Toggle/OverlayMenu';
-import OverlayMenuItem from '@/components/Toggle/OverlayMenuItem';
+import Icon from '@/components/Parts/Icon';
+import Notice from '@/components/Parts/Notice';
+import { PickRow } from '@/components/Parts/Rows';
 import {
   MESSAGE_CONTEXT_MENU_DESCRIBE_IMAGE,
   MESSAGE_CONTEXT_MENU_EXTRACT_IMAGE_TEXT,
@@ -30,9 +29,9 @@ import {
   PageTranslationMode,
   usePageTranslationMode,
   useShowToggle,
-  useThemeValue,
   useToggleHiddenSiteList,
   useToggleYPosition,
+  useThemeValue,
 } from '@/hooks/layout';
 import {
   useAnyModelAvailable,
@@ -55,28 +54,60 @@ import { getPageTranslator } from '@/lib/pageTranslator';
 import { debugLog } from '@/logs';
 import { PDF_UNREADABLE } from '@/services/pageSummary';
 import { panelService } from '@/services/panelService';
-import { Alert, Button, Select } from 'antd';
-import { motion, PanInfo } from 'framer-motion';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ConfigProvider } from 'antd';
+import { motion, PanInfo, useDragControls } from 'framer-motion';
+import { ComponentType, SVGProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Chrome draws a PDF in its own viewer, out of reach of page and image translation; this page is
 // left empty around it.
 const isPdfPage = () => document.contentType === 'application/pdf';
 
-const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
+// A line of the button's list. One with more behind it opens that to the left, as the list stands
+// at the right edge of the page, so its arrow is at that end and points there.
+const Item = ({
+  icon: ItemIcon,
+  label,
+  open,
+  onClick,
+}: {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  label: string;
+  open?: boolean;
+  onClick: () => void;
+}) => (
+  <button
+    type="button"
+    aria-haspopup={open === undefined ? undefined : true}
+    aria-expanded={open}
+    onClick={onClick}
+    className={`sz-item sz:relative sz:pl-[18px] ${open ? 'sz-item-picked' : ''}`}
+  >
+    {open === undefined ? null : (
+      <span className={`sz:absolute sz:left-[3px] ${open ? '' : 'sz:text-muted'}`}>
+        <Icon name="back" size={12} width={2.5} />
+      </span>
+    )}
+    <ItemIcon aria-hidden className="sz:w-[18px] sz:h-[18px]" />
+    {label}
+  </button>
+);
+
+// How tall the list gets; with less room than this over the button, it opens under it.
+const LIST_HEIGHT = 250;
+
+const Toggle = () => {
   const { t } = useTranslation();
+  const theme = useThemeValue();
 
   const toggleRef = useRef<HTMLDivElement>(null);
-  const translateSettingsPopoverTriggerRef = useRef<HTMLDivElement>(null);
-  const closeModalTriggerRef = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
 
-  const [isHoveringCharacter, setIsHoveringCharacter] = useState(false);
-  const [isHoveringClose, setIsHoveringClose] = useState(false);
-  const [isHoveringMenu, setIsHoveringMenu] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [opensUnder, setOpensUnder] = useState(false);
   const [characterIndex, setCharacterIndex] = useState(0);
-  const [translateSettingsModalOpen, setTranslateSettingsModalOpen] = useState(false);
-  const [closeIconModalOpen, setCloseIconModalOpen] = useState(false);
+  // What is open beside the list.
+  const [inner, setInner] = useState<'translate' | 'hide' | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   // The message key of the alert above the toggle: a lost connection, or what a PDF can't do.
   const [notice, setNotice] = useState<string | null>(null);
@@ -84,10 +115,7 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
   const [isTranslationActive, setIsTranslationActive] = useState(false);
   const [isDragFreeActive, setIsDragFreeActive] = useState(false);
   const isTranslationActiveRef = useRef(isTranslationActive);
-  const [settingsTriggerYPosition, setSettingsTriggerYPosition] = useState(0);
-  const [closeIconTriggerYPosition, setCloseIconTriggerYPosition] = useState(0);
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
-  const theme = useThemeValue();
   const [translateModel, setTranslateModel] = useTranslateModel();
   const [pageTranslationMode, setPageTranslationMode] = usePageTranslationMode();
   const [motionDivId, setMotionDivId] = useState(0);
@@ -95,16 +123,8 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
   const anyModelAvailable = useAnyModelAvailable();
   const [showToggle, setShowToggle] = useShowToggle();
   const [toggleHiddenSiteList, setToggleHiddenSiteList] = useToggleHiddenSiteList();
-  const [isHoveringHideFromCurrentSite, setIsHoveringHideFromCurrentSite] = useState(false);
-  const [isHoveringHideFromAllSites, setIsHoveringHideFromAllSites] = useState(false);
 
-  const isVisible =
-    isHoveringCharacter ||
-    isHoveringMenu ||
-    translateSettingsModalOpen ||
-    isTranslationActive ||
-    isHoveringClose ||
-    closeIconModalOpen;
+  const isVisible = isHovering || inner !== null;
 
   const [delayedVisible, setDelayedVisible] = useState(isVisible);
 
@@ -122,27 +142,15 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
     }
   }, [isVisible]);
 
-  const width = 43;
-  const height = 43;
-  const widthFull = 55;
-  // Spelled out in full: Tailwind only generates classes it finds whole in the source.
-  const menuIconClass = 'sz:w-[23px] sz:h-[23px]';
-
-  const tooltipMessages = [
-    t('overlayMenu.translateSettings'),
-    t('overlayMenu.translatePage'),
-    // A YouTube video or Netflix title is summarized from its captions, and a PDF tab from the PDF
-    // (services/pageSummary.ts).
-    videoKey(window.location.href)
-      ? t('overlayMenu.summarizeVideo')
-      : isPdfPage()
-        ? t('overlayMenu.summarizePdf')
-        : t('overlayMenu.summarizePage'),
-    t('overlayMenu.removeTranslation'),
-    t('chat.browserAgent'),
-    t('overlayMenu.dragFree'),
-    t('overlayMenu.dragFreeOff'),
-  ];
+  // A press anywhere else closes what is open beside the list.
+  useEffect(() => {
+    if (!inner) return;
+    const onMouseDown = (event: MouseEvent) => {
+      if (toggleRef.current && !event.composedPath().includes(toggleRef.current)) setInner(null);
+    };
+    document.addEventListener('mousedown', onMouseDown, true);
+    return () => document.removeEventListener('mousedown', onMouseDown, true);
+  }, [inner]);
 
   const getCurrentDomain = useCallback(() => {
     return window.location.hostname;
@@ -186,47 +194,23 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
     setPanelOpenOrNot();
   };
 
-  const handleTranslateSettingsOpenChange = (newOpen: boolean) => {
+  const handleTranslateSettings = () => {
     if (!anyModelAvailable) {
       debugLog('Translate page clicked but not able to open translate settings');
       setPanelOpen();
       return;
     }
-
-    if (newOpen && translateSettingsPopoverTriggerRef.current) {
-      const rect = translateSettingsPopoverTriggerRef.current.getBoundingClientRect();
-      setSettingsTriggerYPosition(rect.top);
-      debugLog('handleTranslateSettingsOpenChange: Settings trigger Y position:', rect.top);
-    }
-    setTranslateSettingsModalOpen(newOpen);
-  };
-
-  const handleCloseIconClick = (newOpen: boolean) => {
-    if (newOpen && closeModalTriggerRef.current) {
-      const rect = closeModalTriggerRef.current.getBoundingClientRect();
-      const triggerYPosition = rect.top - 150;
-      setCloseIconTriggerYPosition(triggerYPosition);
-      debugLog('handleCloseIconClick: Close icon trigger Y position:', triggerYPosition);
-    }
-    setCloseIconModalOpen(newOpen);
+    setInner(inner === 'translate' ? null : 'translate');
   };
 
   const handleHideToggle = () => {
-    setCloseIconModalOpen(false);
+    setInner(null);
     setShowToggle(false);
   };
 
   const handleHideToggleFromCurrentSite = () => {
-    setCloseIconModalOpen(false);
+    setInner(null);
     setToggleHiddenSiteList([...toggleHiddenSiteList, getCurrentDomain()]);
-  };
-
-  const handleSelectTranslateModel = (model: string) => {
-    setTranslateModel(model as TranslateModel);
-  };
-
-  const handleSelectTargetLanguage = (language: string) => {
-    setTargetLanguage(language as Language);
   };
 
   const handleSummarizePage = useCallback(async () => {
@@ -426,10 +410,10 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
         stop: t('imageTranslation.stop'),
       };
       const translator = getImageTranslator();
-      if (wholePage) translator.togglePage(targetLanguage as Language, labels);
-      else if (srcUrl) translator.translateImageAt(srcUrl, targetLanguage as Language, labels);
+      if (wholePage) translator.togglePage(targetLanguage as Language, labels, theme);
+      else if (srcUrl) translator.translateImageAt(srcUrl, targetLanguage as Language, labels, theme);
     },
-    [anyModelAvailable, targetLanguage, t]
+    [anyModelAvailable, targetLanguage, theme, t]
   );
 
   useEffect(() => {
@@ -460,317 +444,143 @@ const Toggle = ({ portalContainer }: { portalContainer: HTMLElement }) => {
       <motion.div
         key={motionDivId}
         drag="y"
+        dragControls={dragControls}
+        dragListener={false}
         dragMomentum={false}
         dragElastic={0}
         onDragStart={() => setIsDragging(true)}
         onDragEnd={handleDragEnd}
-        style={{
-          y: toggleYPosition,
-          filter: theme == 'dark' ? 'invert(1) hue-rotate(180deg)' : 'none',
-        }}
-        className="sz:fixed sz:right-0 sz:bottom-[26px] sz:flex sz:flex-col sz:items-end sz:z-2147483647"
+        style={{ y: toggleYPosition }}
+        className="sz:fixed sz:right-0 sz:bottom-[36px] sz:flex sz:flex-col sz:items-end sz:z-2147483647"
       >
-        {notice && <div className="sz:w-64 sz:max-w-[calc(100vw-16px)] sz:mr-2 sz:mb-2"
-          style={{ filter: theme === 'dark' ? 'invert(1) hue-rotate(180deg)' : 'none' }}>
-          <Alert type="warning" showIcon closable onClose={() => setNotice(null)}
-            message={t(notice)} />
-        </div>}
+        {notice && (
+          <div className="sz-float sz:p-0 sz:rounded-[16px] sz:w-[280px] sz:max-w-[calc(100vw-16px)] sz:mr-[8px] sz:mb-[8px]">
+            <Notice onClose={() => setNotice(null)}>{t(notice)}</Notice>
+          </div>
+        )}
         <div
-          className="sz:flex sz:flex-col sz:items-end sz:z-2147483647"
-          style={{
-            pointerEvents: delayedVisible ? 'auto' : 'none',
-          }}
           ref={toggleRef}
+          className="sz:relative"
+          onMouseEnter={() => {
+            const { top, bottom } = toggleRef.current!.getBoundingClientRect();
+            setOpensUnder(top < LIST_HEIGHT && window.innerHeight - bottom > top);
+            setIsHovering(true);
+          }}
+          onMouseLeave={() => setIsHovering(false)}
         >
+          {/* The room between the list and the button is the list's, so the pointer can cross it. */}
           <div
-            onMouseEnter={() => setIsHoveringMenu(true)}
-            onMouseLeave={() => setIsHoveringMenu(false)}
-            className={`
-              sz:flex sz:flex-col
-              sz:items-center
-              sz:pb-[8px]
-              sz:pr-[8px]
-              sz:transition-all sz:duration-300
-              sz:z-2147483647
-              sz:overflow-hidden
-              ${
-                delayedVisible
-                  ? 'sz:opacity-100 sz:translate-x-0 sz:pointer-events-auto sz:max-h-[600px]'
-                  : 'sz:opacity-0 sz:translate-x-[8px] sz:pointer-events-none sz:max-h-0'
-              }
-            `}
-            style={{
-              transition: 'opacity 0.3s ease-in-out, translate 0.3s ease-in-out',
-            }}
+            className={`sz:absolute sz:right-[8px] sz:transition-[opacity,visibility] sz:duration-150 ${
+              opensUnder ? 'sz:top-full sz:pt-[8px]' : 'sz:bottom-full sz:pb-[8px]'
+            } ${delayedVisible && !isDragging ? 'sz:opacity-100' : 'sz:opacity-0 sz:invisible'}`}
           >
-            <OverlayMenu>
-              <OverlayMenuItem
-                theme={theme}
-                icon={
-                  isDragFreeActive ? (
-                    <DragFreeOpenIcon className={menuIconClass} />
-                  ) : (
-                    <DragFreeIcon className={menuIconClass} />
-                  )
-                }
-                tooltipMessage={isDragFreeActive ? tooltipMessages[6] : tooltipMessages[5]}
-                onClick={handleDragFreeClick}
-                hideTooltip={translateSettingsModalOpen || closeIconModalOpen}
-              />
-              <OverlayMenuItem
-                theme={theme}
-                icon={<BrowserControlIcon className={menuIconClass} />}
-                tooltipMessage={tooltipMessages[4]}
-                onClick={handleBrowserControlClick}
-                hideTooltip={translateSettingsModalOpen || closeIconModalOpen}
-              />
-              <OverlayMenuItem
-                theme={theme}
-                icon={<SettingIcon className={menuIconClass} />}
-                tooltipMessage={tooltipMessages[0]}
-                onClick={() => handleTranslateSettingsOpenChange(!translateSettingsModalOpen)}
-                ref={translateSettingsPopoverTriggerRef}
-                popoverContent={
-                  <TogglePopoverModal
-                    container={portalContainer}
-                    toggleRef={toggleRef}
-                    triggerRef={translateSettingsPopoverTriggerRef}
-                    settingsTriggerYPosition={settingsTriggerYPosition}
-                    onClose={() => handleTranslateSettingsOpenChange(false)}
-                    theme={theme}
-                    content={
-                      <div className="sz:flex sz:flex-col sz:items-center sz:gap-[10px]">
-                        <div
-                          className={`sz:text-[16px] sz:mb-[2px] sz:mt-0 sz:mr-0 sz:ml-0 sz:text-center sz:leading-[16px] ${
-                            theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-                          }`}
-                        >
-                          {t('overlayMenu.translateSettings')}
-                        </div>
-                        <div className="sz:flex sz:flex-row sz:items-center sz:gap-[10px] sz:w-full sz:justify-between">
-                          <div
-                            className={`sz:text-[14px] ${
-                              theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-700'
-                            }`}
-                          >
-                            {t('settings.translateModel')}
-                          </div>
-                          <Select
-                            value={translateModel}
-                            onChange={handleSelectTranslateModel}
-                            className="sz:w-[180px]"
-                            getPopupContainer={(trigger) =>
-                              trigger.closest('.sz-toggle-translate-settings-modal') as HTMLElement
-                            }
-                            size="small"
-                            options={modelOptions.map(({ value, label, available }) => {
-                              const validated = available;
-                              return {
-                                value,
-                                label,
-                                styles: {
-                                  color: validated
-                                    ? theme == 'dark'
-                                      ? 'white'
-                                      : 'rgb(55, 65, 81)'
-                                    : theme == 'dark'
-                                    ? 'rgba(255, 255, 255, 0.25)'
-                                    : 'rgba(55, 65, 81, 0.25)',
-                                },
-                                disabled: !validated,
-                              };
-                            })}
-                          />
-                        </div>
-                        <div className="sz:flex sz:flex-row sz:items-center sz:gap-[10px] sz:w-full sz:justify-between">
-                          <div
-                            className={`sz:text-[14px] ${
-                              theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-700'
-                            }`}
-                          >
-                            {t('settings.targetLanguage')}
-                          </div>
-                          <Select
-                            value={targetLanguage}
-                            onChange={handleSelectTargetLanguage}
-                            className="sz:w-[180px] sz:text-gray-700"
-                            getPopupContainer={(trigger) =>
-                              trigger.closest('.sz-toggle-translate-settings-modal') as HTMLElement
-                            }
-                            size="small"
-                            options={languageOptions(t)}
-                            optionRender={(option) => {
-                              return (
-                                <div
-                                  className={`${
-                                    theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-700'
-                                  }`}
-                                >
-                                  {option.label}
-                                  {option.label != option.data.desc ? (
-                                    <span className="sz:text-gray-500 sz:ml-[5px] sz:text-[12px]">
-                                      {option.data.desc}
-                                    </span>
-                                  ) : null}
-                                </div>
-                              );
-                            }}
-                          />
-                        </div>
-                        <div className="sz:flex sz:flex-row sz:items-center sz:gap-[10px] sz:w-full sz:justify-between">
-                          <div
-                            className={`sz:text-[14px] ${
-                              theme == 'dark' ? 'sz:text-white' : 'sz:text-gray-700'
-                            }`}
-                          >
-                            {t('settings.translationDisplay')}
-                          </div>
-                          <Select
-                            value={pageTranslationMode}
-                            onChange={(mode: PageTranslationMode) => setPageTranslationMode(mode)}
-                            className="sz:w-[180px]"
-                            getPopupContainer={(trigger) =>
-                              trigger.closest('.sz-toggle-translate-settings-modal') as HTMLElement
-                            }
-                            size="small"
-                            options={[
-                              {
-                                value: 'bilingual',
-                                label: t('settings.translationDisplayBilingual'),
-                              },
-                              {
-                                value: 'translationOnly',
-                                label: t('settings.translationDisplayTranslationOnly'),
-                              },
-                            ]}
-                          />
-                        </div>
+            <div className="sz:relative">
+              <div className="sz-float sz:w-max sz:min-w-[184px] sz:max-w-[min(280px,calc(100vw-16px))]">
+                <Item
+                  icon={BookIcon}
+                  label={
+                    // A YouTube video or Netflix title is summarized from its captions, and a PDF
+                    // tab from the PDF (services/pageSummary.ts).
+                    videoKey(window.location.href)
+                      ? t('overlayMenu.summarizeVideo')
+                      : isPdfPage()
+                        ? t('overlayMenu.summarizePdf')
+                        : t('overlayMenu.summarizePage')
+                  }
+                  onClick={handleSummarizePage}
+                />
+                <Item
+                  icon={isTranslationActive ? TranslateCheckIcon : TranslateIcon}
+                  label={isTranslationActive ? t('overlayMenu.removeTranslation') : t('overlayMenu.translatePage')}
+                  onClick={handleTranslatePage}
+                />
+                <Item icon={BrowserControlIcon} label={t('chat.browserAgent')} onClick={handleBrowserControlClick} />
+                <Item
+                  icon={isDragFreeActive ? DragFreeOpenIcon : DragFreeIcon}
+                  label={isDragFreeActive ? t('overlayMenu.dragFreeOff') : t('overlayMenu.dragFree')}
+                  onClick={handleDragFreeClick}
+                />
+                <div className="sz-apart" />
+                <Item
+                  icon={SettingIcon}
+                  label={t('overlayMenu.translateSettings')}
+                  open={inner === 'translate'}
+                  onClick={handleTranslateSettings}
+                />
+                <Item
+                  icon={CloseIcon}
+                  label={t('layout.hideToggle')}
+                  open={inner === 'hide'}
+                  onClick={() => setInner(inner === 'hide' ? null : 'hide')}
+                />
+              </div>
+              {inner && (
+                <div
+                  role="dialog"
+                  aria-label={t(inner === 'translate' ? 'overlayMenu.translateSettings' : 'layout.hideToggle')}
+                  // Over the list where the window has no room beside it.
+                  className="sz-float sz:absolute sz:bottom-0 sz:right-full sz:mr-[8px] sz:w-max sz:max-[560px]:right-0 sz:max-[560px]:mr-0"
+                >
+                  {inner === 'translate' ? (
+                    // Their lists open inside the button's own box, so they stay above it.
+                    <ConfigProvider getPopupContainer={() => toggleRef.current!}>
+                      <div className="sz-lines sz:w-[256px]">
+                        <PickRow<TranslateModel>
+                          label={t('settings.translateModel')}
+                          value={translateModel}
+                          onChange={setTranslateModel}
+                          options={modelOptions.map(({ value, label, available }) => ({
+                            value,
+                            label,
+                            disabled: !available,
+                          }))}
+                        />
+                        <PickRow<Language>
+                          label={t('settings.targetLanguage')}
+                          value={targetLanguage}
+                          onChange={setTargetLanguage}
+                          options={languageOptions(t)}
+                        />
+                        <PickRow<PageTranslationMode>
+                          label={t('settings.translationDisplay')}
+                          value={pageTranslationMode}
+                          onChange={setPageTranslationMode}
+                          options={[
+                            { value: 'bilingual', label: t('settings.translationDisplayBilingual') },
+                            { value: 'translationOnly', label: t('settings.translationDisplayTranslationOnly') },
+                          ]}
+                        />
                       </div>
-                    }
-                  />
-                }
-                isPopoverOpen={translateSettingsModalOpen}
-                hideTooltip={translateSettingsModalOpen || closeIconModalOpen}
-              />
-
-              <OverlayMenuItem
-                theme={theme}
-                icon={
-                  isTranslationActive ? (
-                    <TranslateCheckIcon className={menuIconClass} />
+                    </ConfigProvider>
                   ) : (
-                    <TranslateIcon className={menuIconClass} />
-                  )
-                }
-                tooltipMessage={isTranslationActive ? tooltipMessages[3] : tooltipMessages[1]}
-                onClick={handleTranslatePage}
-                hideTooltip={translateSettingsModalOpen || closeIconModalOpen}
-              />
-
-              <OverlayMenuItem
-                theme={theme}
-                icon={<BookIcon className={menuIconClass} />}
-                tooltipMessage={tooltipMessages[2]}
-                onClick={handleSummarizePage}
-                hideTooltip={translateSettingsModalOpen || closeIconModalOpen}
-              />
-            </OverlayMenu>
-          </div>
-          <div
-            onMouseEnter={() => setIsHoveringCharacter(true)}
-            onMouseLeave={() => setIsHoveringCharacter(false)}
-            className="sz:flex sz:items-center sz:justify-center sz:cursor-pointer sz:shadow-lg sz:shadow-cyan-400/20 sz:z-2147483647"
-            onClick={handleClick}
-            style={{
-              width: delayedVisible ? `${widthFull}px` : `${width}px`,
-              height: `${height}px`,
-              transition: 'width 0.3s ease-in-out',
-              background: 'linear-gradient( 135deg, #90F7EC 10%, #32CCBC 100%)',
-              borderTopLeftRadius: '9999px',
-              borderBottomLeftRadius: '9999px',
-              borderTopRightRadius: '0',
-              borderBottomRightRadius: '0',
-              pointerEvents: 'auto',
-            }}
-          >
-            <CharacterPickToggle index={characterIndex} dark={theme == 'dark'} />
-          </div>
-          <div
-            className="sz:relative sz:mr-0 sz:ml-0 sz:mb-0"
-            style={{
-              opacity: delayedVisible && !closeIconModalOpen ? 1 : 0,
-              pointerEvents: delayedVisible && !closeIconModalOpen ? 'auto' : 'none',
-              width:
-                delayedVisible && !closeIconModalOpen ? `${widthFull + 12}px` : `${width + 12}px`,
-              transition:
-                delayedVisible && !closeIconModalOpen ? 'opacity 0.2s ease-in-out' : 'none',
-              marginTop: '-4.5px',
-            }}
-            onMouseEnter={() => setIsHoveringClose(true)}
-            onMouseLeave={() => setIsHoveringClose(false)}
-            ref={closeModalTriggerRef}
-          >
-            <CloseIcon
-              className="sz:w-[14px] sz:h-[14px] sz:cursor-pointer"
-              onClick={() => handleCloseIconClick(!closeIconModalOpen)}
-            />
-          </div>
-          {closeIconModalOpen && (
-            <ToggleClosePopoverModal
-              container={portalContainer}
-              toggleRef={toggleRef}
-              settingsTriggerYPosition={closeIconTriggerYPosition}
-              onClose={() => handleCloseIconClick(false)}
-              theme={theme}
-              content={
-                <div className="sz:flex sz:flex-col sz:items-center sz:gap-[10px]">
-                  <div
-                    className={`sz:text-[16px] sz:mb-[2px] sz:mt-0 sz:mr-0 sz:ml-0sz:text-center sz:leading-[16px] ${
-                      theme == 'dark' ? 'sz:text-white' : 'sz:text-black'
-                    }`}
-                  >
-                    {t('layout.hideToggle')}
-                  </div>
-                  <div className="sz:flex sz:flex-col sz:items-center sz:gap-[10px]">
-                    <Button
-                      type="default"
-                      size="middle"
-                      className={`sz:w-full sz:text-[14px]`}
-                      onMouseEnter={() => setIsHoveringHideFromCurrentSite(true)}
-                      onMouseLeave={() => setIsHoveringHideFromCurrentSite(false)}
-                      style={{
-                        border: isHoveringHideFromCurrentSite
-                          ? '1px solid #32CCBC'
-                          : theme == 'dark'
-                          ? '1px solid #434343'
-                          : '1px solid #d9d9d9',
-                      }}
-                      onClick={handleHideToggleFromCurrentSite}
-                    >
-                      {t('layout.hideFromCurrentSite')}
-                    </Button>
-                    <Button
-                      type="default"
-                      size="middle"
-                      className={`sz:w-full sz:text-[14px]`}
-                      onMouseEnter={() => setIsHoveringHideFromAllSites(true)}
-                      onMouseLeave={() => setIsHoveringHideFromAllSites(false)}
-                      style={{
-                        border: isHoveringHideFromAllSites
-                          ? '1px solid #32CCBC'
-                          : theme == 'dark'
-                          ? '1px solid #434343'
-                          : '1px solid #d9d9d9',
-                      }}
-                      onClick={handleHideToggle}
-                    >
-                      {t('layout.hideFromAllSites')}
-                    </Button>
-                  </div>
+                    <>
+                      <button type="button" className="sz-item" onClick={handleHideToggleFromCurrentSite}>
+                        {t('layout.hideFromCurrentSite')}
+                      </button>
+                      <button type="button" className="sz-item" onClick={handleHideToggle}>
+                        {t('layout.hideFromAllSites')}
+                      </button>
+                    </>
+                  )}
                 </div>
-              }
-            />
-          )}
+              )}
+            </div>
+          </div>
+          <div
+            onPointerDown={(event) => dragControls.start(event)}
+            onClick={handleClick}
+            className={`sz:relative sz:flex sz:items-center sz:justify-center sz:h-[43px] sz:rounded-l-full sz:bg-mint sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:transition-[width] sz:duration-300 ${
+              delayedVisible ? 'sz:w-[55px]' : 'sz:w-[43px]'
+            }`}
+          >
+            <CharacterPickToggle index={characterIndex} />
+            {/* While the page is translated and the list, which says so, is closed. */}
+            {isTranslationActive && !delayedVisible && (
+              <span className="sz:absolute sz:-top-[9px] sz:left-0 sz:p-[2px] sz:rounded-[4px] sz:border sz:border-line sz:bg-surface">
+                <TranslateCheckIcon aria-hidden className="sz:w-[14px] sz:h-[14px]" />
+              </span>
+            )}
+          </div>
         </div>
       </motion.div>
     )

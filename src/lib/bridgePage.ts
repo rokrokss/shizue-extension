@@ -10,6 +10,8 @@ export function askInPage(state: {
   allow: string;
   deny: string;
   timeoutMs: number;
+  // lib/floatStyle.ts.
+  css: string;
 }): Promise<boolean> {
   return new Promise((resolve) => {
     const host = document.createElement('div');
@@ -24,22 +26,17 @@ export function askInPage(state: {
     // can't press them with an event of their own either.
     const shadow = host.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
-    style.textContent = `
-      :host { all: initial; }
+    style.textContent = `${state.css}
       /* The page's own !important rules can't hide or move the card: the shadow's win. */
       :host { display: block !important; opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; clip-path: none !important; }
-      .card { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(360px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 14px; background: rgba(17, 17, 17, 0.94); color: #fff; font: 400 13px/1.45 system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; pointer-events: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); border: 1px solid rgba(245, 177, 76, 0.7); }
-      .title { font-weight: 600; font-size: 14px; }
+      .card { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); width: min(360px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 12px; }
+      .title { font-weight: 600; font-size: 15px; line-height: 22px; }
       .action { margin-top: 6px; word-break: break-word; }
-      .hint { margin-top: 4px; color: rgba(255, 255, 255, 0.65); font-size: 12px; }
-      .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-      button { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 9999px; background: rgba(255, 255, 255, 0.12); font-weight: 600; }
-      button.allow { background: #f5b14c; color: #111; }
-      button:hover { filter: brightness(1.15); }
-      button:focus-visible { outline: 2px solid #32ccbc; outline-offset: 2px; }
+      .hint { margin-top: 4px; color: var(--muted); }
+      .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     `;
     const card = document.createElement('div');
-    card.className = 'card';
+    card.className = 'float card';
     card.setAttribute('role', 'alertdialog');
     const title = document.createElement('div');
     title.className = 'title';
@@ -57,7 +54,7 @@ export function askInPage(state: {
     deny.textContent = state.deny;
     const allow = document.createElement('button');
     allow.type = 'button';
-    allow.className = 'allow';
+    allow.className = 'filled';
     allow.textContent = state.allow;
     buttons.append(deny, allow);
     card.append(title, action, hint, buttons);

@@ -1,4 +1,7 @@
+import { VALUES } from '@/config/values';
 import type { Language } from '@/hooks/language';
+import type { Theme } from '@/hooks/layout';
+import { floatStyle } from '@/lib/floatStyle';
 import type { ImageTextBlock } from '@/lib/imageTranslation';
 import { debugLog } from '@/logs';
 import { translationService } from '@/services/translationService';
@@ -38,44 +41,32 @@ const MAX_FONT_PX = 26;
 // A click on the chip is ours, not the page's (a reader turns the page on a click).
 const OWN_EVENTS = ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup'];
 
+// A translation stands where the image had its words, dark on white as most speech bubbles are, in
+// either look.
 const STYLE = `
-:host { all: initial; }
 .root { position: absolute; inset: 0; pointer-events: none; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans JP', sans-serif; }
 .block {
   position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
-  padding: 1px 3px; border-radius: 6px; background: #fff; color: #111;
+  padding: 1px 3px; border-radius: 4px; background: ${VALUES.light.surface}; color: ${VALUES.light.ink};
   font-weight: 600; line-height: 1.15; text-align: center; overflow: hidden;
   word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 0 0 1px ${VALUES.light.line};
   animation: in 240ms ease-out both;
   transition: opacity 160ms ease;
 }
 .original .block { opacity: 0; animation: none; }
-.chip {
-  position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 6px;
-  box-sizing: border-box; height: 26px; padding: 0 10px; border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.72); color: #fff; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
-  font-size: 12px; line-height: 1; pointer-events: auto; white-space: nowrap; user-select: none;
-  backdrop-filter: blur(6px); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  transition: opacity 180ms ease;
-}
-.chip.quiet { opacity: 0; pointer-events: none; }
-.chip.pill { position: static; height: 34px; padding: 0 8px 0 14px; gap: 8px; font-size: 13px; animation: rise 220ms ease-out both; }
-.dot { width: 6px; height: 6px; border-radius: 50%; background: #32ccbc; flex: none; }
-.spin { width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3); border-top-color: #32ccbc; animation: spin 0.8s linear infinite; flex: none; }
-.chip button { all: unset; cursor: pointer; color: #32ccbc; font-weight: 600; padding: 4px 0; }
-.chip button:hover { color: #6ee2d6; }
-.chip button:focus-visible { outline: 2px solid #32ccbc; outline-offset: 2px; border-radius: 4px; }
-.chip.pill button { padding: 5px 10px; border-radius: 9999px; background: rgba(255, 255, 255, 0.1); }
-.chip.pill button:hover { background: rgba(255, 255, 255, 0.18); }
-.chip button.close { color: rgba(255, 255, 255, 0.6); font-weight: 400; font-size: 14px; padding: 4px 0 4px 2px; }
-.chip button.close:hover { color: #fff; }
-.warn { color: #ffb4a8; }
+.chip { position: absolute; top: 8px; right: 8px; transition: opacity 180ms ease; }
+.chip.aside { opacity: 0; pointer-events: none; }
+.chip.page { position: static; animation: rise 220ms ease-out both; }
+button.close { display: inline-grid; place-items: center; width: 32px; min-width: 0; padding: 0; border: 0; color: var(--muted); }
+button.close:hover { color: var(--ink); }
 @keyframes in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .block, .spin, .chip.pill { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .block, .chip.page { animation: none; } }
 `;
+
+const CLOSE_ICON =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 const span = (text: string, className = '') => Object.assign(document.createElement('span'), { textContent: text, className });
 
@@ -92,12 +83,12 @@ const button = (label: string, onClick: () => void, className = '') => {
 };
 
 // A shadow-rooted element of ours on the page.
-const ownHost = (style: Partial<CSSStyleDeclaration>) => {
+const ownHost = (look: Theme, style: Partial<CSSStyleDeclaration>) => {
   const host = document.createElement('div');
   host.setAttribute('data-shizue-image-translation', '');
   Object.assign(host.style, style);
   const shadow = host.attachShadow({ mode: 'closed' });
-  shadow.append(Object.assign(document.createElement('style'), { textContent: STYLE }));
+  shadow.append(Object.assign(document.createElement('style'), { textContent: floatStyle(look) + STYLE }));
   return { host, shadow };
 };
 
@@ -120,13 +111,14 @@ class ImageOverlay {
   constructor(
     readonly image: HTMLImageElement,
     private labels: ImageTranslationLabels,
+    look: Theme,
     private onRetry: () => void,
     private onClose: () => void
   ) {
-    const { host, shadow } = ownHost({ position: 'fixed', zIndex: '2147483000', pointerEvents: 'none', left: '0', top: '0' });
+    const { host, shadow } = ownHost(look, { position: 'fixed', zIndex: '2147483000', pointerEvents: 'none', left: '0', top: '0' });
     this.host = host;
     this.root.className = 'root';
-    this.chip.className = 'chip';
+    this.chip.className = 'float status chip';
     keepEvents(this.chip);
     shadow.append(this.root, this.chip);
     document.documentElement.append(host);
@@ -152,11 +144,11 @@ class ImageOverlay {
     const parts: Node[] = [];
     switch (this.state) {
       case 'loading':
-        parts.push(span('', 'spin'), span(labels.translating));
+        parts.push(span('', 'square beats'), span(labels.translating));
         break;
       case 'done':
         parts.push(
-          span('', 'dot'),
+          span('', 'square'),
           span(this.showingOriginal ? labels.original : labels.translated),
           button(this.showingOriginal ? labels.showTranslation : labels.showOriginal, () => {
             this.showingOriginal = !this.showingOriginal;
@@ -166,23 +158,24 @@ class ImageOverlay {
         );
         break;
       case 'empty':
-        parts.push(span('', 'dot'), span(labels.noText));
+        parts.push(span('', 'square'), span(labels.noText));
         break;
       case 'failed':
-        parts.push(span(labels.failed, 'warn'), button(labels.retry, this.onRetry));
+        parts.push(span(labels.failed), button(labels.retry, this.onRetry));
         break;
       case 'noModel':
-        parts.push(span(labels.noImageModel, 'warn'));
+        parts.push(span(labels.noImageModel));
         break;
     }
     if (this.state !== 'loading') {
-      const close = button('×', this.onClose, 'close');
+      const close = button('', this.onClose, 'close');
+      close.innerHTML = CLOSE_ICON;
       close.setAttribute('aria-label', labels.close);
       parts.push(close);
     }
     this.chip.replaceChildren(...parts);
     // Once translated, the chip steps aside until the pointer comes over the image.
-    this.chip.classList.toggle('quiet', this.state === 'done' && !this.hovered);
+    this.chip.classList.toggle('aside', this.state === 'done' && !this.hovered);
   }
 
   private renderBlocks() {
@@ -291,6 +284,7 @@ class ImageTranslator {
   private pointer: { x: number; y: number } | null = null;
   private target: Language | null = null;
   private labels: ImageTranslationLabels | null = null;
+  private look: Theme = 'light';
   private queue: HTMLImageElement[] = [];
   private running = 0;
   // The page's images, translated as they come into view.
@@ -325,7 +319,7 @@ class ImageTranslator {
   }
 
   // The image the context menu was opened on (its address is `srcUrl`).
-  translateImageAt(srcUrl: string, target: Language, labels: ImageTranslationLabels) {
+  translateImageAt(srcUrl: string, target: Language, labels: ImageTranslationLabels, look: Theme) {
     const image =
       this.lastContextImage && srcOf(this.lastContextImage) === srcUrl
         ? this.lastContextImage
@@ -333,6 +327,7 @@ class ImageTranslator {
     if (!image) return;
     this.target = target;
     this.labels = labels;
+    this.look = look;
     this.overlays.get(image)?.remove();
     this.overlays.delete(image);
     this.queue = this.queue.filter((queued) => queued !== image);
@@ -342,11 +337,12 @@ class ImageTranslator {
   }
 
   // Every image of the page, as it comes into view; called again, everything goes back.
-  togglePage(target: Language, labels: ImageTranslationLabels) {
+  togglePage(target: Language, labels: ImageTranslationLabels, look: Theme) {
     if (this.pageMode) return this.stopPage();
     this.pageMode = true;
     this.target = target;
     this.labels = labels;
+    this.look = look;
     this.intersection = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) if (entry.isIntersecting) this.consider(entry.target as HTMLImageElement);
@@ -414,6 +410,7 @@ class ImageTranslator {
     const overlay = new ImageOverlay(
       image,
       this.labels!,
+      this.look,
       () => {
         overlay.setState('loading');
         this.queue.unshift(image);
@@ -469,7 +466,7 @@ class ImageTranslator {
   // While the page's images are translated: a pill at the bottom to say so and to stop.
   private showPill() {
     const labels = this.labels!;
-    const { host, shadow } = ownHost({
+    const { host, shadow } = ownHost(this.look, {
       position: 'fixed',
       left: '50%',
       bottom: '24px',
@@ -477,10 +474,10 @@ class ImageTranslator {
       zIndex: '2147483001',
     });
     const chip = document.createElement('div');
-    chip.className = 'chip pill';
+    chip.className = 'float status chip page';
     chip.setAttribute('role', 'status');
     keepEvents(chip);
-    const indicator = span('', 'dot');
+    const indicator = span('', 'square');
     chip.append(indicator, span(labels.pageActive), button(labels.stop, () => this.stopPage()));
     shadow.append(chip);
     document.documentElement.append(host);
@@ -488,7 +485,7 @@ class ImageTranslator {
   }
 
   private renderPill() {
-    if (this.pill) this.pill.indicator.className = this.running ? 'spin' : 'dot';
+    if (this.pill) this.pill.indicator.className = this.running ? 'square beats' : 'square';
   }
 
   // Rects are read for every overlay before any moves, so a frame lays the page out once.

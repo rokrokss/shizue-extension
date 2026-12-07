@@ -7,6 +7,7 @@ import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
 import SendIcon from '@/assets/icons/selection/s_send.svg?react';
 import SettingIcon from '@/assets/icons/selection/s_setting.svg?react';
 import { characterCountChat } from '@/components/Character/CharacterPickToggle';
+import Icon from '@/components/Parts/Icon';
 import Card, { CARD_WIDTH, CardSpec } from '@/components/SelectionToolbar/Card';
 import {
   copyText,
@@ -15,7 +16,6 @@ import {
   MenuEntry,
   MoreIcon,
   TASK_ICONS,
-  themeColors,
   TOP,
 } from '@/components/SelectionToolbar/parts';
 import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToolbarSettings';
@@ -56,7 +56,6 @@ import { debugLog } from '@/logs';
 import { panelService } from '@/services/panelService';
 import { ConfigProvider } from 'antd';
 import { CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
-import { LeftOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
 // The selection toolbar (issue #49): selecting text on a page shows a faint rabbit button beside
@@ -529,19 +528,19 @@ const SelectionToolbar = () => {
       }}
       onKeyDown={(e) => e.stopPropagation()}
       onKeyUp={(e) => e.stopPropagation()}
-      className="sz:mx-[4px] sz:mt-[2px] sz:mb-[4px] sz:flex sz:items-center sz:gap-[6px] sz:border sz:border-solid sz:border-(color:--sz-card-line) sz:rounded-[18px] sz:py-[2px] sz:pr-[3px] sz:pl-[10px]"
+      className="sz:mx-[4px] sz:mt-[2px] sz:mb-[4px] sz:flex sz:items-center sz:gap-[6px] sz:border sz:border-solid sz:border-edge sz:rounded-[18px] sz:py-[2px] sz:pr-[3px] sz:pl-[10px]"
     >
       <input
         value={instruction}
         onChange={(e) => setInstruction(e.target.value)}
         placeholder={t('selectionToolbar.rewriteStyle.custom')}
-        className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-sans sz:text-[13px] sz:text-(color:--sz-card-text)"
+        className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-sans sz:text-[13px] sz:text-ink"
       />
       <button
         type="submit"
         aria-label={t('selectionToolbar.send')}
         disabled={!instruction.trim()}
-        className="sz:w-[24px] sz:h-[24px] sz:rounded-[12px] sz:border-0 sz:p-0 sz:flex sz:items-center sz:justify-center sz:bg-[#32ccbc] sz:text-[#10302b] sz:cursor-pointer sz:disabled:opacity-50"
+        className="sz-send sz:w-[24px] sz:h-[24px]"
       >
         <SendIcon className="sz:w-[12px] sz:h-[12px] sz:block" />
       </button>
@@ -564,13 +563,8 @@ const SelectionToolbar = () => {
           zIndex: TOP,
         }}
         className={[
-          'sz:group sz:w-[24px] sz:h-[24px] sz:p-0 sz:box-border sz:rounded-[7px] sz:flex sz:items-center',
-          'sz:justify-center sz:cursor-pointer sz:border sz:border-solid',
-          dark
-            ? 'sz:bg-[rgba(26,27,34,0.92)] sz:border-[rgba(255,255,255,0.12)]'
-            : 'sz:bg-[rgba(255,255,255,0.92)] sz:border-[rgba(16,48,43,0.12)]',
-          'sz:shadow-[0_1px_4px_rgba(0,0,0,0.12)] sz:hover:border-[#32ccbc]',
-          'sz:hover:shadow-[0_2px_8px_rgba(34,211,238,0.35)]',
+          'sz-float sz:group sz:w-[24px] sz:h-[24px] sz:p-0 sz:box-border sz:flex sz:items-center',
+          'sz:justify-center sz:cursor-pointer sz:hover:border-mint',
         ].join(' ')}
       >
         <RabbitIcon className="sz:w-[15px] sz:h-[15px] sz:block sz:grayscale sz:opacity-55 sz:group-hover:grayscale-0 sz:group-hover:opacity-100" />
@@ -584,8 +578,8 @@ const SelectionToolbar = () => {
     content = flash ? (
       <div
         role="status"
-        style={{ position: 'fixed', left, top, zIndex: TOP, ...themeColors(dark) }}
-        className="sz:py-[5px] sz:px-[11px] sz:bg-(color:--sz-card-bg) sz:rounded-[8px] sz:shadow-[0_2px_10px_rgba(0,0,0,0.15)] sz:font-sans sz:text-[13px] sz:text-(color:--sz-card-accent)"
+        style={{ position: 'fixed', left, top, zIndex: TOP }}
+        className="sz-float sz:py-[6px] sz:px-[10px] sz:font-sans"
       >
         {flash}
       </div>
@@ -594,7 +588,6 @@ const SelectionToolbar = () => {
         buttons={buttons}
         left={left}
         top={top}
-        dark={dark}
         // A menu goes up when there is no room for it under the toolbar.
         menuAbove={top + TOOLBAR_HEIGHT + 330 > vh && top > 330}
         menu={
@@ -653,37 +646,16 @@ const SelectionToolbar = () => {
           }}
           className="sz:flex sz:flex-col"
         >
-          {/* Framed as the toggle's translation settings are (Modal/TogglePopoverModal): the
-              title in the middle, back and close on its line. */}
-          <div
-            className={`sz:relative sz:min-h-0 sz:rounded-[10px] sz:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.2),0_2px_6px_rgba(0,0,0,0.06)] sz:px-[12px] sz:pt-[10px] sz:pb-[12px] sz:overflow-y-auto sz:box-border sz:flex sz:flex-col sz:items-center ${
-              dark ? 'sz:bg-[#1A1B22]' : 'sz:bg-white'
-            }`}
-          >
-            <button
-              type="button"
-              aria-label={t('onboarding.back')}
-              onClick={backToToolbar}
-              className={`sz:absolute sz:top-[8px] sz:left-[10px] sz:p-0 sz:border-0 sz:cursor-pointer sz:bg-transparent sz:text-[11px] sz:leading-none ${
-                dark
-                  ? 'sz:text-white sz:hover:text-gray-300'
-                  : 'sz:text-gray-600 sz:hover:text-black'
-              }`}
-            >
-              <LeftOutlined />
-            </button>
-            <button
-              type="button"
-              aria-label={t('selectionToolbar.close')}
-              onClick={close}
-              className={`sz:absolute sz:top-[8px] sz:right-[10px] sz:p-0 sz:border-0 sz:cursor-pointer sz:bg-transparent sz:text-[12px] ${
-                dark
-                  ? 'sz:text-white sz:hover:text-gray-300'
-                  : 'sz:text-gray-600 sz:hover:text-black'
-              }`}
-            >
-              ✕
-            </button>
+          <div className="sz-float sz:min-h-0 sz:rounded-[12px] sz:overflow-y-auto sz:box-border sz:font-sans">
+            <div className="sz:flex sz:items-center sz:gap-[4px]">
+              <button type="button" aria-label={t('onboarding.back')} onClick={backToToolbar} className="sz-mark">
+                <Icon name="back" size={18} />
+              </button>
+              <b className="sz:flex-1 sz:min-w-0 sz:font-semibold">{t('selectionToolbar.settingsTitle')}</b>
+              <button type="button" aria-label={t('selectionToolbar.close')} onClick={close} className="sz-mark">
+                <Icon name="close" size={18} />
+              </button>
+            </div>
             <ConfigProvider
               getPopupContainer={(trigger) => trigger?.closest<HTMLElement>('[role=dialog]') ?? trigger!}
             >

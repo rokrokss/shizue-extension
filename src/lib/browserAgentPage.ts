@@ -733,6 +733,8 @@ export function showAgentOverlay(
     stop: string;
     stopAction: string;
     waitingNow: boolean;
+    // lib/floatStyle.ts.
+    css: string;
     resume?: string;
     resumeAction?: string;
   } | null
@@ -754,48 +756,38 @@ export function showAgentOverlay(
     Object.assign(host.style, { position: 'fixed', inset: '0', zIndex: '2147483646', pointerEvents: 'none' });
     const shadow = host.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
-    style.textContent = `
-      :host { all: initial; }
+    style.textContent = `${state.css}
       /* The page's own !important rules can't hide the frame and its stop button: the shadow's win. */
       :host { display: block !important; opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; clip-path: none !important; }
-      .frame { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px rgba(50, 204, 188, 0.85), inset 0 0 28px rgba(50, 204, 188, 0.28); animation: breathe 2.4s ease-in-out infinite; }
-      .pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box; height: 36px; padding: 0 5px 0 14px; border-radius: 9999px; background: rgba(17, 17, 17, 0.88); color: #fff; font: 500 13px/1 system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; white-space: nowrap; pointer-events: auto; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); backdrop-filter: blur(8px); animation: drop 240ms ease-out both; }
-      .dot { width: 8px; height: 8px; border-radius: 50%; background: #32ccbc; color: rgba(50, 204, 188, 0.6); animation: pulse 1.6s ease-out infinite; flex: none; }
-      .dot.waiting { background: #f5b14c; color: rgba(245, 177, 76, 0.6); }
+      .frame { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px var(--mint); animation: breathe 2.4s ease-in-out infinite; }
+      .pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); animation: drop 240ms ease-out both; }
       .label { overflow: hidden; text-overflow: ellipsis; max-width: min(60vw, 520px); }
-      .resume { background: #32ccbc; color: #111; }
-      .resume:hover { background: #5edccf; }
-      .resume[hidden] { display: none; }
-      button { all: unset; cursor: pointer; padding: 7px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.12); font-weight: 600; transition: background 150ms ease; }
-      button:hover { background: rgba(255, 255, 255, 0.22); }
-      button:focus-visible { outline: 2px solid #32ccbc; outline-offset: 2px; }
-      .ring { position: fixed; border-radius: 8px; pointer-events: none; opacity: 0; box-shadow: 0 0 0 2px #32ccbc, 0 0 0 6px rgba(50, 204, 188, 0.25); transition: opacity 200ms ease, left 180ms ease, top 180ms ease, width 180ms ease, height 180ms ease; }
+      .ring { position: fixed; border-radius: 8px; pointer-events: none; opacity: 0; box-shadow: 0 0 0 2px var(--mint); transition: opacity 200ms ease, left 180ms ease, top 180ms ease, width 180ms ease, height 180ms ease; }
       .ring.on { opacity: 1; }
       @keyframes breathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
       @keyframes drop { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
-      @keyframes pulse { 0% { box-shadow: 0 0 0 0 currentColor; } 70%, 100% { box-shadow: 0 0 0 6px transparent; } }
-      @media (prefers-reduced-motion: reduce) { .frame, .pill, .dot { animation: none; } .ring { transition: none; } }
+      @media (prefers-reduced-motion: reduce) { .frame, .pill { animation: none; } .ring { transition: none; } }
     `;
     const frame = document.createElement('div');
     frame.className = 'frame';
     const ring = document.createElement('div');
     ring.className = 'ring';
     const pill = document.createElement('div');
-    pill.className = 'pill';
+    pill.className = 'float status pill';
     pill.setAttribute('role', 'status');
     const dot = document.createElement('span');
     const label = document.createElement('span');
     label.className = 'label';
     const resume = document.createElement('button');
     resume.type = 'button';
-    resume.className = 'resume';
+    resume.className = 'filled';
     resume.hidden = true;
     const button = document.createElement('button');
     button.type = 'button';
     for (const type of ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup']) {
       pill.addEventListener(type, (event) => event.stopPropagation());
     }
-    pill.append(dot, label, resume, button);
+    pill.append(dot, label, button, resume);
     shadow.append(style, frame, ring, pill);
     document.documentElement.append(host);
     overlay = { host, dot, label, button, resume };
@@ -848,7 +840,7 @@ export function showAgentOverlay(
   };
   overlay.resume.hidden = !(state.waitingNow && state.resume && resumeAction);
   overlay.resume.textContent = state.resume ?? '';
-  overlay.dot.className = state.waitingNow ? 'dot waiting' : 'dot';
+  overlay.dot.className = state.waitingNow ? 'square' : 'square beats';
   overlay.label.textContent = state.waitingNow ? state.waiting : state.working;
   overlay.label.title = overlay.label.textContent;
   overlay.button.textContent = state.stop;
