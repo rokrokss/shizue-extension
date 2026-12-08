@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.6.0
+
+- Shizue has a new look, with the colors, fonts and buttons of the Shizue apps: the side panel, the settings, memos, the word list, and everything it shows over pages and videos
+- The theme can be System, Light or Dark. Until you pick one, it follows your computer instead of starting light
+- In the chat, what goes with a question is at the left under the text: attach, capture an area and summarize. The tools, now switches behind a wrench, are at the right beside the model. "Attach tabs" moved from the tools to the attach menu
+- The settings are one list in place of three tabs, and longer parts open on a screen of their own
+- The floating button opens a list with names instead of a column of icons. Hiding the button is in the list
+- Captions with the original and its translation stand in one box that covers less of the video
+- Fix a list in the caption menu staying over the video after the menu closed
+
 ## v0.5.15
 
 - In dark mode the selection toolbar, its menus and its cards have dark colors of their own instead of being the light ones inverted, so their text no longer looks thin and nothing shows on pure black. Tooltips on the toolbar and the cards are gray with white text, as on the toggle's buttons
