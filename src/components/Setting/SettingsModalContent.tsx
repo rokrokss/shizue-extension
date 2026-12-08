@@ -1,8 +1,7 @@
 import EffortSlider from '@/components/Chat/EffortSlider';
-import HeadMark from '@/components/Parts/HeadMark';
 import Menu from '@/components/Parts/Menu';
 import PanelPage from '@/components/Parts/PanelPage';
-import { Group, OpenRow, PickRow, Row, SwitchRow } from '@/components/Parts/Rows';
+import { FoldRow, Group, PickRow, Row, SwitchRow } from '@/components/Parts/Rows';
 import Value from '@/components/Parts/Value';
 import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToolbarSettings';
 import AutoMemorySettings from '@/components/Setting/AutoMemorySettings';
@@ -12,7 +11,6 @@ import CustomInstructionsSettings from '@/components/Setting/CustomInstructionsS
 import MenuButtonSettings from '@/components/Setting/MenuButtonSettings';
 import { PROVIDER_NAMES, useSelectedProvider } from '@/components/Setting/providers';
 import ProviderSettings from '@/components/Setting/ProviderSettings';
-import type { SettingsScreen } from '@/components/Setting/SettingsModal';
 import ShortcutSettings from '@/components/Setting/ShortcutSettings';
 import TranslationSettings from '@/components/Setting/TranslationSettings';
 import { useReasoningEffort } from '@/hooks/chat';
@@ -36,24 +34,13 @@ import { languageOptions } from '@/lib/language';
 import { isProviderModel, rememberProviderModels, resolveProviderModels } from '@/lib/modelPreferences';
 import { type ChatModel, reasoningEffortsFor, type TranslateModel } from '@/lib/modelRegistry';
 import { effortWithin } from '@/lib/reasoning';
-import { type ComponentType, lazy, useEffect, useState } from 'react';
+import { lazy, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// recharts loads only when its screen first opens, not with the preloaded settings.
+// recharts loads only when its line first unfolds, not with the preloaded settings.
 const TokenUsageSettings = lazy(() => import('@/components/Setting/TokenUsageSettings'));
 
-// The screens behind the lines with an arrow. Each is named as its line is.
-const SCREENS: Record<Exclude<SettingsScreen, 'usage'>, { title: string; Screen: ComponentType }> = {
-  provider: { title: 'settings.aiProvider', Screen: ProviderSettings },
-  instructions: { title: 'settings.customInstructions', Screen: CustomInstructionsSettings },
-  memory: { title: 'settings.autoMemory', Screen: AutoMemorySettings },
-  agent: { title: 'settings.browserAgent', Screen: BrowserAgentSettings },
-  bridge: { title: 'bridge.title', Screen: BridgeSettings },
-  menuButton: { title: 'layout.menuButton', Screen: MenuButtonSettings },
-  selectionToolbar: { title: 'selectionToolbar.settingsTitle', Screen: SelectionToolbarSettings },
-};
-
-const SettingsList = ({ onOpen }: { onOpen: (screen: SettingsScreen) => void }) => {
+const SettingsList = ({ atProvider }: { atProvider?: boolean }) => {
   const { t } = useTranslation();
   const { lang, setLang } = useLanguage();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -115,11 +102,13 @@ const SettingsList = ({ onOpen }: { onOpen: (screen: SettingsScreen) => void }) 
       </Group>
 
       <Group label="AI">
-        <OpenRow
+        <FoldRow
           label={t('settings.aiProvider')}
           value={selectedProvider === 'local' ? t('local.tag') : PROVIDER_NAMES[selectedProvider]}
-          onClick={() => onOpen('provider')}
-        />
+          startsOpen={atProvider}
+        >
+          <ProviderSettings />
+        </FoldRow>
         <PickRow<ChatModel>
           label={t('settings.chatModel')}
           value={isProviderModel(selectedProvider, chatModel) ? chatModel : undefined}
@@ -155,14 +144,28 @@ const SettingsList = ({ onOpen }: { onOpen: (screen: SettingsScreen) => void }) 
           onChange={setTranslateModel}
           disabled={modelsUnavailable}
         />
-        <OpenRow label={t('usage.title')} onClick={() => onOpen('usage')} />
+        <FoldRow label={t('usage.title')}>
+          <TokenUsageSettings />
+        </FoldRow>
       </Group>
 
       <Group label={t('settings.groupChat')}>
-        <OpenRow label={t('settings.customInstructions')} onClick={() => onOpen('instructions')} />
-        <OpenRow label={t('settings.autoMemory')} onClick={() => onOpen('memory')} />
-        {browserAgentKept ? <OpenRow label={t('settings.browserAgent')} onClick={() => onOpen('agent')} /> : null}
-        {isBridgeBuild() ? <OpenRow label={t('bridge.title')} onClick={() => onOpen('bridge')} /> : null}
+        <FoldRow label={t('settings.customInstructions')}>
+          <CustomInstructionsSettings />
+        </FoldRow>
+        <FoldRow label={t('settings.autoMemory')}>
+          <AutoMemorySettings />
+        </FoldRow>
+        {browserAgentKept ? (
+          <FoldRow label={t('settings.browserAgent')}>
+            <BrowserAgentSettings />
+          </FoldRow>
+        ) : null}
+        {isBridgeBuild() ? (
+          <FoldRow label={t('bridge.title')}>
+            <BridgeSettings />
+          </FoldRow>
+        ) : null}
       </Group>
 
       <Group label={t('caption.file.translation')}>
@@ -187,8 +190,12 @@ const SettingsList = ({ onOpen }: { onOpen: (screen: SettingsScreen) => void }) 
           ) : null
         }
       >
-        <OpenRow label={t('layout.menuButton')} onClick={() => onOpen('menuButton')} />
-        <OpenRow label={t('selectionToolbar.settingsTitle')} onClick={() => onOpen('selectionToolbar')} />
+        <FoldRow label={t('layout.menuButton')}>
+          <MenuButtonSettings />
+        </FoldRow>
+        <FoldRow label={t('selectionToolbar.settingsTitle')}>
+          <SelectionToolbarSettings />
+        </FoldRow>
         <SwitchRow
           label={t('youtube.youtubeCaptionButton')}
           checked={showYoutubeCaptionToggle}
@@ -209,41 +216,13 @@ const SettingsList = ({ onOpen }: { onOpen: (screen: SettingsScreen) => void }) 
   );
 };
 
-// `screen` opens one of the inner screens right away; the way back from it then leaves the settings.
-const SettingsModalContent = ({ onClose, screen }: { onClose: () => void; screen?: SettingsScreen }) => {
+// `atProvider` starts at the AI provider, unfolded.
+const SettingsModalContent = ({ onClose, atProvider }: { onClose: () => void; atProvider?: boolean }) => {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(screen);
-  const [usageRound, setUsageRound] = useState(0);
-  const back = () => (screen ? onClose() : setOpen(undefined));
-  const inner = open && open !== 'usage' ? SCREENS[open] : undefined;
-
   return (
-    <>
-      <PanelPage title={t('settings.title')} onBack={onClose}>
-        <SettingsList onOpen={setOpen} />
-      </PanelPage>
-      {/* Over the list, which keeps its place. */}
-      {inner ? (
-        <PanelPage title={t(inner.title)} onBack={back}>
-          <inner.Screen />
-        </PanelPage>
-      ) : null}
-      {open === 'usage' ? (
-        <PanelPage
-          title={t('usage.title')}
-          onBack={back}
-          end={
-            <HeadMark
-              label={t('usage.retry')}
-              icon="again"
-              onClick={() => setUsageRound(usageRound + 1)}
-            />
-          }
-        >
-          <TokenUsageSettings round={usageRound} />
-        </PanelPage>
-      ) : null}
-    </>
+    <PanelPage title={t('settings.title')} onBack={onClose}>
+      <SettingsList atProvider={atProvider} />
+    </PanelPage>
   );
 };
 

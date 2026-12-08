@@ -44,6 +44,18 @@
   .sz-rows > button:hover:not(:disabled) { background: color-mix(in srgb, var(--sz-mint) 8%, transparent); }
   .sz-rows > .sz-row-picked, .sz-rows > button.sz-row-picked:hover:not(:disabled) { background: var(--sz-picked); color: var(--sz-on-picked); }
   .sz-rows > button:disabled { cursor: not-allowed; opacity: .5; }
+  /* A row that unfolds has its arrow where a value's is. */
+  .sz-rows > [aria-expanded] > svg { flex: none; margin-right: 2px; color: var(--sz-muted); }
+  .sz-rows > [aria-expanded] > .sz-small + svg { margin-left: -7px; }
+  .sz-rows > [aria-expanded='true'] > svg { transform: rotate(180deg); }
+  /* What a row unfolds under itself, in the same card: lines, words and buttons as wide as the card. */
+  .sz-rows > .sz-fold { --sz-line: color-mix(in srgb, var(--sz-ink) 11%, var(--sz-surface)); display: block; min-height: 0; padding: 0; overflow: hidden; background: color-mix(in srgb, var(--sz-ink) 3%, var(--sz-surface)); }
+  .sz-fold > * + * { border-top: 1px solid var(--sz-line); }
+  .sz-fold > :is(p, .sz-ends) { padding: 10px 16px; }
+  .sz-fold > .sz-group { gap: 0; }
+  .sz-fold > .sz-group > .sz-label { margin: 0; padding: 12px 16px 4px; }
+  .sz-fold .sz-card { border-radius: 0; background: none; box-shadow: none; }
+  .sz-fold .sz-rows > * { border-radius: 0; }
   /* A row pressed as a whole with another button over it: the row has no padding of its own. */
   .sz-row-press { display: block; flex: 1; min-width: 0; padding: 8px 16px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .sz-row-press:hover { background: color-mix(in srgb, var(--sz-mint) 8%, transparent); }
@@ -54,7 +66,7 @@
   .sz-pick[aria-expanded='true'] > svg { transform: rotate(180deg); }
 
   /* Buttons: filled for what Shizue is asked to do, quiet for the rest, words for the least. */
-  .sz-quiet, .sz-filled { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--sz-button-least); max-width: 100%; min-height: 32px; padding: 4px 10px; border-radius: 4px; font-size: 13px; line-height: 18px; text-align: center; cursor: pointer; }
+  .sz-quiet, .sz-filled { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--sz-button-least); max-width: 100%; min-height: 26px; padding: 3px 10px; border-radius: 4px; font-size: 13px; line-height: 18px; text-align: center; cursor: pointer; }
   .sz-quiet { border: 1px solid var(--sz-edge); background: var(--sz-surface); color: var(--sz-ink); }
   .sz-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--sz-mint) 8%, var(--sz-surface)); }
   .sz-quiet:disabled { color: var(--sz-edge); cursor: not-allowed; }

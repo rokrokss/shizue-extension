@@ -13,7 +13,8 @@ const PageError = () => {
 };
 
 // A screen that fails to render (settings, history, memo list) says so under its head, whose back
-// button still works, instead of taking the whole side panel down to a blank page.
+// button still works, instead of taking the whole side panel down to a blank page. So does what a
+// line of the settings unfolds.
 class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
 
@@ -29,6 +30,12 @@ class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boo
     return this.state.failed ? <PageError /> : this.props.children;
   }
 }
+
+export const Guarded = ({ children }: { children: ReactNode }) => (
+  <PageErrorBoundary>
+    <Suspense fallback={<Waiting />}>{children}</Suspense>
+  </PageErrorBoundary>
+);
 
 // A screen over the panel's chat or memo: the way back, its name and what it is for, which scrolls.
 const PanelPage = ({
@@ -59,9 +66,7 @@ const PanelPage = ({
       </div>
       <div className="sz:flex-1 sz:min-h-0 sz:overflow-y-auto sz:[scrollbar-width:thin]">
         <div className="sz:flex sz:flex-col sz:gap-[16px] sz:w-full sz:max-w-[640px] sz:mx-auto sz:p-[16px] sz:pt-[8px] sz:pb-[32px]">
-          <PageErrorBoundary>
-            <Suspense fallback={<Waiting />}>{children}</Suspense>
-          </PageErrorBoundary>
+          <Guarded>{children}</Guarded>
         </div>
       </div>
       {foot}

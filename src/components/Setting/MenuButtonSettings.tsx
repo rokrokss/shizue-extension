@@ -14,7 +14,7 @@ export default function MenuButtonSettings() {
   return (
     <>
       <Group>
-        <SwitchRow label={t('layout.menuButton')} checked={shown} onChange={setShown} />
+        <SwitchRow label={t('selectionToolbar.enabled')} checked={shown} onChange={setShown} />
       </Group>
       <div className="sz-ends">
         <button type="button" className="sz-quiet" onClick={() => setPosition(defaultToggleYPosition)}>

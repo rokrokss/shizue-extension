@@ -30,7 +30,7 @@ export default function CustomInstructionsSettings() {
   };
 
   return (
-    <>
+    <div className="sz:flex sz:flex-col sz:gap-[8px] sz:px-[16px] sz:py-[10px]">
       <p className="sz-small">{t('settings.customInstructionsDescription')}</p>
       <Input.TextArea
         value={text}
@@ -44,6 +44,6 @@ export default function CustomInstructionsSettings() {
         // The count stands under the box.
         className="sz:mb-[22px]"
       />
-    </>
+    </div>
   );
 }

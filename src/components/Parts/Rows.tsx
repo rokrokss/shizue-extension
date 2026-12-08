@@ -1,8 +1,9 @@
-import Icon from '@/components/Parts/Icon';
 import Info from '@/components/Parts/Info';
+import { Guarded } from '@/components/Parts/PanelPage';
 import Pick, { type PickProps } from '@/components/Parts/Pick';
 import Switch from '@/components/Parts/Switch';
-import { type ReactNode, useId } from 'react';
+import { Arrow } from '@/components/Parts/Value';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 // Lines of one kind in a card, under their name.
 export const Group = ({ label, after, children }: { label?: ReactNode; after?: ReactNode; children: ReactNode }) => (
@@ -80,16 +81,39 @@ export function PickRow<T extends string>({ info, ...pick }: { info?: string } &
   );
 }
 
-// A line that opens a screen of its own.
-export const OpenRow = ({ label, value, onClick }: { label: string; value?: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick}>
-    <span className="sz:flex-1 sz:min-w-0">{label}</span>
-    {value ? <span className="sz-small">{value}</span> : null}
-    <span className="sz:flex sz:text-muted">
-      <Icon name="next" size={16} width={2} />
-    </span>
-  </button>
-);
+// A line that unfolds what is behind it, and folds it again.
+export const FoldRow = ({
+  label,
+  value,
+  startsOpen = false,
+  children,
+}: {
+  label: string;
+  value?: string;
+  // Unfolded and scrolled to from the start.
+  startsOpen?: boolean;
+  children: ReactNode;
+}) => {
+  const [open, setOpen] = useState(startsOpen);
+  const row = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (startsOpen) row.current?.scrollIntoView();
+  }, []);
+  return (
+    <>
+      <button ref={row} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="sz:flex-1 sz:min-w-0">{label}</span>
+        {value ? <span className="sz-small">{value}</span> : null}
+        <Arrow />
+      </button>
+      {open ? (
+        <div className="sz-fold">
+          <Guarded>{children}</Guarded>
+        </div>
+      ) : null}
+    </>
+  );
+};
 
 // A line for something kept, with a button that takes it out of the list.
 export const KeptRow = ({

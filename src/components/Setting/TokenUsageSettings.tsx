@@ -1,4 +1,5 @@
 import { Waiting } from '@/components/Parts/Beat';
+import Mark from '@/components/Parts/Mark';
 import { SERIES_COLORS } from '@/config/seriesColors';
 import { VALUES } from '@/config/values';
 import { useThemeValue } from '@/hooks/layout';
@@ -10,8 +11,8 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } fro
 
 const DAYS = 7;
 
-// The tokens each model used on each of the last seven days. `round` goes up to read them again.
-const TokenUsageSettings = ({ round }: { round: number }) => {
+// The tokens each model used on each of the last seven days.
+const TokenUsageSettings = () => {
   const theme = useThemeValue();
   const values = VALUES[theme];
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ const TokenUsageSettings = ({ round }: { round: number }) => {
     }
   }, []);
 
-  useEffect(() => void read(), [read, round]);
+  useEffect(() => void read(), [read]);
 
   if (failed)
     return (
@@ -44,7 +45,14 @@ const TokenUsageSettings = ({ round }: { round: number }) => {
   if (!usage) return <Waiting />;
 
   const models = [...new Set(usage.flatMap((day) => day.modelUsage.map(({ model }) => formatModelName(model))))];
-  if (!models.length) return <p className="sz-small">{t('usage.noData')}</p>;
+  const again = <Mark label={t('usage.retry')} icon="again" iconSize={18} className="sz:-my-[8px] sz:-mr-[8px]" onClick={read} />;
+  if (!models.length)
+    return (
+      <p className="sz-small sz:flex sz:items-center sz:gap-[12px]">
+        <span className="sz:flex-1">{t('usage.noData')}</span>
+        {again}
+      </p>
+    );
 
   // Past the slots, models share the color of an edge; the list over a bar still names them.
   const colorOf = (name: string) =>
@@ -61,13 +69,16 @@ const TokenUsageSettings = ({ round }: { round: number }) => {
 
   return (
     <div className="sz-card sz-card-in">
-      <div className="sz:flex sz:flex-wrap sz:gap-x-[12px] sz:gap-y-[4px] sz:text-[12px] sz:leading-[16px]">
-        {models.map((name) => (
-          <span key={name} className="sz:flex sz:items-center sz:gap-[6px]">
-            <span aria-hidden className="sz:w-[8px] sz:h-[8px]" style={{ background: colorOf(name) }} />
-            {name}
-          </span>
-        ))}
+      <div className="sz:flex sz:items-start sz:gap-[12px]">
+        <div className="sz:flex-1 sz:min-w-0 sz:flex sz:flex-wrap sz:gap-x-[12px] sz:gap-y-[4px] sz:text-[12px] sz:leading-[16px]">
+          {models.map((name) => (
+            <span key={name} className="sz:flex sz:items-center sz:gap-[6px]">
+              <span aria-hidden className="sz:w-[8px] sz:h-[8px]" style={{ background: colorOf(name) }} />
+              {name}
+            </span>
+          ))}
+        </div>
+        {again}
       </div>
       <div className="sz:h-[260px]">
         <ResponsiveContainer width="100%" height="100%">

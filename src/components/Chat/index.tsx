@@ -3,7 +3,7 @@ import ChatHead from '@/components/Chat/ChatHead';
 import ChatInput from '@/components/Chat/ChatInput';
 import { Waiting } from '@/components/Parts/Beat';
 import PanelPage from '@/components/Parts/PanelPage';
-import SettingsModal, { type SettingsScreen } from '@/components/Setting/SettingsModal';
+import SettingsModal from '@/components/Setting/SettingsModal';
 import { isSelectionActionType, MESSAGE_LOAD_THREAD, MESSAGE_REMEMBER_THREAD } from '@/config/constants';
 import { useAutoMemoryValue } from '@/hooks/autoMemory';
 import { chatStatusAtom, createThreadMessageCountAtom, isChatIdle, isChatWaiting, switchThreadAtom } from '@/hooks/chat';
@@ -82,8 +82,7 @@ export type VideoMoment = { video: string; seconds: number };
 
 const Chat = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  // The settings tab to open at; the first one when undefined.
-  const [settingsScreen, setSettingsScreen] = useState<SettingsScreen>();
+  const [settingsAtProvider, setSettingsAtProvider] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [messagesThreadId, setMessagesThreadId] = useState<string>();
   const [chatStatus, setChatStatus] = useAtom(chatStatusAtom);
@@ -132,12 +131,12 @@ const Chat = () => {
   );
 
   const handleTopMenuSettingsClick = () => {
-    setSettingsScreen(undefined);
+    setSettingsAtProvider(false);
     setIsSettingsOpen(true);
   };
 
   const openChatGPTSettings = () => {
-    setSettingsScreen('provider');
+    setSettingsAtProvider(true);
     setIsSettingsOpen(true);
   };
 
@@ -972,7 +971,7 @@ const Chat = () => {
         />
       </div>
       {isSettingsOpen && (
-        <SettingsModal onClose={closeSettings} screen={settingsScreen} />
+        <SettingsModal onClose={closeSettings} atProvider={settingsAtProvider} />
       )}
       {isHistoryOpen && (
         <PanelPage title={t('chat.history')} onBack={handleCloseHistory}>

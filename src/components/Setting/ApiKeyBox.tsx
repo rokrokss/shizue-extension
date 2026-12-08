@@ -64,7 +64,7 @@ export default function ApiKeyBox({
             setValid(undefined);
           }}
         />
-        <button type="button" className="sz-filled" onClick={validate}>
+        <button type="button" className="sz-filled sz:self-stretch" onClick={validate}>
           <BeatLabel loading={checking}>
             {valid ? <Icon name="tick" size={18} width={2} /> : t('onboarding.selectProvider.openaiApiKey.validate')}
           </BeatLabel>
