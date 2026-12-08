@@ -35,7 +35,7 @@ import type { CaptionStatus } from '@/lib/liveCaption/liveCaptionController';
 import { SPEECH_LANGUAGES, speechLanguageLabel } from '@/lib/liveCaption/speechLanguage';
 import { isSpeechRecognitionSupported } from '@/lib/liveCaption/webSpeechSource';
 import useAdObserver from '@/lib/useAdObserver';
-import { getVideoData, getVideoId, isYoutubeAdPlaying, isYoutubeEmbed } from '@/lib/youtube';
+import { getVideoData, getVideoId, isYoutubeAdPlaying, isYoutubeEmbed, keepYoutubeControlsShown } from '@/lib/youtube';
 import {
   createYoutubeLiveCaptions,
   liveCaptionTrack,
@@ -553,6 +553,13 @@ const YoutubeCaptionToggle = () => {
     return () => {
       observer.disconnect();
     };
+  }, [isDropdownOpen]);
+
+  useEffect(() => {
+    if (!isDropdownOpen) return;
+    const host = (dropdownTriggerRef.current?.getRootNode() as ShadowRoot | undefined)?.host;
+    const player = host?.closest('.html5-video-player');
+    if (player) return keepYoutubeControlsShown(player);
   }, [isDropdownOpen]);
 
   useEffect(() => {

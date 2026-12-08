@@ -125,7 +125,6 @@ const TwitchCaptionToggle = () => {
   // The open menu counts as part of the player. It opens outside the player, so Twitch would take
   // the mouse moving onto it as leaving and hide its controls. Instead the controls stay while the
   // mouse is over the player or the menu, and when it leaves both the menu closes with them.
-  // (YouTube doesn't need this: its menu pauses the video, which keeps the controls up.)
   useEffect(() => {
     if (!isDropdownOpen) return;
     const player = twitchPlayerAround(

@@ -30,7 +30,7 @@
     "test:bridge": "node --test tests/native-bridge.test.mjs",
     "test:bridge-e2e": "node --test tests/native-bridge-e2e.test.mjs",
     "test:image-translation": "node --experimental-strip-types --test tests/image-translation.test.mjs",
-    "test:youtube-captions": "node --experimental-strip-types --test tests/youtube-captions.test.mjs",
+    "test:youtube-captions": "node --experimental-strip-types --test tests/youtube-captions.test.mjs tests/youtube-controls.test.mjs",
     "test:page-translation": "node --experimental-strip-types --test tests/page-translation.test.mjs",
     "test:translation-tone": "node --experimental-strip-types --test tests/translation-tone.test.mjs",
     "test:office-files": "node --experimental-strip-types --test tests/office-files.test.mjs",

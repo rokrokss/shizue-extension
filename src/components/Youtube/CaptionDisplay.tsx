@@ -197,7 +197,7 @@ export const CaptionDisplay = ({
             // Beside its translation it is smaller and fainter.
             const original = originalLines[index] ? (
               <div
-                className={display === 'original' ? 'sz:font-semibold' : 'sz:text-[0.75em] sz:opacity-80'}
+                className={display === 'original' ? 'sz:font-semibold' : 'sz:text-[0.875em] sz:opacity-80'}
                 dir="auto"
               >
                 {originalLine(index)}

@@ -77,6 +77,27 @@ export const isYoutubeEmbed = () =>
 // The title links to the video playing, in the embed's older controls and in its newer ones.
 const EMBED_TITLE_LINK = 'a.ytp-title-link, a.ytmVideoInfoVideoTitle';
 
+// YouTube hides a player's controls once the mouse leaves it, paused or not, and what opens from our
+// button stands outside the player. Keeps them up until the returned function is called; then they
+// are YouTube's again, or go if the mouse isn't on the player once our popup has faded.
+export const keepYoutubeControlsShown = (player: Element) => {
+  // Only where it is there: removing it writes the attribute either way, which the observer would see.
+  const show = () => {
+    if (player.classList.contains('ytp-autohide')) player.classList.remove('ytp-autohide');
+  };
+  const observer = new MutationObserver(show);
+  observer.observe(player, { attributes: true, attributeFilter: ['class'] });
+  show();
+  return () => {
+    observer.disconnect();
+    setTimeout(() => {
+      // The mouse seen moving starts YouTube's own wait before it hides them.
+      if (player.matches(':hover')) player.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      else player.classList.add('ytp-autohide');
+    }, 300);
+  };
+};
+
 export const getVideoId = () => {
   if (!isYoutubeEmbed()) return new URLSearchParams(window.location.search).get('v');
   // An embed's playlist (/embed/videoseries?list=…) moves on without changing the address.

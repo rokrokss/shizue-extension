@@ -16,7 +16,7 @@ site/build.sh            # shizue.net landing page into _site/
 ```
 
 - Tests are `node --test` files in `tests/`. Run the script for the area you changed, plus `pnpm compile`. There is no lint script.
-- `pnpm test:panel`, `pnpm test:page-translation` and `node scripts/check-panel-settings.mjs` (run after `pnpm build`) start a headless Chrome, so the memory rules below apply to them.
+- `pnpm test:panel`, `pnpm test:page-translation`, `pnpm test:youtube-captions` and `node scripts/check-panel-settings.mjs` (run after `pnpm build`) start a headless Chrome, so the memory rules below apply to them.
 - `pnpm test:live-caption` replays recorded Twitch and YouTube live captions from `tests/fixtures/twitch/` and `tests/fixtures/youtube/`. `pnpm test:youtube-captions` regroups a recorded YouTube speech recognition track (`tests/fixtures/youtube/asr-*.json`) into sentences.
 
 ## Trying changes in a browser
@@ -31,6 +31,7 @@ site/build.sh            # shizue.net landing page into _site/
 - Commit subjects are `feat:`, `fix:`, `docs:`, `chore:`, `refactor:` or `perf:` plus an English summary, e.g. `fix: also find the Twitch player by video-ref`. Commit bodies are in English too. Work goes to `main`; there is no develop branch.
 - UI strings live in `src/locales/*.json` (23 languages). Add a new key to every locale file; missing keys fall back to English.
 - Formatting follows `.prettierrc`: single quotes, semicolons, 100 columns.
+- A `MutationObserver` callback writes what it observes only when the value would differ. `classList.remove`, `classList.add`, `setAttribute` and setting `textContent` count as a change even when nothing differs, so an unconditional write calls the callback again without end and freezes the page. Code that adds such an observer gets a test in a real Chrome, as `tests/youtube-controls.test.mjs` does, and is tried on the real site before it is committed.
 - `reports/` and `research_notes/` hold gitignored design notes and research. `.claude/` is gitignored too.
 
 ## Architecture

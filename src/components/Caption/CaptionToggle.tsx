@@ -312,15 +312,15 @@ export const CaptionToggle = ({
           className="sz:flex sz:justify-center sz:items-center sz:h-full sz:px-3 sz:text-white sz:cursor-pointer"
           style={underlineTop ? { position: 'relative' } : undefined}
         >
-          <span
-            className={`sz:flex ${
-              isLoading
-                ? 'sz:animate-[sz-beating_1.2s_ease-in-out_infinite] sz:motion-reduce:animate-none sz:motion-reduce:opacity-50'
-                : ''
-            }`}
-            style={{ width: iconSize, height: iconSize }}
-          >
-            <Icon name="book" size="100%" />
+          <span className="sz:flex" style={{ width: iconSize, height: iconSize }}>
+            {isLoading ? (
+              <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" className="sz:w-full sz:h-full sz:animate-spin">
+                <circle cx="12" cy="12" r="8.5" opacity={0.3} />
+                <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" />
+              </svg>
+            ) : (
+              <Icon name="book" size="100%" />
+            )}
           </span>
           <div
             className="sz:bg-mint"

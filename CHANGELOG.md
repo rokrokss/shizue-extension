@@ -12,6 +12,7 @@
 - Captions with the original and its translation stand in one box that covers less of the video
 - Esc pressed in the side panel also cancels capturing an area
 - Fix a list in the caption menu staying over the video after the menu closed
+- Fix YouTube's controls going away when the pointer moves from the caption button onto its menu
 - Fix the animals on the floating button, beside messages and in the selection toolbar's cards looking broken on some screens: every square of them is the same size
 
 ## v0.5.15
