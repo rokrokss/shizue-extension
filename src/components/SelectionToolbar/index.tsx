@@ -11,11 +11,7 @@ import {
   TOP,
 } from '@/components/SelectionToolbar/parts';
 import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToolbarSettings';
-import Toolbar, {
-  TOOLBAR_HEIGHT,
-  ToolbarButton,
-  toolbarWidth,
-} from '@/components/SelectionToolbar/Toolbar';
+import Toolbar, { ToolbarButton, toolbarWidth } from '@/components/SelectionToolbar/Toolbar';
 import {
   MESSAGE_SAVE_MEMO,
   MESSAGE_UPDATE_PANEL_INIT_DATA,
@@ -42,6 +38,7 @@ import {
   REWRITE_STYLES,
 } from '@/lib/selectionCard';
 import { editableRoot, type EditTarget, fieldSelection } from '@/lib/selectionEdit';
+import { clamp, keepInWindow, placeToolbar, viewport } from '@/lib/selectionPlace';
 import { selectText, type TextAtPoint, textAtPoint } from '@/lib/textAtPoint';
 import { isInLanguage } from '@/lib/textLanguage';
 import { debugLog } from '@/logs';
@@ -66,8 +63,6 @@ type Selected = {
 
 type Phase = 'dot' | 'toolbar' | 'card' | 'settings';
 type Box = { x: number; top: number; bottom: number };
-
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
 // The end of the selection and its top and bottom on screen.
 const boxOf = (selected: Selected): Box | null => {
@@ -380,8 +375,8 @@ const SelectionToolbar = () => {
 
   const text = selected.text.trim();
   const box = boxOf(selected);
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const view = viewport();
+  const { width: vw, height: vh } = view;
 
   const task = (key: CardTask, label: string): ToolbarButton => ({
     key,
@@ -563,12 +558,16 @@ const SelectionToolbar = () => {
       </button>
     );
   } else if (phase === 'toolbar' && box && onScreen(box)) {
-    const width = toolbarWidth(buttons);
-    const below = box.bottom + 8 + TOOLBAR_HEIGHT <= vh - 8;
-    const top = below ? box.bottom + 8 : Math.max(8, box.top - TOOLBAR_HEIGHT - 8);
-    const left = clamp(box.x - 40, 8, vw - width - 8);
+    const menuWidth = menu === 'rewrite' ? 170 : 188;
+    const { left, top, menuPlace, menuMaxHeight } = placeToolbar(
+      box,
+      toolbarWidth(buttons),
+      menuWidth,
+      view
+    );
     content = flash ? (
       <div
+        ref={keepInWindow}
         role="status"
         style={{ position: 'fixed', left, top, zIndex: TOP }}
         className="sz-float sz:py-[6px] sz:px-[10px] sz:font-sans"
@@ -580,17 +579,17 @@ const SelectionToolbar = () => {
         buttons={buttons}
         left={left}
         top={top}
-        // A menu goes up when there is no room for it under the toolbar.
-        menuAbove={top + TOOLBAR_HEIGHT + 330 > vh && top > 330}
+        // A scrollbar in the menu follows our theme, not the page's color-scheme.
+        menuPlace={{ ...menuPlace, colorScheme: dark ? 'dark' : 'light' }}
         onOpenPanel={() => {
           openPanel();
           close();
         }}
         menu={
           menu === 'more' ? (
-            <Menu label={t('selectionToolbar.more')} entries={moreEntries} width={188} />
+            <Menu label={t('selectionToolbar.more')} entries={moreEntries} width={menuWidth} maxHeight={menuMaxHeight} />
           ) : menu === 'rewrite' ? (
-            <Menu label={t('selectionToolbar.rewrite')} entries={rewriteEntries} width={170}>
+            <Menu label={t('selectionToolbar.rewrite')} entries={rewriteEntries} width={menuWidth} maxHeight={menuMaxHeight}>
               {customRewrite}
             </Menu>
           ) : null

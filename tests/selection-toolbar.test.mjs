@@ -29,6 +29,32 @@ const load = async (source, stubs = {}) => {
 
 const { isShortSelection, isLongSelection, diffText, changeCount, cleanRewrite } = await load('../src/lib/selectionCard.ts');
 
+test('The toolbar and its menus stay in the window wherever the text is', async () => {
+  const { placeToolbar, viewport } = await load('../src/lib/selectionPlace.ts');
+  for (const view of [{ width: 1265, height: 580 }, { width: 406, height: 360 }])
+    for (let x = 0; x <= view.width; x += 7)
+      for (let bottom = 1; bottom <= view.height; bottom += 7) {
+        const { left, top, menuPlace, menuMaxHeight } = placeToolbar({ x, top: bottom - 24, bottom }, 150, 188, view);
+        const at = `${view.width}x${view.height}, text ending at ${x}, ${bottom}`;
+        assert.ok(left >= 8 && left + 150 <= view.width - 8, `toolbar, ${at}`);
+        // With the tooltip under it.
+        assert.ok(top >= 8 && top + 32 + 22 <= view.height, `toolbar, ${at}`);
+        assert.ok(left + menuPlace.left >= 8 && left + menuPlace.left + 188 <= view.width - 8, `menu, ${at}`);
+        const start = menuPlace.top === undefined ? top + 32 - menuPlace.bottom - menuMaxHeight : top + menuPlace.top;
+        assert.ok(start >= 8 && start + menuMaxHeight <= view.height - 8, `menu, ${at}`);
+        assert.ok(menuMaxHeight >= 100, `menu, ${at}`);
+      }
+  // A scrollbar that takes room is not part of the window the toolbar can use.
+  globalThis.window = { innerWidth: 1279, innerHeight: 580 };
+  globalThis.document = { scrollingElement: { clientWidth: 1265, clientHeight: 580 } };
+  try {
+    assert.deepEqual(viewport(), { width: 1265, height: 580 });
+  } finally {
+    delete globalThis.window;
+    delete globalThis.document;
+  }
+});
+
 test('A word or short phrase counts as short, by characters in Chinese and Japanese', () => {
   assert.equal(isShortSelection('active sleep'), true);
   assert.equal(isShortSelection('  REM  '), true);

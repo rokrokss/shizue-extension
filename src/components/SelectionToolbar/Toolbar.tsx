@@ -1,7 +1,8 @@
 import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
 import Icon, { type IconName } from '@/components/Parts/Icon';
 import { keepSelection, TOP } from '@/components/SelectionToolbar/parts';
-import { ReactNode, useState } from 'react';
+import { keepInWindow, TOOLBAR_HEIGHT } from '@/lib/selectionPlace';
+import { CSSProperties, ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type ToolbarButton =
@@ -13,8 +14,6 @@ export type ToolbarButton =
       active?: boolean;
     }
   | { sep: true; key: string };
-
-export const TOOLBAR_HEIGHT = 32;
 
 // The toolbar's width, to place it before it is drawn: the rabbit and borders, 26 px a button
 // and 7 a line.
@@ -29,14 +28,14 @@ const Toolbar = ({
   left,
   top,
   menu,
-  menuAbove,
+  menuPlace,
   onOpenPanel,
 }: {
   buttons: ToolbarButton[];
   left: number;
   top: number;
   menu: ReactNode;
-  menuAbove: boolean;
+  menuPlace: CSSProperties;
   onOpenPanel: () => void;
 }) => {
   const { t } = useTranslation();
@@ -45,6 +44,7 @@ const Toolbar = ({
     hovered === key &&
     !menu && (
       <span
+        ref={keepInWindow}
         role="tooltip"
         className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-tip sz:rounded-[4px] sz:text-[12px] sz:font-medium sz:whitespace-nowrap sz:text-white sz:pointer-events-none"
       >
@@ -107,10 +107,7 @@ const Toolbar = ({
         )}
       </div>
       {menu && (
-        <div
-          className="sz:absolute sz:left-[3px]"
-          style={menuAbove ? { bottom: TOOLBAR_HEIGHT + 6 } : { top: TOOLBAR_HEIGHT + 6 }}
-        >
+        <div className="sz:absolute" style={menuPlace}>
           {menu}
         </div>
       )}

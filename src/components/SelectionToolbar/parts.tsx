@@ -1,5 +1,6 @@
 import Icon, { type IconName } from '@/components/Parts/Icon';
 import type { CardTask } from '@/lib/selectionCard';
+import { TIP_HEIGHT } from '@/lib/selectionPlace';
 import { CSSProperties, ReactNode, useState } from 'react';
 
 export const TASK_ICONS: Record<CardTask, IconName> = {
@@ -27,8 +28,6 @@ export const keepSelection = (event: { preventDefault: () => void; target: Event
   if (target.closest?.('[data-selectable]') && !target.closest('button')) return;
   event.preventDefault();
 };
-
-const TIP_HEIGHT = 22;
 
 // The cards' icon buttons, named in the toolbar's tooltip: under the card, where it covers none of the
 // answer, or over the button when the window ends there. The close button in the top corner has it
@@ -101,24 +100,26 @@ export const Menu = ({
   label,
   entries,
   width,
+  maxHeight,
   children,
 }: {
   label: string;
   entries: MenuEntry[];
   width: number;
+  maxHeight: number;
   children?: ReactNode;
 }) => (
   <div
     role="menu"
     aria-label={label}
-    style={{ width }}
-    className="sz-float sz:flex sz:flex-col sz:box-border"
+    style={{ width, maxHeight }}
+    className="sz-float sz:flex sz:flex-col sz:box-border sz:overflow-y-auto"
   >
     {entries.map((entry) =>
       'line' in entry ? (
         <span
           key={entry.key}
-          className="sz:h-px sz:bg-line sz:mx-[6px] sz:my-[4px]"
+          className="sz:h-px sz:shrink-0 sz:bg-line sz:mx-[6px] sz:my-[4px]"
         />
       ) : 'heading' in entry ? (
         <span
@@ -134,7 +135,7 @@ export const Menu = ({
           role="menuitem"
           onClick={entry.onClick}
           className={[
-            'sz:min-h-[28px] sz:px-[9px] sz:flex sz:items-center sz:gap-[8px] sz:border-0',
+            'sz:min-h-[28px] sz:shrink-0 sz:px-[9px] sz:flex sz:items-center sz:gap-[8px] sz:border-0',
             'sz:rounded-[4px] sz:font-sans sz:text-[13px] sz:text-ink sz:text-left',
             'sz:cursor-pointer sz:hover:bg-under',
             entry.active ? 'sz:bg-picked' : 'sz:bg-transparent',
