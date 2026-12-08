@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.2
+
+- Fix the chat not scrolling down to the suggested questions when they appear under a summary
+
 ## v0.6.1
 
 - The floating button and its menu have a thin outline, so they stand out on pages of their own color, such as GitLab in dark mode
