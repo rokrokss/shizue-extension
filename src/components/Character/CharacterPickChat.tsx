@@ -22,11 +22,15 @@ const FIGURES: AnimalName[] = [
   'standing',
 ];
 
+// Drawn in far fewer squares than the rest, so they looked too small from one message to the next.
+const SMALL: AnimalName[] = ['walking', 'standing', 'frog', 'hamster', 'penguin'];
+
 export const characterCount = FIGURES.length;
 
 // A square takes 4/3 px, as in the app.
-const CharacterPickChat = ({ index }: { index: number }) => (
-  <Animal name={FIGURES[index % characterCount]} scale={4 / 3} />
-);
+const CharacterPickChat = ({ index }: { index: number }) => {
+  const name = FIGURES[index % characterCount];
+  return <Animal name={name} scale={4 / 3} larger={SMALL.includes(name)} />;
+};
 
 export default CharacterPickChat;

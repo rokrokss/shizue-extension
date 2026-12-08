@@ -51,9 +51,22 @@ interface Sheet {
   every: number;
 }
 
-const Animal = ({ name, scale: askedScale }: { name: AnimalName; scale: number }) => {
+const Animal = ({
+  name,
+  scale: askedScale,
+  larger = false,
+}: {
+  name: AnimalName;
+  scale: number;
+  // Half as large again, for a figure drawn smaller than the others beside it.
+  larger?: boolean;
+}) => {
   const [frame, setFrame] = useState(0);
-  const scale = evenScale(askedScale);
+  const even = evenScale(askedScale);
+  const pixels = Math.round(even * window.devicePixelRatio);
+  // From one pixel a square, the next whole size is twice as large, so there the edges are blended instead.
+  const blended = larger && pixels === 1;
+  const scale = !larger ? even : blended ? even * 1.5 : (even * Math.floor(pixels * 1.5)) / pixels;
   const animal: Sheet = ANIMALS[name];
 
   const x = -animal.width * frame;
@@ -71,13 +84,13 @@ const Animal = ({ name, scale: askedScale }: { name: AnimalName; scale: number }
     <div
       className="sz:shrink-0"
       style={{
-        width: `${animal.width * scale}px`,
-        height: `${animal.height * scale}px`,
+        width: `${blended ? Math.ceil(animal.width * scale) : animal.width * scale}px`,
+        height: `${blended ? Math.ceil(animal.height * scale) : animal.height * scale}px`,
         backgroundImage: `url(${animal.image})`,
         backgroundRepeat: 'no-repeat',
         backgroundPosition: `${x * scale}px 0px`,
         backgroundSize: `auto ${animal.height * scale}px`,
-        imageRendering: 'pixelated',
+        imageRendering: blended ? 'auto' : 'pixelated',
       }}
     />
   );
