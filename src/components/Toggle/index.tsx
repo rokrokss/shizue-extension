@@ -95,6 +95,9 @@ const Item = ({
 // How tall the list gets; with less room than this over the button, it opens under it.
 const LIST_HEIGHT = 214;
 
+// How tall the ways to hide the button get; with this room under the button, they open there.
+const HIDE_HEIGHT = 98;
+
 const Toggle = () => {
   const { t } = useTranslation();
   const theme = useThemeValue();
@@ -104,8 +107,9 @@ const Toggle = () => {
 
   const [isHovering, setIsHovering] = useState(false);
   const [opensUnder, setOpensUnder] = useState(false);
+  const [hideOpensUnder, setHideOpensUnder] = useState(false);
   const [characterIndex, setCharacterIndex] = useState(0);
-  // What is open: the translation settings beside the list, or the ways to hide the button in its place.
+  // What is open: the translation settings beside the list, or the ways to hide the button instead of it.
   const [inner, setInner] = useState<'translate' | 'hide' | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   // The message key of the alert above the toggle: a lost connection, or what a PDF can't do.
@@ -125,7 +129,7 @@ const Toggle = () => {
 
   const isVisible = isHovering || inner !== null;
 
-  // A press anywhere else closes what is open beside the list or in its place.
+  // A press anywhere else closes what is open.
   useEffect(() => {
     if (!inner) return;
     const onMouseDown = (event: MouseEvent) => {
@@ -546,7 +550,7 @@ const Toggle = () => {
               role="dialog"
               aria-label={t('layout.hideToggle')}
               className={`sz-float sz:absolute sz:right-[8px] sz:w-max ${
-                opensUnder ? 'sz:top-full sz:mt-[8px]' : 'sz:bottom-full sz:mb-[8px]'
+                hideOpensUnder ? 'sz:top-full sz:mt-[8px]' : 'sz:bottom-full sz:mb-[8px]'
               }`}
             >
               <button type="button" className="sz-item" onClick={handleHideToggleFromCurrentSite}>
@@ -577,7 +581,10 @@ const Toggle = () => {
             aria-label={t('layout.hideToggle')}
             aria-haspopup
             aria-expanded={inner === 'hide'}
-            onClick={() => setInner(inner === 'hide' ? null : 'hide')}
+            onClick={() => {
+              setHideOpensUnder(window.innerHeight - toggleRef.current!.getBoundingClientRect().bottom >= HIDE_HEIGHT);
+              setInner(inner === 'hide' ? null : 'hide');
+            }}
             className={`sz:absolute sz:-left-[6px] sz:-bottom-[6px] sz:grid sz:place-items-center sz:box-border sz:w-[18px] sz:h-[18px] sz:p-0 sz:rounded-full sz:border sz:border-line sz:bg-surface sz:text-muted sz:hover:text-ink sz:cursor-pointer sz:transition-[opacity,visibility] sz:duration-150 ${
               isVisible && !isDragging ? 'sz:opacity-100' : 'sz:opacity-0 sz:invisible'
             }`}
