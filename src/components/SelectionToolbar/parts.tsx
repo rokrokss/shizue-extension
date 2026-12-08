@@ -7,7 +7,7 @@ import RewriteIcon from '@/assets/icons/selection/rewrite.svg?react';
 import SummarizeIcon from '@/assets/icons/selection/summarize.svg?react';
 import TranslateIcon from '@/assets/icons/selection/translate.svg?react';
 import type { CardTask } from '@/lib/selectionCard';
-import { ComponentType, ReactNode, SVGProps, useState } from 'react';
+import { ComponentType, CSSProperties, ReactNode, SVGProps, useState } from 'react';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -40,9 +40,11 @@ export const keepSelection = (event: { preventDefault: () => void; target: Event
   event.preventDefault();
 };
 
-// The cards' icon buttons, named in the toolbar's tooltip. The card clips what overflows it, so the
-// tooltip shows over the button from its left edge, or under it from its right edge (`tipBelow`,
-// the close button in the top corner).
+const TIP_HEIGHT = 22;
+
+// The cards' icon buttons, named in the toolbar's tooltip: under the card, where it covers none of the
+// answer, or over the button when the window ends there. The close button in the top corner has it
+// right under itself (`tipBelow`).
 export const IconButton = ({
   label,
   onClick,
@@ -58,7 +60,17 @@ export const IconButton = ({
   active?: boolean;
   tipBelow?: boolean;
 }) => {
-  const [hovered, setHovered] = useState(false);
+  const [tip, setTip] = useState<CSSProperties | null>(null);
+  const showTip = (button: HTMLElement) => {
+    if (tipBelow) return setTip({ top: 30, right: 0 });
+    const card = button.closest('[role="dialog"]') ?? button;
+    const top = card.getBoundingClientRect().bottom + 4;
+    setTip(
+      top + TIP_HEIGHT <= window.innerHeight
+        ? { top: top - button.getBoundingClientRect().top, left: 0 }
+        : { bottom: 30, left: 0 }
+    );
+  };
   return (
     <span className="sz:relative sz:flex sz:shrink-0">
       <button
@@ -66,8 +78,8 @@ export const IconButton = ({
         aria-label={label}
         disabled={disabled}
         onClick={onClick}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseEnter={(e) => showTip(e.currentTarget)}
+        onMouseLeave={() => setTip(null)}
         className={[
           'sz:w-[26px] sz:h-[26px] sz:p-0 sz:border-0 sz:rounded-[4px] sz:flex sz:items-center',
           'sz:justify-center sz:shrink-0 sz:text-ink sz:cursor-pointer sz:disabled:opacity-40',
@@ -77,10 +89,11 @@ export const IconButton = ({
       >
         {children}
       </button>
-      {hovered && (
+      {tip && (
         <span
           role="tooltip"
-          className={`sz:absolute ${tipBelow ? 'sz:top-[30px] sz:right-0' : 'sz:bottom-[30px] sz:left-0'} sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-tip sz:rounded-[4px] sz:text-[12px] sz:leading-[1.5] sz:whitespace-nowrap sz:text-white sz:pointer-events-none`}
+          style={tip}
+          className="sz:absolute sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-tip sz:rounded-[4px] sz:text-[12px] sz:leading-[1.5] sz:font-medium sz:whitespace-nowrap sz:text-white sz:pointer-events-none"
         >
           {label}
         </span>
@@ -124,7 +137,7 @@ export const Menu = ({
       ) : 'heading' in entry ? (
         <span
           key={entry.key}
-          className="sz:text-[12px] sz:text-muted sz:px-[9px] sz:pt-[4px] sz:pb-[2px]"
+          className="sz:text-[12px] sz:font-medium sz:text-muted sz:px-[9px] sz:pt-[4px] sz:pb-[2px]"
         >
           {entry.heading}
         </span>

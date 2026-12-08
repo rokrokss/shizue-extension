@@ -180,7 +180,7 @@ const Card = ({
         : t(`selectionToolbar.${spec.task}`);
 
   const chip =
-    'sz:text-[12px] sz:px-[6px] sz:rounded-[8px] sz:border sz:border-solid sz:border-line sz:text-muted';
+    'sz:text-[12px] sz:font-medium sz:px-[6px] sz:rounded-[8px] sz:border sz:border-solid sz:border-line sz:text-muted';
 
   let body;
   if (spec.task === 'ask' && !asked) {
@@ -260,7 +260,7 @@ const Card = ({
         colorScheme: dark ? 'dark' : 'light',
         ...position,
       }}
-      className="sz-float sz:flex sz:flex-col sz:p-0 sz:rounded-[12px] sz:overflow-hidden sz:box-border sz:font-sans sz:text-[14px] sz:leading-[1.5]"
+      className="sz-float sz:flex sz:flex-col sz:p-0 sz:rounded-[12px] sz:box-border sz:font-sans sz:text-[14px] sz:leading-[1.5]"
     >
       <div className="sz:flex sz:items-center sz:gap-[6px] sz:py-[3px] sz:pr-[3px] sz:pl-[8px] sz:border-0 sz:border-b sz:border-solid sz:border-line sz:shrink-0">
         <div className="sz:flex-1 sz:min-w-0 sz:flex sz:items-center sz:gap-[6px] sz:text-[13px] sz:text-muted">
@@ -284,7 +284,7 @@ const Card = ({
                 }}
                 // As wide as the language shown, not the longest one.
                 style={{ fieldSizing: 'content' } as CSSProperties}
-                className="sz:appearance-none sz:bg-transparent sz:border-0 sz:p-0 sz:min-w-0 sz:max-w-[140px] sz:font-sans sz:text-[12px] sz:text-ink sz:outline-none sz:cursor-pointer"
+                className="sz:appearance-none sz:bg-transparent sz:border-0 sz:p-0 sz:min-w-0 sz:max-w-[140px] sz:font-sans sz:text-[12px] sz:font-medium sz:text-ink sz:outline-none sz:cursor-pointer"
               >
                 {languageOptions(t).map((option) => (
                   <option key={option.value} value={option.value}>
@@ -306,7 +306,7 @@ const Card = ({
             </span>
           )}
           {spec.task === 'fix' && answer?.done && !answer.error && !unchanged && (
-            <span className="sz:text-[12px] sz:text-muted">
+            <span className="sz:text-[12px] sz:font-medium sz:text-muted">
               {t('selectionToolbar.fixCount', { count: fixes })}
             </span>
           )}
@@ -328,7 +328,7 @@ const Card = ({
         {asked && <div className="sz:font-bold sz:mb-[4px] sz:break-words">{asked}</div>}
         {body}
         {notes.map((note) => (
-          <div key={note} className="sz:text-[12px] sz:text-muted sz:mt-[6px]">
+          <div key={note} className="sz:text-[12px] sz:font-medium sz:text-muted sz:mt-[6px]">
             {note}
           </div>
         ))}
@@ -342,7 +342,7 @@ const Card = ({
                 key={key}
                 type="button"
                 onClick={() => ask(t(`selectionToolbar.suggest.${key}`))}
-                className="sz-quiet sz:min-h-[26px] sz:py-[2px] sz:px-[8px] sz:font-sans sz:text-[12px]"
+                className="sz-quiet sz:min-h-[26px] sz:py-[2px] sz:px-[8px] sz:font-sans sz:text-[12px] sz:font-medium"
               >
                 {t(`selectionToolbar.suggest.${key}`)}
               </button>
@@ -433,7 +433,7 @@ const Card = ({
             </>
           )}
           {notice && (
-            <span className="sz:text-[12px] sz:text-muted sz:ml-[4px] sz:truncate">
+            <span className="sz:text-[12px] sz:font-medium sz:text-muted sz:ml-[4px] sz:truncate">
               {notice}
             </span>
           )}
@@ -442,7 +442,7 @@ const Card = ({
               type="button"
               disabled={!answer?.done || !answer.text}
               onClick={() => answer && onContinue(request(), answer.text)}
-              className="sz-quiet sz:ml-auto sz:font-sans"
+              className="sz:ml-auto sz:mr-[4px] sz:min-h-[26px] sz:p-0 sz:border-0 sz:bg-transparent sz:shrink-0 sz:font-sans sz:text-[13px] sz:text-ink sz:cursor-pointer sz:underline-offset-2 sz:enabled:hover:underline sz:disabled:opacity-40 sz:disabled:cursor-default"
             >
               {t('selectionToolbar.continueInChat')}
             </button>
