@@ -5,9 +5,8 @@ import DragFreeOpenIcon from '@/assets/icons/drag_free_open.svg?react';
 import SettingIcon from '@/assets/icons/setting.svg?react';
 import TranslateIcon from '@/assets/icons/translate.svg?react';
 import TranslateCheckIcon from '@/assets/icons/translate_check.svg?react';
-import CharacterPickToggle, {
-  characterCountChat,
-} from '@/components/Character/CharacterPickToggle';
+import { characterCountChat } from '@/components/Character/CharacterPickToggle';
+import Face from '@/components/Character/Face';
 import Icon from '@/components/Parts/Icon';
 import Notice from '@/components/Parts/Notice';
 import { PickRow } from '@/components/Parts/Rows';
@@ -566,9 +565,10 @@ const Toggle = () => {
             onClick={handleClick}
             className={`sz:relative sz:box-border sz:flex sz:items-center sz:justify-center sz:h-[36px] sz:rounded-l-full sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:select-none sz:transition-[min-width,padding] sz:duration-300 ${
               theme === 'dark' ? 'sz:bg-[#1c1d26]' : 'sz:bg-white'
-            } ${isVisible ? 'sz:min-w-[51px] sz:px-[8px]' : 'sz:min-w-[39px] sz:px-[2px]'}`}
+            } ${isVisible ? 'sz:min-w-[51px] sz:pl-[11px] sz:pr-[8px]' : 'sz:min-w-[39px] sz:pl-[5px] sz:pr-[2px]'}`}
           >
-            <CharacterPickToggle index={characterIndex} scale={1.5} dark={theme === 'dark'} />
+            {/* Its padding keeps the face's corners off the button's round end. */}
+            <Face index={characterIndex} scale={2} />
             {/* While the page is translated and the list, which says so, is closed. */}
             {isTranslationActive && !isVisible && (
               <span className="sz:absolute sz:-top-[9px] sz:left-0 sz:p-[2px] sz:rounded-[4px] sz:border sz:border-line sz:bg-surface">

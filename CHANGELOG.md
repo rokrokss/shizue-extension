@@ -7,7 +7,7 @@
 - In the chat, what goes with a question is at the left under the text: attach, capture an area and summarize. The tools, now switches behind a wrench, are at the right beside the model. "Attach tabs" moved from the tools to the attach menu
 - The settings are one list in place of three tabs, and longer parts open on a screen of their own
 - The buttons at the top of the side panel have their names under them instead of in tooltips. On the other screens the title stands beside the way back
-- The floating button is smaller, and white, or near black in dark mode. It opens a list with names instead of a column of icons, which goes as soon as the pointer leaves
+- The floating button is smaller, and white, or near black in dark mode. The animal on it is now its face alone, larger and still. It opens a list with names instead of a column of icons, which goes as soon as the pointer leaves
 - Tooltips are gray in both looks
 - Captions with the original and its translation stand in one box that covers less of the video
 - Esc pressed in the side panel also cancels capturing an area

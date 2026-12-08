@@ -7,7 +7,7 @@ interface CharacterPickToggleProps {
   dark?: boolean;
 }
 
-// The floating button's figures, which the selection toolbar's cards show too, smaller.
+// The figures in the selection toolbar's cards. The floating button shows the same hour's as a face (Face).
 export const characterCountChat = 17;
 
 const CharacterPickToggle = ({ index, scale, dark }: CharacterPickToggleProps) => {
