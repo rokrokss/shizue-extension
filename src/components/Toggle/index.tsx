@@ -578,11 +578,11 @@ const Toggle = () => {
           <div
             onPointerDown={(event) => dragControls.start(event)}
             onClick={handleClick}
-            className={`sz:relative sz:flex sz:items-center sz:justify-center sz:h-[43px] sz:rounded-l-full sz:bg-mint sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:select-none sz:transition-[width] sz:duration-300 ${
-              delayedVisible ? 'sz:w-[55px]' : 'sz:w-[43px]'
+            className={`sz:relative sz:box-border sz:flex sz:items-center sz:justify-center sz:h-[43px] sz:rounded-l-full sz:bg-mint sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:select-none sz:transition-[min-width,padding] sz:duration-300 ${
+              delayedVisible ? 'sz:min-w-[55px] sz:pl-[13px] sz:pr-[8px]' : 'sz:min-w-[43px] sz:pl-[7px] sz:pr-[2px]'
             }`}
           >
-            <CharacterPickToggle index={characterIndex} />
+            <CharacterPickToggle index={characterIndex} scale={2} />
             {/* While the page is translated and the list, which says so, is closed. */}
             {isTranslationActive && !delayedVisible && (
               <span className="sz:absolute sz:-top-[9px] sz:left-0 sz:p-[2px] sz:rounded-[4px] sz:border sz:border-line sz:bg-surface">

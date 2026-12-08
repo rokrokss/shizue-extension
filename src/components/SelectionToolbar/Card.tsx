@@ -264,10 +264,10 @@ const Card = ({
     >
       <div className="sz:flex sz:items-center sz:gap-[6px] sz:py-[3px] sz:pr-[3px] sz:pl-[8px] sz:border-0 sz:border-b sz:border-solid sz:border-line sz:shrink-0">
         <div className="sz:flex-1 sz:min-w-0 sz:flex sz:items-center sz:gap-[6px] sz:text-[13px] sz:text-muted">
-          <div className="sz:w-[18px] sz:h-[16px] sz:flex sz:items-center sz:justify-center sz:shrink-0">
+          <div className="sz:w-[22px] sz:h-[17px] sz:flex sz:items-center sz:justify-center sz:shrink-0">
             {/* The animals' dark sheets are drawn to be shown inverted. */}
-            <div style={{ zoom: 0.5, filter: dark ? INVERT : 'none' }}>
-              <CharacterPickToggle index={characterIndex} dark={dark} />
+            <div style={{ filter: dark ? INVERT : 'none' }}>
+              <CharacterPickToggle index={characterIndex} scale={1} dark={dark} />
             </div>
           </div>
           <span className="sz:shrink-0">{title}</span>

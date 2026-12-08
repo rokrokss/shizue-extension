@@ -9,6 +9,7 @@
 - The floating button opens a list with names instead of a column of icons. Hiding the button is in the list
 - Captions with the original and its translation stand in one box that covers less of the video
 - Fix a list in the caption menu staying over the video after the menu closed
+- Fix the animals on the floating button, beside messages and in the selection toolbar's cards looking broken on some screens: every square of them is the same size
 
 ## v0.5.15
 

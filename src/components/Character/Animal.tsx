@@ -20,6 +20,7 @@ import raccoonDark from '@/assets/character/raccoon_dark.png';
 import sheep from '@/assets/character/sheep.png';
 import squirrel from '@/assets/character/squirrel.png';
 import squirrelDark from '@/assets/character/squirrel_dark.png';
+import { evenScale } from '@/components/Character/evenScale';
 import { useEffect, useState } from 'react';
 
 // The animals drawn for the Shizue app square by square, each doing something of its day, as the
@@ -58,7 +59,7 @@ interface Sheet {
 
 const Animal = ({
   name,
-  scale,
+  scale: askedScale,
   marginLeft,
   dark,
 }: {
@@ -68,6 +69,7 @@ const Animal = ({
   dark?: boolean;
 }) => {
   const [frame, setFrame] = useState(0);
+  const scale = evenScale(askedScale);
   const animal: Sheet = ANIMALS[name];
 
   const x = -animal.width * frame;

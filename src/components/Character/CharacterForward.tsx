@@ -1,10 +1,11 @@
 // yellow-bodied sheet for dark mode: the invert filter turns a white body black
 import walkingForwardDark from '@/assets/character/walking_forward_dark.png';
 import walkingForward from '@/assets/character/walking_forward.png';
+import { evenScale } from '@/components/Character/evenScale';
 import { useEffect, useState } from 'react';
 
 const CharacterForward = ({
-  scale,
+  scale: askedScale,
   marginLeft,
   dark,
 }: {
@@ -13,6 +14,7 @@ const CharacterForward = ({
   dark?: boolean;
 }) => {
   const [frame, setFrame] = useState(0);
+  const scale = evenScale(askedScale);
 
   const frameWidth = 14;
   const frameHeight = 17;

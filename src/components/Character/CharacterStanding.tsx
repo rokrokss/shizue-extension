@@ -1,10 +1,11 @@
 // yellow-bodied sheet for dark mode: the invert filter turns a white body black
 import standingDark from '@/assets/character/standing_dark.png';
 import standing from '@/assets/character/standing.png';
+import { evenScale } from '@/components/Character/evenScale';
 import { useEffect, useState } from 'react';
 
 const CharacterStanding = ({
-  scale,
+  scale: askedScale,
   marginLeft,
   invert,
   dark,
@@ -15,6 +16,7 @@ const CharacterStanding = ({
   dark?: boolean;
 }) => {
   const [frame, setFrame] = useState(0);
+  const scale = evenScale(askedScale);
 
   const frameWidth = 14;
   const frameHeight = 17;
