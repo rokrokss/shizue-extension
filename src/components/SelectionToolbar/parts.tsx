@@ -80,7 +80,7 @@ export const IconButton = ({
       {hovered && (
         <span
           role="tooltip"
-          className={`sz:absolute ${tipBelow ? 'sz:top-[30px] sz:right-0' : 'sz:bottom-[30px] sz:left-0'} sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-ink sz:rounded-[4px] sz:text-[12px] sz:leading-[1.5] sz:whitespace-nowrap sz:text-paper sz:pointer-events-none`}
+          className={`sz:absolute ${tipBelow ? 'sz:top-[30px] sz:right-0' : 'sz:bottom-[30px] sz:left-0'} sz:z-10 sz:py-[2px] sz:px-[7px] sz:bg-tip sz:rounded-[4px] sz:text-[12px] sz:leading-[1.5] sz:whitespace-nowrap sz:text-white sz:pointer-events-none`}
         >
           {label}
         </span>

@@ -782,7 +782,7 @@ const ChatInput = ({
                   type="button"
                   aria-label={t('words.close')}
                   onClick={() => handleRemoveImage(index)}
-                  className="sz:absolute sz:-top-[6px] sz:-right-[6px] sz:grid sz:place-items-center sz:w-[20px] sz:h-[20px] sz:rounded-full sz:bg-ink sz:text-paper sz:cursor-pointer"
+                  className="sz:absolute sz:-top-[6px] sz:-right-[6px] sz:grid sz:place-items-center sz:w-[20px] sz:h-[20px] sz:rounded-full sz:bg-tip sz:text-white sz:cursor-pointer"
                 >
                   <Icon name="close" size={12} width={2.5} />
                 </button>

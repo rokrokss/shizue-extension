@@ -1,7 +1,7 @@
 import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
 import Icon from '@/components/Parts/Icon';
 import { BARE } from '@/components/Parts/Menu';
-import { VALUES } from '@/config/values';
+import { TIP } from '@/config/antdTheme';
 import type { Language } from '@/hooks/language';
 import type { CaptionAutoActivate, CaptionDisplayMode, CaptionStyle } from '@/hooks/layout';
 import { languageCodeToLanguage, languageOptions } from '@/lib/language';
@@ -264,8 +264,8 @@ export const CaptionToggle = ({
       arrow={false}
       styles={{
         body: {
-          color: VALUES.dark.ink,
-          backgroundColor: VALUES.dark.surface,
+          color: '#ffffff',
+          backgroundColor: TIP,
           fontSize: '13px',
           lineHeight: '18px',
           minHeight: 0,

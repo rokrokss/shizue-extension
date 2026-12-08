@@ -5,6 +5,9 @@ import { theme, type ThemeConfig } from 'antd';
 // As --font-sans in assets/theme.css.
 const SANS = `'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`;
 
+// As --color-tip in assets/theme.css.
+export const TIP = '#505362';
+
 // antd's components drawn with the apps' values. Trouble is told in words: no red, no yellow.
 export const antdTheme = (look: Theme): ThemeConfig => {
   const v = VALUES[look];
@@ -66,7 +69,7 @@ export const antdTheme = (look: Theme): ThemeConfig => {
         textHoverBg: under,
       },
       Select: { optionSelectedBg: v.picked, optionSelectedColor: v.onPicked, optionSelectedFontWeight: 400 },
-      Tooltip: { colorBgSpotlight: v.ink, colorTextLightSolid: v.paper, fontSize: 12 },
+      Tooltip: { colorBgSpotlight: TIP, colorTextLightSolid: '#ffffff', fontSize: 12 },
     },
   };
 };

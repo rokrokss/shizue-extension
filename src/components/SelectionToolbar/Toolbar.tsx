@@ -81,7 +81,7 @@ const Toolbar = ({
               {hovered === button.key && !menu && (
                 <span
                   role="tooltip"
-                  className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-ink sz:rounded-[4px] sz:text-[12px] sz:whitespace-nowrap sz:text-paper sz:pointer-events-none"
+                  className="sz:absolute sz:top-[32px] sz:left-1/2 sz:-translate-x-1/2 sz:py-[2px] sz:px-[7px] sz:bg-tip sz:rounded-[4px] sz:text-[12px] sz:whitespace-nowrap sz:text-white sz:pointer-events-none"
                 >
                   {button.label}
                 </span>
