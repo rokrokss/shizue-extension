@@ -130,23 +130,23 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
   background-size: auto calc(var(--fh) * var(--q) * 1px);
   background-position: calc(var(--f) * var(--fw) * var(--q) * -1px) 0;
 }
-.sp-stand { --fw: 15; --fh: 22; background-image: url('../../src/assets/character/standing.png'); }
-.sp-walk { --fw: 15; --fh: 22; background-image: url('../../src/assets/character/walking_forward.png'); }
-.sp-bear { --fw: 28; --fh: 22; background-image: url('../../src/assets/character/bear.png'); }
-.sp-raccoon { --fw: 30; --fh: 19; background-image: url('../../src/assets/character/raccoon.png'); }
-.sp-puppy { --fw: 29; --fh: 22; background-image: url('../../src/assets/character/puppy.png'); }
-.sp-cat { --fw: 32; --fh: 19; background-image: url('../../src/assets/character/cat.png'); }
-.sp-frog { --fw: 20; --fh: 18; background-image: url('../../src/assets/character/frog.png'); }
-.sp-monkey { --fw: 25; --fh: 22; background-image: url('../../src/assets/character/monkey.png'); }
-.sp-hamster { --fw: 26; --fh: 17; background-image: url('../../src/assets/character/hamster.png'); }
-.sp-squirrel { --fw: 25; --fh: 24; background-image: url('../../src/assets/character/squirrel.png'); }
-.sp-penguin { --fw: 21; --fh: 19; background-image: url('../../src/assets/character/penguin.png'); }
-.sp-panda { --fw: 26; --fh: 24; background-image: url('../../src/assets/character/panda.png'); }
-.sp-fox { --fw: 33; --fh: 24; background-image: url('../../src/assets/character/fox.png'); }
-.sp-duck { --fw: 24; --fh: 22; background-image: url('../../src/assets/character/duck.png'); }
-.sp-pig { --fw: 30; --fh: 24; background-image: url('../../src/assets/character/pig.png'); }
-.sp-sheep { --fw: 31; --fh: 22; background-image: url('../../src/assets/character/sheep.png'); }
-.sp-owl { --fw: 25; --fh: 21; background-image: url('../../src/assets/character/owl.png'); }
+.sp-stand { --fw: 17; --fh: 22; background-image: url('../../src/assets/character/standing.png'); }
+.sp-walk { --fw: 17; --fh: 22; background-image: url('../../src/assets/character/walking_forward.png'); }
+.sp-bear { --fw: 30; --fh: 22; background-image: url('../../src/assets/character/bear.png'); }
+.sp-raccoon { --fw: 32; --fh: 19; background-image: url('../../src/assets/character/raccoon.png'); }
+.sp-puppy { --fw: 31; --fh: 22; background-image: url('../../src/assets/character/puppy.png'); }
+.sp-cat { --fw: 34; --fh: 19; background-image: url('../../src/assets/character/cat.png'); }
+.sp-frog { --fw: 22; --fh: 18; background-image: url('../../src/assets/character/frog.png'); }
+.sp-monkey { --fw: 27; --fh: 22; background-image: url('../../src/assets/character/monkey.png'); }
+.sp-hamster { --fw: 28; --fh: 17; background-image: url('../../src/assets/character/hamster.png'); }
+.sp-squirrel { --fw: 27; --fh: 24; background-image: url('../../src/assets/character/squirrel.png'); }
+.sp-penguin { --fw: 23; --fh: 19; background-image: url('../../src/assets/character/penguin.png'); }
+.sp-panda { --fw: 28; --fh: 24; background-image: url('../../src/assets/character/panda.png'); }
+.sp-fox { --fw: 35; --fh: 24; background-image: url('../../src/assets/character/fox.png'); }
+.sp-duck { --fw: 25; --fh: 22; background-image: url('../../src/assets/character/duck.png'); }
+.sp-pig { --fw: 32; --fh: 24; background-image: url('../../src/assets/character/pig.png'); }
+.sp-sheep { --fw: 33; --fh: 22; background-image: url('../../src/assets/character/sheep.png'); }
+.sp-owl { --fw: 27; --fh: 21; background-image: url('../../src/assets/character/owl.png'); }
 
 /* ---------- browser window ---------- */
 .browser {

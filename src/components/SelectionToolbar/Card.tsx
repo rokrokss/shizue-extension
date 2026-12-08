@@ -254,7 +254,7 @@ const Card = ({
     >
       <div className="sz:flex sz:items-center sz:gap-[6px] sz:py-[3px] sz:pr-[3px] sz:pl-[8px] sz:border-0 sz:border-b sz:border-solid sz:border-line sz:shrink-0">
         <div className="sz:flex-1 sz:min-w-0 sz:flex sz:items-center sz:gap-[6px] sz:text-[13px] sz:text-muted">
-          <div className="sz:w-[33px] sz:h-[24px] sz:flex sz:items-center sz:justify-center sz:shrink-0">
+          <div className="sz:w-[35px] sz:h-[24px] sz:flex sz:items-center sz:justify-center sz:shrink-0">
             <CharacterPickToggle index={characterIndex} scale={1} />
           </div>
           <span className="sz:shrink-0">{title}</span>
