@@ -18,8 +18,8 @@ import type { TextUnit } from '@/lib/textAtPoint';
 import { useTranslation } from 'react-i18next';
 
 // The selection toolbar's settings: in the side panel's settings, and in the toolbar's own menu
-// (`compact`), sized like the toolbar. The translation model and language are the side panel's own,
-// which the cards translate with.
+// (`compact`), sized like the toolbar and without the switch that turns it off. The translation
+// model and language are the side panel's own, which the cards translate with.
 const SelectionToolbarSettings = ({ compact }: { compact?: boolean }) => {
   const { t } = useTranslation();
   const [enabled, setEnabled] = useSelectionToolbar();
@@ -37,7 +37,9 @@ const SelectionToolbarSettings = ({ compact }: { compact?: boolean }) => {
 
   const rows = (
     <>
-      <SwitchRow label={t('selectionToolbar.enabled')} checked={enabled} onChange={setEnabled} />
+      {compact ? null : (
+        <SwitchRow label={t('selectionToolbar.enabled')} checked={enabled} onChange={setEnabled} />
+      )}
       <PickRow<SelectionToolbarMode>
         label={t('selectionToolbar.mode')}
         value={mode}
