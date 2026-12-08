@@ -28,7 +28,7 @@ import {
 } from '@/lib/modelRegistry';
 import { BASE_REASONING_EFFORTS, effortWithin } from '@/lib/reasoning';
 import { panelPageTab, withPageShown } from '@/lib/panelHost';
-import { cropCapture, selectRegion } from '@/lib/regionCapture';
+import { cancelRegion, cropCapture, selectRegion } from '@/lib/regionCapture';
 import {
   isOfficeFile,
   isPdfFile,
@@ -474,11 +474,22 @@ const ChatInput = ({
     setCaptureFailed(false);
     try {
       const image = await withPageShown(async (tab) => {
-        const [injection] = await chrome.scripting.executeScript({
-          target: { tabId: tab.id! },
-          func: selectRegion,
-          args: [t('chat.captureRegionHint'), VALUES[theme]],
-        });
+        const target = { tabId: tab.id! };
+        // The focus stays in the panel after the click, where the page doesn't hear Escape.
+        const onKey = (e: KeyboardEvent) => {
+          if (e.key !== 'Escape') return;
+          e.preventDefault();
+          e.stopPropagation();
+          void chrome.scripting.executeScript({ target, func: cancelRegion });
+        };
+        window.addEventListener('keydown', onKey, true);
+        const [injection] = await chrome.scripting
+          .executeScript({
+            target,
+            func: selectRegion,
+            args: [t('chat.captureRegionHint'), VALUES[theme]],
+          })
+          .finally(() => window.removeEventListener('keydown', onKey, true));
         const region = injection?.result;
         if (!region) return undefined;
         const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });

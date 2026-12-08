@@ -8,7 +8,8 @@ export interface CaptureRegion {
 }
 
 // Injected into the tab, so it must not use anything from outside. Dims the page and lets the
-// user drag a rectangle; resolves with it, or null on Escape, a right click or a bare click.
+// user drag a rectangle; resolves with it, or null on Escape, a right click, a bare click or
+// cancelRegion.
 // The dimming is gone (and painted away) before it resolves, so the capture doesn't show it.
 export function selectRegion(
   hint: string,
@@ -84,9 +85,15 @@ export function selectRegion(
       e.preventDefault();
       finish(null);
     });
+    root.addEventListener('cancel', () => finish(null));
     addEventListener('keydown', onKey, true);
     document.documentElement.append(root);
   });
+}
+
+// Injected too: ends a selectRegion under way in the tab, for an Escape pressed outside the page.
+export function cancelRegion() {
+  document.getElementById('__shizue_region_capture__')?.dispatchEvent(new Event('cancel'));
 }
 
 // Cuts the region out of a capture of the whole view, at the capture's own resolution.
