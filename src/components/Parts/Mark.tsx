@@ -1,6 +1,5 @@
 import Hint from '@/components/Parts/Hint';
 import Icon, { type IconName } from '@/components/Parts/Icon';
-import type { TooltipProps } from 'antd';
 import type { ButtonHTMLAttributes } from 'react';
 
 // A round button with only a symbol in it, named by `label` while the pointer is over it. `hint`
@@ -10,7 +9,6 @@ const Mark = ({
   hint,
   icon,
   iconSize = 20,
-  placement,
   className = '',
   ...button
 }: {
@@ -18,9 +16,8 @@ const Mark = ({
   hint?: string;
   icon: IconName;
   iconSize?: number;
-  placement?: TooltipProps['placement'];
 } & ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <Hint title={hint ?? label} placement={placement}>
+  <Hint title={hint ?? label}>
     {/* A disabled button takes no pointer, so the hint hangs on what is around it. */}
     <span className="sz:inline-flex sz:shrink-0">
       <button

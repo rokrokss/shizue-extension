@@ -1,5 +1,5 @@
 import { Waiting } from '@/components/Parts/Beat';
-import Mark from '@/components/Parts/Mark';
+import Icon from '@/components/Parts/Icon';
 import { Component, type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -49,14 +49,16 @@ const PanelPage = ({
   const { t } = useTranslation();
   return (
     <div className="sz-panel-page sz-paper sz:fixed sz:inset-0 sz:z-50 sz:flex sz:flex-col">
-      <div className="sz-head sz-head-lined">
-        {/* Its name stands beside it: under it, it would cover the title. */}
-        <Mark label={t('onboarding.back')} icon="back" placement="right" onClick={onBack} />
-        <div className="sz:ml-auto sz:flex sz:items-center sz:gap-[8px]">{end}</div>
+      <div className="sz-head">
+        {/* An arrow back says enough without a name to see. */}
+        <button type="button" aria-label={t('onboarding.back')} className="sz-mark" onClick={onBack}>
+          <Icon name="back" />
+        </button>
+        <h1 className="sz-title sz:flex-1 sz:min-w-0 sz:px-[4px] sz:py-[8px]">{title}</h1>
+        {end}
       </div>
       <div className="sz:flex-1 sz:min-h-0 sz:overflow-y-auto sz:[scrollbar-width:thin]">
-        <div className="sz:flex sz:flex-col sz:gap-[16px] sz:w-full sz:max-w-[640px] sz:mx-auto sz:p-[16px] sz:pb-[32px]">
-          <h1 className="sz-title">{title}</h1>
+        <div className="sz:flex sz:flex-col sz:gap-[16px] sz:w-full sz:max-w-[640px] sz:mx-auto sz:p-[16px] sz:pt-[8px] sz:pb-[32px]">
           <PageErrorBoundary>
             <Suspense fallback={<Waiting />}>{children}</Suspense>
           </PageErrorBoundary>

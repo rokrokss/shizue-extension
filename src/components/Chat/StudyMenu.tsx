@@ -1,3 +1,4 @@
+import HeadMark from '@/components/Parts/HeadMark';
 import Icon from '@/components/Parts/Icon';
 import Menu from '@/components/Parts/Menu';
 import { useTranslation } from 'react-i18next';
@@ -10,13 +11,10 @@ const StudyMenu = ({ onTranslateMode }: { onTranslateMode: () => void }) => {
 
   return (
     <Menu
-      hint={t('chat.study')}
       placement="bottomRight"
       className="sz-study-menu sz:min-w-[176px]"
       trigger={(open) => (
-        <button type="button" aria-label={t('chat.study')} aria-haspopup="true" aria-expanded={open} className="sz-mark">
-          <Icon name="book" />
-        </button>
+        <HeadMark label={t('chat.study')} icon="book" aria-haspopup="true" aria-expanded={open} />
       )}
     >
       {(close) => {

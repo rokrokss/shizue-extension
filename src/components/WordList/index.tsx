@@ -1,7 +1,7 @@
 import Footer from '@/components/Footer';
 import Icon from '@/components/Parts/Icon';
 import Look from '@/components/Parts/Look';
-import Mark from '@/components/Parts/Mark';
+import HeadMark from '@/components/Parts/HeadMark';
 import PanelPage from '@/components/Parts/PanelPage';
 import { deleteWord, listWords, type SavedWord } from '@/lib/indexDB';
 import { localDate, wordListCsv } from '@/lib/wordLookup';
@@ -76,13 +76,7 @@ const WordList = () => {
       }
       onBack={() => navigate('/')}
       end={
-        <Mark
-          label={t('words.exportCsv')}
-          icon="save"
-          placement="bottomRight"
-          disabled={!words?.length}
-          onClick={exportCsv}
-        />
+        <HeadMark label={t('words.exportCsv')} icon="save" disabled={!words?.length} onClick={exportCsv} />
       }
       foot={
         <div className="sz:py-[8px]">

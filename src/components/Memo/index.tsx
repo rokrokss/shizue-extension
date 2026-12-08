@@ -1,7 +1,7 @@
 import TopMenu from '@/components/Chat/TopRightMenu';
 import Footer from '@/components/Footer';
 import MemoListModalContent from '@/components/Memo/MemoListModalContent';
-import Mark from '@/components/Parts/Mark';
+import HeadMark from '@/components/Parts/HeadMark';
 import PanelPage from '@/components/Parts/PanelPage';
 import SettingsModal from '@/components/Setting/SettingsModal';
 import { switchThreadAtom } from '@/hooks/chat';
@@ -222,11 +222,11 @@ const Memo = () => {
 
   return (
     <div className="sz-sidepanel sz-paper sz:flex sz:flex-col sz:h-screen">
-      <div className="sz-head sz-head-lined">
-        <Mark label={t('home.title')} icon="home" placement="bottomLeft" onClick={handleNavigateToChat} />
-        <Mark label={t('memo.memoList')} icon="list" placement="bottom" onClick={handleOpenMemoList} />
+      <div className="sz-head">
+        <HeadMark label={t('home.title')} icon="home" onClick={handleNavigateToChat} />
+        <HeadMark label={t('memo.memoList')} icon="list" onClick={handleOpenMemoList} />
         <span className="sz:flex-1" />
-        <Mark label={t('memo.newMemo')} icon="plus" placement="bottom" onClick={handleCreateMemo} />
+        <HeadMark label={t('memo.newMemo')} icon="plus" onClick={handleCreateMemo} />
         <TopMenu onSettingsClick={handleTopMenuSettingsClick} />
       </div>
       <div className="sz:flex-1 sz:min-h-0 sz:flex sz:flex-col sz:gap-[12px] sz:w-full sz:max-w-[640px] sz:mx-auto sz:p-[16px] sz:pb-0">

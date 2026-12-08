@@ -1,4 +1,4 @@
-import Mark from '@/components/Parts/Mark';
+import HeadMark from '@/components/Parts/HeadMark';
 import { preloadSettings } from '@/components/Setting/SettingsModal';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,10 +21,9 @@ const TopMenu = ({ onSettingsClick }: { onSettingsClick: () => void }) => {
   }, []);
 
   return (
-    <Mark
+    <HeadMark
       label={t('settings.title')}
       icon="gear"
-      placement="bottomRight"
       onClick={onSettingsClick}
       onPointerEnter={preloadSettings}
       onFocus={preloadSettings}

@@ -1,5 +1,5 @@
 import EffortSlider from '@/components/Chat/EffortSlider';
-import Mark from '@/components/Parts/Mark';
+import HeadMark from '@/components/Parts/HeadMark';
 import Menu from '@/components/Parts/Menu';
 import PanelPage from '@/components/Parts/PanelPage';
 import { Group, OpenRow, PickRow, Row, SwitchRow } from '@/components/Parts/Rows';
@@ -233,10 +233,9 @@ const SettingsModalContent = ({ onClose, screen }: { onClose: () => void; screen
           title={t('usage.title')}
           onBack={back}
           end={
-            <Mark
+            <HeadMark
               label={t('usage.retry')}
               icon="again"
-              placement="bottomRight"
               onClick={() => setUsageRound(usageRound + 1)}
             />
           }

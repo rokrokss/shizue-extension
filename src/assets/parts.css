@@ -15,18 +15,22 @@
   .sz-title { font-size: 22px; line-height: 30px; font-weight: 600; }
 
   /* A screen of the panel: a head of 52 with round symbols, and what is under it. */
-  .sz-head { flex: none; display: flex; align-items: center; height: 52px; padding: 0 8px; }
-  .sz-head-lined { background: var(--sz-paper); border-bottom: 1px solid var(--sz-line); }
+  .sz-head { flex: none; display: flex; align-items: center; min-height: 52px; padding: 0 8px; }
   .sz-mark { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-  .sz-mark:hover:not(:disabled) { background: color-mix(in srgb, var(--sz-mint) 14%, transparent); }
+  /* A head's symbol with its name under it. Where the line is short the names are cut. */
+  .sz-head-mark { flex: 0 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 12px; line-height: 16px; white-space: nowrap; cursor: pointer; }
+  .sz-head-mark > svg { flex: none; }
+  .sz-head-mark > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--sz-muted); }
+  :is(.sz-mark, .sz-head-mark):hover:not(:disabled) { background: color-mix(in srgb, var(--sz-mint) 14%, transparent); }
   /* A button of a row (its group) that shows while the pointer is on the row, or by the keyboard, and takes
      no press until then. Where nothing hovers, as on a phone, it always shows. */
   @media (hover: hover) {
     .sz\:group:not(:hover) .sz-late:not(:focus-visible) { opacity: 0; pointer-events: none; }
   }
-  .sz-mark[aria-expanded='true'] { background: var(--sz-picked); color: var(--sz-on-picked); }
-  .sz-mark:disabled { opacity: .35; cursor: not-allowed; }
-  :is(.sz-mark, .sz-row-press, .sz-item, .sz-slide-track button, .sz-quiet, .sz-filled, .sz-value, .sz-words, .sz-switch, .sz-choice button, .sz-rows > button, .sz-pick, .sz-items button, .sz-clip, .sz-clip button, .sz-send, .sz-info, .sz-cite, .sz-did):focus-visible { outline: 2px solid var(--sz-ink); outline-offset: -2px; }
+  :is(.sz-mark, .sz-head-mark)[aria-expanded='true'] { background: var(--sz-picked); color: var(--sz-on-picked); }
+  .sz-head-mark[aria-expanded='true'] > span { color: inherit; }
+  :is(.sz-mark, .sz-head-mark):disabled { opacity: .35; cursor: not-allowed; }
+  :is(.sz-mark, .sz-head-mark, .sz-row-press, .sz-item, .sz-slide-track button, .sz-quiet, .sz-filled, .sz-value, .sz-words, .sz-switch, .sz-choice button, .sz-rows > button, .sz-pick, .sz-items button, .sz-clip, .sz-clip button, .sz-send, .sz-info, .sz-cite, .sz-did):focus-visible { outline: 2px solid var(--sz-ink); outline-offset: -2px; }
 
   /* Boxes. Rows are parted by hairlines. */
   .sz-card { background: var(--sz-surface); border-radius: 16px; box-shadow: 0 .75px 2.5px rgb(17 17 17 / 5%); }

@@ -131,7 +131,7 @@ function Probe() {
     React.createElement(TopMenu, { onSettingsClick: () => { settingsOpened++; } }));
 }
 function assertSettingsContrast(theme) {
-  const icon = host.querySelector('[aria-label="Settings"]');
+  const icon = host.querySelector('.sz-head-mark');
   check(icon, 'Settings icon is missing');
   const style = getComputedStyle(icon);
   const channels = style.color.match(/[\\d.]+/g).map(Number);
@@ -167,7 +167,7 @@ async function run() {
   check(frames.length > 0 && frames.every(theme => theme === fixture.theme), 'Hydration committed the wrong theme');
   assertDocumentTheme(fixture.theme);
   assertSettingsContrast(fixture.theme);
-  await act(async () => host.querySelector('[aria-label="Settings"]').click());
+  await act(async () => host.querySelector('.sz-head-mark').click());
   check(settingsOpened === 1, 'Settings button did not open settings');
   const next = fixture.theme === 'dark' ? 'light' : 'dark';
   await act(async () => { await store.set(themeAtom, next); });
