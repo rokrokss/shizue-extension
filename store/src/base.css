@@ -266,7 +266,7 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .composer .sz-send { background: var(--sz-surface); color: var(--sz-edge); box-shadow: inset 0 0 0 1px var(--sz-edge); }
 .composer .foot { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--sz-muted); }
 
-/* The button on pages and its list (Toggle). */
+/* The button on pages and its menu (Toggle). */
 .toggle-menu { position: absolute; right: 0; zoom: var(--z); font-family: var(--ui); }
 .toggle-menu .fab {
   width: 51px; height: 36px;
@@ -275,15 +275,14 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
   box-shadow: 0 2px 8px rgb(17 17 17 / 18%);
   display: grid; place-items: center;
 }
-.toggle-menu .hide { position: absolute; left: -6px; bottom: -6px; box-sizing: border-box; width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid var(--sz-line); border-radius: 50%; background: var(--sz-surface); color: var(--sz-muted); }
+.toggle-menu .hide { position: absolute; left: -6px; bottom: -6px; box-sizing: border-box; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: #505362; color: #fff; }
 .toggle-menu .fab.still { width: 39px; }
 .toggle-menu .list { position: absolute; right: 8px; bottom: calc(100% + 8px); }
-.toggle-menu .sz-float { width: max-content; min-width: 184px; max-width: 320px; }
-.toggle-menu .sz-item { position: relative; padding-left: 18px; }
-.toggle-menu .sz-item img { width: 18px; height: 18px; }
-.toggle-menu .sz-item > svg { position: absolute; left: 3px; color: var(--sz-muted); }
-.toggle-menu .sz-item-picked > svg { color: inherit; }
-.toggle-menu .beside { max-width: none; position: absolute; right: calc(100% + 8px); bottom: 0; }
+.toggle-menu .rounds { border-radius: 17px; background: #fff; box-shadow: 0 2px 8px rgb(17 17 17 / 18%); }
+.toggle-menu .rounds span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
+.toggle-menu .rounds .open { background: var(--sz-picked); }
+.toggle-menu .rounds img { width: 21px; height: 21px; }
+.toggle-menu .beside { width: max-content; position: absolute; right: calc(100% + 8px); bottom: 0; }
 .sz-lines > * { justify-content: space-between; }
 .sz-lines > * > span:first-child { flex: none; max-width: 65%; }
 

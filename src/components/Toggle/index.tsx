@@ -61,38 +61,45 @@ import { useTranslation } from 'react-i18next';
 // left empty around it.
 const isPdfPage = () => document.contentType === 'application/pdf';
 
-// A line of the button's list. One with more behind it opens that to the left, as the list stands
-// at the right edge of the page, so its arrow is at that end and points there.
+// A round button of the menu over the floating button, named in a tooltip at its left unless what the
+// menu opens stands there.
 const Item = ({
   icon: ItemIcon,
   label,
   open,
+  named,
   onClick,
 }: {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
   open?: boolean;
+  named: boolean;
   onClick: () => void;
 }) => (
   <button
     type="button"
+    aria-label={label}
     aria-haspopup={open === undefined ? undefined : true}
     aria-expanded={open}
     onClick={onClick}
-    className={`sz-item sz:relative sz:pl-[18px] ${open ? 'sz-item-picked' : ''}`}
+    className={`sz:group sz:relative sz:grid sz:place-items-center sz:w-[34px] sz:h-[34px] sz:p-0 sz:border-0 sz:rounded-full sz:text-ink sz:cursor-pointer sz:hover:bg-under ${
+      open ? 'sz:bg-picked' : 'sz:bg-transparent'
+    }`}
   >
-    {open === undefined ? null : (
-      <span className={`sz:absolute sz:left-[3px] ${open ? '' : 'sz:text-muted'}`}>
-        <Icon name="back" size={12} width={2.5} />
+    <ItemIcon aria-hidden className="sz:w-[21px] sz:h-[21px]" />
+    {named && (
+      <span
+        aria-hidden
+        className="sz:absolute sz:right-full sz:mr-[8px] sz:py-[3px] sz:px-[8px] sz:rounded-[4px] sz:bg-tip sz:text-white sz:text-[13px] sz:leading-[18px] sz:font-medium sz:whitespace-nowrap sz:pointer-events-none sz:invisible sz:group-hover:visible sz:group-focus-visible:visible"
+      >
+        {label}
       </span>
     )}
-    <ItemIcon aria-hidden className="sz:w-[18px] sz:h-[18px]" />
-    {label}
   </button>
 );
 
-// How tall the list gets; with less room than this over the button, it opens under it.
-const LIST_HEIGHT = 214;
+// How tall the menu gets; with less room than this over the button, it opens under it.
+const MENU_HEIGHT = 178;
 
 // How tall the ways to hide the button get; with this room under the button, they open there.
 const HIDE_HEIGHT = 98;
@@ -108,7 +115,7 @@ const Toggle = () => {
   const [opensUnder, setOpensUnder] = useState(false);
   const [hideOpensUnder, setHideOpensUnder] = useState(false);
   const [characterIndex, setCharacterIndex] = useState(0);
-  // What is open: the translation settings beside the list, or the ways to hide the button instead of it.
+  // What is open: the translation settings beside the menu, or the ways to hide the button instead of it.
   const [inner, setInner] = useState<'translate' | 'hide' | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   // The message key of the alert above the toggle: a lost connection, or what a PDF can't do.
@@ -181,7 +188,7 @@ const Toggle = () => {
     setPanelOpenOrNot();
   };
 
-  // A line that does something also closes what is open beside the list.
+  // A button that does something also closes what is open beside the menu.
   const closing = (run: () => void) => () => {
     setInner(null);
     run();
@@ -456,21 +463,51 @@ const Toggle = () => {
           className="sz:relative"
           onMouseEnter={() => {
             const { top, bottom } = toggleRef.current!.getBoundingClientRect();
-            setOpensUnder(top < LIST_HEIGHT && window.innerHeight - bottom > top);
+            setOpensUnder(top < MENU_HEIGHT && window.innerHeight - bottom > top);
             setIsHovering(true);
           }}
           onMouseLeave={() => setIsHovering(false)}
           // Not the page's to answer.
           onClick={(event) => event.stopPropagation()}
         >
-          {/* The room between the list and the button is the list's, so the pointer can cross it. */}
+          {/* The room between the menu and the button is the menu's, so the pointer can cross it. */}
           <div
             className={`sz:absolute sz:right-[8px] sz:transition-[opacity,visibility] sz:duration-150 ${
               opensUnder ? 'sz:top-full sz:pt-[8px]' : 'sz:bottom-full sz:pb-[8px]'
             } ${isVisible && inner !== 'hide' && !isDragging ? 'sz:opacity-100' : 'sz:opacity-0 sz:invisible'}`}
           >
             <div className="sz:relative">
-              <div className="sz-float sz:w-max sz:min-w-[184px] sz:max-w-[min(320px,calc(100vw-16px))]">
+              {/* The likeliest nearest to the button. */}
+              <div
+                className={`sz:flex sz:flex-col sz:rounded-[17px] sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] ${
+                  theme === 'dark' ? 'sz:bg-[#1c1d26]' : 'sz:bg-white'
+                }`}
+              >
+                <Item
+                  icon={isDragFreeActive ? DragFreeOpenIcon : DragFreeIcon}
+                  label={isDragFreeActive ? t('overlayMenu.dragFreeOff') : t('overlayMenu.dragFree')}
+                  named={!inner}
+                  onClick={closing(handleDragFreeClick)}
+                />
+                <Item
+                  icon={BrowserControlIcon}
+                  label={t('chat.browserAgent')}
+                  named={!inner}
+                  onClick={closing(handleBrowserControlClick)}
+                />
+                <Item
+                  icon={SettingIcon}
+                  label={t('overlayMenu.translateSettings')}
+                  open={inner === 'translate'}
+                  named={!inner}
+                  onClick={handleTranslateSettings}
+                />
+                <Item
+                  icon={isTranslationActive ? TranslateCheckIcon : TranslateIcon}
+                  label={isTranslationActive ? t('overlayMenu.removeTranslation') : t('overlayMenu.translatePage')}
+                  named={!inner}
+                  onClick={closing(handleTranslatePage)}
+                />
                 <Item
                   icon={BookIcon}
                   label={
@@ -482,33 +519,16 @@ const Toggle = () => {
                         ? t('overlayMenu.summarizePdf')
                         : t('overlayMenu.summarizePage')
                   }
+                  named={!inner}
                   onClick={closing(handleSummarizePage)}
-                />
-                <Item
-                  icon={isTranslationActive ? TranslateCheckIcon : TranslateIcon}
-                  label={isTranslationActive ? t('overlayMenu.removeTranslation') : t('overlayMenu.translatePage')}
-                  onClick={closing(handleTranslatePage)}
-                />
-                <Item icon={BrowserControlIcon} label={t('chat.browserAgent')} onClick={closing(handleBrowserControlClick)} />
-                <Item
-                  icon={isDragFreeActive ? DragFreeOpenIcon : DragFreeIcon}
-                  label={isDragFreeActive ? t('overlayMenu.dragFreeOff') : t('overlayMenu.dragFree')}
-                  onClick={closing(handleDragFreeClick)}
-                />
-                <div className="sz-apart" />
-                <Item
-                  icon={SettingIcon}
-                  label={t('overlayMenu.translateSettings')}
-                  open={inner === 'translate'}
-                  onClick={handleTranslateSettings}
                 />
               </div>
               {inner === 'translate' && (
                 <div
                   role="dialog"
                   aria-label={t('overlayMenu.translateSettings')}
-                  // Over the list where the window has no room beside it.
-                  className="sz-float sz:absolute sz:bottom-0 sz:right-full sz:mr-[8px] sz:w-max sz:max-[640px]:right-0 sz:max-[640px]:mr-0"
+                  // Over the menu where the window has no room beside it.
+                  className="sz-float sz:absolute sz:bottom-0 sz:right-full sz:mr-[8px] sz:w-max sz:max-[380px]:right-0 sz:max-[380px]:mr-0"
                 >
                   {/* Their lists open inside the button's own box, so they stay above it. */}
                   <ConfigProvider getPopupContainer={() => toggleRef.current!}>
@@ -569,7 +589,7 @@ const Toggle = () => {
           >
             {/* Its padding keeps the face's corners off the button's round end. */}
             <Face index={characterIndex} scale={2} />
-            {/* While the page is translated and the list, which says so, is closed. */}
+            {/* While the page is translated and the menu, which says so, is closed. */}
             {isTranslationActive && !isVisible && (
               <span className="sz:absolute sz:-top-[9px] sz:left-0 sz:p-[2px] sz:rounded-[4px] sz:border sz:border-line sz:bg-surface">
                 <TranslateCheckIcon aria-hidden className="sz:w-[14px] sz:h-[14px]" />
@@ -585,7 +605,7 @@ const Toggle = () => {
               setHideOpensUnder(window.innerHeight - toggleRef.current!.getBoundingClientRect().bottom >= HIDE_HEIGHT);
               setInner(inner === 'hide' ? null : 'hide');
             }}
-            className={`sz:absolute sz:-left-[6px] sz:-bottom-[6px] sz:grid sz:place-items-center sz:box-border sz:w-[18px] sz:h-[18px] sz:p-0 sz:rounded-full sz:border sz:border-line sz:bg-surface sz:text-muted sz:hover:text-ink sz:cursor-pointer sz:transition-[opacity,visibility] sz:duration-150 ${
+            className={`sz:absolute sz:-left-[6px] sz:-bottom-[6px] sz:grid sz:place-items-center sz:box-border sz:w-[18px] sz:h-[18px] sz:p-0 sz:rounded-full sz:border-0 sz:bg-tip sz:text-white sz:cursor-pointer sz:transition-[opacity,visibility] sz:duration-150 ${
               isVisible && !isDragging ? 'sz:opacity-100' : 'sz:opacity-0 sz:invisible'
             }`}
           >
