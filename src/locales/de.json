@@ -346,7 +346,8 @@
       "default": "Standard",
       "translucent": "Durchscheinend",
       "outline": "Kontur",
-      "yellow": "Mintgrüne Übersetzung"
+      "yellow": "Mintgrüne Übersetzung",
+      "mintTranslucent": "Mintgrüne Übersetzung + durchscheinend"
     },
     "download": "Untertitel speichern",
     "translating": "Übersetzung {{percent}} %",

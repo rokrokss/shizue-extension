@@ -346,7 +346,8 @@
       "default": "Predefinido",
       "translucent": "Translúcido",
       "outline": "Contorno",
-      "yellow": "Tradução a verde-menta"
+      "yellow": "Tradução a verde-menta",
+      "mintTranslucent": "Tradução a verde-menta + translúcido"
     },
     "download": "Guardar legendas",
     "translating": "A traduzir {{percent}}%",

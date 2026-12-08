@@ -346,7 +346,8 @@
       "default": "Обычный",
       "translucent": "Полупрозрачный",
       "outline": "Контур",
-      "yellow": "Мятный перевод"
+      "yellow": "Мятный перевод",
+      "mintTranslucent": "Мятный перевод + полупрозрачный"
     },
     "download": "Сохранить субтитры",
     "translating": "Перевод {{percent}}%",

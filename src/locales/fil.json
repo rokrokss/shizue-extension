@@ -346,7 +346,8 @@
       "default": "Karaniwan",
       "translucent": "Medyo transparent",
       "outline": "May outline",
-      "yellow": "Kulay-mint na salin"
+      "yellow": "Kulay-mint na salin",
+      "mintTranslucent": "Kulay-mint na salin + medyo transparent"
     },
     "download": "I-save ang subtitle",
     "translating": "Isinasalin {{percent}}%",

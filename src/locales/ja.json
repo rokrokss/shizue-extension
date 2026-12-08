@@ -346,7 +346,8 @@
       "default": "標準",
       "translucent": "半透明",
       "outline": "縁取り",
-      "yellow": "ミント色の翻訳"
+      "yellow": "ミント色の翻訳",
+      "mintTranslucent": "ミント色の翻訳 + 半透明"
     },
     "download": "字幕を保存",
     "translating": "翻訳中 {{percent}}%",

@@ -353,7 +353,8 @@
       "default": "Default",
       "translucent": "Translucent",
       "outline": "Outline",
-      "yellow": "Mint translation"
+      "yellow": "Mint translation",
+      "mintTranslucent": "Mint translation + translucent"
     },
     "download": "Save subtitles",
     "translating": "Translating {{percent}}%",

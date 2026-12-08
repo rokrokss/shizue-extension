@@ -346,7 +346,8 @@
       "default": "Par défaut",
       "translucent": "Translucide",
       "outline": "Contour",
-      "yellow": "Traduction en vert menthe"
+      "yellow": "Traduction en vert menthe",
+      "mintTranslucent": "Traduction en vert menthe + translucide"
     },
     "download": "Enregistrer les sous-titres",
     "translating": "Traduction {{percent}} %",

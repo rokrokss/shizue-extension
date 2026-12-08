@@ -103,7 +103,7 @@ export const netflixCaptionDisplayAtom = atomWithChromeStorage<CaptionDisplayMod
 
 // How captions look on every site (components/Youtube/CaptionDisplay.tsx). 'yellow' is the mint
 // translation, keeping the name it was saved under when it was yellow.
-export type CaptionStyle = 'default' | 'translucent' | 'outline' | 'yellow';
+export type CaptionStyle = 'default' | 'translucent' | 'outline' | 'yellow' | 'mintTranslucent';
 
 export const captionStyleAtom = atomWithChromeStorage<CaptionStyle>(STORAGE_CAPTION_STYLE, 'default');
 

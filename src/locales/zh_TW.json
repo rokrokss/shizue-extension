@@ -346,7 +346,8 @@
       "default": "預設",
       "translucent": "半透明",
       "outline": "描邊",
-      "yellow": "薄荷色譯文"
+      "yellow": "薄荷色譯文",
+      "mintTranslucent": "薄荷色譯文 + 半透明"
     },
     "download": "儲存字幕",
     "translating": "翻譯中 {{percent}}%",

@@ -346,7 +346,8 @@
       "default": "ค่าเริ่มต้น",
       "translucent": "โปร่งแสง",
       "outline": "ขอบตัวอักษร",
-      "yellow": "คำแปลสีมิ้นต์"
+      "yellow": "คำแปลสีมิ้นต์",
+      "mintTranslucent": "คำแปลสีมิ้นต์ + โปร่งแสง"
     },
     "download": "บันทึกคำบรรยาย",
     "translating": "กำลังแปล {{percent}}%",

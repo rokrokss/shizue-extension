@@ -40,17 +40,20 @@ const boxOf = (share: number) => ({
   backgroundColor: `color-mix(in srgb, var(--sz-paper) ${share}%, transparent)`,
 });
 const BOX = boxOf(78);
+const TRANSLUCENT_BOX = boxOf(40);
+const MINT = { color: 'var(--sz-mint)' };
 // The box around the lines, and the translation's own look in it.
 const CAPTION_STYLES: Record<CaptionStyle, { box: React.CSSProperties; translation?: React.CSSProperties }> = {
   default: { box: BOX },
-  translucent: { box: boxOf(40) },
+  translucent: { box: TRANSLUCENT_BOX },
   outline: {
     box: {
       textShadow: ['0.08em', '0.08em', '0.12em', '0.12em'].map((blur) => `0 0 ${blur} var(--sz-paper)`).join(', '),
     },
   },
   // Saved as 'yellow', its color before the brand's mint.
-  yellow: { box: BOX, translation: { color: 'var(--sz-mint)' } },
+  yellow: { box: BOX, translation: MINT },
+  mintTranslucent: { box: TRANSLUCENT_BOX, translation: MINT },
 };
 
 export const CaptionDisplay = ({

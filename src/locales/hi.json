@@ -346,7 +346,8 @@
       "default": "डिफ़ॉल्ट",
       "translucent": "पारभासी",
       "outline": "आउटलाइन",
-      "yellow": "पुदीना रंग का अनुवाद"
+      "yellow": "पुदीना रंग का अनुवाद",
+      "mintTranslucent": "पुदीना रंग का अनुवाद + पारभासी"
     },
     "download": "सबटाइटल सहेजें",
     "translating": "अनुवाद हो रहा है {{percent}}%",

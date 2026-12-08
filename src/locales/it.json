@@ -346,7 +346,8 @@
       "default": "Predefinito",
       "translucent": "Traslucido",
       "outline": "Contorno",
-      "yellow": "Traduzione in verde menta"
+      "yellow": "Traduzione in verde menta",
+      "mintTranslucent": "Traduzione in verde menta + traslucido"
     },
     "download": "Salva sottotitoli",
     "translating": "Traduzione {{percent}}%",

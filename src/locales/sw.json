@@ -346,7 +346,8 @@
       "default": "Chaguomsingi",
       "translucent": "Angavu kiasi",
       "outline": "Mstari wa nje",
-      "yellow": "Tafsiri ya rangi ya mnanaa"
+      "yellow": "Tafsiri ya rangi ya mnanaa",
+      "mintTranslucent": "Tafsiri ya rangi ya mnanaa + angavu kiasi"
     },
     "download": "Hifadhi manukuu",
     "translating": "Inatafsiri {{percent}}%",

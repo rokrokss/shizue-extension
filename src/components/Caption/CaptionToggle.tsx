@@ -82,7 +82,7 @@ export const captionDisplayOptions = (t: TFunction) =>
   );
 
 export const captionStyleOptions = (t: TFunction) =>
-  (['default', 'translucent', 'outline', 'yellow'] satisfies CaptionStyle[]).map((value) =>
+  (['default', 'translucent', 'outline', 'yellow', 'mintTranslucent'] satisfies CaptionStyle[]).map((value) =>
     option(value, t(`caption.style.${value}`))
   );
 

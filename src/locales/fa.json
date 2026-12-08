@@ -346,7 +346,8 @@
       "default": "پیش‌فرض",
       "translucent": "نیمه‌شفاف",
       "outline": "دورخط",
-      "yellow": "ترجمه نعنایی"
+      "yellow": "ترجمه نعنایی",
+      "mintTranslucent": "ترجمه نعنایی + نیمه‌شفاف"
     },
     "download": "ذخیره زیرنویس",
     "translating": "در حال ترجمه {{percent}}٪",

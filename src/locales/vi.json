@@ -346,7 +346,8 @@
       "default": "Mặc định",
       "translucent": "Trong mờ",
       "outline": "Viền chữ",
-      "yellow": "Bản dịch màu bạc hà"
+      "yellow": "Bản dịch màu bạc hà",
+      "mintTranslucent": "Bản dịch màu bạc hà + trong mờ"
     },
     "download": "Lưu phụ đề",
     "translating": "Đang dịch {{percent}}%",

@@ -346,7 +346,8 @@
       "default": "Domyślny",
       "translucent": "Półprzezroczysty",
       "outline": "Obrys",
-      "yellow": "Miętowe tłumaczenie"
+      "yellow": "Miętowe tłumaczenie",
+      "mintTranslucent": "Miętowe tłumaczenie + półprzezroczysty"
     },
     "download": "Zapisz napisy",
     "translating": "Tłumaczenie {{percent}}%",
