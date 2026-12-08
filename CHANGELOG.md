@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.3
+
+- The rabbit and the animals are drawn again, with shading and finer squares, and so are their faces on the floating button. Dark mode shows them in the same colors as light mode
+- Shizue has a new logo, a shaded rabbit: in the browser's toolbar, on the floating button, in the selection toolbar and its cards, and in the caption menu
+- The hedgehog is no longer among the animals
+- Fix the duck sliding from side to side
+
 ## v0.6.2
 
 - Fix the chat not scrolling down to the suggested questions when they appear under a summary
