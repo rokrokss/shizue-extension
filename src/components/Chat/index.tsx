@@ -121,6 +121,11 @@ const Chat = () => {
     else if (box.scrollTop < lastScrollTopRef.current) followRef.current = false;
     lastScrollTopRef.current = box.scrollTop;
   };
+  // Suggested questions come after the answer's last scroll, so they scroll once they are drawn.
+  const lastSuggestions = messages[messages.length - 1]?.suggestions;
+  useEffect(() => {
+    if (lastSuggestions?.length) scrollToBottom();
+  }, [lastSuggestions, scrollToBottom]);
 
   const scrollToBottomThrottled = useMemo(
     () =>
