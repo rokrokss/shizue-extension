@@ -53,10 +53,6 @@ const FACES = {
     colors: { O: '#7a3a22', A: '#f2a05a', E: '#b8603a', W: '#fff6e8', K: '#3a2a24' },
     half: ['OO....', 'OEOO..', 'OEEAOO', 'OAAAAA', 'OAAAAA', 'OAAKAA', 'OAAKAA', 'OWWAAA', 'OWWWWA', '.OWWWK', '..OWWW', '...OOO'],
   },
-  hedgehog: {
-    colors: { O: '#4e3426', A: '#8a6248', E: '#c49a72', D: '#f6e2c4', K: '#2f2420', P: '#f3b8b0' },
-    half: ['..O.O.', '.OEOEO', 'OEAAAA', '.OAAAA', 'OEAADA', '.OADDD', 'OEDKDD', 'OADKDD', 'OEDDDK', '.OPDDD', '..ODDD', '...OOO'],
-  },
   duck: {
     colors: { O: '#5d5466', W: '#fdfdf5', Y: '#f2a23f', V: '#c9772a', K: '#1f2233', P: '#f3b8b0' },
     half: ['....OO', '..OOWW', '.OWWWW', 'OWWWWW', 'OWWWWW', 'OWWKWW', 'OWWKWW', 'OPWYYY', 'OWYVVV', 'OWWYYY', '.OWWWW', '..OOOO'],

@@ -141,7 +141,6 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .sp-penguin { --fw: 14; --fh: 13; --gap: 0; background-image: url('../../src/assets/character/penguin.png'); }
 .sp-panda { --fw: 17; --fh: 16; --gap: 0; background-image: url('../../src/assets/character/panda.png'); }
 .sp-fox { --fw: 22; --fh: 16; --gap: 0; background-image: url('../../src/assets/character/fox.png'); }
-.sp-hedgehog { --fw: 14; --fh: 14; --gap: 0; background-image: url('../../src/assets/character/hedgehog.png'); }
 .sp-duck { --fw: 16; --fh: 15; --gap: 0; background-image: url('../../src/assets/character/duck.png'); }
 .sp-pig { --fw: 20; --fh: 16; --gap: 0; background-image: url('../../src/assets/character/pig.png'); }
 .sp-sheep { --fw: 21; --fh: 15; --gap: 0; background-image: url('../../src/assets/character/sheep.png'); }

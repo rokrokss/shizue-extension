@@ -11,7 +11,7 @@ interface CharacterPickChatProps {
 
 // The figures a message is drawn beside, in the Shizue app's order (the walking rabbit, the
 // animals, the standing rabbit), so that a message has the same figure in both.
-export const characterCount = 18;
+export const characterCount = 17;
 
 const CharacterPickChat = ({ index, scale, marginLeft, dark }: CharacterPickChatProps) => {
   const characters = [
@@ -27,12 +27,11 @@ const CharacterPickChat = ({ index, scale, marginLeft, dark }: CharacterPickChat
     <Animal key="9" name="penguin" scale={2.46 * scale} marginLeft={marginLeft} dark={dark} />,
     <Animal key="10" name="panda" scale={2.0 * scale} marginLeft={marginLeft} dark={dark} />,
     <Animal key="11" name="fox" scale={2.0 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="12" name="hedgehog" scale={2.29 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="13" name="duck" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="14" name="pig" scale={2.0 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="15" name="sheep" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="16" name="owl" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <CharacterStanding key="17" scale={2 * scale} marginLeft={marginLeft} dark={dark} />,
+    <Animal key="12" name="duck" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
+    <Animal key="13" name="pig" scale={2.0 * scale} marginLeft={marginLeft} dark={dark} />,
+    <Animal key="14" name="sheep" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
+    <Animal key="15" name="owl" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
+    <CharacterStanding key="16" scale={2 * scale} marginLeft={marginLeft} dark={dark} />,
   ];
 
   return <div>{characters[index % characters.length]}</div>;

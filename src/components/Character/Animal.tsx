@@ -6,7 +6,6 @@ import fox from '@/assets/character/fox.png';
 import frog from '@/assets/character/frog.png';
 import hamster from '@/assets/character/hamster.png';
 import hamsterDark from '@/assets/character/hamster_dark.png';
-import hedgehog from '@/assets/character/hedgehog.png';
 import monkey from '@/assets/character/monkey.png';
 import owl from '@/assets/character/owl.png';
 import panda from '@/assets/character/panda.png';
@@ -39,7 +38,6 @@ export const ANIMALS = {
   penguin: { image: penguin, dark: penguinDark, width: 14, height: 13, frames: 7, every: 250 },
   panda: { image: panda, dark: pandaDark, width: 17, height: 16, frames: 8, every: 140 },
   fox: { image: fox, width: 22, height: 16, frames: 10, every: 120 },
-  hedgehog: { image: hedgehog, width: 14, height: 14, frames: 12, every: 130 },
   duck: { image: duck, dark: duckDark, width: 16, height: 15, frames: 12, every: 150 },
   pig: { image: pig, width: 20, height: 16, frames: 8, every: 170 },
   sheep: { image: sheep, width: 21, height: 15, frames: 8, every: 170 },

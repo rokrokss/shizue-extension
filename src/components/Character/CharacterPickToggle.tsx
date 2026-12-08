@@ -8,7 +8,7 @@ interface CharacterPickToggleProps {
 }
 
 // The figures in the selection toolbar's cards. The floating button shows the same hour's as a face (Face).
-export const characterCountChat = 17;
+export const characterCountChat = 16;
 
 const CharacterPickToggle = ({ index, scale, dark }: CharacterPickToggleProps) => {
   const characters = [
@@ -23,12 +23,11 @@ const CharacterPickToggle = ({ index, scale, dark }: CharacterPickToggleProps) =
     <Animal key="9" name="penguin" scale={scale} marginLeft="0" dark={dark} />,
     <Animal key="10" name="panda" scale={scale} marginLeft="0" dark={dark} />,
     <Animal key="11" name="fox" scale={scale} marginLeft="0" dark={dark} />,
-    <Animal key="12" name="hedgehog" scale={scale} marginLeft="0" dark={dark} />,
-    <Animal key="13" name="duck" scale={scale} marginLeft="0" dark={dark} />,
-    <Animal key="14" name="pig" scale={scale} marginLeft="0" dark={dark} />,
-    <Animal key="15" name="sheep" scale={scale} marginLeft="0" dark={dark} />,
-    <Animal key="16" name="owl" scale={scale} marginLeft="0" dark={dark} />,
-    <CharacterStanding key="17" scale={scale} marginLeft="0" dark={dark} />,
+    <Animal key="12" name="duck" scale={scale} marginLeft="0" dark={dark} />,
+    <Animal key="13" name="pig" scale={scale} marginLeft="0" dark={dark} />,
+    <Animal key="14" name="sheep" scale={scale} marginLeft="0" dark={dark} />,
+    <Animal key="15" name="owl" scale={scale} marginLeft="0" dark={dark} />,
+    <CharacterStanding key="16" scale={scale} marginLeft="0" dark={dark} />,
   ];
 
   return characters[index % characters.length];
