@@ -1,40 +1,32 @@
-import Animal from '@/components/Character/Animal';
-import CharacterForward from '@/components/Character/CharacterForward';
-import CharacterStanding from '@/components/Character/CharacterStanding';
-
-interface CharacterPickChatProps {
-  index: number;
-  scale: number;
-  marginLeft: string;
-  dark?: boolean;
-}
+import Animal, { type AnimalName } from '@/components/Character/Animal';
 
 // The figures a message is drawn beside, in the Shizue app's order (the walking rabbit, the
 // animals, the standing rabbit), so that a message has the same figure in both.
-export const characterCount = 17;
+const FIGURES: AnimalName[] = [
+  'walking',
+  'bear',
+  'raccoon',
+  'puppy',
+  'cat',
+  'frog',
+  'monkey',
+  'hamster',
+  'squirrel',
+  'penguin',
+  'panda',
+  'fox',
+  'duck',
+  'pig',
+  'sheep',
+  'owl',
+  'standing',
+];
 
-const CharacterPickChat = ({ index, scale, marginLeft, dark }: CharacterPickChatProps) => {
-  const characters = [
-    <CharacterForward key="0" scale={2 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="1" name="bear" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="2" name="raccoon" scale={2.46 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="3" name="puppy" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="4" name="cat" scale={2.46 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="5" name="frog" scale={2.5 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="6" name="monkey" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="7" name="hamster" scale={2.5 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="8" name="squirrel" scale={2.0 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="9" name="penguin" scale={2.46 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="10" name="panda" scale={2.0 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="11" name="fox" scale={2.0 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="12" name="duck" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="13" name="pig" scale={2.0 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="14" name="sheep" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <Animal key="15" name="owl" scale={2.13 * scale} marginLeft={marginLeft} dark={dark} />,
-    <CharacterStanding key="16" scale={2 * scale} marginLeft={marginLeft} dark={dark} />,
-  ];
+export const characterCount = FIGURES.length;
 
-  return <div>{characters[index % characters.length]}</div>;
-};
+// A square takes 4/3 px, as in the app.
+const CharacterPickChat = ({ index }: { index: number }) => (
+  <Animal name={FIGURES[index % characterCount]} scale={4 / 3} />
+);
 
 export default CharacterPickChat;

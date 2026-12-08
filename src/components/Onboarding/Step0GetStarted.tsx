@@ -1,6 +1,5 @@
-import CharacterStanding from '@/components/Character/CharacterStanding';
+import Animal from '@/components/Character/Animal';
 import TypingText from '@/components/Text/TypingText';
-import { useThemeValue } from '@/hooks/layout';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +11,6 @@ export default function StepGetStarted({
   isBackClicked: boolean;
 }) {
   const { t } = useTranslation();
-  const dark = useThemeValue() === 'dark';
   const [isFirstLineComplete, setIsFirstLineComplete] = useState(false);
   const [isSecondLineComplete, setIsSecondLineComplete] = useState(false);
   const [showText, setShowText] = useState(false);
@@ -38,7 +36,7 @@ export default function StepGetStarted({
     <>
       <div className="sz:flex sz:items-center sz:gap-[14px]">
         <div className="sz:flex-none">
-          <CharacterStanding scale={3} marginLeft="0" dark={dark} invert={dark} />
+          <Animal name="standing" scale={2} />
         </div>
         <div className="sz:flex-1 sz:min-h-[60px] sz:font-pixel sz:text-[20px] sz:leading-[30px]">
           {isBackClicked ? (

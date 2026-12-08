@@ -4,7 +4,6 @@ import Beat from '@/components/Parts/Beat';
 import Icon, { type IconName } from '@/components/Parts/Icon';
 import { isSelectionActionType } from '@/config/constants';
 import { chatStatusAtom, isChatIdle } from '@/hooks/chat';
-import { useThemeValue } from '@/hooks/layout';
 import { useChatGPTConnectionValue, useChatModel } from '@/hooks/models';
 import useStreamText from '@/hooks/useStreamText';
 import { CHATGPT_SIGN_IN_ENDED_ERROR } from '@/lib/chatgpt';
@@ -90,7 +89,6 @@ const ChatContainer = ({
 }) => {
   const { t } = useTranslation();
   const characterIndexes: number[] = [];
-  const theme = useThemeValue();
   // An answer whose ChatGPT sign-in ended says so until the user signs in again, then that they did.
   const chatGPTSignedIn = useChatGPTConnectionValue().connected;
   const [chatModel] = useChatModel();
@@ -330,9 +328,7 @@ const ChatContainer = ({
 
           return (
             <div key={`${idx}-container`} className="sz:group sz:flex sz:items-end sz:gap-[4px]">
-              <div className="sz:shrink-0" style={{ filter: theme == 'dark' ? 'invert(1) hue-rotate(180deg)' : 'none' }}>
-                <CharacterPickChat index={charIndex} scale={1} marginLeft="0" dark={theme == 'dark'} />
-              </div>
+              <CharacterPickChat index={charIndex} />
               {/* A summary request still being read isn't stored yet. */}
               <button
                 type="button"

@@ -14,8 +14,6 @@ export const TASK_ICONS: Record<CardTask, IconName> = {
   writeTranslate: 'translate',
 };
 
-export const INVERT = 'invert(1) hue-rotate(180deg)';
-
 // Above everything on the page, as the toggle is.
 export const TOP = 2147483647;
 

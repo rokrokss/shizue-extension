@@ -1,9 +1,8 @@
-import CharacterStanding from '@/components/Character/CharacterStanding';
+import Animal from '@/components/Character/Animal';
 import Icon from '@/components/Parts/Icon';
 import { isSelectionActionType, MAX_ATTACHED_TABS } from '@/config/constants';
 import { switchThreadAtom } from '@/hooks/chat';
 import { continueTabsAtom } from '@/hooks/global';
-import { useThemeValue } from '@/hooks/layout';
 import { CONTINUE_DAYS_MS, continueCards, type ContinueCard } from '@/lib/continueCards';
 import { db, type Message } from '@/lib/indexDB';
 import { useSetAtom } from 'jotai';
@@ -93,12 +92,11 @@ const ContinueCards = () => {
 
 const ChatGreeting = () => {
   const { t } = useTranslation();
-  const theme = useThemeValue();
 
   return (
     <div className="sz-chat-greeting-container sz:flex sz:flex-col sz:items-center sz:justify-center sz:gap-[32px] sz:min-h-full sz:w-full sz:max-w-[480px] sz:px-[16px] sz:py-[16px]">
       <div className="sz-chat-greeting sz:flex sz:items-end sz:justify-center sz:gap-[14px]">
-        <CharacterStanding scale={4} marginLeft="0" invert={theme == 'dark'} dark={theme == 'dark'} />
+        <Animal name="standing" scale={3} />
         <div className="sz-chat-greeting-message sz:font-pixel sz:text-[20px] sz:leading-[30px] sz:font-bold">
           <div>{t('chat.greeting')}</div>
           <div>{t('chat.main_0')}</div>

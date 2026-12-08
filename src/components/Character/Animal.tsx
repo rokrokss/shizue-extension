@@ -1,71 +1,57 @@
 import bear from '@/assets/character/bear.png';
 import cat from '@/assets/character/cat.png';
 import duck from '@/assets/character/duck.png';
-import duckDark from '@/assets/character/duck_dark.png';
 import fox from '@/assets/character/fox.png';
 import frog from '@/assets/character/frog.png';
 import hamster from '@/assets/character/hamster.png';
-import hamsterDark from '@/assets/character/hamster_dark.png';
 import monkey from '@/assets/character/monkey.png';
 import owl from '@/assets/character/owl.png';
 import panda from '@/assets/character/panda.png';
-import pandaDark from '@/assets/character/panda_dark.png';
 import penguin from '@/assets/character/penguin.png';
-import penguinDark from '@/assets/character/penguin_dark.png';
 import pig from '@/assets/character/pig.png';
 import puppy from '@/assets/character/puppy.png';
 import raccoon from '@/assets/character/raccoon.png';
-import raccoonDark from '@/assets/character/raccoon_dark.png';
 import sheep from '@/assets/character/sheep.png';
 import squirrel from '@/assets/character/squirrel.png';
-import squirrelDark from '@/assets/character/squirrel_dark.png';
+import standing from '@/assets/character/standing.png';
+import walking from '@/assets/character/walking_forward.png';
 import { evenScale } from '@/components/Character/evenScale';
 import { useEffect, useState } from 'react';
 
-// The animals drawn for the Shizue app square by square, each doing something of its day, as the
-// app has them (its tools/animal_figures.py writes the strips): frames side by side with no gap.
-// An animal with white in it has a sheet for dark mode with that white cream, as the rabbit has:
-// the invert filter turns a white body black.
+// The rabbit, standing and walking, and the animals, each doing something of its day, as the Shizue
+// app has them (its tools/animal_figures.py writes the strips): frames side by side with no gap. The
+// same strip shows in light and dark mode.
 export const ANIMALS = {
-  bear: { image: bear, width: 19, height: 15, frames: 8, every: 170 },
-  raccoon: { image: raccoon, dark: raccoonDark, width: 20, height: 13, frames: 8, every: 130 },
-  puppy: { image: puppy, width: 20, height: 15, frames: 8, every: 110 },
-  cat: { image: cat, width: 21, height: 13, frames: 8, every: 140 },
-  frog: { image: frog, width: 13, height: 12, frames: 8, every: 130 },
-  monkey: { image: monkey, width: 17, height: 15, frames: 8, every: 130 },
-  hamster: { image: hamster, dark: hamsterDark, width: 17, height: 12, frames: 8, every: 150 },
-  squirrel: { image: squirrel, dark: squirrelDark, width: 17, height: 16, frames: 8, every: 110 },
-  penguin: { image: penguin, dark: penguinDark, width: 14, height: 13, frames: 7, every: 250 },
-  panda: { image: panda, dark: pandaDark, width: 17, height: 16, frames: 8, every: 140 },
-  fox: { image: fox, width: 22, height: 16, frames: 10, every: 120 },
-  duck: { image: duck, dark: duckDark, width: 16, height: 15, frames: 12, every: 150 },
-  pig: { image: pig, width: 20, height: 16, frames: 8, every: 170 },
-  sheep: { image: sheep, width: 21, height: 15, frames: 8, every: 170 },
-  owl: { image: owl, width: 17, height: 15, frames: 12, every: 160 },
+  standing: { image: standing, width: 15, height: 22, frames: 8, every: 110 },
+  walking: { image: walking, width: 15, height: 22, frames: 8, every: 110 },
+  bear: { image: bear, width: 28, height: 22, frames: 8, every: 170 },
+  raccoon: { image: raccoon, width: 30, height: 19, frames: 8, every: 130 },
+  puppy: { image: puppy, width: 29, height: 22, frames: 8, every: 110 },
+  cat: { image: cat, width: 32, height: 19, frames: 8, every: 140 },
+  frog: { image: frog, width: 20, height: 18, frames: 8, every: 130 },
+  monkey: { image: monkey, width: 25, height: 22, frames: 8, every: 130 },
+  hamster: { image: hamster, width: 26, height: 17, frames: 8, every: 150 },
+  squirrel: { image: squirrel, width: 25, height: 24, frames: 8, every: 110 },
+  penguin: { image: penguin, width: 21, height: 19, frames: 7, every: 250 },
+  panda: { image: panda, width: 26, height: 24, frames: 8, every: 140 },
+  fox: { image: fox, width: 33, height: 24, frames: 10, every: 120 },
+  duck: { image: duck, width: 24, height: 22, frames: 12, every: 150 },
+  pig: { image: pig, width: 30, height: 24, frames: 8, every: 170 },
+  sheep: { image: sheep, width: 31, height: 22, frames: 8, every: 170 },
+  owl: { image: owl, width: 25, height: 21, frames: 12, every: 160 },
 };
 
 export type AnimalName = keyof typeof ANIMALS;
 
 interface Sheet {
   image: string;
-  dark?: string;
   width: number;
   height: number;
   frames: number;
   every: number;
 }
 
-const Animal = ({
-  name,
-  scale: askedScale,
-  marginLeft,
-  dark,
-}: {
-  name: AnimalName;
-  scale: number;
-  marginLeft: string;
-  dark?: boolean;
-}) => {
+const Animal = ({ name, scale: askedScale }: { name: AnimalName; scale: number }) => {
   const [frame, setFrame] = useState(0);
   const scale = evenScale(askedScale);
   const animal: Sheet = ANIMALS[name];
@@ -83,16 +69,15 @@ const Animal = ({
 
   return (
     <div
-      className="sz:mr-[0px] sz:mb-[0px] sz:mt-[0px]"
+      className="sz:shrink-0"
       style={{
         width: `${animal.width * scale}px`,
         height: `${animal.height * scale}px`,
-        backgroundImage: `url(${dark && animal.dark ? animal.dark : animal.image})`,
+        backgroundImage: `url(${animal.image})`,
         backgroundRepeat: 'no-repeat',
         backgroundPosition: `${x * scale}px 0px`,
         backgroundSize: `auto ${animal.height * scale}px`,
         imageRendering: 'pixelated',
-        marginLeft: marginLeft,
       }}
     />
   );
