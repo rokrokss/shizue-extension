@@ -2,7 +2,6 @@ import BookIcon from '@/assets/icons/book.svg?react';
 import BrowserControlIcon from '@/assets/icons/browser_control.svg?react';
 import DragFreeIcon from '@/assets/icons/drag_free.svg?react';
 import DragFreeOpenIcon from '@/assets/icons/drag_free_open.svg?react';
-import CloseIcon from '@/assets/icons/selection/s_close.svg?react';
 import SettingIcon from '@/assets/icons/setting.svg?react';
 import TranslateIcon from '@/assets/icons/translate.svg?react';
 import TranslateCheckIcon from '@/assets/icons/translate_check.svg?react';
@@ -94,7 +93,7 @@ const Item = ({
 );
 
 // How tall the list gets; with less room than this over the button, it opens under it.
-const LIST_HEIGHT = 250;
+const LIST_HEIGHT = 214;
 
 const Toggle = () => {
   const { t } = useTranslation();
@@ -106,7 +105,7 @@ const Toggle = () => {
   const [isHovering, setIsHovering] = useState(false);
   const [opensUnder, setOpensUnder] = useState(false);
   const [characterIndex, setCharacterIndex] = useState(0);
-  // What is open beside the list.
+  // What is open: the translation settings beside the list, or the ways to hide the button in its place.
   const [inner, setInner] = useState<'translate' | 'hide' | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   // The message key of the alert above the toggle: a lost connection, or what a PDF can't do.
@@ -126,23 +125,7 @@ const Toggle = () => {
 
   const isVisible = isHovering || inner !== null;
 
-  const [delayedVisible, setDelayedVisible] = useState(isVisible);
-
-  useEffect(() => {
-    if (isVisible) {
-      // 즉시 표시
-      setDelayedVisible(true);
-    } else {
-      // 0.2초 지연 후 숨김
-      const timeout = setTimeout(() => {
-        setDelayedVisible(false);
-      }, 200);
-
-      return () => clearTimeout(timeout);
-    }
-  }, [isVisible]);
-
-  // A press anywhere else closes what is open beside the list.
+  // A press anywhere else closes what is open beside the list or in its place.
   useEffect(() => {
     if (!inner) return;
     const onMouseDown = (event: MouseEvent) => {
@@ -481,7 +464,7 @@ const Toggle = () => {
           <div
             className={`sz:absolute sz:right-[8px] sz:transition-[opacity,visibility] sz:duration-150 ${
               opensUnder ? 'sz:top-full sz:pt-[8px]' : 'sz:bottom-full sz:pb-[8px]'
-            } ${delayedVisible && !isDragging ? 'sz:opacity-100' : 'sz:opacity-0 sz:invisible'}`}
+            } ${isVisible && inner !== 'hide' && !isDragging ? 'sz:opacity-100' : 'sz:opacity-0 sz:invisible'}`}
           >
             <div className="sz:relative">
               <div className="sz-float sz:w-max sz:min-w-[184px] sz:max-w-[min(320px,calc(100vw-16px))]">
@@ -516,80 +499,91 @@ const Toggle = () => {
                   open={inner === 'translate'}
                   onClick={handleTranslateSettings}
                 />
-                <Item
-                  icon={CloseIcon}
-                  label={t('layout.hideToggle')}
-                  open={inner === 'hide'}
-                  onClick={() => setInner(inner === 'hide' ? null : 'hide')}
-                />
               </div>
-              {inner && (
+              {inner === 'translate' && (
                 <div
                   role="dialog"
-                  aria-label={t(inner === 'translate' ? 'overlayMenu.translateSettings' : 'layout.hideToggle')}
+                  aria-label={t('overlayMenu.translateSettings')}
                   // Over the list where the window has no room beside it.
                   className="sz-float sz:absolute sz:bottom-0 sz:right-full sz:mr-[8px] sz:w-max sz:max-[640px]:right-0 sz:max-[640px]:mr-0"
                 >
-                  {inner === 'translate' ? (
-                    // Their lists open inside the button's own box, so they stay above it.
-                    <ConfigProvider getPopupContainer={() => toggleRef.current!}>
-                      <div className="sz-lines sz:w-[288px]">
-                        <PickRow<TranslateModel>
-                          label={t('settings.translateModel')}
-                          value={translateModel}
-                          onChange={setTranslateModel}
-                          options={modelOptions.map(({ value, label, available }) => ({
-                            value,
-                            label,
-                            disabled: !available,
-                          }))}
-                        />
-                        <PickRow<Language>
-                          label={t('settings.targetLanguage')}
-                          value={targetLanguage}
-                          onChange={setTargetLanguage}
-                          options={languageOptions(t)}
-                        />
-                        <PickRow<PageTranslationMode>
-                          label={t('settings.translationDisplay')}
-                          value={pageTranslationMode}
-                          onChange={setPageTranslationMode}
-                          options={[
-                            { value: 'bilingual', label: t('settings.translationDisplayBilingual') },
-                            { value: 'translationOnly', label: t('settings.translationDisplayTranslationOnly') },
-                          ]}
-                        />
-                      </div>
-                    </ConfigProvider>
-                  ) : (
-                    <>
-                      <button type="button" className="sz-item" onClick={handleHideToggleFromCurrentSite}>
-                        {t('layout.hideFromCurrentSite')}
-                      </button>
-                      <button type="button" className="sz-item" onClick={handleHideToggle}>
-                        {t('layout.hideFromAllSites')}
-                      </button>
-                    </>
-                  )}
+                  {/* Their lists open inside the button's own box, so they stay above it. */}
+                  <ConfigProvider getPopupContainer={() => toggleRef.current!}>
+                    <div className="sz-lines sz:w-[288px]">
+                      <PickRow<TranslateModel>
+                        label={t('settings.translateModel')}
+                        value={translateModel}
+                        onChange={setTranslateModel}
+                        options={modelOptions.map(({ value, label, available }) => ({
+                          value,
+                          label,
+                          disabled: !available,
+                        }))}
+                      />
+                      <PickRow<Language>
+                        label={t('settings.targetLanguage')}
+                        value={targetLanguage}
+                        onChange={setTargetLanguage}
+                        options={languageOptions(t)}
+                      />
+                      <PickRow<PageTranslationMode>
+                        label={t('settings.translationDisplay')}
+                        value={pageTranslationMode}
+                        onChange={setPageTranslationMode}
+                        options={[
+                          { value: 'bilingual', label: t('settings.translationDisplayBilingual') },
+                          { value: 'translationOnly', label: t('settings.translationDisplayTranslationOnly') },
+                        ]}
+                      />
+                    </div>
+                  </ConfigProvider>
                 </div>
               )}
             </div>
           </div>
+          {inner === 'hide' && (
+            <div
+              role="dialog"
+              aria-label={t('layout.hideToggle')}
+              className={`sz-float sz:absolute sz:right-[8px] sz:w-max ${
+                opensUnder ? 'sz:top-full sz:mt-[8px]' : 'sz:bottom-full sz:mb-[8px]'
+              }`}
+            >
+              <button type="button" className="sz-item" onClick={handleHideToggleFromCurrentSite}>
+                {t('layout.hideFromCurrentSite')}
+              </button>
+              <button type="button" className="sz-item" onClick={handleHideToggle}>
+                {t('layout.hideFromAllSites')}
+              </button>
+            </div>
+          )}
           <div
             onPointerDown={(event) => dragControls.start(event)}
             onClick={handleClick}
-            className={`sz:relative sz:box-border sz:flex sz:items-center sz:justify-center sz:h-[43px] sz:rounded-l-full sz:bg-mint sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:select-none sz:transition-[min-width,padding] sz:duration-300 ${
-              delayedVisible ? 'sz:min-w-[55px] sz:pl-[13px] sz:pr-[8px]' : 'sz:min-w-[43px] sz:pl-[7px] sz:pr-[2px]'
-            }`}
+            className={`sz:relative sz:box-border sz:flex sz:items-center sz:justify-center sz:h-[36px] sz:rounded-l-full sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:select-none sz:transition-[min-width,padding] sz:duration-300 ${
+              theme === 'dark' ? 'sz:bg-[#1c1d26]' : 'sz:bg-white'
+            } ${isVisible ? 'sz:min-w-[51px] sz:px-[8px]' : 'sz:min-w-[39px] sz:px-[2px]'}`}
           >
-            <CharacterPickToggle index={characterIndex} scale={2} />
+            <CharacterPickToggle index={characterIndex} scale={1.5} dark={theme === 'dark'} />
             {/* While the page is translated and the list, which says so, is closed. */}
-            {isTranslationActive && !delayedVisible && (
+            {isTranslationActive && !isVisible && (
               <span className="sz:absolute sz:-top-[9px] sz:left-0 sz:p-[2px] sz:rounded-[4px] sz:border sz:border-line sz:bg-surface">
                 <TranslateCheckIcon aria-hidden className="sz:w-[14px] sz:h-[14px]" />
               </span>
             )}
           </div>
+          <button
+            type="button"
+            aria-label={t('layout.hideToggle')}
+            aria-haspopup
+            aria-expanded={inner === 'hide'}
+            onClick={() => setInner(inner === 'hide' ? null : 'hide')}
+            className={`sz:absolute sz:-left-[6px] sz:-bottom-[6px] sz:grid sz:place-items-center sz:box-border sz:w-[18px] sz:h-[18px] sz:p-0 sz:rounded-full sz:border sz:border-line sz:bg-surface sz:text-muted sz:hover:text-ink sz:cursor-pointer sz:transition-[opacity,visibility] sz:duration-150 ${
+              isVisible && !isDragging ? 'sz:opacity-100' : 'sz:opacity-0 sz:invisible'
+            }`}
+          >
+            <Icon name="close" size={10} width={2.5} />
+          </button>
         </div>
       </motion.div>
     )
