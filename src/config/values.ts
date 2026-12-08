@@ -2,7 +2,6 @@
 export const VALUES = {
   light: {
     paper: '#f7f7f5',
-    dot: '#deded8',
     surface: '#ffffff',
     ink: '#111111',
     onInk: '#ffffff',
@@ -17,7 +16,6 @@ export const VALUES = {
   },
   dark: {
     paper: '#121211',
-    dot: '#262624',
     surface: '#262624',
     ink: '#f2f2ee',
     onInk: '#121211',

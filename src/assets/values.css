@@ -9,7 +9,6 @@
 :host,
 [data-sz-look='light'] {
   --sz-paper: #f7f7f5;
-  --sz-dot: #deded8;
   --sz-surface: #ffffff;
   --sz-ink: #111111;
   --sz-on-ink: #ffffff;
@@ -25,7 +24,6 @@
 [data-sz-look='dark'],
 :host([data-sz-look='dark']) {
   --sz-paper: #121211;
-  --sz-dot: #262624;
   --sz-surface: #262624;
   --sz-ink: #f2f2ee;
   --sz-on-ink: #121211;
