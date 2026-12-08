@@ -431,7 +431,7 @@ const Card = ({
                 onClick={() => answer && onContinue(request(), answer.text)}
                 disabled={!answer?.done || !answer.text}
               >
-                <RabbitIcon className="sz:w-[16px] sz:h-[16px] sz:block" />
+                <RabbitIcon className="sz:w-[14px] sz:h-[14px] sz:block" />
               </IconButton>
             </span>
           )}

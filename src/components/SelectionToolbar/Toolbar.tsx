@@ -73,7 +73,7 @@ const Toolbar = ({
             onMouseLeave={() => setHovered(null)}
             className="sz:flex-1 sz:p-0 sz:border-0 sz:rounded-l-[7px] sz:flex sz:items-center sz:justify-center sz:bg-transparent sz:hover:bg-under sz:cursor-pointer"
           >
-            <RabbitIcon className="sz:w-[16px] sz:h-[16px] sz:block" />
+            <RabbitIcon className="sz:w-[14px] sz:h-[14px] sz:block" />
           </button>
           {tip('rabbit', t('selectionToolbar.openPanel'))}
         </span>

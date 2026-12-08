@@ -19,7 +19,7 @@ const ROW =
 export const CaptionMenuTitle = ({ label }: { label: string }) => (
   <>
     <div className={`${ROW} sz:gap-[8px]`}>
-      <RabbitIcon className="sz:w-[18px] sz:h-[18px] sz:shrink-0" />
+      <RabbitIcon className="sz:w-[14px] sz:h-[14px] sz:shrink-0" />
       <b className="sz:font-semibold">{label}</b>
     </div>
     <div className="sz-apart" />

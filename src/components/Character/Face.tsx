@@ -1,8 +1,9 @@
+import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
 import { evenScale } from '@/components/Character/evenScale';
 
-// The floating button's figures as marks: the face alone, from the front, on the 12 by 12 squares of
-// the toolbar's rabbit (assets/icons/selection/rabbit.svg). Both halves are alike, so only the left
-// one is written: a letter is a color, O the outline and the eyes unless K says otherwise.
+// The floating button's figures as marks: the face alone, from the front, on 12 by 12 squares. Both
+// halves are alike, so only the left one is written: a letter is a color, O the outline and the eyes
+// unless K says otherwise. The rabbit, last, is the logo, on its own 14 by 14.
 interface FaceDrawing {
   colors: Record<string, string>;
   half: string[];
@@ -69,19 +70,22 @@ const FACES = {
     colors: { O: '#5a4032', B: '#b98a5e', D: '#f6e6cc', F: '#cfa97e', G: '#f2a23f', K: '#2f2420' },
     half: ['OO....', 'OBOO..', 'OBBBOO', 'OBBBBB', 'ODDDBB', 'ODDDDB', 'ODDKDG', 'ODDKDG', 'OBDDDB', 'OBFBFB', '.OBFBF', '..OOOO'],
   },
-  rabbit: {
-    colors: { O: '#32ccbc', W: '#ffffff', P: '#e8b5ac', C: '#f3d8c5' },
-    half: ['..OO..', '.OWPO.', '.OWPO.', '.OWPO.', '.OWPOO', 'OWWWWW', 'OWWOWW', 'OWWOWW', 'OWCWWP', 'OWWWWW', '.OWWWW', '..OOOO'],
-  },
 } satisfies Record<string, FaceDrawing>;
 
 const SIZE = 12;
+const RABBIT_SIZE = 14;
 
 // The figures' own order (CharacterPickToggle), so that one index is the same animal in both.
-const ORDER = Object.keys(FACES) as (keyof typeof FACES)[];
+const ORDER = [...(Object.keys(FACES) as (keyof typeof FACES)[]), 'rabbit' as const];
 
 const Face = ({ index, scale }: { index: number; scale: number }) => {
-  const { colors, half }: FaceDrawing = FACES[ORDER[index % ORDER.length]];
+  const name = ORDER[index % ORDER.length];
+  if (name === 'rabbit') {
+    const size = RABBIT_SIZE * evenScale(scale);
+    return <RabbitIcon aria-hidden width={size} height={size} overflow="visible" />;
+  }
+
+  const { colors, half }: FaceDrawing = FACES[name];
   const size = SIZE * evenScale(scale);
 
   return (

@@ -104,6 +104,7 @@ site/build.sh            # shizue.net landing page into _site/
 - `store/out/store-icon-128.png` (the store listing icon) and `github-social-1280x640.png` (the repo's social preview) are uploaded by hand. Neither is a manifest icon; those are in `src/public/icon/`.
 - `site/index.html` is a template that `site/render.mjs` fills from `site/locales/<lang>.json` (English at `/`, other languages at `/<lang>/`). Strings are HTML fragments. Change copy in every locale file; the build fails when a locale misses a key or changes the tags of `en.json`. Asset paths in the template are root-absolute (`/img/...`).
 - `/` redirects to the language last picked in the header menu, or else to the browser's language. To see `/` in English locally, pick English in the menu. `.github/workflows/pages.yml` deploys the site on push to `main`.
+- The logo is the Shizue app's, drawn on 14 by 14 squares in its `tools/icons.py`. `src/public/icon.svg` and `src/assets/icons/selection/rabbit.svg` are copies of its `site/public/icon.svg`, the Safari app icons copies of its Mac and iPhone ones, and `src/public/icon/*.png` the same drawing with one square of room on each side. Show it at a multiple of 14 px, or its squares differ in size.
 - The character strips in `src/assets/character/` are the Shizue app's, written by its `tools/animal_figures.py`: frames side by side with no gap, the same strip in light and dark mode. A new frame size changes `ANIMALS` in `src/components/Character/Animal.tsx` and the sprites in `store/src/base.css` with it.
 
 ## Twitch live captions

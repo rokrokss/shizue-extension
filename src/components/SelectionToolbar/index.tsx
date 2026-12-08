@@ -554,7 +554,7 @@ const SelectionToolbar = () => {
           'sz:justify-center sz:cursor-pointer sz:hover:border-mint',
         ].join(' ')}
       >
-        <RabbitIcon className="sz:w-[15px] sz:h-[15px] sz:block sz:grayscale sz:opacity-55 sz:group-hover:grayscale-0 sz:group-hover:opacity-100" />
+        <RabbitIcon className="sz:w-[14px] sz:h-[14px] sz:block sz:grayscale sz:opacity-55 sz:group-hover:grayscale-0 sz:group-hover:opacity-100" />
       </button>
     );
   } else if (phase === 'toolbar' && box && onScreen(box)) {

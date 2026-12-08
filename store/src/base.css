@@ -279,7 +279,7 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .menu { position: absolute; width: max-content; min-width: 280px; max-width: 340px; font-family: var(--ui); }
 .menu .row { display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 4px 10px; line-height: 18px; }
 .menu .row.title { gap: 8px; font-weight: 600; }
-.menu .row.title img { width: 24px; height: 24px; flex: none; }
+.menu .row.title img { width: 28px; height: 28px; flex: none; }
 .menu .row:has(.v) > :first-child { flex: none; max-width: 65%; }
 .menu .row > .sz-switch, .menu .num { margin-left: auto; }
 .menu .v { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; color: var(--sz-muted); white-space: nowrap; }
@@ -295,7 +295,7 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .tools, .tool-card, .tool-menu { --under: color-mix(in srgb, var(--sz-mint) 8%, var(--sz-surface)); zoom: var(--tz); font-family: var(--ui); }
 /* Drawn --tz times as large, but the rabbit and the animal in whole pixels, or their squares differ. */
 :root { --tz: 1.5; }
-.tools .rabbit img, .tool-card .foot > img { width: calc(24px / var(--tz)); height: calc(24px / var(--tz)); display: block; }
+.tools .rabbit img, .tool-card .foot > img { width: calc(28px / var(--tz)); height: calc(28px / var(--tz)); display: block; }
 .tool-card .who .sprite { --s: calc(2 / var(--tz)); }
 .tools { position: relative; display: inline-flex; align-items: center; box-sizing: border-box; height: 32px; padding: 0 3px 0 0; white-space: nowrap; }
 .tools .rabbit { align-self: stretch; width: 32px; margin-right: 2px; display: grid; place-items: center; border-right: 1px solid var(--sz-line); }
