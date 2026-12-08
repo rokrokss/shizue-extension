@@ -634,6 +634,7 @@ const YoutubeCaptionToggle = () => {
       "
       triggerRef={dropdownTriggerRef}
       tooltip={t('youtube.aiCaption')}
+      tooltipGap="19px"
       // Along the inside of the gray pill YouTube's buttons stand on, as high as ours. Embeds have none.
       underlineTop={isYoutubeEmbed() ? undefined : 'calc(100% - 3px)'}
       open={isDropdownOpen}

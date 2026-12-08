@@ -237,6 +237,8 @@ type CaptionToggleProps = {
   // Where the bar under an activated icon starts, from the top of the icon's own box (whose middle
   // is the icon's); by default 10% above the bottom of the controls.
   underlineTop?: string;
+  // How far the name stands over the button; YouTube's own names stand closer.
+  tooltipGap?: string;
 };
 
 export const CaptionToggle = ({
@@ -255,6 +257,7 @@ export const CaptionToggle = ({
   isActivated,
   iconSize = '24px',
   underlineTop,
+  tooltipGap = '27px',
   menuMaxHeight,
 }: CaptionToggleProps) => (
   <div className={className} ref={triggerRef}>
@@ -270,7 +273,7 @@ export const CaptionToggle = ({
           lineHeight: '18px',
           minHeight: 0,
           // Over the player's controls, whose height the button has.
-          marginBottom: '27px',
+          marginBottom: tooltipGap,
           padding: '3px 8px',
           display: open ? 'none' : 'block',
         },
