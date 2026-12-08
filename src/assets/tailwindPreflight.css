@@ -27,6 +27,11 @@
   font-style: normal;
 }
 
+/* Chrome gives the body of an extension's page the system's font, over the one on html. */
+body {
+  @apply sz:font-sans;
+}
+
 @utility scrollbar-hidden {
   &::-webkit-scrollbar {
     display: none;
