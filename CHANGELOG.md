@@ -11,8 +11,10 @@
 - Tooltips are gray in both looks. In the selection toolbar's cards they stand under the card instead of over the answer
 - The rabbit in the selection toolbar opens the side panel, and the one in a card's corner continues the answer there in the chat
 - Captions with the original and its translation stand in one box that covers less of the video
+- A new caption style, Mint translation + translucent
 - Esc pressed in the side panel also cancels capturing an area
 - Fix a list in the caption menu staying over the video after the menu closed
+- Fix captions made from YouTube's automatic ones going away between sentences while the speaker goes on: they stay as long as YouTube's own line, and over a short pause until the next sentence
 - Fix YouTube's controls going away when the pointer moves from the caption button onto its menu
 - Fix the animals on the floating button, beside messages and in the selection toolbar's cards looking broken on some screens: every square of them is the same size
 

@@ -16,7 +16,8 @@ export type AsrSentence = {
   words: { offset: number; time: number }[];
 };
 
-type Word = { text: string; start: number; end: number };
+// `lineEnd`: when YouTube's own line with the word goes.
+type Word = { text: string; start: number; end: number; lineEnd: number };
 
 const SENTENCE_END = /[.?!…。？！]["'”’)\]」』]*$/u;
 const SOFT_BREAK = /[,;:、，；：]["'”’)\]」』]*$/u;
@@ -47,9 +48,11 @@ const PUNCTUATED_WORDS = 40;
 const MIN_WIDTH = 30;
 const SHORT_COST = 2;
 const MAX_PAUSE_VALUE = 2000;
-// The last word stays this long at most, and the sentence a moment after it to be read.
+// The last word stays this long at most, and the sentence a moment after it to be read, or for as
+// long as YouTube's own line. One that would go just before the next comes stays until then.
 const MAX_WORD_MS = 2000;
 const LINGER_MS = 1000;
+const MIN_BLANK_MS = 2000;
 
 // Columns on screen, with the space before the word.
 const width = (word: Word) => textWidth(tokenize(word.text)) + (/^\s/.test(word.text) ? 1 : 0);
@@ -85,7 +88,7 @@ export const asrWords = (events: AsrEvent[]): Word[] => {
       const previous = words[words.length - 1]?.text ?? ' ';
       const spaced = /^[\p{L}\p{N}]/u.test(text) && !/\s$/.test(previous)
         && !UNSPACED.test(text[0]) && !UNSPACED.test(previous[previous.length - 1]);
-      words.push({ text: spaced ? ` ${text}` : text, start, end: eventEnd });
+      words.push({ text: spaced ? ` ${text}` : text, start, end: eventEnd, lineEnd: eventEnd });
     }
   }
   words.sort((a, b) => a.start - b.start);
@@ -153,7 +156,9 @@ export const groupAsrSentences = (events: AsrEvent[]): AsrSentence[] => {
   return groups.map((group, index) => {
     const start = group[0].start;
     const next = groups[index + 1]?.[0].start ?? Infinity;
-    const end = Math.min(next, group[group.length - 1].end + LINGER_MS);
+    const last = group[group.length - 1];
+    const read = Math.max(last.end + LINGER_MS, last.lineEnd);
+    const end = next - read < MIN_BLANK_MS ? next : read;
     return { startTime: start / 1000, endTime: end / 1000, ...joinWords(group) };
   });
 };

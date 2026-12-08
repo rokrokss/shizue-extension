@@ -72,6 +72,20 @@ test('Punctuated speech recognition keeps a sentence whole across the speaker\'s
   });
 });
 
+test('A sentence stays while YouTube shows its line, and over a short pause until the next', () => {
+  // Each line stays 5 s on YouTube.
+  const times = (second) => groupAsrSentences(events([
+    [1000, [['We'], [' are', 200], [' here.', 400]]],
+    [second, [['Look'], [' at', 200], [' that.', 400]]],
+  ])).map((sentence) => [sentence.startTime, sentence.endTime]);
+  // The speaker is silent for long: it goes when YouTube's line does.
+  assert.deepEqual(times(20000)[0], [1, 6]);
+  // The next one comes just after: no blank between them.
+  assert.deepEqual(times(7500)[0], [1, 7.5]);
+  // The next one comes sooner: it takes its place.
+  assert.deepEqual(times(3000)[0], [1, 3]);
+});
+
 test('Punctuated speech recognition ends sentences at their punctuation and changes of speaker', () => {
   const sentences = groupAsrSentences([
     { tStartMs: 0, dDurationMs: 900000 },
@@ -95,11 +109,11 @@ test('Punctuated speech recognition ends sentences at their punctuation and chan
     'nice it was nice',
   ]);
   assert.deepEqual(sentences.map((sentence) => sentence.startTime), [1, 1.9, 5.3, 6.6, 9, 15]);
-  // A sentence lingers after its last word (two seconds at most, then one more to read), but not
-  // into the next one.
+  // A sentence stays as long as YouTube's line (5 s), or until the next one where that comes sooner
+  // or just after.
   assert.equal(sentences[0].endTime, 1.9);
-  assert.equal(sentences[4].endTime, 9.35 + 2 + 1);
-  assert.equal(sentences[5].endTime, 15.45 + 2 + 1);
+  assert.equal(sentences[4].endTime, 15);
+  assert.equal(sentences[5].endTime, 15 + 5);
   assert.equal(sentences[3].endTime, 9);
 });
 
