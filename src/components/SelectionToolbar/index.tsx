@@ -590,6 +590,10 @@ const SelectionToolbar = () => {
         top={top}
         // A menu goes up when there is no room for it under the toolbar.
         menuAbove={top + TOOLBAR_HEIGHT + 330 > vh && top > 330}
+        onOpenPanel={() => {
+          openPanel();
+          close();
+        }}
         menu={
           menu === 'more' ? (
             <Menu label={t('selectionToolbar.more')} entries={moreEntries} width={188} />

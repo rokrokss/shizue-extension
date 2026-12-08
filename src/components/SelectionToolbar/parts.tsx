@@ -63,13 +63,14 @@ export const IconButton = ({
   const [tip, setTip] = useState<CSSProperties | null>(null);
   const showTip = (button: HTMLElement) => {
     if (tipBelow) return setTip({ top: 30, right: 0 });
-    const card = button.closest('[role="dialog"]') ?? button;
-    const top = card.getBoundingClientRect().bottom + 4;
-    setTip(
-      top + TIP_HEIGHT <= window.innerHeight
-        ? { top: top - button.getBoundingClientRect().top, left: 0 }
-        : { bottom: 30, left: 0 }
-    );
+    const card = (button.closest('[role="dialog"]') ?? button).getBoundingClientRect();
+    const at = button.getBoundingClientRect();
+    const top = card.bottom + 4;
+    setTip({
+      // Toward the card's middle, so a long name stays in the window.
+      ...(at.left - card.left > card.right - at.right ? { right: 0 } : { left: 0 }),
+      ...(top + TIP_HEIGHT <= window.innerHeight ? { top: top - at.top } : { bottom: 30 }),
+    });
   };
   return (
     <span className="sz:relative sz:flex sz:shrink-0">

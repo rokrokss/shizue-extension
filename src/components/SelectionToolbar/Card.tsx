@@ -1,3 +1,4 @@
+import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
 import CloseIcon from '@/assets/icons/selection/s_close.svg?react';
 import CopyIcon from '@/assets/icons/selection/s_copy.svg?react';
 import MemoIcon from '@/assets/icons/selection/s_memo.svg?react';
@@ -438,14 +439,15 @@ const Card = ({
             </span>
           )}
           {!writing && (
-            <button
-              type="button"
-              disabled={!answer?.done || !answer.text}
-              onClick={() => answer && onContinue(request(), answer.text)}
-              className="sz:ml-auto sz:mr-[4px] sz:min-h-[26px] sz:p-0 sz:border-0 sz:bg-transparent sz:shrink-0 sz:font-sans sz:text-[13px] sz:text-ink sz:cursor-pointer sz:underline-offset-2 sz:enabled:hover:underline sz:disabled:opacity-40 sz:disabled:cursor-default"
-            >
-              {t('selectionToolbar.continueInChat')}
-            </button>
+            <span className="sz:ml-auto">
+              <IconButton
+                label={t('selectionToolbar.continueInChat')}
+                onClick={() => answer && onContinue(request(), answer.text)}
+                disabled={!answer?.done || !answer.text}
+              >
+                <RabbitIcon className="sz:w-[16px] sz:h-[16px] sz:block" />
+              </IconButton>
+            </span>
           )}
         </div>
       )}
