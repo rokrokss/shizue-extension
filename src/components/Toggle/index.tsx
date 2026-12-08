@@ -54,6 +54,13 @@ import { useTranslation } from 'react-i18next';
 // left empty around it.
 const isPdfPage = () => document.contentType === 'application/pdf';
 
+// The floating button and its menu stand on pages of any color: the hairline parts them from one of
+// their own, where the shadow alone doesn't show.
+const SURFACE = {
+  light: 'sz:bg-white sz:shadow-[0_0_0_1px_rgb(17_17_17/12%),0_2px_8px_rgb(17_17_17/18%)]',
+  dark: 'sz:bg-[#1c1d26] sz:shadow-[0_0_0_1px_rgb(255_255_255/18%),0_2px_8px_rgb(17_17_17/18%)]',
+};
+
 // A round button of the menu over the floating button, named in a tooltip at its left unless what the
 // menu opens stands there.
 const Item = ({
@@ -472,9 +479,7 @@ const Toggle = () => {
             <div className="sz:relative">
               {/* The likeliest nearest to the button. */}
               <div
-                className={`sz:flex sz:flex-col sz:rounded-[17px] sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] ${
-                  theme === 'dark' ? 'sz:bg-[#1c1d26]' : 'sz:bg-white'
-                }`}
+                className={`sz:flex sz:flex-col sz:rounded-[17px] ${SURFACE[theme]}`}
               >
                 <Item
                   icon={isDragFreeActive ? 'unlock' : 'lock'}
@@ -576,8 +581,8 @@ const Toggle = () => {
           <div
             onPointerDown={(event) => dragControls.start(event)}
             onClick={handleClick}
-            className={`sz:relative sz:box-border sz:flex sz:items-center sz:justify-center sz:h-[36px] sz:rounded-l-full sz:shadow-[0_2px_8px_rgb(17_17_17/18%)] sz:cursor-pointer sz:touch-none sz:select-none sz:transition-[min-width,padding] sz:duration-300 ${
-              theme === 'dark' ? 'sz:bg-[#1c1d26]' : 'sz:bg-white'
+            className={`sz:relative sz:box-border sz:flex sz:items-center sz:justify-center sz:h-[36px] sz:rounded-l-full sz:cursor-pointer sz:touch-none sz:select-none sz:transition-[min-width,padding] sz:duration-300 ${
+              SURFACE[theme]
             } ${isVisible ? 'sz:min-w-[51px] sz:pl-[11px] sz:pr-[8px]' : 'sz:min-w-[39px] sz:pl-[5px] sz:pr-[2px]'}`}
           >
             {/* Its padding keeps the face's corners off the button's round end. */}

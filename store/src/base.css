@@ -272,13 +272,13 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
   width: 51px; height: 36px;
   border-radius: 18px 0 0 18px;
   background: #fff;
-  box-shadow: 0 2px 8px rgb(17 17 17 / 18%);
+  box-shadow: 0 0 0 1px rgb(17 17 17 / 12%), 0 2px 8px rgb(17 17 17 / 18%);
   display: grid; place-items: center;
 }
 .toggle-menu .hide { position: absolute; left: -6px; bottom: -6px; box-sizing: border-box; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: #505362; color: #fff; }
 .toggle-menu .fab.still { width: 39px; }
 .toggle-menu .list { position: absolute; right: 8px; bottom: calc(100% + 8px); }
-.toggle-menu .rounds { border-radius: 17px; background: #fff; box-shadow: 0 2px 8px rgb(17 17 17 / 18%); }
+.toggle-menu .rounds { border-radius: 17px; background: #fff; box-shadow: 0 0 0 1px rgb(17 17 17 / 12%), 0 2px 8px rgb(17 17 17 / 18%); }
 .toggle-menu .rounds span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
 .toggle-menu .rounds .open { background: var(--sz-picked); }
 .toggle-menu .beside { width: max-content; position: absolute; right: calc(100% + 8px); bottom: 0; }

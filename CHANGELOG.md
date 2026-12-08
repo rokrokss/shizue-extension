@@ -2,6 +2,7 @@
 
 ## v0.6.1
 
+- The floating button and its menu have a thin outline, so they stand out on pages of their own color, such as GitLab in dark mode
 - Fix the selection toolbar, its menus and its tooltips being cut off at the window's edges
 
 ## v0.6.0
