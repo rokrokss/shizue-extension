@@ -35,11 +35,11 @@
   --head: 'Bricolage Grotesque', system-ui, sans-serif;
   /* src/assets/theme.css's. */
   --ui: 'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif;
-  /* The panel and the button's list are drawn a little smaller, so that a window in the image shows as
-     much as one on a screen. */
-  --z: 0.88;
+  /* How large the panel and the button's list are drawn, and how wide the panel is in the image. */
+  --z: 1;
+  --panel: 400px;
   --sz-mono: 'Shizue JetBrains Mono', 'Shizue Pretendard', ui-monospace, monospace;
-  --sys: -apple-system, 'SF Pro Text', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --sys: system-ui, sans-serif;
 }
 
 /* In a layer, as it would otherwise win over the extension's parts, which are in one. */
@@ -52,9 +52,6 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 :lang(ko) { word-break: keep-all; }
 /* Japanese breaks between phrases (Chrome's BudouX), not inside a word. */
 :lang(ja) { word-break: auto-phrase; }
-/* Chrome knows neither -apple-system nor SF Pro Text by name, so --sys draws Latin with Apple SD
-   Gothic Neo, whose « » look like ≪ ≫: other languages (i18n.js sets lang) take the system font. */
-:root[lang] { --sys: system-ui, sans-serif; }
 /* Urdu's system font is Nastaliq, whose tall words run into the lines above. */
 :root:lang(ur) {
   --sys: 'SF Pro Text', 'Geeza Pro', system-ui, sans-serif;
@@ -69,23 +66,8 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
   position: relative;
   overflow: hidden;
   background-color: var(--cream);
-  /* faint pixel dot grid */
-  background-image: radial-gradient(rgba(16, 48, 43, 0.09) 1.2px, transparent 1.3px);
-  background-size: 24px 24px;
-  background-position: 12px 12px;
 }
-.canvas.dark {
-  background-color: #0f1a19;
-  background-image: radial-gradient(rgba(144, 247, 236, 0.08) 1.2px, transparent 1.3px);
-}
-
-/* soft color fields behind the UI */
-.glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  pointer-events: none;
-}
+.canvas.dark { background-color: #0f1a19; }
 
 /* ---------- type ---------- */
 .eyebrow {
@@ -215,7 +197,7 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 
 /* ---------- the extension's side panel, under the bar the browser gives it (Chat/ChatContainer, ChatHead, ChatInput) ---------- */
 .panel {
-  width: calc(360px / var(--z));
+  width: calc(var(--panel) / var(--z));
   zoom: var(--z);
   flex: none;
   border-left: 1px solid var(--sz-line);
@@ -248,6 +230,8 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
   gap: 16px;
 }
 .human { display: flex; align-items: flex-end; gap: 4px; }
+/* In whole pixels of the image, or the squares differ. */
+.human .sprite { --s: calc(2 / var(--z)); flex: none; }
 .human .sz-bubble { margin-left: auto; max-width: 76%; }
 .human .link { display: flex; align-items: center; gap: 6px; margin-top: 2px; min-height: 24px; font-size: 13px; line-height: 18px; white-space: nowrap; }
 .human .link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -294,7 +278,7 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .menu { position: absolute; width: max-content; min-width: 280px; max-width: 340px; font-family: var(--ui); }
 .menu .row { display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 4px 10px; line-height: 18px; }
 .menu .row.title { gap: 8px; font-weight: 600; }
-.menu .row.title img { width: 18px; height: 18px; flex: none; }
+.menu .row.title img { width: 24px; height: 24px; flex: none; }
 .menu .row:has(.v) > :first-child { flex: none; max-width: 65%; }
 .menu .row > .sz-switch, .menu .num { margin-left: auto; }
 .menu .v { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; color: var(--sz-muted); white-space: nowrap; }
@@ -304,6 +288,44 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .menu .btns { display: flex; gap: 8px; padding: 4px; }
 .menu .btns span { flex: 1; }
 .controls .sz svg { fill: none; stroke: #fff; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- the selection toolbar, its menu and its cards (SelectionToolbar/Toolbar, parts, Card) ---------- */
+.picked-text { background: #b3d7ff; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.tools, .tool-card, .tool-menu { --under: color-mix(in srgb, var(--sz-mint) 8%, var(--sz-surface)); zoom: var(--tz); font-family: var(--ui); }
+/* Drawn --tz times as large, but the rabbit and the animal in whole pixels, or their squares differ. */
+:root { --tz: 1.5; }
+.tools .rabbit img, .tool-card .foot > img { width: calc(24px / var(--tz)); height: calc(24px / var(--tz)); display: block; }
+.tool-card .who .sprite { --s: calc(2 / var(--tz)); }
+.tools { position: relative; display: inline-flex; align-items: center; box-sizing: border-box; height: 32px; padding: 0 3px 0 0; white-space: nowrap; }
+.tools .rabbit { align-self: stretch; width: 32px; margin-right: 2px; display: grid; place-items: center; border-right: 1px solid var(--sz-line); }
+.tools .b { position: relative; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; }
+.tools .b.over { background: var(--under); }
+.tools .b.on { background: var(--sz-picked); }
+.tools .sep { width: 1px; height: 14px; margin: 0 3px; background: var(--sz-line); }
+.tools .tip { position: absolute; z-index: 1; top: 32px; left: 50%; transform: translateX(-50%); padding: 2px 7px; border-radius: 4px; background: #505362; color: #fff; font-size: 12px; line-height: 1.5; font-weight: 500; }
+.tool-menu { display: flex; flex-direction: column; box-sizing: border-box; width: 170px; }
+.tool-menu > * { min-height: 28px; padding: 0 9px; display: flex; align-items: center; border-radius: 4px; }
+.tool-menu > .h { min-height: 0; padding: 4px 9px 2px; font-size: 12px; font-weight: 500; color: var(--sz-muted); }
+.tool-menu > hr { min-height: 0; height: 1px; margin: 4px 6px; padding: 0; border: 0; background: var(--sz-line); }
+.tool-menu > .on { background: var(--under); }
+.tool-menu > .say { margin: 2px 4px 4px; padding: 2px 3px 2px 10px; border: 1px solid var(--sz-edge); border-radius: 18px; color: #757575; }
+.tool-menu > .say b { margin-left: auto; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; color: var(--sz-edge); box-shadow: inset 0 0 0 1px var(--sz-edge); }
+.tool-card { display: flex; flex-direction: column; box-sizing: border-box; width: 320px; padding: 0; border-radius: 12px; font-size: 14px; line-height: 20px; }
+.tool-card .head { display: flex; align-items: center; gap: 6px; height: 33px; padding: 3px 7px 3px 8px; border-bottom: 1px solid var(--sz-line); font-size: 13px; color: var(--sz-muted); white-space: nowrap; }
+.tool-card .head .who { width: 22px; flex: none; display: grid; place-items: center; }
+.tool-card .head > svg { margin-left: auto; flex: none; color: var(--sz-ink); }
+.tool-card .tag { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border: 1px solid var(--sz-line); border-radius: 8px; font-size: 12px; line-height: 18px; font-weight: 500; }
+.tool-card .tag.lang { color: var(--sz-ink); }
+.tool-card .tag svg { color: var(--sz-muted); }
+.tool-card .count { font-size: 12px; font-weight: 500; }
+.tool-card .text { padding: 12px 12px 8px; }
+.tool-card.writing .text { padding: 8px 12px 4px; }
+.tool-card .note { margin-top: 6px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--sz-muted); }
+.tool-card del { margin-right: 3px; color: var(--sz-muted); }
+.tool-card ins { text-decoration: none; background: var(--sz-picked); }
+.tool-card .foot { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 4px 12px 8px; }
+.tool-card .foot > img { margin-left: auto; }
+.tool-card .foot .sz-quiet { margin-left: auto; }
 
 /* small badge row */
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }

@@ -3,17 +3,13 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="base.css">
+<script src="ui.js"></script>
 <script src="i18n.js"></script>
 <link rel="stylesheet" href="article.css">
 <style>
   .canvas {
     width: 1400px; height: 560px;
-    background-color: #32ccbc;
-    background-image:
-      radial-gradient(rgba(16, 48, 43, 0.12) 1.4px, transparent 1.5px),
-      linear-gradient(120deg, #a6f9f0 0%, #5bdccd 45%, #32ccbc 100%);
-    background-size: 24px 24px, 100% 100%;
-    background-position: 8px 8px, 0 0;
+    background: #5bdccd;
   }
   .left { position: absolute; left: 84px; top: 92px; width: 560px; }
   .brand { display: flex; align-items: center; gap: 18px; }
@@ -30,14 +26,16 @@
     box-shadow: 0 30px 60px -18px rgba(16, 48, 43, 0.45), 0 10px 20px -10px rgba(16, 48, 43, 0.3);
     border: 1px solid rgba(16, 48, 43, 0.12);
   }
-  .art { left: 700px; top: 70px; width: 470px; height: 380px; transform: rotate(-2.5deg); }
-  .art .article { padding: 22px 28px; height: 100%; }
-  .art .article h2 { font-size: 27px; margin-bottom: 2px; }
-  .art .article h2.tr { font: 600 18px var(--sys); color: rgba(29, 29, 27, 0.5); margin: 0 0 12px; }
-  .art .article p { font-size: 15.5px; line-height: 1.5; margin-bottom: 3px; }
-  .art .article p.tr { font-size: 14px; margin-bottom: 12px; }
+  .art { left: 650px; top: 56px; width: 440px; height: 384px; }
+  /* A page in another language, its sentence selected, with the toolbar and the card it opens. */
+  .art .article { padding: 24px 28px; height: 100%; }
+  .art .article h2 { font-size: 27px; margin: 0 0 8px; }
+  .art .article p { font-size: 19px; line-height: 28px; margin: 0; max-width: 384px; }
+  .art .tools { margin-top: 8px; }
+  .art .tool-card { --tz: 1.2; margin-top: 10px; }
+  :root[lang] .for-en, :root:not([lang]) .for-others { display: none; }
 
-  .side { left: calc(1010px / var(--z)); top: calc(118px / var(--z)); width: calc(320px / var(--z)); height: calc(370px / var(--z)); transform: rotate(2deg); display: flex; flex-direction: column; }
+  .side.panel { --z: 0.9; left: calc(1066px / var(--z)); top: calc(104px / var(--z)); width: calc(290px / var(--z)); height: calc(380px / var(--z)); position: absolute; }
   .side.panel { border-left: 1px solid rgba(16, 48, 43, 0.12); }
   .side .msgs { padding: 14px 16px; }
 
@@ -56,13 +54,16 @@
 
   <div class="card art">
     <div class="article">
-      <div class="kicker" lang="en">Science</div>
-      <h2>Do octopuses dream?</h2>
-      <h2 class="tr" data-t="oct.title">문어도 꿈을 꿀까?</h2>
-      <p>When octopuses sleep, their skin flickers through colors and textures, replaying patterns they used while awake.</p>
-      <p class="tr" data-t="oct.p1">문어가 잠들면 피부가 여러 색과 질감으로 깜빡이며, 깨어 있을 때 썼던 무늬를 다시 재생합니다.</p>
-      <p>Researchers recorded short bursts of “active sleep” about once an hour.</p>
-      <p class="tr" data-t="oct.p2short">연구진은 약 한 시간마다 짧은 ‘활동성 수면’을 기록했습니다.</p>
+      <h2 class="for-en" lang="fr">Les pieuvres rêvent-elles&nbsp;?</h2>
+      <p class="for-en" lang="fr"><span class="picked-text">Les chercheurs ont observé de brèves phases de «&nbsp;sommeil actif&nbsp;», environ une par heure.</span></p>
+      <h2 class="for-others" lang="en">Do octopuses dream?</h2>
+      <p class="for-others" lang="en"><span class="picked-text">Researchers recorded short bursts of “active sleep” about once an hour.</span></p>
+      <div class="tools sz-float" data-part="tools" data-tools="read" data-over="translate"></div>
+      <div class="tool-card sz-float">
+        <div class="head"><span class="who"><span class="sprite sp-penguin"></span></span><span data-ui="selectionToolbar.translate">Translate</span><span class="tag lang"><span data-t="lang.self">English</span><i data-icon="down" data-size="12" data-width="2.25"></i></span><i data-icon="close" data-size="18"></i></div>
+        <div class="text" data-t="oct.p2short">Researchers recorded short bursts of “active sleep” about once an hour.</div>
+        <div class="foot" data-part="readFoot"></div>
+      </div>
     </div>
   </div>
 
@@ -70,7 +71,7 @@
     <div class="ph"><img src="../../src/public/icon.svg">Shizue</div>
     <div class="msgs">
       <div class="human">
-        <div class="sprite sp-sheep" style="--s:2.13"></div>
+        <div class="sprite sp-sheep"></div>
         <div class="sz-bubble" data-ui="chat.summaryRequestText">Summarize this page! Shizue!</div>
       </div>
       <div class="sz-message" data-t="pm.answer">

@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<script src="ui.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="article.css">
+<style>
+  .canvas { width: 1280px; height: 800px; }
+  .top { position: absolute; left: 64px; top: 52px; }
+  .headline { font-size: 66px; margin-top: 22px; }
+  .sub { font-size: 23px; margin-top: 14px; }
+  .browser { left: 64px; top: 268px; width: 1152px; height: 560px; }
+  .perch { position: absolute; top: 268px; transform: translateY(-100%); }
+  .article { padding: 24px 150px 0; }
+  .article .kicker { margin-bottom: 14px; }
+  .article p { font-size: 22px; line-height: 33px; margin: 0 0 14px; max-width: none; }
+  /* Under the middle of where the selection ends, as the toolbar places it. */
+  .tool-card { position: absolute; left: calc(76px / var(--tz)); top: calc(170px / var(--tz)); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="top">
+    <span class="eyebrow"><span class="dot"></span><span>Look up in this page</span></span>
+    <h1 class="headline">Wait, <span class="mark">who was that again?</span></h1>
+    <p class="sub">Select a name. The answer stops where you stopped reading, so no spoilers.</p>
+  </div>
+
+  <div class="perch sprite sp-owl" style="--s:5;left:1010px;--f:1"></div>
+  <div class="perch sprite sp-cat" style="--s:4;left:1112px"></div>
+
+  <div class="browser">
+    <div class="bar"><div class="lights"><i></i><i></i><i></i></div><div class="url">🔒 serials.example/lighthouse-letters/7</div></div>
+    <div class="body">
+      <div class="page article">
+        <div class="kicker">The Lighthouse Letters · Chapter 7</div>
+        <p>The last boat came in after dark, its lamp swinging low over the water. Ines counted the passengers as they stepped onto the quay. Four, as the harbor master had said. Then a fifth.</p>
+        <p>It was <span class="picked-text">Tomas Reed</span>, with a suitcase in each hand and the same gray coat.</p>
+        <p>He did not look toward the lighthouse. He set the cases down, one after the other, and waited for the crowd to thin, as if he had all the time in the world and nobody on the island knew his name.</p>
+        <p>Ines drew back from the window. On the table behind her lay the letters, eleven of them, tied with the blue string they had come in.</p>
+        <p>She had read them so often that she knew where each one was folded. Not one was signed, and not one asked for an answer. The last had come a week ago, and it held a single line: keep the lamp lit on Sunday.</p>
+        <p>It was Sunday.</p>
+        <div class="tool-card sz-float">
+          <div class="head"><span class="who"><span class="sprite sp-penguin"></span></span><span>Look up</span><span class="tag">Tomas Reed</span><i data-icon="close" data-size="18"></i></div>
+          <div class="text">The keeper’s younger brother. He left the island after the great storm <span class="sz-cite">¶1</span> and kept the old logbook, whose handwriting matches the unsigned letters <span class="sz-cite">¶3</span>.
+            <div class="note">Answered only from what you’ve read so far</div>
+          </div>
+          <div class="foot" data-part="readFoot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

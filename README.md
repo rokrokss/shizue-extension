@@ -51,6 +51,22 @@ Shizue provides a free, open-source alternative to commercial services (e.g., [S
   <img src="store/out/screenshot-4-translate.png" alt="Bilingual page translation" width="640" />
 </p>
 
+### ✏️ Selection Toolbar:
+  - Select text on a page and a small toolbar opens beside it. Translate, explain, summarize, or ask about what you read, with the answer in a card next to the text. Copy it, save it to memos, or continue in the side panel chat.
+  - In a text field, fix the grammar with each change marked, rewrite in another tone, or translate what you wrote. Replace puts the result in the field.
+  - Look up a name or term in the page, using only what you've read so far, so nothing ahead is given away.
+  - Press Alt (Option) over text to select the word or sentence under the mouse. Choose how and where the toolbar shows, or turn it off on a site, from its menu.
+
+<p align="center">
+  <img src="store/out/screenshot-5-toolbar.png" alt="Translating a sentence and fixing a reply with the selection toolbar" width="640" />
+</p>
+<p align="center">
+  <img src="store/out/screenshot-6-rewrite.png" alt="Rewriting a message in a more polite tone" width="640" />
+</p>
+<p align="center">
+  <img src="store/out/screenshot-7-lookup.png" alt="Looking up a character's name in a novel without spoilers" width="640" />
+</p>
+
 ### 📺 Bilingual Captions on YouTube, Twitch, Netflix, and More:
   - Watch with the original line on screen and your language right under it.
   - **YouTube**: your AI model translates the captions as you watch. Press A or D to jump to the previous or next line.
@@ -59,13 +75,13 @@ Shizue provides a free, open-source alternative to commercial services (e.g., [S
   - **More sites**: Disney+, Prime Video, HBO Max, X, Udemy, Coursera, TED, and Vimeo, and live captions in Google Meet, Microsoft Teams, and Zoom meetings in the browser.
 
 <p align="center">
-  <img src="store/out/screenshot-6-youtube.png" alt="Bilingual YouTube captions" width="640" />
+  <img src="store/out/screenshot-1-youtube.png" alt="Bilingual YouTube captions" width="640" />
 </p>
 <p align="center">
-  <img src="store/out/screenshot-7-twitch.png" alt="Bilingual Twitch captions" width="640" />
+  <img src="store/out/screenshot-10-twitch.png" alt="Bilingual Twitch captions" width="640" />
 </p>
 <p align="center">
-  <img src="store/out/screenshot-1-netflix.png" alt="Bilingual Netflix captions" width="640" />
+  <img src="store/out/screenshot-9-netflix.png" alt="Bilingual Netflix captions" width="640" />
 </p>
 
 ### 🕹️ Browser Control:
@@ -96,7 +112,7 @@ Shizue provides a free, open-source alternative to commercial services (e.g., [S
   - Right-click a form field and choose "Fill this form from an open tab" to fill it from a résumé, an order, or an email in another tab. You check the values first, and Shizue never submits the form
 
 <p align="center">
-  <img src="store/out/screenshot-5-context-menu.png" alt="Extracting text from an image via the context menu" width="640" />
+  <img src="store/out/screenshot-8-context-menu.png" alt="Extracting text from an image via the context menu" width="640" />
 </p>
 
 ### 🌍 Multi-language Support:
@@ -116,7 +132,7 @@ Shizue provides a free, open-source alternative to commercial services (e.g., [S
   - Or use one OpenRouter API key for every model, billed by OpenRouter.
 
 <p align="center">
-  <img src="store/out/screenshot-8-models.png" alt="Model selection, token usage, and local storage" width="640" />
+  <img src="store/out/screenshot-11-models.png" alt="Model selection, token usage, and local storage" width="640" />
 </p>
 
 ### 🎨 Color Themes:

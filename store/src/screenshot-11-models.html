@@ -1,0 +1,144 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<script src="ui.js"></script>
+<script src="i18n.js"></script>
+<style>
+  .canvas { width: 1280px; height: 800px; }
+  .top { position: absolute; left: 64px; top: 52px; }
+  .dark .eyebrow { background: #13211f; color: #e9f6f3; border-color: var(--mint-2); box-shadow: 3px 3px 0 var(--mint-2); }
+  .dark .eyebrow .dot { outline-color: var(--mint-2); }
+  .dark .headline { color: #f2fbf9; }
+  .dark .mark { color: var(--mint-2); }
+  .dark .mark::after { display: none; }
+  .dark .sub { color: #a8bfbb; }
+  .headline { font-size: 66px; margin-top: 22px; }
+  .sub { font-size: 23px; margin-top: 14px; }
+
+  .bento {
+    position: absolute; left: 64px; top: 262px; width: 1152px; height: 506px;
+    display: grid; grid-template-columns: 452px 334px 334px; grid-template-rows: 245px 245px; gap: 16px;
+  }
+  .tile {
+    position: relative; overflow: hidden;
+    background: #14211f; border: 1px solid rgba(144, 247, 236, 0.13); border-radius: 18px;
+    padding: 22px 24px; color: #e9f6f3;
+  }
+  .tile h3 { font: 700 22px/1.15 var(--head); letter-spacing: -0.02em; color: #f2fbf9; }
+  .tile p.d { font: 500 15px/1.4 var(--head); color: #9fb5b1; margin-top: 6px; letter-spacing: -0.005em; }
+  .tile .lbl { font: 400 12px var(--pixel); text-transform: uppercase; color: var(--mint-2); letter-spacing: 0.04em; margin-bottom: 8px; }
+
+  /* the settings (Setting/SettingsModalContent), with the list of models open */
+  .A { grid-row: span 2; padding: 0; display: flex; flex-direction: column; }
+  .A .head { padding: 22px 24px 14px; }
+  .settings { position: relative; flex: 1; margin: 0 calc(24px / 0.86); zoom: 0.86; border: 1px solid var(--sz-line); border-bottom: 0; border-radius: 16px 16px 0 0; overflow: hidden; font-family: var(--ui); }
+  .settings .in { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px; }
+  .settings .sz-rows > div > :first-child { flex: 1; min-width: 0; }
+  .settings .sz-rows svg { flex: none; color: var(--sz-muted); }
+  .settings .sz-items { position: absolute; right: 30px; top: 192px; width: 210px; }
+  .settings .sz-item { min-height: 32px; }
+
+  /* token usage */
+  .bars { position: absolute; left: 24px; right: 24px; bottom: 22px; height: 84px; display: flex; align-items: flex-end; gap: 10px; }
+  .bars b { flex: 1; background: var(--mint); border-radius: 3px 3px 0 0; }
+  .bars b.lo { opacity: 0.45; }
+
+  /* privacy */
+  .lock { position: absolute; right: 22px; bottom: 20px; image-rendering: pixelated; }
+
+  /* memo */
+  .memo { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; zoom: 0.86; font-family: var(--ui); font-size: 15px; line-height: 22px; }
+  .memo .m { flex: 1; display: flex; align-items: baseline; gap: 8px; }
+  .memo .m span { margin-left: auto; font-size: 13px; color: var(--sz-muted); }
+  .memo .sz-rows svg { flex: none; color: var(--sz-action); }
+
+  .E { background: linear-gradient(135deg, #90f7ec 0%, #32ccbc 100%); border: 0; color: var(--ink); }
+  .E h3 { color: var(--ink); font-size: 26px; }
+  .E p.d { color: #14524b; }
+  .E .facts { position: absolute; left: 24px; bottom: 20px; display: flex; flex-direction: column; gap: 6px; font: 400 13px var(--pixel); text-transform: uppercase; color: var(--ink); }
+  .E .sprite { position: absolute; right: 22px; bottom: 18px; }
+</style>
+</head>
+<body>
+<div class="canvas dark">
+
+  <div class="top">
+    <span class="eyebrow"><span class="dot"></span><span data-t="md.eyebrow">Bring your own key</span></span>
+    <h1 class="headline" data-t="md.headline">Your key. <span class="mark">Your data.</span></h1>
+    <p class="sub" data-t="md.sub">No subscription, no paywalled models. Pay your provider only for what you use.</p>
+  </div>
+
+  <div class="bento">
+    <div class="tile A">
+      <div class="head">
+        <div class="lbl" data-t="md.count">14 models · 4 providers</div>
+        <h3 data-t="md.pick">Pick any model, switch anytime</h3>
+      </div>
+      <div class="settings sz-paper" data-sz-look="dark">
+        <div class="sz-head"><span class="sz-mark"><i data-icon="back"></i></span><span class="sz-title" style="padding:0 4px" data-ui="settings.title">Settings</span></div>
+        <div class="in">
+          <div class="sz-group">
+            <div class="sz-label">AI</div>
+            <div class="sz-card sz-rows">
+              <div><span data-ui="settings.aiProvider">AI Provider</span><span class="sz-small">OpenRouter</span><i data-icon="arrow"></i></div>
+              <div><span data-ui="settings.chatModel">Chat Model</span><span class="sz-value" aria-expanded="true"><span>Claude Opus 5.5</span><i data-icon="arrow"></i></span></div>
+              <div><span data-ui="chat.reasoningEffort">Thinking effort</span></div>
+              <div><span data-ui="settings.translateModel">Translation Model</span></div>
+              <div><span data-ui="usage.title">Token Usage</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sz-items">
+          <div class="sz-item">Gemini 4 Argon</div>
+          <div class="sz-item">Gemini 3.8 Flash</div>
+          <div class="sz-item">Gemini 3.5 Flash-Lite</div>
+          <div class="sz-item">Gemma 4 31B</div>
+          <div class="sz-item">Claude Fable 5.2</div>
+          <div class="sz-item sz-item-picked">Claude Opus 5.5</div>
+          <div class="sz-item">Claude Sonnet 5.5</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tile">
+      <div class="lbl" data-t="md.usageLbl">Token usage</div>
+      <h3 data-t="md.usageTitle">Track your token usage</h3>
+      <p class="d" data-t="md.usageDesc">Per model, per day.</p>
+      <div class="bars"><b class="lo" style="height:38%"></b><b class="lo" style="height:62%"></b><b class="lo" style="height:30%"></b><b class="lo" style="height:78%"></b><b class="lo" style="height:52%"></b><b class="lo" style="height:44%"></b><b style="height:92%"></b></div>
+    </div>
+
+    <div class="tile">
+      <div class="lbl" data-t="md.privLbl">Private by design</div>
+      <h3 data-t="md.privTitle">Stays in your browser</h3>
+      <p class="d" data-t="md.privDesc">Keys, chats and memos are stored locally. Pages go only to the AI you choose.</p>
+      <svg class="lock" width="64" height="72" viewBox="0 0 16 18" shape-rendering="crispEdges">
+        <path fill="#90f7ec" d="M5 1h6v1h1v1h1v5h-2V3h-1V2H6v1H5v5H3V3h1V2h1z"/>
+        <path fill="#32ccbc" d="M1 8h14v9H1z"/>
+        <path fill="#0f1a19" d="M7 10h2v1h1v2H9v2H7v-2H6v-2h1z"/>
+      </svg>
+    </div>
+
+    <div class="tile">
+      <div class="lbl" data-t="md.memoLbl">Memo</div>
+      <h3 data-t="md.memoTitle">Notes beside every tab</h3>
+      <div class="memo" data-sz-look="dark">
+        <div class="sz-look"><i data-icon="search" data-size="18"></i><span data-ui="memo.searchMemo">Search memo</span></div>
+        <div class="sz-card sz-rows" style="color:var(--sz-ink)">
+          <div><span class="m" data-t="md.memo1">Kyoto café list <span>2h ago</span></span><i data-icon="pin" data-size="18"></i></div>
+          <div><span class="m" data-t="md.memo2">Octopus sleep — sources <span>1d ago</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tile E">
+      <h3 data-t="md.freeTitle">Free &amp; open source</h3>
+      <p class="d" data-t="md.freeDesc">MIT licensed. Every feature, no paywall.</p>
+      <div class="facts"><span data-t="langs23">23 languages</span><span data-t="md.lightDark">Light + dark</span><span data-t="md.noSignup">No sign-up</span></div>
+      <div class="sprite sp-stand" style="--s:5;--f:3"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

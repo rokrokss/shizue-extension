@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<script src="ui.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="article.css">
+<style>
+  .canvas { width: 1280px; height: 800px; }
+  .top { position: absolute; left: 64px; top: 52px; }
+  .headline { font-size: 66px; margin-top: 22px; }
+  .sub { font-size: 23px; margin-top: 14px; }
+  .browser { top: 268px; width: 566px; height: 560px; }
+  .perch { position: absolute; top: 268px; transform: translateY(-100%); }
+
+  /* What is read: a page in another language than the reader's. */
+  .article { padding: 22px 32px 0; }
+  .article h2 { font-size: 30px; margin: 0 0 10px; }
+  .article p { font-size: 21px; line-height: 31px; margin: 0; }
+  :root[lang] .for-en, :root:not([lang]) .for-others { display: none; }
+  /* What is written: a reply in a mail. */
+  .mail { padding: 18px 32px 0; font: 400 15px/22px var(--sys); color: #1f1f1f; }
+  .mail .row { display: flex; gap: 10px; padding: 0 0 9px; margin-bottom: 9px; border-bottom: 1px solid #ececec; }
+  .mail .row span { color: #7a7a7a; }
+  .mail p { font-size: 19px; line-height: 29px; }
+
+  /* The toolbar and, under it, the card its button opens. */
+  .tools { margin-top: 8px; }
+  .tool-card { margin-top: 10px; }
+  .tool-card.writing { --tz: 1.39; width: 360px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="top">
+    <span class="eyebrow"><span class="dot"></span><span data-ui="selectionToolbar.settingsTitle">Selection toolbar</span></span>
+    <h1 class="headline" data-t="tb.headline">Select it. <span class="mark">Shizue’s on it.</span></h1>
+    <p class="sub" data-t="tb.sub">Translate and explain what you read. Fix and rewrite what you write.</p>
+  </div>
+
+  <div class="perch sprite sp-stand" style="--s:5;left:1030px"></div>
+  <div class="perch sprite sp-penguin" style="--s:4;left:1122px;--f:1"></div>
+
+  <div class="browser" style="left:64px">
+    <div class="bar"><div class="lights"><i></i><i></i><i></i></div><div class="url">🔒 skywatch.example/moon</div></div>
+    <div class="body">
+      <div class="page article">
+        <h2 class="for-en" lang="fr">La Lune nous quitte</h2>
+        <p class="for-en" lang="fr"><span class="picked-text">Chaque année, la Lune s’éloigne de la Terre d’environ 3,8 centimètres, à peu près à la vitesse où poussent nos ongles.</span></p>
+        <h2 class="for-others" lang="en">The Moon is leaving us</h2>
+        <p class="for-others" lang="en"><span class="picked-text">Every year, the Moon moves about 3.8 centimeters farther from Earth, roughly as fast as our fingernails grow.</span></p>
+        <div class="tools sz-float" data-part="tools" data-tools="read" data-over="translate"></div>
+        <div class="tool-card sz-float">
+          <div class="head"><span class="who"><span class="sprite sp-penguin"></span></span><span data-ui="selectionToolbar.translate">Translate</span><span class="tag lang"><span data-t="lang.self">English</span><i data-icon="down" data-size="12" data-width="2.25"></i></span><i data-icon="close" data-size="18"></i></div>
+          <div class="text" data-t="tb.answer">Every year, the Moon moves about 3.8 centimeters farther from Earth, roughly as fast as our fingernails grow.</div>
+          <div class="foot" data-part="readFoot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="browser" style="left:650px">
+    <div class="bar"><div class="lights"><i></i><i></i><i></i></div><div class="url">🔒 mail.example/reply</div></div>
+    <div class="body">
+      <div class="page mail">
+        <div class="row" lang="en"><span>To</span>Mara Lindqvist</div>
+        <p lang="en"><span class="picked-text">Thanks for send me the files. I checked them yesterday and there is two small mistake on page 4.</span></p>
+        <div class="tools sz-float" data-part="tools" data-tools="write" data-over="fix"></div>
+        <div class="tool-card writing sz-float">
+          <div class="head"><span class="who"><span class="sprite sp-penguin"></span></span><span data-ui="selectionToolbar.fix">Fix</span><span class="count" data-ui="selectionToolbar.fixCount" data-vars="count=4">Fixes: 4</span><i data-icon="close" data-size="18"></i></div>
+          <div class="text" lang="en">Thanks for <del>send</del><ins>sending</ins> me the files. I checked them yesterday<ins>,</ins> and there <del>is</del><ins>are</ins> two small <del>mistake</del><ins>mistakes</ins> on page 4.</div>
+          <div class="foot" data-part="writeFoot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

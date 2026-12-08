@@ -13,14 +13,13 @@
   .sub { font-size: 23px; margin-top: 14px; max-width: 760px; }
   .chips { position: absolute; right: 64px; top: 50px; align-items: center; }
   .chips .lbl { font: 400 14px var(--pixel); color: var(--ink-2); text-transform: uppercase; margin-right: 4px; }
-  .browser { left: 64px; top: 300px; width: 1152px; height: 524px; }
-  .perch { position: absolute; top: 300px; transform: translateY(-100%); }
+  .browser { left: 64px; top: 268px; width: 1152px; height: 560px; }
+  .panel, .toggle-menu { --z: 0.92; }
+  .perch { position: absolute; top: 268px; transform: translateY(-100%); }
 </style>
 </head>
 <body>
 <div class="canvas">
-  <div class="glow" style="left:760px;top:-120px;width:620px;height:420px;background:rgba(144,247,236,.55)"></div>
-  <div class="glow" style="left:-160px;top:420px;width:520px;height:420px;background:rgba(232,181,172,.35)"></div>
 
   <div class="top">
     <span class="eyebrow"><span class="dot"></span><span data-t="hero.eyebrow">Free · Open source · Bring your own key</span></span>
@@ -37,10 +36,9 @@
   </div>
 
   <!-- pixel friends perched on the window -->
-  <div class="perch sprite sp-fox" style="--s:4;left:700px;--f:1"></div>
-  <div class="perch sprite sp-panda" style="--s:4;left:822px;"></div>
-  <div class="perch sprite sp-stand" style="--s:6;left:1000px;"></div>
-  <div class="perch sprite sp-hedgehog" style="--s:4;left:1110px;--f:2"></div>
+  <div class="perch sprite sp-panda" style="--s:4;left:900px"></div>
+  <div class="perch sprite sp-stand" style="--s:5;left:1010px"></div>
+  <div class="perch sprite sp-hedgehog" style="--s:4;left:1114px;--f:2"></div>
 
   <div class="browser">
     <div class="bar">
@@ -64,7 +62,7 @@
         <p>The appeal is simple: board after dinner in one capital, wake up in another, and skip the airport entirely.</p>
       </div>
 
-      <div class="toggle-menu" style="right:calc(360px / var(--z));top:284px">
+      <div class="toggle-menu" style="right:calc(var(--panel) / var(--z));top:284px">
         <div class="fab still"><img src="../../src/assets/icons/selection/rabbit.svg" style="width:calc(24px / var(--z))"></div>
       </div>
 
@@ -73,7 +71,7 @@
         <div class="sz-head" data-part="head"></div>
         <div class="msgs">
           <div class="human">
-            <div class="sprite sp-puppy" style="--s:2.13"></div>
+            <div class="sprite sp-puppy"></div>
             <div class="sz-bubble"><span data-ui="chat.summaryRequestText">Summarize this page! Shizue!</span>
               <div class="link"><i data-icon="link" data-size="16"></i><span>The quiet comeback of the night train</span></div>
             </div>

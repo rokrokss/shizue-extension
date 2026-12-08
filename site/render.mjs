@@ -35,7 +35,7 @@ const jsonLd = ({ lang, url, img, description }) =>
         softwareVersion: VERSION,
         license: 'https://opensource.org/licenses/MIT',
         image: `${ORIGIN}/img/github-social-1280x640.png`,
-        screenshot: `${ORIGIN}${img}/screenshot-6-youtube.png`,
+        screenshot: `${ORIGIN}${img}/screenshot-1-youtube.png`,
         installUrl: STORE,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         publisher: { '@id': `${ORIGIN}/#org` },

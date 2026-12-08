@@ -3,17 +3,13 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="base.css">
+<script src="ui.js"></script>
 <link rel="stylesheet" href="article.css">
 <style>
   /* GitHub social preview: link unfurls show it at ~45% scale, so the left column carries the message. */
   .canvas {
     width: 1280px; height: 640px;
-    background-color: #32ccbc;
-    background-image:
-      radial-gradient(rgba(16, 48, 43, 0.12) 1.4px, transparent 1.5px),
-      linear-gradient(120deg, #a6f9f0 0%, #5bdccd 45%, #32ccbc 100%);
-    background-size: 24px 24px, 100% 100%;
-    background-position: 8px 8px, 0 0;
+    background: #5bdccd;
   }
   .left { position: absolute; left: 72px; top: 84px; width: 540px; }
   .brand { display: flex; align-items: center; gap: 18px; }
@@ -32,14 +28,15 @@
     box-shadow: 0 30px 60px -18px rgba(16, 48, 43, 0.45), 0 10px 20px -10px rgba(16, 48, 43, 0.3);
     border: 1px solid rgba(16, 48, 43, 0.12);
   }
-  .art { left: 610px; top: 72px; width: 440px; height: 400px; transform: rotate(-2.5deg); }
-  .art .article { padding: 22px 28px; height: 100%; }
-  .art .article h2 { font-size: 27px; margin-bottom: 2px; }
-  .art .article h2.tr { font: 600 18px var(--sys); color: rgba(29, 29, 27, 0.5); margin: 0 0 12px; }
-  .art .article p { font-size: 15.5px; line-height: 1.5; margin-bottom: 3px; }
-  .art .article p.tr { font-size: 14px; margin-bottom: 12px; }
+  .art { left: 566px; top: 76px; width: 408px; height: 384px; }
+  /* A page in another language, its sentence selected, with the toolbar and the card it opens. */
+  .art .article { padding: 24px 26px; height: 100%; }
+  .art .article h2 { font-size: 27px; margin: 0 0 8px; }
+  .art .article p { font-size: 19px; line-height: 28px; margin: 0; max-width: 356px; }
+  .art .tools { margin-top: 8px; }
+  .art .tool-card { --tz: 1.1; margin-top: 10px; }
 
-  .side { left: calc(880px / var(--z)); top: calc(126px / var(--z)); width: calc(320px / var(--z)); height: calc(330px / var(--z)); transform: rotate(2deg); display: flex; flex-direction: column; }
+  .side.panel { --z: 0.88; left: calc(950px / var(--z)); top: calc(124px / var(--z)); width: calc(280px / var(--z)); height: calc(390px / var(--z)); position: absolute; }
   .side.panel { border-left: 1px solid rgba(16, 48, 43, 0.12); }
   .side .msgs { padding: 14px 16px; }
 
@@ -64,13 +61,14 @@
 
   <div class="card art">
     <div class="article">
-      <div class="kicker">Science</div>
-      <h2>Do octopuses dream?</h2>
-      <h2 class="tr">문어도 꿈을 꿀까?</h2>
-      <p>When octopuses sleep, their skin flickers through colors and textures, replaying patterns they used while awake.</p>
-      <p class="tr">문어가 잠들면 피부가 여러 색과 질감으로 깜빡이며, 깨어 있을 때 썼던 무늬를 다시 재생합니다.</p>
-      <p>Researchers recorded short bursts of “active sleep” about once an hour.</p>
-      <p class="tr">연구진은 약 한 시간마다 짧은 ‘활동성 수면’을 기록했습니다.</p>
+      <h2 lang="fr">Les pieuvres rêvent-elles&nbsp;?</h2>
+      <p lang="fr"><span class="picked-text">Les chercheurs ont observé de brèves phases de «&nbsp;sommeil actif&nbsp;», environ une par heure.</span></p>
+      <div class="tools sz-float" data-part="tools" data-tools="read" data-over="translate"></div>
+      <div class="tool-card sz-float">
+        <div class="head"><span class="who"><span class="sprite sp-penguin"></span></span><span>Translate</span><span class="tag lang"><span>English</span><i data-icon="down" data-size="12" data-width="2.25"></i></span><i data-icon="close" data-size="18"></i></div>
+        <div class="text">Researchers recorded short bursts of “active sleep” about once an hour.</div>
+        <div class="foot" data-part="readFoot"></div>
+      </div>
     </div>
   </div>
 
@@ -78,7 +76,7 @@
     <div class="ph"><img src="../../src/public/icon.svg">Shizue</div>
     <div class="msgs">
       <div class="human">
-        <div class="sprite sp-sheep" style="--s:2.13"></div>
+        <div class="sprite sp-sheep"></div>
         <div class="sz-bubble">Summarize this page! Shizue!</div>
       </div>
       <div class="sz-message">

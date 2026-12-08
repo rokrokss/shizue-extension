@@ -16,17 +16,17 @@
   .perch { position: absolute; top: 250px; transform: translateY(-100%); }
 
   /* the booking page Shizue fills in */
-  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; max-width: 640px; margin-top: 6px; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 18px; margin-top: 6px; }
   .form .wide { grid-column: 1 / -1; }
-  .field label { display: block; font: 500 12px var(--sys); color: #6f6b60; margin-bottom: 5px; }
+  .field label { display: block; font: 500 14px var(--sys); color: #6f6b60; margin-bottom: 5px; }
   .field .box {
-    height: 38px; border: 1px solid #ddd7c8; border-radius: 8px; background: #fff;
-    font: 400 15px/36px var(--sys); color: #1d1d1b; padding: 0 12px; display: flex; justify-content: space-between;
+    height: 46px; border: 1px solid #ddd7c8; border-radius: 8px; background: #fff;
+    font: 400 17px/44px var(--sys); color: #1d1d1b; padding: 0 12px; display: flex; justify-content: space-between;
   }
   .field .box small { color: #8a877d; font-size: 11px; }
   .send {
-    display: inline-block; margin-top: 18px; height: 40px; padding: 0 22px; border-radius: 9px;
-    background: #2f5d50; color: #fff; font: 600 15px/40px var(--sys); position: relative;
+    display: inline-block; margin-top: 24px; height: 48px; padding: 0 26px; border-radius: 9px;
+    background: #2f5d50; color: #fff; font: 600 17px/48px var(--sys); position: relative;
   }
   /* the ring an action draws around its element, and the frame and pill while it works */
   .send::after { content: ''; position: absolute; inset: -4px; border-radius: 8px; box-shadow: 0 0 0 2px var(--sz-mint); }
@@ -40,7 +40,7 @@
   .cabin { position: absolute; right: 52px; top: 76px; width: 92px; }
 
   /* the browser agent's steps and approval card (Chat/AgentRunBlock) */
-  .panel { --z: 0.8; }
+  .panel { --z: 0.82; }
   .run ol { list-style: none; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 18px; }
   .run .sz-card { margin-top: 10px; }
   .run .t { font-weight: 600; }
@@ -52,8 +52,6 @@
 </head>
 <body>
 <div class="canvas">
-  <div class="glow" style="left:820px;top:-160px;width:560px;height:420px;background:rgba(144,247,236,.5)"></div>
-  <div class="glow" style="left:-200px;top:460px;width:520px;height:420px;background:rgba(232,181,172,.3)"></div>
 
   <div class="top">
     <span class="eyebrow"><span class="dot"></span><span data-ui="chat.browserAgent">Browser control</span></span>
@@ -106,7 +104,7 @@
         <div class="sz-head" data-part="head"></div>
         <div class="msgs">
           <div class="human">
-            <div class="sprite sp-cat" style="--s:2.46"></div>
+            <div class="sprite sp-cat"></div>
             <div class="sz-bubble" data-t="bc.request">Book Pine Cabin for Nov 15–17, two guests, as Mara Lindqvist</div>
           </div>
           <div class="run">

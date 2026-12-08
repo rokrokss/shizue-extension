@@ -1,7 +1,7 @@
 // The extension's symbols and the parts of its panel that several images show. <i data-icon="pin"
 // data-size="16"></i> becomes the symbol, as src/components/Parts/Icon.tsx draws it (the paths are its),
-// and data-part="head" or "line" is filled with the chat's head or the foot of its field. Load it
-// before i18n.js, which translates what is filled in here.
+// and data-part is filled with a part of PARTS: the chat's head, the foot of its field, the selection
+// toolbar. Load it before i18n.js, which translates what is filled in here.
 (() => {
   const PATHS = {
     back: 'M15 5l-7 7 7 7',
@@ -22,18 +22,50 @@
     star: 'M12 4l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.6l-5.1 2.8 1.1-5.6-4.2-3.9 5.7-.7z',
     lock: 'M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.25v2.5',
     translated: 'M3.5 6h9.5M8.25 3.75V6M10.75 6c-.5 3.5-3 6.5-6.75 8M5.75 9c1 2.5 3 4 5.5 5',
+    down: 'M6 9.5l6 6 6-6',
+    translate: 'M3.5 6h9.5M8.25 3.75V6M10.75 6c-.5 3.5-3 6.5-6.75 8M5.75 9c1 2.5 3 4 5.5 5M12 20.25l4.25-10 4.25 10M13.5 16.75h5.5',
+    bulb: 'M9.25 17.25c0-2.25-3.25-3.25-3.25-7a6 6 0 0 1 12 0c0 3.75-3.25 4.75-3.25 7zM10.25 20.5h3.5',
+    lookup: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.25 15.25l5 5M8 9h5M8 12h3',
+    ask: 'M6 4.5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5l-4 3.75V16.5H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM10.1 8.9a1.95 1.95 0 1 1 2.75 1.75c-.55.25-.85.5-.85 1',
+    fix: 'M4 6h13M4 11h8M4 16h4M11.5 16.25l3 3L20.5 12.5',
+    rewrite: 'M4 20l1-4L16 5l3 3L8 19zM13.75 7.25l3 3M6 3.75v4.5M3.75 6h4.5',
+    more: '',
+    copy: 'M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM5.75 15A1.75 1.75 0 0 1 4 13.25V6a2 2 0 0 1 2-2h7.25A1.75 1.75 0 0 1 15 5.75',
+    again: 'M19 12a7 7 0 1 1-2-5l2 2M19 4.5V9h-4.5',
+    memo: 'M13.5 20H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8.5zM13.5 20v-3.5a2 2 0 0 1 2-2H19M8.75 8.5h6.5M8.75 12h3.5',
   };
+  // Filled dots: x, y and radius.
+  const DOTS = { ask: [[12, 13.6, 1]], more: [[5.5, 12, 1.6], [12, 12, 1.6], [18.5, 12, 1.6]] };
   // The mint tick of what is on.
   const TICKS = { translated: '<path d="M12.75 16.75l2.75 2.75 5-5.75" stroke="var(--sz-mint)" stroke-width="2.5"/>' };
   const icon = (name, size = 20, width = 1.75) =>
-    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[name]}"/>${TICKS[name] ?? ''}</svg>`;
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[name]}"/>${(DOTS[name] ?? []).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`).join('')}${TICKS[name] ?? ''}</svg>`;
   // A value's arrow (Parts/Value).
   const arrow =
     '<svg width="9" height="6" viewBox="0 0 9 6"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const named = (name, key, word) => `<span class="sz-head-mark">${icon(name)}<span data-ui="${key}">${word}</span></span>`;
   const mark = (name) => `<span class="sz-mark">${icon(name)}</span>`;
 
+  // The selection toolbar's buttons for a sentence that is read and for text being written.
+  const TOOLS = { read: ['translate', 'bulb', '', 'ask', 'more'], write: ['fix', 'rewrite', 'translate', '', 'more'] };
+  const RABBIT = '<img src="../../src/assets/icons/selection/rabbit.svg">';
+
   const PARTS = {
+    // data-over: the button under the pointer, with its name (data-tip, data-word) in a tooltip.
+    // data-on: the button whose menu is open.
+    tools: ({ dataset: { tools, over, on, tip, word } }) =>
+      `<span class="rabbit">${RABBIT}</span>` +
+      TOOLS[tools]
+        .map((name) =>
+          name
+            ? `<span class="b${name === over ? ' over' : ''}${name === on ? ' on' : ''}">${icon(name)}${name === over && tip ? `<span class="tip" data-ui="${tip}">${word}</span>` : ''}</span>`
+            : '<span class="sep"></span>'
+        )
+        .join(''),
+    // The foot of a card: what is read can be kept or continued in the chat, what is written goes back.
+    readFoot: () => `${icon('copy', 18)}${icon('again', 18)}${icon('memo', 18)}${RABBIT}`,
+    writeFoot: () =>
+      `${icon('copy', 18)}${icon('again', 18)}<span class="sz-quiet" data-ui="selectionToolbar.insertBelow">Insert below</span><span class="sz-filled" data-ui="selectionToolbar.replace">Replace</span>`,
     head: () =>
       `${named('history', 'chat.history', 'History')}<span class="grow"></span>${named('book', 'chat.study', 'Study')}${named('edit', 'chat.newChat', 'New Chat')}${named('gear', 'settings.title', 'Settings')}`,
     line: (el) =>

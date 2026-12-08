@@ -34,21 +34,26 @@ done
 
 # name:width:height
 TARGETS=(
-  "screenshot-1-netflix:1280:800"
+  # The Chrome Web Store takes five screenshots: 1 to 5, in this order.
+  "screenshot-1-youtube:1280:800"
   "screenshot-2-browser-control:1280:800"
   "screenshot-3-hero:1280:800"
   "screenshot-4-translate:1280:800"
-  "screenshot-5-context-menu:1280:800"
-  "screenshot-6-youtube:1280:800"
-  "screenshot-7-twitch:1280:800"
-  "screenshot-8-models:1280:800"
+  "screenshot-5-toolbar:1280:800"
+  # The README and shizue.net show the rest too.
+  "screenshot-6-rewrite:1280:800"
+  "screenshot-7-lookup:1280:800"
+  "screenshot-8-context-menu:1280:800"
+  "screenshot-9-netflix:1280:800"
+  "screenshot-10-twitch:1280:800"
+  "screenshot-11-models:1280:800"
   "promo-small-440x280:440:280"
   "promo-marquee-1400x560:1400:560"
   "store-icon-128:128:128"
   "github-social-1280x640:1280:640"
 )
-# Made in English only: the icon has no words, and the social preview is GitHub's.
-ENGLISH_ONLY=" store-icon-128 github-social-1280x640 "
+# Made in English only: the icon has no words, and only GitHub shows the others.
+ENGLISH_ONLY=" store-icon-128 github-social-1280x640 screenshot-6-rewrite screenshot-7-lookup "
 
 for lang in "${LANGS[@]}"; do
   out="$DIR/out"
