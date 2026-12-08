@@ -3,18 +3,23 @@ import cat from '@/assets/character/cat.png';
 import duck from '@/assets/character/duck.png';
 import fox from '@/assets/character/fox.png';
 import frog from '@/assets/character/frog.png';
+import frogLarge from '@/assets/character/frog_large.png';
 import hamster from '@/assets/character/hamster.png';
+import hamsterLarge from '@/assets/character/hamster_large.png';
 import monkey from '@/assets/character/monkey.png';
 import owl from '@/assets/character/owl.png';
 import panda from '@/assets/character/panda.png';
 import penguin from '@/assets/character/penguin.png';
+import penguinLarge from '@/assets/character/penguin_large.png';
 import pig from '@/assets/character/pig.png';
 import puppy from '@/assets/character/puppy.png';
 import raccoon from '@/assets/character/raccoon.png';
 import sheep from '@/assets/character/sheep.png';
 import squirrel from '@/assets/character/squirrel.png';
 import standing from '@/assets/character/standing.png';
+import standingLarge from '@/assets/character/standing_large.png';
 import walking from '@/assets/character/walking_forward.png';
+import walkingLarge from '@/assets/character/walking_large.png';
 import { evenScale } from '@/components/Character/evenScale';
 import { useEffect, useState } from 'react';
 
@@ -39,6 +44,13 @@ export const ANIMALS = {
   pig: { image: pig, width: 32, height: 24, frames: 8, every: 170 },
   sheep: { image: sheep, width: 33, height: 22, frames: 8, every: 170 },
   owl: { image: owl, width: 27, height: 21, frames: 12, every: 160 },
+  // The small figures drawn again in more squares, as large as the other animals, for the chat.
+  // Scaling the small strips up instead left uneven or blurred squares on a 1x screen.
+  standingLarge: { image: standingLarge, width: 22, height: 28, frames: 8, every: 110 },
+  walkingLarge: { image: walkingLarge, width: 22, height: 28, frames: 8, every: 110 },
+  frogLarge: { image: frogLarge, width: 23, height: 21, frames: 8, every: 130 },
+  hamsterLarge: { image: hamsterLarge, width: 31, height: 20, frames: 8, every: 150 },
+  penguinLarge: { image: penguinLarge, width: 28, height: 23, frames: 7, every: 250 },
 };
 
 export type AnimalName = keyof typeof ANIMALS;
@@ -51,22 +63,9 @@ interface Sheet {
   every: number;
 }
 
-const Animal = ({
-  name,
-  scale: askedScale,
-  larger = false,
-}: {
-  name: AnimalName;
-  scale: number;
-  // Half as large again, for a figure drawn smaller than the others beside it.
-  larger?: boolean;
-}) => {
+const Animal = ({ name, scale: askedScale }: { name: AnimalName; scale: number }) => {
   const [frame, setFrame] = useState(0);
-  const even = evenScale(askedScale);
-  const pixels = Math.round(even * window.devicePixelRatio);
-  // From one pixel a square, the next whole size is twice as large, so there the edges are blended instead.
-  const blended = larger && pixels === 1;
-  const scale = !larger ? even : blended ? even * 1.5 : (even * Math.floor(pixels * 1.5)) / pixels;
+  const scale = evenScale(askedScale);
   const animal: Sheet = ANIMALS[name];
 
   const x = -animal.width * frame;
@@ -84,13 +83,13 @@ const Animal = ({
     <div
       className="sz:shrink-0"
       style={{
-        width: `${blended ? Math.ceil(animal.width * scale) : animal.width * scale}px`,
-        height: `${blended ? Math.ceil(animal.height * scale) : animal.height * scale}px`,
+        width: `${animal.width * scale}px`,
+        height: `${animal.height * scale}px`,
         backgroundImage: `url(${animal.image})`,
         backgroundRepeat: 'no-repeat',
         backgroundPosition: `${x * scale}px 0px`,
         backgroundSize: `auto ${animal.height * scale}px`,
-        imageRendering: blended ? 'auto' : 'pixelated',
+        imageRendering: 'pixelated',
       }}
     />
   );
