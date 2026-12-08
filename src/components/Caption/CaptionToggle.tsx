@@ -271,6 +271,7 @@ export const CaptionToggle = ({
           backgroundColor: TIP,
           fontSize: '13px',
           lineHeight: '18px',
+          fontWeight: 500,
           minHeight: 0,
           // Over the player's controls, whose height the button has.
           marginBottom: tooltipGap,

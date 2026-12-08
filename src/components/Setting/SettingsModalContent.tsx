@@ -94,6 +94,26 @@ const SettingsList = ({ onOpen }: { onOpen: (screen: SettingsScreen) => void }) 
 
   return (
     <>
+      <Group label={t('settings.groupApp')}>
+        <Row label={t('layout.theme')}>
+          <div role="radiogroup" aria-label={t('layout.theme')} className="sz-choice">
+            {(['system', 'light', 'dark'] as const).map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                role="radio"
+                aria-checked={choice === themeChoice}
+                onClick={() => setTheme(choice)}
+              >
+                {t(`layout.${choice}Mode`)}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <PickRow<Language> label={t('settings.language')} value={lang} options={languageOptions(t)} onChange={setLang} />
+        <ShortcutSettings />
+      </Group>
+
       <Group label="AI">
         <OpenRow
           label={t('settings.aiProvider')}
@@ -184,26 +204,6 @@ const SettingsList = ({ onOpen }: { onOpen: (screen: SettingsScreen) => void }) 
           checked={showTwitchCaptionToggle}
           onChange={setShowTwitchCaptionToggle}
         />
-      </Group>
-
-      <Group label={t('settings.groupApp')}>
-        <Row label={t('layout.theme')}>
-          <div role="radiogroup" aria-label={t('layout.theme')} className="sz-choice">
-            {(['system', 'light', 'dark'] as const).map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                role="radio"
-                aria-checked={choice === themeChoice}
-                onClick={() => setTheme(choice)}
-              >
-                {t(`layout.${choice}Mode`)}
-              </button>
-            ))}
-          </div>
-        </Row>
-        <PickRow<Language> label={t('settings.language')} value={lang} options={languageOptions(t)} onChange={setLang} />
-        <ShortcutSettings />
       </Group>
     </>
   );

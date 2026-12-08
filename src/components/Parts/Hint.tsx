@@ -8,7 +8,7 @@ const Hint = (props: TooltipProps) => (
     {...props}
     styles={{
       root: { maxWidth: 'min(280px, calc(100vw - 16px))' },
-      body: { minHeight: 0, padding: '3px 8px', lineHeight: '18px', wordBreak: 'keep-all', overflowWrap: 'anywhere' },
+      body: { minHeight: 0, padding: '3px 8px', lineHeight: '18px', fontWeight: 500, wordBreak: 'keep-all', overflowWrap: 'anywhere' },
     }}
   />
 );

@@ -7,7 +7,6 @@
 
 @theme inline {
   --color-paper: var(--sz-paper);
-  --color-dot: var(--sz-dot);
   --color-surface: var(--sz-surface);
   --color-ink: var(--sz-ink);
   --color-on-ink: var(--sz-on-ink);
