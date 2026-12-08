@@ -306,7 +306,7 @@ const NetflixCaptionToggle = () => {
           label: (
             <CaptionMenuRow label={t('youtube.captionSizeRatio')}>
               <CaptionMenuNumber
-                defaultValue={captionSizeRatio * 100}
+                defaultValue={Math.round(captionSizeRatio * 100)}
                 min={0}
                 max={500}
                 step={5}
