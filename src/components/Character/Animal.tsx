@@ -3,18 +3,23 @@ import cat from '@/assets/character/cat.png';
 import duck from '@/assets/character/duck.png';
 import fox from '@/assets/character/fox.png';
 import frog from '@/assets/character/frog.png';
+import frogLarge from '@/assets/character/frog_large.png';
 import hamster from '@/assets/character/hamster.png';
+import hamsterLarge from '@/assets/character/hamster_large.png';
 import monkey from '@/assets/character/monkey.png';
 import owl from '@/assets/character/owl.png';
 import panda from '@/assets/character/panda.png';
 import penguin from '@/assets/character/penguin.png';
+import penguinLarge from '@/assets/character/penguin_large.png';
 import pig from '@/assets/character/pig.png';
 import puppy from '@/assets/character/puppy.png';
 import raccoon from '@/assets/character/raccoon.png';
 import sheep from '@/assets/character/sheep.png';
 import squirrel from '@/assets/character/squirrel.png';
 import standing from '@/assets/character/standing.png';
+import standingLarge from '@/assets/character/standing_large.png';
 import walking from '@/assets/character/walking_forward.png';
+import walkingLarge from '@/assets/character/walking_large.png';
 import { evenScale } from '@/components/Character/evenScale';
 import { useEffect, useState } from 'react';
 
@@ -51,6 +56,15 @@ interface Sheet {
   every: number;
 }
 
+// The small figures' strips drawn again a third larger, for a screen where a square is one pixel.
+const LARGE: Partial<Record<AnimalName, Sheet>> = {
+  standing: { image: standingLarge, width: 22, height: 29, frames: 8, every: 110 },
+  walking: { image: walkingLarge, width: 22, height: 29, frames: 8, every: 110 },
+  frog: { image: frogLarge, width: 27, height: 23, frames: 8, every: 130 },
+  hamster: { image: hamsterLarge, width: 33, height: 22, frames: 8, every: 150 },
+  penguin: { image: penguinLarge, width: 30, height: 25, frames: 7, every: 250 },
+};
+
 const Animal = ({
   name,
   scale: askedScale,
@@ -65,9 +79,9 @@ const Animal = ({
   const even = evenScale(askedScale);
   const pixels = Math.round(even * window.devicePixelRatio);
   // Its squares grow by whole pixels of the screen only, so they stay sharp and even. From one
-  // pixel the next size is twice as large, so there it stays as it is.
+  // pixel the next size is twice as large, so there the larger drawing takes its place.
   const scale = larger ? Math.round((pixels * 4) / 3) / window.devicePixelRatio : even;
-  const animal: Sheet = ANIMALS[name];
+  const animal: Sheet = (larger && pixels === 1 && LARGE[name]) || ANIMALS[name];
 
   const x = -animal.width * frame;
 
