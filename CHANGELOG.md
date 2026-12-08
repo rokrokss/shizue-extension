@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.1
+
+- Fix the selection toolbar, its menus and its tooltips being cut off at the window's edges
+
 ## v0.6.0
 
 - Shizue has a new look, with the colors, fonts and buttons of the Shizue apps: the side panel, the settings, memos, the word list, and everything it shows over pages and videos
