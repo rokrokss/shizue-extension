@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.4
+
+- The rabbit has the logo's pale cheeks and pink ears
+- The rabbit, frog, hamster and penguin are larger in the chat, closer to the other animals' size, on high-resolution screens
+- Clean up stray squares and uneven outlines on the squirrel, pig, raccoon, sheep, fox, duck and frog
+
 ## v0.6.3
 
 - The rabbit and the animals are drawn again, with shading and finer squares, and so are their faces on the floating button. Dark mode shows them in the same colors as light mode
