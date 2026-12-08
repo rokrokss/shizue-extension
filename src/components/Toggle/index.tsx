@@ -1,13 +1,6 @@
-import BookIcon from '@/assets/icons/book.svg?react';
-import BrowserControlIcon from '@/assets/icons/browser_control.svg?react';
-import DragFreeIcon from '@/assets/icons/drag_free.svg?react';
-import DragFreeOpenIcon from '@/assets/icons/drag_free_open.svg?react';
-import SettingIcon from '@/assets/icons/setting.svg?react';
-import TranslateIcon from '@/assets/icons/translate.svg?react';
-import TranslateCheckIcon from '@/assets/icons/translate_check.svg?react';
 import { characterCountChat } from '@/components/Character/CharacterPickToggle';
 import Face from '@/components/Character/Face';
-import Icon from '@/components/Parts/Icon';
+import Icon, { type IconName } from '@/components/Parts/Icon';
 import Notice from '@/components/Parts/Notice';
 import { PickRow } from '@/components/Parts/Rows';
 import {
@@ -54,7 +47,7 @@ import { PDF_UNREADABLE } from '@/services/pageSummary';
 import { panelService } from '@/services/panelService';
 import { ConfigProvider } from 'antd';
 import { motion, PanInfo, useDragControls } from 'framer-motion';
-import { ComponentType, SVGProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Chrome draws a PDF in its own viewer, out of reach of page and image translation; this page is
@@ -64,13 +57,13 @@ const isPdfPage = () => document.contentType === 'application/pdf';
 // A round button of the menu over the floating button, named in a tooltip at its left unless what the
 // menu opens stands there.
 const Item = ({
-  icon: ItemIcon,
+  icon,
   label,
   open,
   named,
   onClick,
 }: {
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  icon: IconName;
   label: string;
   open?: boolean;
   named: boolean;
@@ -86,7 +79,7 @@ const Item = ({
       open ? 'sz:bg-picked' : 'sz:bg-transparent'
     }`}
   >
-    <ItemIcon aria-hidden className="sz:w-[21px] sz:h-[21px]" />
+    <Icon name={icon} size={22} />
     {named && (
       <span
         aria-hidden
@@ -484,32 +477,32 @@ const Toggle = () => {
                 }`}
               >
                 <Item
-                  icon={isDragFreeActive ? DragFreeOpenIcon : DragFreeIcon}
+                  icon={isDragFreeActive ? 'unlock' : 'lock'}
                   label={isDragFreeActive ? t('overlayMenu.dragFreeOff') : t('overlayMenu.dragFree')}
                   named={!inner}
                   onClick={closing(handleDragFreeClick)}
                 />
                 <Item
-                  icon={BrowserControlIcon}
+                  icon="press"
                   label={t('chat.browserAgent')}
                   named={!inner}
                   onClick={closing(handleBrowserControlClick)}
                 />
                 <Item
-                  icon={SettingIcon}
+                  icon="gear"
                   label={t('overlayMenu.translateSettings')}
                   open={inner === 'translate'}
                   named={!inner}
                   onClick={handleTranslateSettings}
                 />
                 <Item
-                  icon={isTranslationActive ? TranslateCheckIcon : TranslateIcon}
+                  icon={isTranslationActive ? 'translated' : 'translate'}
                   label={isTranslationActive ? t('overlayMenu.removeTranslation') : t('overlayMenu.translatePage')}
                   named={!inner}
                   onClick={closing(handleTranslatePage)}
                 />
                 <Item
-                  icon={BookIcon}
+                  icon="book"
                   label={
                     // A YouTube video or Netflix title is summarized from its captions, and a PDF
                     // tab from the PDF (services/pageSummary.ts).
@@ -592,7 +585,7 @@ const Toggle = () => {
             {/* While the page is translated and the menu, which says so, is closed. */}
             {isTranslationActive && !isVisible && (
               <span className="sz:absolute sz:-top-[9px] sz:left-0 sz:p-[2px] sz:rounded-[4px] sz:border sz:border-line sz:bg-surface">
-                <TranslateCheckIcon aria-hidden className="sz:w-[14px] sz:h-[14px]" />
+                <Icon name="translated" size={14} />
               </span>
             )}
           </div>

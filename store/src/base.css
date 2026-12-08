@@ -281,7 +281,6 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .toggle-menu .rounds { border-radius: 17px; background: #fff; box-shadow: 0 2px 8px rgb(17 17 17 / 18%); }
 .toggle-menu .rounds span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
 .toggle-menu .rounds .open { background: var(--sz-picked); }
-.toggle-menu .rounds img { width: 21px; height: 21px; }
 .toggle-menu .beside { width: max-content; position: absolute; right: calc(100% + 8px); bottom: 0; }
 .sz-lines > * { justify-content: space-between; }
 .sz-lines > * > span:first-child { flex: none; max-width: 65%; }

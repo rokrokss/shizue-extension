@@ -1,13 +1,14 @@
 import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
+import Icon, { type IconName } from '@/components/Parts/Icon';
 import { keepSelection, TOP } from '@/components/SelectionToolbar/parts';
-import { ComponentType, ReactNode, SVGProps, useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type ToolbarButton =
   | {
       key: string;
       label: string;
-      icon: ComponentType<SVGProps<SVGSVGElement>>;
+      icon: IconName;
       onClick: () => void;
       active?: boolean;
     }
@@ -22,7 +23,7 @@ export const toolbarWidth = (buttons: ToolbarButton[]) =>
 
 // A row in the cards' style: the rabbit, which opens the side panel, and icons only, since labels run long in many languages,
 // with each name in a tooltip, as compact as Sider's.
-// Pixel icons are drawn at 1.5 times their grid, whole device pixels on a Retina screen. A menu opened from it (more, rewrite) hangs under or over it.
+// A menu opened from it (more, rewrite) hangs under or over it.
 const Toolbar = ({
   buttons,
   left,
@@ -98,7 +99,7 @@ const Toolbar = ({
                     : 'sz:bg-transparent sz:text-ink sz:hover:bg-under',
                 ].join(' ')}
               >
-                <button.icon className="sz:w-[16.5px] sz:h-[16.5px] sz:block" />
+                <Icon name={button.icon} size={20} />
               </button>
               {tip(button.key, button.label)}
             </span>

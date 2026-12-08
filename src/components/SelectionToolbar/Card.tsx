@@ -1,18 +1,13 @@
 import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
-import CloseIcon from '@/assets/icons/selection/s_close.svg?react';
-import CopyIcon from '@/assets/icons/selection/s_copy.svg?react';
-import MemoIcon from '@/assets/icons/selection/s_memo.svg?react';
-import RetryIcon from '@/assets/icons/selection/s_retry.svg?react';
-import SendIcon from '@/assets/icons/selection/s_send.svg?react';
 import CharacterPickToggle from '@/components/Character/CharacterPickToggle';
 import Beat from '@/components/Parts/Beat';
+import Icon from '@/components/Parts/Icon';
 import AnswerText from '@/components/SelectionToolbar/AnswerText';
 import {
   copyText,
   IconButton,
   INVERT,
   keepSelection,
-  SMALL_ICON,
   TOP,
 } from '@/components/SelectionToolbar/parts';
 import { useCardStream } from '@/components/SelectionToolbar/useCardStream';
@@ -293,7 +288,7 @@ const Card = ({
                   </option>
                 ))}
               </select>
-              <span aria-hidden>▾</span>
+              <Icon name="down" size={12} width={2.25} />
             </label>
           )}
           {spec.task === 'lookup' && (
@@ -313,7 +308,7 @@ const Card = ({
           )}
         </div>
         <IconButton label={t('selectionToolbar.close')} onClick={onClose} tipBelow>
-          <CloseIcon className={SMALL_ICON} />
+          <Icon name="close" size={18} />
         </IconButton>
       </div>
 
@@ -369,7 +364,7 @@ const Card = ({
               disabled={!question.trim()}
               className="sz-send sz:w-[24px] sz:h-[24px]"
             >
-              <SendIcon className="sz:w-[12px] sz:h-[12px] sz:block" />
+              <Icon name="up" size={16} />
             </button>
           </form>
         </>
@@ -382,14 +377,14 @@ const Card = ({
                 onClick={copy}
                 disabled={!answer?.text}
               >
-                <CopyIcon className={SMALL_ICON} />
+                <Icon name="copy" size={18} />
               </IconButton>
               <IconButton
                 label={t('selectionToolbar.retry')}
                 onClick={() => run()}
                 disabled={streaming}
               >
-                <RetryIcon className={SMALL_ICON} />
+                <Icon name="again" size={18} />
               </IconButton>
               <button
                 type="button"
@@ -415,21 +410,21 @@ const Card = ({
                 onClick={copy}
                 disabled={!answer?.text}
               >
-                <CopyIcon className={SMALL_ICON} />
+                <Icon name="copy" size={18} />
               </IconButton>
               <IconButton
                 label={t('selectionToolbar.retry')}
                 onClick={() => run()}
                 disabled={streaming}
               >
-                <RetryIcon className={SMALL_ICON} />
+                <Icon name="again" size={18} />
               </IconButton>
               <IconButton
                 label={t('selectionToolbar.saveMemo')}
                 onClick={saveMemo}
                 disabled={!answer?.done || !answer.text}
               >
-                <MemoIcon className={SMALL_ICON} />
+                <Icon name="memo" size={18} />
               </IconButton>
             </>
           )}

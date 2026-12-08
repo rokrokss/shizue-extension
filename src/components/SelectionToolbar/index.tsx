@@ -1,11 +1,4 @@
-import CopyIcon from '@/assets/icons/selection/s_copy.svg?react';
-import HideIcon from '@/assets/icons/selection/s_hide.svg?react';
-import MemoIcon from '@/assets/icons/selection/s_memo.svg?react';
-import PanelIcon from '@/assets/icons/selection/s_panel.svg?react';
-import PowerIcon from '@/assets/icons/selection/s_power.svg?react';
 import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
-import SendIcon from '@/assets/icons/selection/s_send.svg?react';
-import SettingIcon from '@/assets/icons/selection/s_setting.svg?react';
 import { characterCountChat } from '@/components/Character/CharacterPickToggle';
 import Icon from '@/components/Parts/Icon';
 import Card, { CARD_WIDTH, CardSpec } from '@/components/SelectionToolbar/Card';
@@ -14,7 +7,6 @@ import {
   keepSelection,
   Menu,
   MenuEntry,
-  MoreIcon,
   TASK_ICONS,
   TOP,
 } from '@/components/SelectionToolbar/parts';
@@ -401,7 +393,7 @@ const SelectionToolbar = () => {
   const more: ToolbarButton = {
     key: 'more',
     label: t('selectionToolbar.more'),
-    icon: MoreIcon,
+    icon: 'more',
     active: menu === 'more',
     onClick: () => setMenu(menu === 'more' ? null : 'more'),
   };
@@ -446,7 +438,7 @@ const SelectionToolbar = () => {
     {
       key: 'copy',
       label: t('selectionToolbar.copy'),
-      icon: CopyIcon,
+      icon: 'copy',
       onClick: () =>
         void copyText(text, anchorRef.current?.getRootNode() ?? null).then(
           (copied) => copied && setFlash(t('selectionToolbar.copied'))
@@ -457,7 +449,7 @@ const SelectionToolbar = () => {
           {
             key: 'memo',
             label: t('selectionToolbar.saveMemo'),
-            icon: MemoIcon,
+            icon: 'memo' as const,
             onClick: () =>
               void chrome.runtime
                 .sendMessage({
@@ -473,14 +465,14 @@ const SelectionToolbar = () => {
     {
       key: 'panel',
       label: t('selectionToolbar.openInPanel'),
-      icon: PanelIcon,
+      icon: 'panel',
       onClick: () => handOff(() => initSelectionAttachContent(text, document.title, location.href)),
     },
     { line: true, key: 'line' },
     {
       key: 'site',
       label: t('selectionToolbar.hideOnSite'),
-      icon: HideIcon,
+      icon: 'hide',
       onClick: () => {
         setHiddenSites([...hiddenSites, location.hostname]);
         close();
@@ -489,7 +481,7 @@ const SelectionToolbar = () => {
     {
       key: 'all',
       label: t('selectionToolbar.hideEverywhere'),
-      icon: PowerIcon,
+      icon: 'power',
       onClick: () => {
         setEnabled(false);
         close();
@@ -498,7 +490,7 @@ const SelectionToolbar = () => {
     {
       key: 'settings',
       label: t('selectionToolbar.settings'),
-      icon: SettingIcon,
+      icon: 'gear',
       onClick: () => {
         setMenu(null);
         setPhase('settings');
@@ -542,7 +534,7 @@ const SelectionToolbar = () => {
         disabled={!instruction.trim()}
         className="sz-send sz:w-[24px] sz:h-[24px]"
       >
-        <SendIcon className="sz:w-[12px] sz:h-[12px] sz:block" />
+        <Icon name="up" size={16} />
       </button>
     </form>
   );

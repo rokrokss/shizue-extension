@@ -95,7 +95,7 @@ const ToolsMenu = ({
       className="sz-tools-menu sz:w-[296px]"
       trigger={(open) => (
         <button type="button" aria-label={t('chat.tools')} aria-haspopup="true" aria-expanded={open} className="sz-mark">
-          <Icon name="wrench" />
+          <Icon name="toolbox" />
         </button>
       )}
     >

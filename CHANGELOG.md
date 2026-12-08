@@ -4,8 +4,9 @@
 
 - Shizue has a new look, with the colors, fonts and buttons of the Shizue apps: the side panel, the settings, memos, the word list, and everything it shows over pages and videos
 - The theme can be System, Light or Dark. Until you pick one, it follows your computer instead of starting light
-- In the chat, what goes with a question is at the left under the text: attach, capture an area and summarize. The tools, now switches behind a wrench, are at the right beside the model. "Attach tabs" moved from the tools to the attach menu
+- In the chat, what goes with a question is at the left under the text: attach, capture an area and summarize. The tools, now switches behind a toolbox, are at the right beside the model. "Attach tabs" moved from the tools to the attach menu
 - The settings are one list in place of three tabs, with the theme, the language and the shortcut first, and longer parts unfold where they are
+- Every icon is drawn in lines, the floating button's menu and the selection toolbar included, and the same thing has the same icon everywhere. The rabbit and the animals stay as they were
 - The buttons at the top of the side panel have their names under them instead of in tooltips. On the other screens the title stands beside the way back
 - The floating button is smaller, and white, or near black in dark mode. The animal on it is now its face alone, larger and still. The menu over it has the same colors and goes as soon as the pointer leaves
 - Tooltips are gray in both looks. In the selection toolbar's cards they stand under the card instead of over the answer

@@ -855,7 +855,7 @@ const ChatInput = ({
           <Mark
             label={summaryLabel}
             hint={webStorePage ? t('chat.webStoreSummary') : undefined}
-            icon="sum"
+            icon="book"
             disabled={webStorePage || summaryPending}
             onClick={() => handleSummaryClick()}
           />

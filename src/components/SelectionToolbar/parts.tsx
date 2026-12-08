@@ -1,29 +1,17 @@
-import AskIcon from '@/assets/icons/selection/ask.svg?react';
-import ExplainIcon from '@/assets/icons/selection/explain.svg?react';
-import FixIcon from '@/assets/icons/selection/grammar.svg?react';
-import LookupIcon from '@/assets/icons/selection/lookup.svg?react';
-import MoreIcon from '@/assets/icons/selection/more.svg?react';
-import RewriteIcon from '@/assets/icons/selection/rewrite.svg?react';
-import SummarizeIcon from '@/assets/icons/selection/summarize.svg?react';
-import TranslateIcon from '@/assets/icons/selection/translate.svg?react';
+import Icon, { type IconName } from '@/components/Parts/Icon';
 import type { CardTask } from '@/lib/selectionCard';
-import { ComponentType, CSSProperties, ReactNode, SVGProps, useState } from 'react';
+import { CSSProperties, ReactNode, useState } from 'react';
 
-type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-
-// The toolbar's pixel icons (drawn on an 11×11 grid, 2 px a square) and the cards' smaller ones
-// (9×9) are in assets/icons/selection.
-export const TASK_ICONS: Record<CardTask, Icon> = {
-  translate: TranslateIcon,
-  explain: ExplainIcon,
-  summarize: SummarizeIcon,
-  lookup: LookupIcon,
-  ask: AskIcon,
-  fix: FixIcon,
-  rewrite: RewriteIcon,
-  writeTranslate: TranslateIcon,
+export const TASK_ICONS: Record<CardTask, IconName> = {
+  translate: 'translate',
+  explain: 'bulb',
+  summarize: 'book',
+  lookup: 'lookup',
+  ask: 'ask',
+  fix: 'fix',
+  rewrite: 'rewrite',
+  writeTranslate: 'translate',
 };
-export { MoreIcon };
 
 export const INVERT = 'invert(1) hue-rotate(180deg)';
 
@@ -103,11 +91,8 @@ export const IconButton = ({
   );
 };
 
-// The cards' 9×9 icons at 1.5 times, as in the toolbar's menus.
-export const SMALL_ICON = 'sz:w-[13.5px] sz:h-[13.5px] sz:block sz:shrink-0';
-
 export type MenuEntry =
-  | { key: string; label: string; icon?: Icon; onClick: () => void; active?: boolean }
+  | { key: string; label: string; icon?: IconName; onClick: () => void; active?: boolean }
   | { line: true; key: string }
   | { heading: string; key: string };
 
@@ -155,9 +140,7 @@ export const Menu = ({
             entry.active ? 'sz:bg-picked' : 'sz:bg-transparent',
           ].join(' ')}
         >
-          {entry.icon && (
-            <entry.icon className="sz:w-[13.5px] sz:h-[13.5px] sz:block sz:shrink-0" />
-          )}
+          {entry.icon && <Icon name={entry.icon} size={18} />}
           {entry.label}
         </button>
       )
