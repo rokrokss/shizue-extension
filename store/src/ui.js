@@ -27,10 +27,12 @@
   // A value's arrow (Parts/Value).
   const arrow =
     '<svg width="9" height="6" viewBox="0 0 9 6"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const named = (name, key, word) => `<span class="sz-head-mark">${icon(name)}<span data-ui="${key}">${word}</span></span>`;
   const mark = (name) => `<span class="sz-mark">${icon(name)}</span>`;
 
   const PARTS = {
-    head: () => `${mark('history')}<span class="grow"></span>${mark('book')}${mark('edit')}${mark('gear')}`,
+    head: () =>
+      `${named('history', 'chat.history', 'History')}<span class="grow"></span>${named('book', 'chat.study', 'Study')}${named('edit', 'chat.newChat', 'New Chat')}${named('gear', 'settings.title', 'Settings')}`,
     line: (el) =>
       `${mark('clip')}${mark('region')}${mark('sum')}<span class="grow"></span>${mark('wrench')}<span class="sz-value"><span>${el.dataset.model}</span>${arrow}</span><span class="sz-send">${icon('up', 20, 2)}</span>`,
   };

@@ -269,13 +269,14 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 /* The button on pages and its list (Toggle). */
 .toggle-menu { position: absolute; right: 0; zoom: var(--z); font-family: var(--ui); }
 .toggle-menu .fab {
-  width: 55px; height: 43px;
-  border-radius: 22px 0 0 22px;
-  background: var(--sz-mint);
+  width: 51px; height: 36px;
+  border-radius: 18px 0 0 18px;
+  background: #fff;
   box-shadow: 0 2px 8px rgb(17 17 17 / 18%);
   display: grid; place-items: center;
 }
-.toggle-menu .fab.still { width: 43px; }
+.toggle-menu .hide { position: absolute; left: -6px; bottom: -6px; box-sizing: border-box; width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid var(--sz-line); border-radius: 50%; background: var(--sz-surface); color: var(--sz-muted); }
+.toggle-menu .fab.still { width: 39px; }
 .toggle-menu .list { position: absolute; right: 8px; bottom: calc(100% + 8px); }
 .toggle-menu .sz-float { width: max-content; min-width: 184px; max-width: 320px; }
 .toggle-menu .sz-item { position: relative; padding-left: 18px; }

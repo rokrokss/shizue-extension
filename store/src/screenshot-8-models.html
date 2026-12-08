@@ -34,10 +34,10 @@
   .A { grid-row: span 2; padding: 0; display: flex; flex-direction: column; }
   .A .head { padding: 22px 24px 14px; }
   .settings { position: relative; flex: 1; margin: 0 calc(24px / 0.86); zoom: 0.86; border: 1px solid var(--sz-line); border-bottom: 0; border-radius: 16px 16px 0 0; overflow: hidden; font-family: var(--ui); }
-  .settings .in { display: flex; flex-direction: column; gap: 16px; padding: 12px 16px; }
+  .settings .in { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px; }
   .settings .sz-rows > div > :first-child { flex: 1; min-width: 0; }
   .settings .sz-rows svg { flex: none; color: var(--sz-muted); }
-  .settings .sz-items { position: absolute; right: 30px; top: 243px; width: 210px; }
+  .settings .sz-items { position: absolute; right: 30px; top: 192px; width: 210px; }
   .settings .sz-item { min-height: 32px; }
 
   /* token usage */
@@ -78,9 +78,8 @@
         <h3 data-t="md.pick">Pick any model, switch anytime</h3>
       </div>
       <div class="settings sz-paper" data-sz-look="dark">
-        <div class="sz-head sz-head-lined"><span class="sz-mark"><i data-icon="back"></i></span></div>
+        <div class="sz-head"><span class="sz-mark"><i data-icon="back"></i></span><span class="sz-title" style="padding:0 4px" data-ui="settings.title">Settings</span></div>
         <div class="in">
-          <div class="sz-title" data-ui="settings.title">Settings</div>
           <div class="sz-group">
             <div class="sz-label">AI</div>
             <div class="sz-card sz-rows">
