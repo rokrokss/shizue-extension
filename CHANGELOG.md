@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.5
+
+- A site can be set to always translate, from the switch in the floating button's translation settings: every page you open there is translated without a click, in a new tab too. Settings → Translation lists the sites, each with a button to remove it
+- The animals in the chat are larger on standard-resolution screens, redrawn by hand for that size
+- Fix a stray orange square on the fox's back
+
 ## v0.6.4
 
 - The rabbit has the logo's pale cheeks and pink ears
