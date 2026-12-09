@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.6
+
+- Fix the square shown while a paragraph is being translated sitting at the left edge instead of the middle
+
 ## v0.6.5
 
 - A site can be set to always translate, from the switch in the floating button's translation settings: every page you open there is translated without a click, in a new tab too. Settings → Translation lists the sites, each with a button to remove it
