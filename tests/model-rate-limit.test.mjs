@@ -56,3 +56,19 @@ test('spent quotas, long waits, LangChain\'s own retries and other errors are no
   assert.equal(rateLimitWaitMs(new Error('Failed to fetch'), 0), undefined);
   assert.equal(rateLimitWaitMs(undefined, 0), undefined);
 });
+
+test('a failed page translation says why when the reader can fix it', async () => {
+  const { translationFailure } = await import('../src/lib/translationFailure.ts');
+  assert.equal(translationFailure(apiError(401, 'Incorrect API key provided: sk-abc.', { fields: { code: 'invalid_api_key' } })), 'key');
+  assert.equal(translationFailure(new Error('OpenAI API key is not set.')), 'key');
+  assert.equal(translationFailure(Object.assign(new Error('API key not valid. Please pass a valid API key.'), { statusCode: 400 })), 'key');
+  assert.equal(translationFailure(apiError(429, 'You exceeded your current quota.', { fields: { code: 'insufficient_quota' } })), 'limit');
+  assert.equal(translationFailure(geminiError('GenerateRequestsPerDayPerProjectPerModel-FreeTier', '30s')), 'limit');
+  assert.equal(translationFailure(apiError(402, 'Insufficient credits.')), 'limit');
+  assert.equal(translationFailure(Object.assign(new Error('Connection error.'), { name: 'APIConnectionError' })), 'connection');
+  assert.equal(translationFailure(new TypeError('Failed to fetch')), 'connection');
+  assert.equal(translationFailure(new Error('Local model "qwen" is not on the connected server. Connect it again in Settings.')), 'connection');
+  assert.equal(translationFailure(apiError(500, 'Internal error')), undefined);
+  assert.equal(translationFailure(new Error('Failed to parse model response.')), undefined);
+  assert.equal(translationFailure(undefined), undefined);
+});

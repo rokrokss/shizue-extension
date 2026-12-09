@@ -1,9 +1,9 @@
 import {
-  MESSAGE_TRANSLATE_HTML_TEXT_BATCH,
   MESSAGE_TRANSLATE_IMAGE,
   MESSAGE_TRANSLATE_LIVE_CAPTION,
   MESSAGE_TRANSLATE_SUBTITLES,
   MESSAGE_WARM_UP_TRANSLATION,
+  PORT_PAGE_TRANSLATION,
   PORT_YOUTUBE_CAPTION,
 } from '@/config/constants';
 import type { TranslationContext } from '@/lib/liveCaption/types';
@@ -16,13 +16,35 @@ import type {
   YoutubeCaptionRequest,
 } from '@/services/background/translationHandler';
 
-async function translateHtmlTextBatch(texts: string[], context?: PageContext) {
-  const result: BatchTranslationResult = await chrome.runtime.sendMessage({
-    action: MESSAGE_TRANSLATE_HTML_TEXT_BATCH,
-    texts,
-    context,
+// A batch of a page's paragraphs over its own port (services/background/pageTranslationPort.ts).
+// Once `signal` aborts the port disconnects, which stops the model, and the batch resolves as failed.
+function translateHtmlTextBatch(texts: string[], context: PageContext, signal: AbortSignal) {
+  return new Promise<BatchTranslationResult>((resolve) => {
+    const failed = (error: string): BatchTranslationResult => ({ success: false, error });
+    if (signal.aborted) return resolve(failed('Aborted.'));
+    let port: chrome.runtime.Port;
+    try {
+      port = chrome.runtime.connect({ name: PORT_PAGE_TRANSLATION });
+    } catch (error) {
+      return resolve(failed((error as Error).message ?? String(error)));
+    }
+    let settled = false;
+    const finish = (result: BatchTranslationResult) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener('abort', abort);
+      resolve(result);
+      port.disconnect();
+    };
+    const abort = () => finish(failed('Aborted.'));
+    signal.addEventListener('abort', abort, { once: true });
+    port.onMessage.addListener((result: BatchTranslationResult) => finish(result));
+    port.onDisconnect.addListener(() => {
+      void chrome.runtime.lastError;
+      finish(failed('The extension stopped answering.'));
+    });
+    port.postMessage({ texts, context });
   });
-  return result;
 }
 
 // A chunk of YouTube captions over its own port (services/background/captionPort.ts): each line

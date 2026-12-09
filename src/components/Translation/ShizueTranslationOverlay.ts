@@ -3,6 +3,7 @@ import { VALUES } from '@/config/values';
 import type { Language } from '@/hooks/language';
 import { restorePlaceholders, TEXT_ELEMENTS } from '@/lib/html';
 import { translationAttributes } from '@/lib/language';
+import type { TranslationFailure } from '@/lib/translationFailure';
 import DOMPurify from 'dompurify';
 
 // Translations are LLM output derived from page content, so a prompt injection on the page could
@@ -43,8 +44,12 @@ const TRANSLATION_ONLY_CSS = `
 let translationOnly = false;
 let modeWatched = false;
 
-// The words on a translation that failed, in the reader's language (PageTranslator sets them).
-export type TranslationLabels = { failed: string; retry: string };
+// The words on a translation that failed, in the reader's language (PageTranslator sets them), with
+// the reason when the reader can fix it (lib/translationFailure.ts).
+export type TranslationLabels = {
+  failed: string;
+  retry: string;
+} & Partial<Record<TranslationFailure, string>>;
 let labels: TranslationLabels = { failed: 'Not translated', retry: 'Try again' };
 export const setTranslationLabels = (next: TranslationLabels | undefined) => {
   if (next) labels = next;
@@ -118,6 +123,7 @@ export class ShizueTranslationOverlay {
   private atoms: Node[] = [];
   private atomsRestored = true;
   private onRetry: (() => void) | null = null;
+  private failure: TranslationFailure | undefined;
   // The page element hidden behind this translation.
   private hiddenHost: Element | null = null;
 
@@ -255,7 +261,7 @@ export class ShizueTranslationOverlay {
     const text = document.createElement('span');
     text.className = 'shizue-failed-text';
     text.innerHTML = WARNING_ICON;
-    text.append(labels.failed);
+    text.append((this.failure && labels[this.failure]) || labels.failed);
     note.append(text);
     if (this.onRetry) {
       const retry = document.createElement('button');
@@ -298,9 +304,10 @@ export class ShizueTranslationOverlay {
     this.render();
   }
 
-  setError(hasError: boolean, onRetry: (() => void) | null = null) {
+  setError(hasError: boolean, onRetry: (() => void) | null = null, failure?: TranslationFailure) {
     this.hasError = hasError;
     this.onRetry = onRetry;
+    this.failure = failure;
     if (hasError) {
       this.isLoading = false;
     }

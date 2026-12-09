@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "未能翻译",
     "retry": "重试",
+    "failedKey": "未能翻译：请检查 API 密钥或登录状态",
+    "failedLimit": "未能翻译：已达到模型的使用上限",
+    "failedConnection": "未能翻译：无法连接到模型",
     "pdfUnsupported": "页面翻译不适用于 PDF。请改在侧边栏中总结此 PDF 或就它提问。"
   },
   "meeting": {

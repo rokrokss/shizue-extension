@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "Nie udało się przetłumaczyć",
     "retry": "Spróbuj ponownie",
+    "failedKey": "Nie udało się przetłumaczyć: sprawdź klucz API lub logowanie",
+    "failedLimit": "Nie udało się przetłumaczyć: osiągnięto limit użycia modelu",
+    "failedConnection": "Nie udało się przetłumaczyć: brak połączenia z modelem",
     "pdfUnsupported": "Tłumaczenie strony nie działa w plikach PDF. Zamiast tego podsumuj PDF lub zadaj o nim pytanie w panelu bocznym."
   },
   "meeting": {

@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "Übersetzung fehlgeschlagen",
     "retry": "Erneut versuchen",
+    "failedKey": "Übersetzung fehlgeschlagen: API-Schlüssel oder Anmeldung prüfen",
+    "failedLimit": "Übersetzung fehlgeschlagen: Nutzungslimit des Modells erreicht",
+    "failedConnection": "Übersetzung fehlgeschlagen: Modell nicht erreichbar",
     "pdfUnsupported": "Die Seitenübersetzung funktioniert nicht bei PDFs. Fasse die PDF stattdessen in der Seitenleiste zusammen oder stelle Fragen dazu."
   },
   "meeting": {

@@ -17,28 +17,55 @@ for (const path of candidates) {
 }
 
 // The translator answers every snippet with "KO:" before it, except one that drops its placeholder
-// and, until fixture.fixed, one it can't translate (null).
+// and, until fixture.fixed, one it can't translate (null). With fixture.failWith the whole batch
+// fails for that reason. With fixture.hold, batches wait for fixture.release(). Each batch comes
+// over its own port, as services/background/pageTranslationPort.ts takes it, and is kept in
+// fixture.requests with `open` false once the page disconnects.
 const prelude = `
-globalThis.fixture = { mode: 'bilingual', batches: [], contexts: [], listeners: new Set(), storage: {}, fixed: false };
+globalThis.fixture = { mode: 'bilingual', batches: [], contexts: [], requests: [], listeners: new Set(), storage: {},
+  fixed: false, hold: false, failWith: undefined };
 fixture.setMode = (mode) => {
   const oldValue = fixture.mode;
   fixture.mode = mode;
   for (const fn of fixture.listeners) fn({ PAGE_TRANSLATION_MODE: { oldValue, newValue: mode } }, 'local');
 };
+fixture.reply = (texts) => fixture.failWith
+  ? { success: false, error: 'Failed for a test.', reason: fixture.failWith }
+  : {
+    success: true,
+    translatedTexts: texts.map((text) =>
+      text.startsWith('Lose') ? 'KO: lost it' : text.startsWith('Fail') && !fixture.fixed ? null : 'KO: ' + text),
+  };
+fixture.release = () => fixture.requests.filter((request) => request.open && !request.answered).forEach((request) => request.answer());
 globalThis.chrome = {
   storage: {
-    local: { get: async (key) => ({ [key]: key === 'PAGE_TRANSLATION_MODE' ? fixture.mode : fixture.storage[key] }) },
+    local: {
+      get: async (keys) => Object.fromEntries([keys].flat().map((key) =>
+        [key, key === 'PAGE_TRANSLATION_MODE' ? fixture.mode : fixture.storage[key]])),
+    },
     onChanged: { addListener: (fn) => fixture.listeners.add(fn) },
   },
   runtime: {
-    sendMessage: async (message) => {
-      if (message.action !== 'translate_html_text_batch') return undefined;
-      fixture.batches.push(message.texts);
-      fixture.contexts.push(message.context);
+    sendMessage: async () => undefined,
+    connect: () => {
+      const listeners = new Set();
+      const request = { texts: null, open: true, answered: false };
       return {
-        success: true,
-        translatedTexts: message.texts.map((text) =>
-          text.startsWith('Lose') ? 'KO: lost it' : text.startsWith('Fail') && !fixture.fixed ? null : 'KO: ' + text),
+        onMessage: { addListener: (fn) => listeners.add(fn) },
+        onDisconnect: { addListener: () => {} },
+        postMessage: ({ texts, context }) => {
+          fixture.batches.push(texts);
+          fixture.contexts.push(context);
+          request.texts = texts;
+          request.answer = () => {
+            request.answered = true;
+            const result = fixture.reply(texts);
+            setTimeout(() => request.open && listeners.forEach((fn) => fn(result)), 0);
+          };
+          fixture.requests.push(request);
+          if (!fixture.hold) request.answer();
+        },
+        disconnect: () => { request.open = false; },
       };
     },
   },
@@ -307,6 +334,89 @@ run().then(() => { document.body.dataset.result = 'passed'; }, (error) => {
 });
 `;
 
+const queueTest = `
+import { PageTranslator } from './src/lib/pageTranslator';
+
+const check = (ok, message) => { if (!ok) throw new Error(message); };
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const labels = { failed: '번역하지 못했습니다', retry: '다시 시도', key: '번역하지 못했습니다: API 키나 로그인을 확인하세요' };
+const names = () => fixture.requests.map((request) => request.texts[0].slice(0, 3)).join();
+
+async function run() {
+  // Four paragraphs fill the screen, each long enough to go in a batch of its own.
+  const height = Math.ceil(innerHeight / 4);
+  document.body.style.margin = '0';
+  document.getElementById('page').innerHTML = Array.from({ length: 30 }, (_, i) =>
+    '<p id="p' + i + '" style="height: ' + height + 'px; margin: 0; overflow: hidden">P' + String(i).padStart(2, '0') + ' '
+      + 'word '.repeat(120) + '</p>').join('');
+  window.scrollTo(0, 0);
+  fixture.hold = true;
+  const translator = new PageTranslator(null);
+  translator.activate('Korean_한국어', labels);
+  await wait(800);
+  check(names() === 'P00,P01,P02', 'Not three batches at once: ' + names());
+
+  // Scrolled down, the paragraphs on screen go before the one scrolled past. Headless Chrome draws
+  // no frames here, so the scroll event is sent by hand.
+  window.scrollTo(0, 20 * height);
+  window.dispatchEvent(new Event('scroll'));
+  await wait(800);
+  check(scrollY > 0, 'The page did not scroll');
+  check(fixture.requests.length === 3, 'More than three batches at once: ' + names());
+  fixture.release();
+  await wait(300);
+  check(names() === 'P00,P01,P02,P20,P21,P22', 'The paragraphs on screen did not go first: ' + names());
+  check(document.querySelector('#p0 > shizue-translation-overlay')?.textContent.startsWith('KO: P00'), 'A batch answered was not shown');
+
+  // Turning translation off disconnects the batches on their way, which stops the model.
+  const held = fixture.requests.filter((request) => request.open);
+  check(held.length === 3, 'Batches on their way: ' + held.length);
+  translator.deactivate();
+  check(held.every((request) => !request.open), 'A batch on its way was not stopped');
+  check(!document.querySelector('shizue-translation-overlay'), 'A loader stayed after turning off');
+
+  // Turned on again, nothing waits for the batches stopped.
+  fixture.hold = false;
+  translator.activate('Korean_한국어', labels);
+  await wait(800);
+  for (const i of [20, 21, 22, 23]) {
+    check(document.querySelector('#p' + i + ' > shizue-translation-overlay')?.textContent.startsWith('KO: P' + i),
+      'P' + i + ' not translated after turning on again');
+  }
+  translator.deactivate();
+
+  // A failure the reader can fix says why, and trying again still works.
+  window.scrollTo(0, 0);
+  fixture.failWith = 'key';
+  const failing = new PageTranslator(null);
+  failing.activate('Korean_한국어', labels);
+  await wait(800);
+  const note = document.querySelector('#p0 > shizue-translation-overlay');
+  check(note?.textContent.includes(labels.key), 'The reason was not shown: ' + note?.textContent);
+  fixture.failWith = undefined;
+  note.querySelector('button.shizue-retry').click();
+  await wait(800);
+  check(document.querySelector('#p0 > shizue-translation-overlay')?.textContent.startsWith('KO: P00'), 'Trying again did not translate');
+  failing.deactivate();
+
+  // A local model answers one request at a time, so it gets one batch at a time.
+  fixture.storage.TRANSLATE_MODEL = 'local:fake';
+  fixture.hold = true;
+  fixture.requests = [];
+  const local = new PageTranslator(null);
+  local.activate('Korean_한국어', labels);
+  await wait(800);
+  check(fixture.requests.length === 1, 'A local model got ' + fixture.requests.length + ' batches at once');
+  local.deactivate();
+  fixture.storage = {};
+  fixture.hold = false;
+}
+run().then(() => { document.body.dataset.result = 'passed'; }, (error) => {
+  document.body.dataset.result = 'failed';
+  document.getElementById('result').textContent = error.stack;
+});
+`;
+
 // Bundles a test script with the stubbed extension APIs and runs it on a page in headless Chrome.
 async function runInChrome(script) {
   const directory = await mkdtemp(join(tmpdir(), 'shizue-page-translation-'));
@@ -334,6 +444,9 @@ test('Menus, buttons and dates stay on every site; site rules keep to the conten
 
 test('A failed paragraph can be tried again; same-language text and private values stay; shadow DOM is translated',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(recoveryTest));
+
+test('Batches go three at a time, those on screen first, stop when translation does, and say why they failed',
+  { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(queueTest));
 
 test('Private values are found without catching dates, versions or plain numbers', async () => {
   const { splitSensitive } = await import('../src/lib/sensitiveText.ts');

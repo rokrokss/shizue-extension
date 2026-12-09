@@ -3,12 +3,18 @@ import {
   ShizueTranslationOverlay,
   TranslationLabels,
 } from '@/components/Translation/ShizueTranslationOverlay';
-import { MESSAGE_TRANSLATE_FRAMES, STORAGE_TRANSLATION_MASK_PRIVATE } from '@/config/constants';
+import {
+  MESSAGE_TRANSLATE_FRAMES,
+  STORAGE_TRANSLATE_MODEL,
+  STORAGE_TRANSLATION_MASK_PRIVATE,
+} from '@/config/constants';
 import { Language } from '@/hooks/language';
 import { PRESERVED_SELECTOR, TEXT_ELEMENTS, translatableText, translationSource } from '@/lib/html';
+import { isLocalModel } from '@/lib/modelRegistry';
 import type { PageContext } from '@/lib/prompts';
 import { SiteRule, siteRule, UI_SELECTOR } from '@/lib/siteRules';
 import { isInLanguage } from '@/lib/textLanguage';
+import type { TranslationFailure } from '@/lib/translationFailure';
 import { debugLog, errorLog } from '@/logs';
 import { translationService } from '@/services/translationService';
 
@@ -20,7 +26,10 @@ export class PageTranslator {
 
   // properties for robust queueing
   private translationQueue: { elements: Element[]; texts: string[] }[] = [];
-  private isProcessingBatch: boolean = false;
+  // The batches on their way, each stopped by its controller when translation stops. Up to
+  // `concurrency` go at once; a local model, which answers one request at a time, gets one.
+  private inFlight: Set<AbortController> = new Set();
+  private concurrency = 3;
   private queuedElements: Set<Element> = new Set();
 
   private visitedElements: Set<Element> = new Set();
@@ -68,9 +77,11 @@ export class PageTranslator {
     this.labels = labels;
     setTranslationLabels(labels);
     this.settingsLoaded = chrome.storage.local
-      .get(STORAGE_TRANSLATION_MASK_PRIVATE)
+      .get([STORAGE_TRANSLATION_MASK_PRIVATE, STORAGE_TRANSLATE_MODEL])
       .then((stored) => {
         this.maskPrivate = stored[STORAGE_TRANSLATION_MASK_PRIVATE] !== false;
+        const model = stored[STORAGE_TRANSLATE_MODEL];
+        this.concurrency = typeof model === 'string' && isLocalModel(model) ? 1 : 3;
       })
       .catch(() => {});
     if (!this.cachedTranslations.has(targetLanguage)) {
@@ -82,16 +93,17 @@ export class PageTranslator {
     debugLog('Page translation activated');
   }
 
-  private abortCurrentBatch() {
-    this.isProcessingBatch = false;
-    // TODO: abort controller to stop llm call in background
+  // Stops the model's requests for the batches on their way.
+  private abortBatches() {
+    this.inFlight.forEach((controller) => controller.abort());
+    this.inFlight.clear();
   }
 
   // Deactivate translation
   public deactivate() {
     this.isActive = false;
     this.stopObserving();
-    this.abortCurrentBatch();
+    this.abortBatches();
     this.removeAllTranslations();
     this.translationQueue = [];
     this.queuedElements = new Set();
@@ -327,15 +339,21 @@ export class PageTranslator {
     }
   }
 
-  // The translation stays as a note with a button that tries again, until the reader does.
-  private markFailed(element: Element, overlay: ShizueTranslationOverlay, text: string) {
+  // The translation stays as a note, saying why when the reader can fix it, with a button that
+  // tries again, until the reader does.
+  private markFailed(
+    element: Element,
+    overlay: ShizueTranslationOverlay,
+    text: string,
+    reason?: TranslationFailure
+  ) {
     this.failedElements.set(element, text);
     this.queuedElements.delete(element);
-    overlay.setError(true, this.retryFailed);
+    overlay.setError(true, this.retryFailed, reason);
   }
 
-  // Every translation that failed goes back first in the queue, not only the one clicked: they
-  // usually failed together.
+  // Every translation that failed goes back in the queue, not only the one clicked: they usually
+  // failed together. Those on screen go first, as any batch does.
   private retryFailed = () => {
     if (!this.isActive) return;
     const items = Array.from(this.failedElements, ([element, text]) => ({ element, text })).filter(
@@ -427,25 +445,46 @@ export class PageTranslator {
     return batches;
   }
 
-  private async processTranslationQueue() {
-    if (this.isProcessingBatch || this.translationQueue.length === 0 || !this.isActive) {
-      return;
+  // Batches go up to `concurrency` at a time, the one nearest the screen first: paragraphs scrolled
+  // past wait for those the reader is looking at.
+  private processTranslationQueue() {
+    while (
+      this.isActive &&
+      this.inFlight.size < this.concurrency &&
+      this.translationQueue.length > 0
+    ) {
+      const items = this.prepareBatch(this.takeNearestBatch());
+      if (items.length > 0) void this.sendBatch(items);
     }
+  }
 
-    this.isProcessingBatch = true;
-    const batchToProcess = this.translationQueue.shift();
+  private takeNearestBatch(): { elements: Element[]; texts: string[] } {
+    let nearest = 0;
+    let nearestDistance = Infinity;
+    this.translationQueue.forEach((batch, i) => {
+      const distance = Math.min(...batch.elements.map((element) => this.distanceFromView(element)));
+      if (distance < nearestDistance) {
+        nearest = i;
+        nearestDistance = distance;
+      }
+    });
+    return this.translationQueue.splice(nearest, 1)[0];
+  }
 
-    if (!batchToProcess || batchToProcess.elements.length === 0) {
-      this.isProcessingBatch = false;
-      if (this.isActive) this.processTranslationQueue(); // process next batch
-      return;
-    }
+  // How far the element is above or below the screen, 0 when any of it shows.
+  private distanceFromView(element: Element): number {
+    if (!element.isConnected) return Infinity;
+    const rect = element.getBoundingClientRect();
+    if (rect.bottom < 0) return -rect.bottom;
+    if (rect.top > window.innerHeight) return rect.top - window.innerHeight;
+    return 0;
+  }
 
+  // Shows what the page already has a translation for, and a loader on each paragraph to send.
+  private prepareBatch({ elements, texts }: { elements: Element[]; texts: string[] }) {
     debugLog(
-      `Processing a batch of ${batchToProcess.elements.length} element(s). Remaining batches: ${this.translationQueue.length}`
+      `Processing a batch of ${elements.length} element(s). Remaining batches: ${this.translationQueue.length}`
     );
-
-    const { elements, texts } = batchToProcess;
 
     const overlaysInBatch: {
       element: Element;
@@ -493,46 +532,33 @@ export class PageTranslator {
         }
       }
     }
+    return overlaysInBatch;
+  }
 
+  private async sendBatch(
+    overlaysInBatch: { element: Element; overlay: ShizueTranslationOverlay; text: string }[]
+  ) {
+    const controller = new AbortController();
+    this.inFlight.add(controller);
     // Cached elements are skipped above, so take texts from the batch itself to keep indices aligned.
     const validTextsForApi = overlaysInBatch.map((o) => o.text);
-
-    if (validTextsForApi.length === 0) {
-      this.isProcessingBatch = false;
-      if (this.isActive) this.processTranslationQueue();
-      return;
-    }
 
     try {
       const translatedTextResult = await translationService.translateHtmlTextBatch(
         validTextsForApi,
-        this.pageContext()
+        this.pageContext(),
+        controller.signal
       );
 
-      if (!this.isActive) {
-        debugLog(
-          `Translation batch processing was deactivated for batch with ${elements.length} elements.`
-        );
-        overlaysInBatch.forEach(({ element: el, overlay: ov }) => {
-          if (el.contains(ov.element)) {
-            this.removeOverlayFromElement(el, ov, true);
-          } else if (this.queuedElements.has(el)) {
-            this.queuedElements.delete(el);
-          }
-        });
-        this.isProcessingBatch = false;
-        return;
-      }
+      // Translation stopped, which took away the batch's loaders and forgot its paragraphs.
+      if (controller.signal.aborted) return;
 
       if (!translatedTextResult.success || !translatedTextResult.translatedTexts) {
         errorLog('Error translating elements:', translatedTextResult.error);
 
         for (const { element, overlay, text } of overlaysInBatch) {
-          this.markFailed(element, overlay, text);
+          this.markFailed(element, overlay, text, translatedTextResult.reason);
         }
-
-        this.isProcessingBatch = false;
-        if (this.isActive) this.processTranslationQueue();
         return;
       }
 
@@ -560,14 +586,17 @@ export class PageTranslator {
         }
       }
     } catch (err) {
+      if (controller.signal.aborted) return;
       errorLog('Error in batch translation API call:', err);
       overlaysInBatch.forEach(({ element, overlay, text }) => this.markFailed(element, overlay, text));
     } finally {
-      debugLog('this.cachedTranslations', this.cachedTranslations);
-      this.isProcessingBatch = false;
-      // The page may have changed an element while its translation was on the way.
-      if (this.isActive && this.changedElements.size > 0) this.scheduleMutationScan();
-      if (this.isActive) this.processTranslationQueue();
+      this.inFlight.delete(controller);
+      if (!controller.signal.aborted) {
+        debugLog('this.cachedTranslations', this.cachedTranslations);
+        // The page may have changed an element while its translation was on the way.
+        if (this.isActive && this.changedElements.size > 0) this.scheduleMutationScan();
+        this.processTranslationQueue();
+      }
     }
   }
 

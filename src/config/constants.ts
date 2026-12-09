@@ -7,7 +7,6 @@ export const MESSAGE_LOAD_THREAD = 'action_load_thread';
 export const MESSAGE_RUN_GRAPH_STREAM = 'run_graph_stream';
 export const MESSAGE_RETRY_GRAPH_STREAM = 'retry_graph_stream';
 export const MESSAGE_CANCEL_NOT_STARTED_MESSAGE = 'cancel_not_started_message';
-export const MESSAGE_TRANSLATE_HTML_TEXT_BATCH = 'translate_html_text_batch';
 export const MESSAGE_WARM_UP_TRANSLATION = 'warm_up_translation';
 export const MESSAGE_TRANSLATE_LIVE_CAPTION = 'translate_live_caption';
 export const MESSAGE_TRANSLATE_SUBTITLES = 'translate_subtitles';
@@ -77,6 +76,9 @@ export const PORT_YOUTUBE_CAPTION = 'youtube_caption';
 // A card of the selection toolbar (components/SelectionToolbar): its answer comes back as {delta}
 // messages, then {done} or {error} (services/background/selectionCard.ts).
 export const PORT_SELECTION_CARD = 'selection_card';
+// A batch of a page's paragraphs to translate: the answer comes back as one message, and the page
+// disconnects when it no longer wants it, which stops the model (services/background/pageTranslationPort.ts).
+export const PORT_PAGE_TRANSLATION = 'page_translation';
 
 /* storage */
 export const STORAGE_LANGUAGE = 'LANGUAGE';

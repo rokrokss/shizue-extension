@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "Imeshindwa kutafsiri",
     "retry": "Jaribu tena",
+    "failedKey": "Imeshindwa kutafsiri: angalia ufunguo wa API au kuingia",
+    "failedLimit": "Imeshindwa kutafsiri: kikomo cha matumizi ya modeli kimefikiwa",
+    "failedConnection": "Imeshindwa kutafsiri: haiwezi kufikia modeli",
     "pdfUnsupported": "Tafsiri ya ukurasa haifanyi kazi kwenye PDF. Badala yake, fupisha PDF au uliza kuihusu kwenye paneli ya pembeni."
   },
   "meeting": {

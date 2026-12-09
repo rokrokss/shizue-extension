@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "번역하지 못했습니다",
     "retry": "다시 시도",
+    "failedKey": "번역하지 못했습니다: API 키나 로그인을 확인하세요",
+    "failedLimit": "번역하지 못했습니다: 모델 사용 한도에 도달했습니다",
+    "failedConnection": "번역하지 못했습니다: 모델에 연결할 수 없습니다",
     "pdfUnsupported": "PDF에서는 페이지 번역을 사용할 수 없습니다. 대신 패널에서 PDF를 요약하거나 질문해 보세요."
   },
   "meeting": {

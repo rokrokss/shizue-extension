@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "Không dịch được",
     "retry": "Thử lại",
+    "failedKey": "Không dịch được: hãy kiểm tra khóa API hoặc đăng nhập",
+    "failedLimit": "Không dịch được: đã đạt giới hạn sử dụng của mô hình",
+    "failedConnection": "Không dịch được: không kết nối được với mô hình",
     "pdfUnsupported": "Tính năng dịch trang không dùng được với PDF. Thay vào đó, hãy tóm tắt PDF hoặc đặt câu hỏi về nó trong bảng điều khiển bên."
   },
   "meeting": {

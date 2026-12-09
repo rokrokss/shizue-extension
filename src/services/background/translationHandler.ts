@@ -29,6 +29,7 @@ import { cacheTranslations, getCachedTranslations } from '@/lib/indexDB';
 import { warmUpChatGPT } from '@/services/background/chatgpt';
 import { rateLimitWaitMs } from '@/lib/rateLimit';
 import { trackTokenUsage } from '@/lib/tokenUsageTracker';
+import { TranslationFailure, translationFailure } from '@/lib/translationFailure';
 import { translationCacheLanguage, translationToneFor } from '@/lib/translationTone';
 import { parseWordMeaning, WORD_MEANING_JSON_SCHEMA, WordMeaning } from '@/lib/wordLookup';
 import { VideoMetadata } from '@/lib/youtube';
@@ -46,6 +47,8 @@ export interface BatchTranslationResult {
   success: boolean;
   translatedTexts?: (string | null)[];
   error?: string;
+  // Why it failed, when the reader can do something about it (lib/translationFailure.ts).
+  reason?: TranslationFailure;
 }
 
 interface HtmlTranslationsResult {
@@ -152,12 +155,13 @@ const translationsSchemaFor = (modelPreset: ModelPreset, count: number) =>
 async function requestTranslation(
   llm: ReturnType<typeof getModelInstance>,
   prompt: string,
-  modelPreset: ModelPreset
+  modelPreset: ModelPreset,
+  signal?: AbortSignal
 ): Promise<AIMessage | AIMessageChunk> {
   const messages = [new HumanMessage(prompt)];
-  if (!isLocalModel(modelPreset.modelName)) return llm.invoke(messages);
+  if (!isLocalModel(modelPreset.modelName)) return llm.invoke(messages, { signal });
   let aggregated: AIMessageChunk | undefined;
-  for await (const chunk of await llm.stream(messages)) {
+  for await (const chunk of await llm.stream(messages, { signal })) {
     aggregated = aggregated ? aggregated.concat(chunk) : chunk;
   }
   return aggregated ?? new AIMessageChunk('');
@@ -175,16 +179,20 @@ async function waitForRateLimit() {
   }
 }
 
+// A request whose `signal` aborts (the page no longer wants it) throws, and isn't sent again.
 async function invokeTranslation(
   llm: ReturnType<typeof getModelInstance>,
   prompt: string,
-  modelPreset: ModelPreset
+  modelPreset: ModelPreset,
+  signal?: AbortSignal
 ): Promise<AIMessage | AIMessageChunk> {
   for (let retry = 0; ; retry++) {
     await waitForRateLimit();
+    signal?.throwIfAborted();
     try {
-      return await requestTranslation(llm, prompt, modelPreset);
+      return await requestTranslation(llm, prompt, modelPreset, signal);
     } catch (error) {
+      if (signal?.aborted) throw error;
       const wait = rateLimitWaitMs(error, retry);
       if (wait === undefined) throw error;
       debugLog(`TranslationHandler rate limited, retrying in ${wait} ms`);
@@ -510,9 +518,11 @@ export class TranslationHandler {
     }
   }
 
+  // `signal` aborts when the page no longer wants the batch (services/background/pageTranslationPort.ts).
   public async translateHtmlTextBatch(
     textBatch: string[],
-    context?: PageContext
+    context?: PageContext,
+    signal?: AbortSignal
   ): Promise<BatchTranslationResult> {
     if (!textBatch || textBatch.length === 0) {
       debugLog('TranslationHandler [translateHtmlTextBatch] received empty batch.');
@@ -537,8 +547,8 @@ export class TranslationHandler {
       if (missing.length > 0) {
         const texts = missing.map((i) => textBatch[i]);
         const fresh = isLocalModel(modelPreset.modelName)
-          ? await this.translateHtmlTextBatchLocally(texts, modelPreset, context)
-          : await this.translateHtmlInHalves(texts, modelPreset, context);
+          ? await this.translateHtmlTextBatchLocally(texts, modelPreset, context, signal)
+          : await this.translateHtmlInHalves(texts, modelPreset, context, signal);
         missing.forEach((index, j) => (translatedTexts[index] = fresh[j]));
         void cacheTranslations(
           missing.flatMap((index, j) =>
@@ -551,12 +561,14 @@ export class TranslationHandler {
       );
       return { success: true, translatedTexts: translatedTexts as (string | null)[] };
     } catch (err) {
+      if (signal?.aborted) return { success: false, error: 'Aborted.' };
       errorLog('TranslationHandler [translateHtmlTextBatch] general error:', err);
       return {
         success: false,
         error: `General error during batch translation. Error: ${
           (err as Error).message ?? String(err)
         }`,
+        reason: translationFailure(err),
       };
     }
   }
@@ -567,16 +579,17 @@ export class TranslationHandler {
   private async translateHtmlInHalves(
     texts: string[],
     modelPreset: ModelPreset,
-    context?: PageContext
+    context?: PageContext,
+    signal?: AbortSignal
   ): Promise<(string | null)[]> {
-    const result = await this.requestHtmlTranslations(texts, modelPreset, context);
+    const result = await this.requestHtmlTranslations(texts, modelPreset, context, signal);
     if (result.success && result.translatedTexts) return result.translatedTexts;
     if (texts.length === 1) return [null];
     debugLog('TranslationHandler [translateHtmlTextBatch] retrying in halves:', texts.length);
     const middle = Math.ceil(texts.length / 2);
     const parts = await Promise.all(
       [texts.slice(0, middle), texts.slice(middle)].map((part) =>
-        this.translateHtmlInHalves(part, modelPreset, context)
+        this.translateHtmlInHalves(part, modelPreset, context, signal)
       )
     );
     return parts.flat();
@@ -587,18 +600,19 @@ export class TranslationHandler {
   private async translateHtmlTextBatchLocally(
     textBatch: string[],
     modelPreset: ModelPreset,
-    context?: PageContext
+    context?: PageContext,
+    signal?: AbortSignal
   ): Promise<(string | null)[]> {
     const translatedTexts: (string | null)[] = [];
     for (let i = 0; i < textBatch.length; i += LOCAL_TRANSLATION_BATCH_SIZE) {
       const chunk = textBatch.slice(i, i + LOCAL_TRANSLATION_BATCH_SIZE);
-      const result = await this.requestHtmlTranslations(chunk, modelPreset, context);
+      const result = await this.requestHtmlTranslations(chunk, modelPreset, context, signal);
       if (result.success && result.translatedTexts) {
         translatedTexts.push(...result.translatedTexts);
         continue;
       }
       for (const text of chunk) {
-        const single = await this.requestHtmlTranslations([text], modelPreset, context);
+        const single = await this.requestHtmlTranslations([text], modelPreset, context, signal);
         translatedTexts.push(single.translatedTexts?.[0] ?? null);
       }
     }
@@ -608,7 +622,8 @@ export class TranslationHandler {
   private async requestHtmlTranslations(
     textBatch: string[],
     modelPreset: ModelPreset,
-    context?: PageContext
+    context?: PageContext,
+    signal?: AbortSignal
   ): Promise<HtmlTranslationsResult> {
     const targetLanguage = getTranslationTargetLanguage();
     const tone = translationToneFor(targetLanguage, getTranslationTones());
@@ -632,7 +647,7 @@ export class TranslationHandler {
 
     debugLog('TranslationHandler [translateHtmlTextBatch] llm:', llm);
 
-    const response = await invokeTranslation(llm, batchPrompt, modelPreset);
+    const response = await invokeTranslation(llm, batchPrompt, modelPreset, signal);
 
     await trackTokenUsage(modelPreset, response);
 

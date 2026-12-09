@@ -378,6 +378,9 @@ const Toggle = () => {
       getPageTranslator().activate(targetLanguage as Language, {
         failed: t('pageTranslation.failed'),
         retry: t('pageTranslation.retry'),
+        key: t('pageTranslation.failedKey'),
+        limit: t('pageTranslation.failedLimit'),
+        connection: t('pageTranslation.failedConnection'),
       });
     }
 

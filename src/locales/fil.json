@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "Hindi naisalin",
     "retry": "Subukan ulit",
+    "failedKey": "Hindi naisalin: tingnan ang API key o pag-sign in",
+    "failedLimit": "Hindi naisalin: naabot na ang limitasyon sa paggamit ng model",
+    "failedConnection": "Hindi naisalin: hindi maabot ang model",
     "pdfUnsupported": "Hindi gumagana ang pagsasalin ng pahina sa mga PDF. Sa halip, ibuod ang PDF o magtanong tungkol dito sa side panel."
   },
   "meeting": {

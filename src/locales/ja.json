@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "翻訳できませんでした",
     "retry": "再試行",
+    "failedKey": "翻訳できませんでした: APIキーまたはログインを確認してください",
+    "failedLimit": "翻訳できませんでした: モデルの利用上限に達しました",
+    "failedConnection": "翻訳できませんでした: モデルに接続できません",
     "pdfUnsupported": "PDFではページ翻訳を使えません。代わりにサイドパネルでPDFを要約するか、PDFについて質問してください。"
   },
   "meeting": {

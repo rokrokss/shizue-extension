@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "No se pudo traducir",
     "retry": "Reintentar",
+    "failedKey": "No se pudo traducir: revisa la clave de API o el inicio de sesión",
+    "failedLimit": "No se pudo traducir: se alcanzó el límite de uso del modelo",
+    "failedConnection": "No se pudo traducir: no se pudo conectar con el modelo",
     "pdfUnsupported": "La traducción de páginas no funciona en los PDF. Resume el PDF o pregunta sobre él en el panel lateral."
   },
   "meeting": {

@@ -29,7 +29,6 @@ import {
   MESSAGE_TRANSLATE_IMAGE,
   MESSAGE_SAVE_WORD,
   MESSAGE_SAVE_MEMO,
-  MESSAGE_TRANSLATE_HTML_TEXT_BATCH,
   MESSAGE_TRANSLATE_LIVE_CAPTION,
   MESSAGE_TRANSLATE_SUBTITLES,
   MESSAGE_WARM_UP_TRANSLATION,
@@ -128,12 +127,6 @@ async function handleOpenPanel(
 async function handleWaitPanelSummary(_msg: any, sendResponse: (response?: any) => void) {
   await waitForPanelSummary();
   sendResponse({ status: 'success' });
-}
-
-async function handleTranslateHtmlTextBatch(msg: any, sendResponse: (response?: any) => void) {
-  const { texts, context } = msg;
-  const translatedTexts = await getTranslationHandler().translateHtmlTextBatch(texts, context);
-  sendResponse(translatedTexts);
 }
 
 // Answered at once: the warming goes on by itself.
@@ -421,7 +414,6 @@ export const messageHandlers = {
   [MESSAGE_SET_PANEL_OPEN_OR_NOT]: handleSetPanelOpenOrNot,
   [MESSAGE_OPEN_PANEL]: handleOpenPanel,
   [MESSAGE_WAIT_PANEL_SUMMARY]: handleWaitPanelSummary,
-  [MESSAGE_TRANSLATE_HTML_TEXT_BATCH]: handleTranslateHtmlTextBatch,
   [MESSAGE_WARM_UP_TRANSLATION]: handleWarmUpTranslation,
   [MESSAGE_TRANSLATE_LIVE_CAPTION]: handleTranslateLiveCaption,
   [MESSAGE_TRANSLATE_SUBTITLES]: handleTranslateSubtitles,

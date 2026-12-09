@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "Couldn't translate",
     "retry": "Try again",
+    "failedKey": "Couldn't translate: check the API key or sign-in",
+    "failedLimit": "Couldn't translate: the model's usage limit was reached",
+    "failedConnection": "Couldn't translate: couldn't reach the model",
     "pdfUnsupported": "Page translation doesn't work on PDFs. Summarize the PDF or ask about it in the side panel instead."
   },
   "meeting": {

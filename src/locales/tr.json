@@ -431,6 +431,9 @@
   "pageTranslation": {
     "failed": "Çevrilemedi",
     "retry": "Tekrar dene",
+    "failedKey": "Çevrilemedi: API anahtarını veya oturum açmayı kontrol edin",
+    "failedLimit": "Çevrilemedi: modelin kullanım sınırına ulaşıldı",
+    "failedConnection": "Çevrilemedi: modele ulaşılamadı",
     "pdfUnsupported": "Sayfa çevirisi PDF’lerde çalışmaz. Bunun yerine PDF’yi yan panelde özetleyin veya onunla ilgili soru sorun."
   },
   "meeting": {

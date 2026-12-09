@@ -10,6 +10,7 @@ import { modelListeners } from '@/entrypoints/background/states/models';
 import { whenBackgroundStateReady } from '@/entrypoints/background/states/ready';
 import { backgroundLog, errorLog } from '@/logs';
 import { captionPortListeners } from '@/services/background/captionPort';
+import { pageTranslationPortListeners } from '@/services/background/pageTranslationPort';
 import { selectionCardPortListeners } from '@/services/background/selectionCard';
 import { messageHandlers } from '@/services/background/messageHandlers';
 import { nativeBridgeListeners } from '@/services/background/nativeBridge';
@@ -29,6 +30,7 @@ export default defineBackground(() => {
   languageListeners();
   sidePanelMessageListeners();
   captionPortListeners();
+  pageTranslationPortListeners();
   selectionCardPortListeners();
   modelListeners();
   createContextMenu();
