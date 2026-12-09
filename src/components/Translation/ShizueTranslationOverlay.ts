@@ -204,7 +204,7 @@ export class ShizueTranslationOverlay {
       }, 0);
       el.innerHTML = `
         <style>
-          .shizue-waiting { display: flex; align-items: center; height: 18px; padding: 1px 0; }
+          .shizue-waiting { display: flex; align-items: center; justify-content: center; height: 18px; padding: 1px 0; }
           .shizue-waiting::before { content: ''; width: 8px; height: 8px; background: ${VALUES.light.mint}; animation: shizue-beating 1.2s ease-in-out infinite; }
           @keyframes shizue-beating { 50% { opacity: .25; } }
           @media (prefers-reduced-motion: reduce) { .shizue-waiting::before { animation: none; } }
