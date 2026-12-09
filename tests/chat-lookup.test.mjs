@@ -211,3 +211,21 @@ test("Continue cards: the past week's chats whose pages are still open, latest f
   );
   assert.deepEqual(continueCards(chats.slice(0, 1), tabs, now, 1)[0].tabIds, [2]);
 });
+
+test("A question's links: each once, without the punctuation of the sentence around them", async () => {
+  const { questionLinks } = await load('../src/lib/questionLinks.ts');
+  assert.deepEqual(
+    questionLinks(
+      'Summarize https://example.com/a. And (see https://en.wikipedia.org/wiki/Foo_(bar)). ' +
+        'Also https://x.org/p?q=1, then https://example.com/a again: “https://news.ycombinator.com/item?id=1”'
+    ),
+    [
+      'https://example.com/a',
+      'https://en.wikipedia.org/wiki/Foo_(bar)',
+      'https://x.org/p?q=1',
+      'https://news.ycombinator.com/item?id=1',
+    ]
+  );
+  assert.deepEqual(questionLinks('링크 https://blog.example.kr/글/1 읽어줘'), ['https://blog.example.kr/글/1']);
+  assert.deepEqual(questionLinks('Mail me at a@b.com or see example.com'), []);
+});

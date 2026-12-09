@@ -190,6 +190,8 @@
     "searchPast": "Maghanap sa history",
     "searchPastChatsOnly": "Walang access sa history: mga nakaraang chat lang",
     "searchingPast": "Naghahanap sa history…",
+    "readingLinks": "Binabasa ang mga naka-link na page…",
+    "linksUnread": "Hindi mabasa ang {{sites}}. Kung kailangang mag-sign in sa page, buksan ito sa tab at i-attach.",
     "pastFindsFound": "Nakahanap ng mga binisitang pahina ({{pages}}) at nakaraang chat ({{chats}}). Ipadala kasama ng tanong mo?",
     "pastFindsPagesOnly": "Nakahanap ng mga binisitang pahina ({{pages}}). Ipadala kasama ng tanong mo?",
     "pastFindsChatsOnly": "Nakahanap ng mga nakaraang chat ({{chats}}). Ipadala kasama ng tanong mo?",

@@ -190,6 +190,8 @@
     "searchPast": "Search history",
     "searchPastChatsOnly": "No access to browsing history: past chats only",
     "searchingPast": "Searching history…",
+    "readingLinks": "Reading the linked pages…",
+    "linksUnread": "Couldn't read {{sites}}. If the page needs a sign-in, open it in a tab and attach it.",
     "pastFindsFound": "Found visited pages ({{pages}}) and past chats ({{chats}}). Send them with your question?",
     "pastFindsPagesOnly": "Found visited pages ({{pages}}). Send them with your question?",
     "pastFindsChatsOnly": "Found past chats ({{chats}}). Send them with your question?",

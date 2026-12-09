@@ -129,7 +129,7 @@ const AttachmentChips = ({
   onFindTabsOff: () => void;
   searchPast: boolean;
   onSearchPastOff: () => void;
-  looking: 'tabs' | 'past' | null;
+  looking: 'tabs' | 'links' | 'past' | null;
   // Shown when it isn't 'medium' and the model takes one.
   reasoningEffort?: ReasoningEffort;
   onReasoningEffortReset: () => void;
@@ -150,6 +150,7 @@ const AttachmentChips = ({
     !suggestion &&
     !browserAgent &&
     !findTabs &&
+    looking !== 'links' &&
     !searchPast &&
     !effortChip &&
     !videoMoment &&
@@ -175,6 +176,11 @@ const AttachmentChips = ({
       {findTabs ? (
         <Chip icon="tab" loading={looking === 'tabs'} onOff={looking === 'tabs' ? undefined : onFindTabsOff}>
           <span className="sz-clip-cut">{looking === 'tabs' ? t('chat.findingInTabs') : t('chat.findInTabs')}</span>
+        </Chip>
+      ) : null}
+      {looking === 'links' ? (
+        <Chip icon="link" loading>
+          <span className="sz-clip-cut">{t('chat.readingLinks')}</span>
         </Chip>
       ) : null}
       {searchPast ? (

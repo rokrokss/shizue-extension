@@ -190,6 +190,8 @@
     "searchPast": "履歴から探す",
     "searchPastChatsOnly": "閲覧履歴の権限がないため、過去のチャットだけを探します",
     "searchingPast": "履歴を検索中…",
+    "readingLinks": "リンク先のページを読み込み中…",
+    "linksUnread": "{{sites}} を読み込めませんでした。ログインが必要なページなら、タブで開いて添付してください。",
     "pastFindsFound": "閲覧したページ{{pages}}件と過去のチャット{{chats}}件が見つかりました。質問と一緒に送りますか？",
     "pastFindsPagesOnly": "閲覧したページ{{pages}}件が見つかりました。質問と一緒に送りますか？",
     "pastFindsChatsOnly": "過去のチャット{{chats}}件が見つかりました。質問と一緒に送りますか？",

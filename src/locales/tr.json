@@ -190,6 +190,8 @@
     "searchPast": "Geçmişte ara",
     "searchPastChatsOnly": "Tarama geçmişine erişim yok: yalnızca geçmiş sohbetler",
     "searchingPast": "Geçmişte aranıyor…",
+    "readingLinks": "Bağlantılı sayfalar okunuyor…",
+    "linksUnread": "{{sites}} okunamadı. Sayfa oturum açmayı gerektiriyorsa bir sekmede açıp ekleyin.",
     "pastFindsFound": "{{pages}} ziyaret edilmiş sayfa ve {{chats}} geçmiş sohbet bulundu. Sorunuzla birlikte gönderilsin mi?",
     "pastFindsPagesOnly": "{{pages}} ziyaret edilmiş sayfa bulundu. Sorunuzla birlikte gönderilsin mi?",
     "pastFindsChatsOnly": "{{chats}} geçmiş sohbet bulundu. Sorunuzla birlikte gönderilsin mi?",

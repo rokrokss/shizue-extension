@@ -190,6 +190,8 @@
     "searchPast": "Tìm trong lịch sử",
     "searchPastChatsOnly": "Không có quyền đọc lịch sử: chỉ tìm cuộc trò chuyện trước",
     "searchingPast": "Đang tìm trong lịch sử…",
+    "readingLinks": "Đang đọc các trang được liên kết…",
+    "linksUnread": "Không đọc được {{sites}}. Nếu trang cần đăng nhập, hãy mở trong một thẻ rồi đính kèm.",
     "pastFindsFound": "Đã tìm thấy {{pages}} trang đã xem và {{chats}} cuộc trò chuyện trước. Gửi kèm câu hỏi của bạn?",
     "pastFindsPagesOnly": "Đã tìm thấy {{pages}} trang đã xem. Gửi kèm câu hỏi của bạn?",
     "pastFindsChatsOnly": "Đã tìm thấy {{chats}} cuộc trò chuyện trước. Gửi kèm câu hỏi của bạn?",

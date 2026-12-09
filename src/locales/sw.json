@@ -190,6 +190,8 @@
     "searchPast": "Tafuta kwenye historia",
     "searchPastChatsOnly": "Hakuna ruhusa ya historia: gumzo za zamani pekee",
     "searchingPast": "Inatafuta kwenye historia…",
+    "readingLinks": "Inasoma kurasa zilizounganishwa…",
+    "linksUnread": "Imeshindwa kusoma {{sites}}. Ikiwa ukurasa unahitaji kuingia, ufungue kwenye kichupo kisha uambatishe.",
     "pastFindsFound": "Imepata kurasa ulizotembelea ({{pages}}) na gumzo za zamani ({{chats}}). Zitumwe pamoja na swali lako?",
     "pastFindsPagesOnly": "Imepata kurasa ulizotembelea ({{pages}}). Zitumwe pamoja na swali lako?",
     "pastFindsChatsOnly": "Imepata gumzo za zamani ({{chats}}). Zitumwe pamoja na swali lako?",

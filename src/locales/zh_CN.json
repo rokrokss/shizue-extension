@@ -190,6 +190,8 @@
     "searchPast": "在历史记录中查找",
     "searchPastChatsOnly": "无权读取浏览记录：只搜索以前的对话",
     "searchingPast": "正在历史记录中查找…",
+    "readingLinks": "正在读取链接的页面…",
+    "linksUnread": "无法读取 {{sites}}。如果页面需要登录，请在标签页中打开并附加。",
     "pastFindsFound": "找到 {{pages}} 个访问过的页面和 {{chats}} 个以前的对话。要随问题一起发送吗？",
     "pastFindsPagesOnly": "找到 {{pages}} 个访问过的页面。要随问题一起发送吗？",
     "pastFindsChatsOnly": "找到 {{chats}} 个以前的对话。要随问题一起发送吗？",

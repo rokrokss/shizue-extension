@@ -190,6 +190,8 @@
     "searchPast": "Szukaj w historii",
     "searchPastChatsOnly": "Brak dostępu do historii: tylko poprzednie czaty",
     "searchingPast": "Szukanie w historii…",
+    "readingLinks": "Czytanie stron z linków…",
+    "linksUnread": "Nie udało się odczytać {{sites}}. Jeśli strona wymaga logowania, otwórz ją w karcie i dołącz.",
     "pastFindsFound": "Znaleziono odwiedzone strony: {{pages}} i poprzednie czaty: {{chats}}. Wysłać je z pytaniem?",
     "pastFindsPagesOnly": "Znaleziono odwiedzone strony: {{pages}}. Wysłać je z pytaniem?",
     "pastFindsChatsOnly": "Znaleziono poprzednie czaty: {{chats}}. Wysłać je z pytaniem?",

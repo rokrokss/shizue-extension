@@ -190,6 +190,8 @@
     "searchPast": "기록에서 찾기",
     "searchPastChatsOnly": "방문 기록 권한이 없어 지난 대화만 찾습니다",
     "searchingPast": "기록에서 찾는 중…",
+    "readingLinks": "링크한 페이지를 읽는 중…",
+    "linksUnread": "{{sites}}을(를) 읽지 못했습니다. 로그인이 필요한 페이지라면 탭으로 열어 첨부하세요.",
     "pastFindsFound": "방문한 페이지 {{pages}}개와 지난 대화 {{chats}}개를 찾았습니다. 질문과 함께 보낼까요?",
     "pastFindsPagesOnly": "방문한 페이지 {{pages}}개를 찾았습니다. 질문과 함께 보낼까요?",
     "pastFindsChatsOnly": "지난 대화 {{chats}}개를 찾았습니다. 질문과 함께 보낼까요?",

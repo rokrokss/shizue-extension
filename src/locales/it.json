@@ -190,6 +190,8 @@
     "searchPast": "Cerca nella cronologia",
     "searchPastChatsOnly": "Nessun accesso alla cronologia: solo chat precedenti",
     "searchingPast": "Ricerca nella cronologia…",
+    "readingLinks": "Lettura delle pagine collegate…",
+    "linksUnread": "Impossibile leggere {{sites}}. Se la pagina richiede l’accesso, aprila in una scheda e allegala.",
     "pastFindsFound": "Trovate pagine visitate ({{pages}}) e chat precedenti ({{chats}}). Inviarle con la tua domanda?",
     "pastFindsPagesOnly": "Trovate pagine visitate ({{pages}}). Inviarle con la tua domanda?",
     "pastFindsChatsOnly": "Trovate chat precedenti ({{chats}}). Inviarle con la tua domanda?",

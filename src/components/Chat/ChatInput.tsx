@@ -28,6 +28,7 @@ import {
 } from '@/lib/modelRegistry';
 import { BASE_REASONING_EFFORTS, effortWithin } from '@/lib/reasoning';
 import { panelPageTab, withPageShown } from '@/lib/panelHost';
+import { MAX_QUESTION_LINKS, questionLinks, readQuestionLink } from '@/lib/questionLinks';
 import { cancelRegion, cropCapture, selectRegion } from '@/lib/regionCapture';
 import {
   isOfficeFile,
@@ -115,6 +116,8 @@ const ChatInput = ({
   const [attached, setAttached] = useState<AttachedItem[]>([]);
   const [isReadingPages, setIsReadingPages] = useState(false);
   const [captureFailed, setCaptureFailed] = useState(false);
+  // The links of the question sent last whose pages couldn't be read.
+  const [unreadLinks, setUnreadLinks] = useState<string[]>([]);
   // Which of previousPrompts the chat box shows after ↑, until it is edited or sent.
   const [recallIndex, setRecallIndex] = useState<number | null>(null);
   const [mention, setMention] = useState<{ start: number; query: string } | null>(null);
@@ -135,7 +138,7 @@ const ChatInput = ({
   const [searchPastOn, setSearchPastOn] = useState(false);
   // Whether the browsing history may be read; past chats are searched either way.
   const [historyAllowed, setHistoryAllowed] = useState(true);
-  const [looking, setLooking] = useState<'tabs' | 'past' | null>(null);
+  const [looking, setLooking] = useState<'tabs' | 'links' | 'past' | null>(null);
   // What Search past chats and history found for the question going out, until the user says
   // whether it goes with it (true), not (false), or takes the question back (null).
   const [pastFinds, setPastFinds] = useState<{
@@ -502,10 +505,31 @@ const ChatInput = ({
     }
   };
 
-  // Find in open tabs and Search past chats and history, for a question about to go out: the pages
-  // to send with it, or null when the user took the question back at the past finds card.
+  // The pages of the links in the question, read without opening them (lib/questionLinks.ts), as
+  // many as there is room for besides `found`. Those that can't be read are named in a notice.
+  const readLinks = async (text: string, found: PageText[]): Promise<PageText[]> => {
+    const known = new Set([
+      ...threadPageUrls,
+      ...attached.map((item) => item.url),
+      ...found.map((page) => page.url),
+    ]);
+    const room = MAX_ATTACHED_TABS - attached.length - found.length - (searchPastOn ? 1 : 0);
+    const links = questionLinks(text)
+      .filter((link) => !known.has(link))
+      .slice(0, Math.max(0, Math.min(room, MAX_QUESTION_LINKS)));
+    setUnreadLinks([]);
+    if (links.length === 0) return [];
+    setLooking('links');
+    const pages = await Promise.all(links.map(readQuestionLink));
+    setUnreadLinks(links.filter((_, i) => !pages[i]));
+    return pages.filter((page): page is PageText => page !== null);
+  };
+
+  // Find in open tabs, the question's links and Search past chats and history, for a question about
+  // to go out: the pages to send with it, or null when the user took the question back at the past
+  // finds card.
   const lookUp = async (text: string): Promise<PageText[] | null> => {
-    if (!text || browserAgent || (!findTabs && !searchPastOn)) return [];
+    if (!text || browserAgent) return [];
     const found: PageText[] = [];
     try {
       if (findTabs && attached.length === 0) {
@@ -514,6 +538,7 @@ const ChatInput = ({
         const room = MAX_ATTACHED_TABS - (searchPastOn ? 1 : 0);
         found.push(...(await findOpenTabPages(text, threadPageUrls, room).catch(() => [])));
       }
+      found.push(...(await readLinks(text, found)));
       if (searchPastOn) {
         setLooking('past');
         const finds = await searchPast(text, threadId);
@@ -739,6 +764,13 @@ const ChatInput = ({
     <div className="sz-chat-input sz:w-full sz:px-[12px] sz:pt-[8px] sz:pb-[12px] sz:flex sz:flex-col sz:gap-[8px]">
       {summaryFailed && <Notice onClose={() => setSummaryFailed(null)}>{t(summaryFailed)}</Notice>}
       {captureFailed && <Notice onClose={() => setCaptureFailed(false)}>{t('chat.captureFailed')}</Notice>}
+      {unreadLinks.length > 0 && (
+        <Notice onClose={() => setUnreadLinks([])}>
+          {t('chat.linksUnread', {
+            sites: unreadLinks.map((link) => new URL(link).hostname).join(', '),
+          })}
+        </Notice>
+      )}
       {pastFinds ? (
         <PastFindsCard
           finds={pastFinds.finds}

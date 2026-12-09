@@ -190,6 +190,8 @@
     "searchPast": "Im Verlauf suchen",
     "searchPastChatsOnly": "Kein Zugriff auf den Verlauf: nur frühere Chats",
     "searchingPast": "Verlauf wird durchsucht…",
+    "readingLinks": "Verlinkte Seiten werden gelesen…",
+    "linksUnread": "{{sites}} konnte nicht gelesen werden. Wenn die Seite eine Anmeldung braucht, öffne sie in einem Tab und hänge sie an.",
     "pastFindsFound": "Gefunden: besuchte Seiten ({{pages}}) und frühere Chats ({{chats}}). Mit deiner Frage senden?",
     "pastFindsPagesOnly": "Gefunden: besuchte Seiten ({{pages}}). Mit deiner Frage senden?",
     "pastFindsChatsOnly": "Gefunden: frühere Chats ({{chats}}). Mit deiner Frage senden?",

@@ -190,6 +190,8 @@
     "searchPast": "Buscar en el historial",
     "searchPastChatsOnly": "Sin acceso al historial: solo chats anteriores",
     "searchingPast": "Buscando en el historial…",
+    "readingLinks": "Leyendo las páginas enlazadas…",
+    "linksUnread": "No se pudo leer {{sites}}. Si la página requiere iniciar sesión, ábrela en una pestaña y adjúntala.",
     "pastFindsFound": "Se encontraron páginas visitadas ({{pages}}) y chats anteriores ({{chats}}). ¿Enviarlos con tu pregunta?",
     "pastFindsPagesOnly": "Se encontraron páginas visitadas ({{pages}}). ¿Enviarlas con tu pregunta?",
     "pastFindsChatsOnly": "Se encontraron chats anteriores ({{chats}}). ¿Enviarlos con tu pregunta?",
