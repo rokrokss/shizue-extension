@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.7
+
+- Page translation translates what's on screen first, several paragraphs at once, and stops its requests to the model when you turn it off or leave the page
+- A translation that failed says why when you can fix it: the API key or sign-in, the usage limit, or a model that can't be reached
+- Chat answers and code blocks have copy buttons
+- Links in a question are read and sent with it, like an attached tab. A page that needs a sign-in is named, so you can attach it as a tab instead
+
 ## v0.6.6
 
 - Fix the square shown while a paragraph is being translated sitting at the left edge instead of the middle
