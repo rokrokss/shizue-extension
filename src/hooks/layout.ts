@@ -1,4 +1,5 @@
 import {
+  STORAGE_AUTO_TRANSLATE_SITES,
   STORAGE_CAPTION_DISPLAY,
   STORAGE_CAPTION_STYLE,
   STORAGE_CAPTION_WORD_HIGHLIGHT,
@@ -178,6 +179,12 @@ export const pageTranslationModeAtom = atomWithChromeStorage<PageTranslationMode
   'bilingual'
 );
 
+// The sites whose every page is translated as it opens, by hostname like toggleHiddenSiteList.
+export const autoTranslateSitesAtom = atomWithChromeStorage<string[]>(
+  STORAGE_AUTO_TRANSLATE_SITES,
+  []
+);
+
 // Page translation sends private values as placeholders (lib/sensitiveText.ts). PageTranslator
 // reads it itself when translation starts.
 export const translationMaskPrivateAtom = atomWithChromeStorage<boolean>(
@@ -211,4 +218,5 @@ export const useYoutubeAutoActivate = () => useAtom(youtubeAutoActivateAtom);
 export const useNetflixAutoActivate = () => useAtom(netflixAutoActivateAtom);
 export const useToggleHiddenSiteList = () => useAtom(toggleHiddenSiteListAtom);
 export const usePageTranslationMode = () => useAtom(pageTranslationModeAtom);
+export const useAutoTranslateSites = () => useAtom(autoTranslateSitesAtom);
 export const useTranslationMaskPrivate = () => useAtom(translationMaskPrivateAtom);

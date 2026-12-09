@@ -235,6 +235,8 @@
     "translationDisplay": "طريقة العرض",
     "translationDisplayBilingual": "الأصل + الترجمة",
     "translationDisplayTranslationOnly": "الترجمة فقط",
+    "autoTranslateSite": "ترجم هذا الموقع دائمًا",
+    "autoTranslateSites": "المواقع المترجمة دائمًا",
     "translateTargetLanguage": "لغة الهدف للترجمة",
     "auto": "تلقائي",
     "groupChat": "الدردشة",

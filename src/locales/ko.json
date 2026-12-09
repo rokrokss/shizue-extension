@@ -235,6 +235,8 @@
     "translationDisplay": "표시 방식",
     "translationDisplayBilingual": "원문과 번역",
     "translationDisplayTranslationOnly": "번역만",
+    "autoTranslateSite": "이 사이트 항상 번역",
+    "autoTranslateSites": "항상 번역하는 사이트",
     "translateTargetLanguage": "번역 대상 언어",
     "auto": "자동",
     "groupChat": "대화",

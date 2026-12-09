@@ -235,6 +235,8 @@
     "translationDisplay": "Отображение",
     "translationDisplayBilingual": "Оригинал + перевод",
     "translationDisplayTranslationOnly": "Только перевод",
+    "autoTranslateSite": "Всегда переводить этот сайт",
+    "autoTranslateSites": "Всегда переводимые сайты",
     "translateTargetLanguage": "Целевой язык перевода",
     "auto": "Авто",
     "groupChat": "Чат",

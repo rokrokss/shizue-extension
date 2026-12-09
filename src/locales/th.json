@@ -235,6 +235,8 @@
     "translationDisplay": "การแสดงผล",
     "translationDisplayBilingual": "ต้นฉบับ + คำแปล",
     "translationDisplayTranslationOnly": "คำแปลเท่านั้น",
+    "autoTranslateSite": "แปลไซต์นี้เสมอ",
+    "autoTranslateSites": "ไซต์ที่แปลเสมอ",
     "translateTargetLanguage": "ภาษาเป้าหมายในการแปล",
     "auto": "อัตโนมัติ",
     "groupChat": "แชต",

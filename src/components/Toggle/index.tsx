@@ -2,7 +2,7 @@ import { characterCountChat } from '@/components/Character/CharacterPickToggle';
 import Face from '@/components/Character/Face';
 import Icon, { type IconName } from '@/components/Parts/Icon';
 import Notice from '@/components/Parts/Notice';
-import { PickRow } from '@/components/Parts/Rows';
+import { PickRow, SwitchRow } from '@/components/Parts/Rows';
 import {
   MESSAGE_CONTEXT_MENU_DESCRIBE_IMAGE,
   MESSAGE_CONTEXT_MENU_EXTRACT_IMAGE_TEXT,
@@ -18,6 +18,7 @@ import {
 import { Language, useTranslateTargetLanguage } from '@/hooks/language';
 import {
   PageTranslationMode,
+  useAutoTranslateSites,
   usePageTranslationMode,
   useShowToggle,
   useToggleHiddenSiteList,
@@ -127,6 +128,7 @@ const Toggle = () => {
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
   const [translateModel, setTranslateModel] = useTranslateModel();
   const [pageTranslationMode, setPageTranslationMode] = usePageTranslationMode();
+  const [autoTranslateSites, setAutoTranslateSites] = useAutoTranslateSites();
   const [motionDivId, setMotionDivId] = useState(0);
   const modelOptions = useModelOptions();
   const anyModelAvailable = useAnyModelAvailable();
@@ -382,6 +384,28 @@ const Toggle = () => {
     setIsTranslationActive(!isTranslationActive);
   }, [isDragging, isTranslationActive, targetLanguage, anyModelAvailable, t]);
 
+  const isAutoTranslateSite = autoTranslateSites.includes(getCurrentDomain());
+
+  const handleAutoTranslateSite = (always: boolean) => {
+    const site = getCurrentDomain();
+    void setAutoTranslateSites(
+      always ? [...autoTranslateSites, site] : autoTranslateSites.filter((kept) => kept !== site)
+    );
+  };
+
+  // On a site set to always translate, the page translates itself once a model can, as it does when
+  // the site is set while the page is open. Translation removed by hand stays off on this page.
+  const autoTranslated = useRef(false);
+  useEffect(() => {
+    if (!isAutoTranslateSite) {
+      autoTranslated.current = false;
+      return;
+    }
+    if (autoTranslated.current || !anyModelAvailable || isPdfPage()) return;
+    autoTranslated.current = true;
+    if (!isTranslationActive) void handleTranslatePage();
+  }, [isAutoTranslateSite, anyModelAvailable, isTranslationActive, handleTranslatePage]);
+
   // From the page's load, so it knows which image a context menu opens on.
   useEffect(() => void getImageTranslator(), []);
 
@@ -555,6 +579,11 @@ const Toggle = () => {
                           { value: 'bilingual', label: t('settings.translationDisplayBilingual') },
                           { value: 'translationOnly', label: t('settings.translationDisplayTranslationOnly') },
                         ]}
+                      />
+                      <SwitchRow
+                        label={t('settings.autoTranslateSite')}
+                        checked={isAutoTranslateSite}
+                        onChange={handleAutoTranslateSite}
                       />
                     </div>
                   </ConfigProvider>

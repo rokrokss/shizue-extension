@@ -235,6 +235,8 @@
     "translationDisplay": "Onyesho",
     "translationDisplayBilingual": "Asili + tafsiri",
     "translationDisplayTranslationOnly": "Tafsiri pekee",
+    "autoTranslateSite": "Tafsiri tovuti hii daima",
+    "autoTranslateSites": "Tovuti zinazotafsiriwa daima",
     "translateTargetLanguage": "Lugha Lengwa ya Tafsiri",
     "auto": "Kiotomatiki",
     "groupChat": "Gumzo",

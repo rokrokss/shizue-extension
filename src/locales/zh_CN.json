@@ -235,6 +235,8 @@
     "translationDisplay": "显示方式",
     "translationDisplayBilingual": "原文和译文",
     "translationDisplayTranslationOnly": "仅译文",
+    "autoTranslateSite": "始终翻译此网站",
+    "autoTranslateSites": "始终翻译的网站",
     "translateTargetLanguage": "翻译目标语言",
     "auto": "自动",
     "groupChat": "对话",

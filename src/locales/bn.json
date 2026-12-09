@@ -235,6 +235,8 @@
     "translationDisplay": "প্রদর্শন",
     "translationDisplayBilingual": "মূল + অনুবাদ",
     "translationDisplayTranslationOnly": "শুধু অনুবাদ",
+    "autoTranslateSite": "এই সাইট সব সময় অনুবাদ করুন",
+    "autoTranslateSites": "সব সময় অনুবাদ করা সাইট",
     "translateTargetLanguage": "অনুবাদ লক্ষ্য ভাষা",
     "auto": "স্বয়ংক্রিয়",
     "groupChat": "চ্যাট",

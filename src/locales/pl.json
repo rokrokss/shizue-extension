@@ -235,6 +235,8 @@
     "translationDisplay": "Wyświetlanie",
     "translationDisplayBilingual": "Oryginał + tłumaczenie",
     "translationDisplayTranslationOnly": "Tylko tłumaczenie",
+    "autoTranslateSite": "Zawsze tłumacz tę witrynę",
+    "autoTranslateSites": "Zawsze tłumaczone witryny",
     "translateTargetLanguage": "Język docelowy tłumaczenia",
     "auto": "Automatycznie",
     "groupChat": "Czat",

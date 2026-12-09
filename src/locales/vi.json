@@ -235,6 +235,8 @@
     "translationDisplay": "Hiển thị",
     "translationDisplayBilingual": "Bản gốc + bản dịch",
     "translationDisplayTranslationOnly": "Chỉ bản dịch",
+    "autoTranslateSite": "Luôn dịch trang này",
+    "autoTranslateSites": "Trang luôn được dịch",
     "translateTargetLanguage": "Ngôn ngữ đích khi dịch",
     "auto": "Tự động",
     "groupChat": "Trò chuyện",

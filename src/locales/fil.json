@@ -235,6 +235,8 @@
     "translationDisplay": "Pagpapakita",
     "translationDisplayBilingual": "Orihinal + salin",
     "translationDisplayTranslationOnly": "Salin lang",
+    "autoTranslateSite": "Palaging isalin ang site na ito",
+    "autoTranslateSites": "Mga palaging isinasaling site",
     "translateTargetLanguage": "Target na Wika ng Pagsasalin",
     "auto": "Awtomatiko",
     "groupChat": "Chat",

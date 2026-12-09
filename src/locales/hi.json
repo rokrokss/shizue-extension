@@ -235,6 +235,8 @@
     "translationDisplay": "दिखाने का तरीका",
     "translationDisplayBilingual": "मूल + अनुवाद",
     "translationDisplayTranslationOnly": "केवल अनुवाद",
+    "autoTranslateSite": "इस साइट का हमेशा अनुवाद करें",
+    "autoTranslateSites": "हमेशा अनुवाद वाली साइटें",
     "translateTargetLanguage": "अनुवाद लक्ष्य भाषा",
     "auto": "ऑटो",
     "groupChat": "चैट",

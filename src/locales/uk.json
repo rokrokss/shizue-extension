@@ -235,6 +235,8 @@
     "translationDisplay": "Відображення",
     "translationDisplayBilingual": "Оригінал + переклад",
     "translationDisplayTranslationOnly": "Лише переклад",
+    "autoTranslateSite": "Завжди перекладати цей сайт",
+    "autoTranslateSites": "Завжди перекладені сайти",
     "translateTargetLanguage": "Мова перекладу",
     "auto": "Авто",
     "groupChat": "Чат",

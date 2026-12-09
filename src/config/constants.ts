@@ -147,6 +147,8 @@ export const STORAGE_SELECTION_TOOLBAR_ALT_UNIT = 'SELECTION_TOOLBAR_ALT_UNIT';
 export const STORAGE_SELECTION_WRITE_LANGUAGE = 'SELECTION_WRITE_LANGUAGE';
 export const STORAGE_SELECTION_TOOLBAR_HIDDEN_SITES = 'SELECTION_TOOLBAR_HIDDEN_SITES';
 export const STORAGE_PAGE_TRANSLATION_MODE = 'PAGE_TRANSLATION_MODE';
+// The sites, by hostname, whose every page translates itself as it opens (components/Toggle).
+export const STORAGE_AUTO_TRANSLATE_SITES = 'AUTO_TRANSLATE_SITES';
 // Page translation sends emails, phone numbers, card numbers and API keys as placeholders (on unless false).
 export const STORAGE_TRANSLATION_MASK_PRIVATE = 'TRANSLATION_MASK_PRIVATE';
 // The sentence style page translation writes Korean and Japanese in, per language (lib/translationTone.ts).

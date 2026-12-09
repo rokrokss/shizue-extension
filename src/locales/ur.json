@@ -235,6 +235,8 @@
     "translationDisplay": "ڈسپلے",
     "translationDisplayBilingual": "اصل + ترجمہ",
     "translationDisplayTranslationOnly": "صرف ترجمہ",
+    "autoTranslateSite": "اس سائٹ کا ہمیشہ ترجمہ کریں",
+    "autoTranslateSites": "ہمیشہ ترجمہ والی سائٹس",
     "translateTargetLanguage": "ترجمہ ہدف زبان",
     "auto": "خودکار",
     "groupChat": "چیٹ",

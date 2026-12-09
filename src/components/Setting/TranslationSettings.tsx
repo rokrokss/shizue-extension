@@ -1,6 +1,6 @@
-import { KeptRow, PickRow, SwitchRow } from '@/components/Parts/Rows';
+import { FoldRow, Group, KeptRow, PickRow, SwitchRow } from '@/components/Parts/Rows';
 import { useTranslateTargetLanguageValue, useTranslationTones } from '@/hooks/language';
-import { useTranslationMaskPrivate } from '@/hooks/layout';
+import { useAutoTranslateSites, useTranslationMaskPrivate } from '@/hooks/layout';
 import { clearCachedTranslations, countCachedTranslations } from '@/lib/indexDB';
 import {
   TONE_NAMES,
@@ -15,13 +15,15 @@ import { useTranslation } from 'react-i18next';
 
 // Page translation keeps emails, phone numbers, card numbers and API keys from the AI (on by
 // default), and saves its translations for 30 days so a page read again costs nothing. Into
-// Korean or Japanese it can also keep one sentence style. Lines for a card.
+// Korean or Japanese it can also keep one sentence style. The sites set to always translate, from
+// the floating button's menu, can be taken off here. Lines for a card.
 export default function TranslationSettings() {
   const { t, i18n } = useTranslation();
   const [maskPrivate, setMaskPrivate] = useTranslationMaskPrivate();
   const [saved, setSaved] = useState<number | null>(null);
   const targetLanguage = useTranslateTargetLanguageValue();
   const [tones, setTones] = useTranslationTones();
+  const [autoSites, setAutoSites] = useAutoTranslateSites();
   const toneCode = toneLanguage(targetLanguage);
 
   useEffect(() => {
@@ -60,6 +62,21 @@ export default function TranslationSettings() {
         checked={maskPrivate}
         onChange={(mask) => void setMaskPrivate(mask)}
       />
+      {autoSites.length > 0 && (
+        <FoldRow label={t('settings.autoTranslateSites')}>
+          <Group>
+            {autoSites.map((site) => (
+              <KeptRow
+                key={site}
+                action={t('settings.autoMemoryDelete')}
+                onAction={() => void setAutoSites(autoSites.filter((kept) => kept !== site))}
+              >
+                {site}
+              </KeptRow>
+            ))}
+          </Group>
+        </FoldRow>
+      )}
       {saved !== null && saved > 0 && (
         <KeptRow action={t('settings.savedTranslationsClear')} onAction={clear}>
           {t('settings.savedTranslations', { number: saved.toLocaleString(i18n.language.replace('_', '-')) })}

@@ -235,6 +235,8 @@
     "translationDisplay": "Mostrar",
     "translationDisplayBilingual": "Original + traducción",
     "translationDisplayTranslationOnly": "Solo traducción",
+    "autoTranslateSite": "Traducir siempre este sitio",
+    "autoTranslateSites": "Sitios siempre traducidos",
     "translateTargetLanguage": "Idioma de destino de la traducción",
     "auto": "Automático",
     "groupChat": "Chat",

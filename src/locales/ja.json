@@ -235,6 +235,8 @@
     "translationDisplay": "表示方法",
     "translationDisplayBilingual": "原文と翻訳",
     "translationDisplayTranslationOnly": "翻訳のみ",
+    "autoTranslateSite": "このサイトを常に翻訳",
+    "autoTranslateSites": "常に翻訳するサイト",
     "translateTargetLanguage": "翻訳先の言語",
     "auto": "自動",
     "groupChat": "チャット",

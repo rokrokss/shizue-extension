@@ -235,6 +235,8 @@
     "translationDisplay": "Görünüm",
     "translationDisplayBilingual": "Orijinal + çeviri",
     "translationDisplayTranslationOnly": "Yalnızca çeviri",
+    "autoTranslateSite": "Bu siteyi her zaman çevir",
+    "autoTranslateSites": "Her zaman çevrilen siteler",
     "translateTargetLanguage": "Çeviri Hedef Dili",
     "auto": "Otomatik",
     "groupChat": "Sohbet",
