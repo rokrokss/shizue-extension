@@ -1,3 +1,4 @@
+import CopyButton from '@/components/Chat/CopyButton';
 import SceneThumbnail from '@/components/Chat/SceneThumbnail';
 import { Waiting } from '@/components/Parts/Beat';
 import Icon from '@/components/Parts/Icon';
@@ -12,7 +13,7 @@ import { seekVideo } from '@/lib/videoSeek';
 import { formatVideoTime, linkVideoTimes } from '@/lib/videoTranscript';
 import { CITATION_TITLE, tidyCitations } from '@/lib/webSources';
 import { useSetAtom } from 'jotai';
-import { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Markdown, { type Components, type ExtraProps, type Options } from 'react-markdown';
 import remarkCjkFriendly from 'remark-cjk-friendly';
@@ -171,8 +172,20 @@ const components: Components = {
   },
   pre: function Pre({ node, children, ...props }) {
     const streaming = useContext(StreamingContext);
+    const ref = useRef<HTMLPreElement>(null);
+    // A code block, with a button that copies it once the answer is finished.
+    const code = (
+      <div className="sz-code sz:group">
+        <pre ref={ref} {...props}>
+          {children}
+        </pre>
+        {streaming ? null : (
+          <CopyButton text={() => ref.current?.textContent ?? ''} className="sz-late" />
+        )}
+      </div>
+    );
     const source = codeText(node);
-    if (source === null) return <pre {...props}>{children}</pre>;
+    if (source === null) return code;
     const spec = parseChartSpec(source);
     if (spec) {
       return (
@@ -181,7 +194,7 @@ const components: Components = {
         </Suspense>
       );
     }
-    return streaming ? <Waiting /> : <pre {...props}>{children}</pre>;
+    return streaming ? <Waiting /> : code;
   },
 };
 

@@ -11,6 +11,7 @@ import { hashStringToIndex } from '@/lib/hash';
 import { modelSupportsWebSearch } from '@/lib/modelRegistry';
 import { hasPageLines } from '@/lib/pageLines';
 import AgentRunBlock from '@/components/Chat/AgentRunBlock';
+import CopyButton from '@/components/Chat/CopyButton';
 import MarkdownMessage from '@/components/Chat/MarkdownMessage';
 import ThinkingBlock from '@/components/Chat/ThinkingBlock';
 import { formatVideoTime, videoKey } from '@/lib/videoTranscript';
@@ -180,6 +181,9 @@ const ChatContainer = ({
                 m.content.trim() === '') ||
               (idx > 0 && messages[idx - 1].role === 'ai' && m.content.trim() === '');
             const isRetryButtonVisible = showRetryButton(m);
+            // A finished or stopped answer can be copied as written, in Markdown.
+            const copyable =
+              (m.done || m.stopped) && !(m.onInterrupt && !m.stopped) && Boolean(m.content.trim());
             const showSuggestions = idle && idx === messages.length - 1 && m.done && !!m.suggestions?.length;
             const showDetailedAnalysis = offersDetailedAnalysis(idx);
             return (
@@ -251,6 +255,11 @@ const ChatContainer = ({
                           <span title={source.url}>{source.title}</span>
                         </SmallLine>
                       ))}
+                    </div>
+                  ) : null}
+                  {copyable ? (
+                    <div className="sz:flex sz:pt-[4px]">
+                      <CopyButton text={() => m.content.trim()} className="sz-answer-copy" />
                     </div>
                   ) : null}
                   {m.contextCompacted ? <Note>{t('chat.contextCompacted')}</Note> : null}

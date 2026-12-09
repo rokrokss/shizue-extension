@@ -4,6 +4,7 @@
 .sz-message ul,
 .sz-message ol,
 .sz-message pre,
+.sz-message .sz-code,
 .sz-message table,
 .sz-message blockquote {
   margin: 8px 0;
@@ -71,6 +72,31 @@
   background: var(--sz-surface);
   line-height: 20px;
   scrollbar-width: thin;
+}
+/* A code block and its copy button (components/Chat/CopyButton), at its top right over the code. */
+.sz-message .sz-code {
+  position: relative;
+}
+.sz-message .sz-code > pre {
+  margin: 0;
+}
+.sz-message .sz-copy {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--sz-muted);
+}
+.sz-message .sz-code > .sz-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--sz-surface);
+}
+.sz-message .sz-copy:hover {
+  color: var(--sz-ink);
+}
+.sz-message .sz-answer-copy {
+  margin-left: -6px;
 }
 .sz-message table {
   display: block;
