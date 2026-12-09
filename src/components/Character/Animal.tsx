@@ -71,8 +71,8 @@ interface Sheet {
 // Drawn in far fewer squares than the rest, so they looked too small from one message to the next.
 export const SMALL: AnimalName[] = ['walking', 'standing', 'frog', 'hamster', 'penguin'];
 
-// The strips a third larger, and the small figures' 7/4 as large, with every line on whole pixels
-// (scripts/large-characters.mjs writes them), for a screen where a square is one pixel.
+// The strips redrawn a third larger, and the small figures' 7/4 as large, for a screen where a
+// square is one pixel.
 const LARGE = Object.fromEntries(
   Object.entries({
     standing: standingLarge,
