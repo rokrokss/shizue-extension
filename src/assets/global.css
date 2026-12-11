@@ -73,12 +73,21 @@
   line-height: 20px;
   scrollbar-width: thin;
 }
-/* A code block and its copy button (components/Chat/CopyButton), at its top right over the code. */
+/* A code block and its copy button (components/Chat/CopyButton), at its top right in a column of
+   its own, so a long line scrolls beside the button instead of under it. */
 .sz-message .sz-code {
-  position: relative;
+  display: flex;
+  align-items: flex-start;
+  border-radius: 8px;
+  background: var(--sz-surface);
 }
 .sz-message .sz-code > pre {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+}
+.sz-message .sz-code > pre:not(:last-child) {
+  padding-right: 0;
 }
 .sz-message .sz-copy {
   width: 28px;
@@ -87,9 +96,7 @@
   color: var(--sz-muted);
 }
 .sz-message .sz-code > .sz-copy {
-  position: absolute;
-  top: 6px;
-  right: 6px;
+  margin: 6px 6px 0 4px;
   background: var(--sz-surface);
 }
 .sz-message .sz-copy:hover {
