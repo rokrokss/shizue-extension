@@ -88,7 +88,7 @@ test('Models the list sets to think by default think at the medium effort, with 
     getModelInstance({ modelPreset: { modelName, connectionMode, ...keys }, streaming: true, ...options }).invocationParams({});
 
   // A ChatGPT account model follows the OpenAI slot with the same model.
-  const models = ['gpt', 'gpt-astra', 'chatgpt:gpt-6.2-sol', 'chatgpt:gpt-6-astra', 'gemini-argon', 'claude-opus', 'claude-fable', 'deepseek-pro',
+  const models = ['gpt', 'gpt-astra', 'chatgpt:gpt-6.2-sol', 'chatgpt:gpt-6.3-astra', 'gemini-argon', 'claude-opus', 'claude-fable', 'deepseek-pro',
     'gpt-terra', 'claude-sonnet', 'gemini-flash', 'chatgpt:gpt-6.1-terra', 'chatgpt:unknown', 'local:qwen3.5:9b'];
   assert.deepEqual(models.map(defaultThinkingFor), ['medium', 'medium', 'medium', 'medium', 'medium', 'medium', 'high', 'high',
     undefined, undefined, undefined, undefined, undefined, undefined]);

@@ -72,7 +72,9 @@ test('the deployed file passes as is, keeping every value it holds', () => {
   assert.deepEqual(getModelSpec('deepseek-pro').higherEfforts, ['max']);
   assert.equal(getModelSpec('gemini-argon').higherEfforts, undefined);
   assert.equal(isSelectableChatGPTModelId('gpt-5.6-terra'), false);
-  assert.equal(chatGPTFastEffort('gpt-6-astra'), 'low');
+  assert.equal(isSelectableChatGPTModelId('gpt-6-astra'), false);
+  assert.equal(isSelectableChatGPTModelId('gpt-6.2-astra'), false);
+  assert.equal(chatGPTFastEffort('gpt-6.3-astra'), 'low');
   assert.equal(chatGPTFastEffort('gpt-6.1-terra'), 'none');
 });
 
@@ -162,6 +164,8 @@ test('saved choices move off dropped slots to their successor, else to the provi
   assert.deepEqual(migrateModelSelections(list, { chat: 'claude-haiku' }), { chat: 'gpt' });
   assert.deepEqual(migrateModelSelections(list, { chat: 'chatgpt:gpt-6-sol' }), { chat: 'chatgpt:gpt-6.2-sol' });
   assert.deepEqual(migrateModelSelections(list, { chat: 'chatgpt:gpt-6.1-sol' }), { chat: 'chatgpt:gpt-6.2-sol' });
+  assert.deepEqual(migrateModelSelections(list, { chat: 'chatgpt:gpt-6-astra' }), { chat: 'chatgpt:gpt-6.3-astra' });
+  assert.deepEqual(migrateModelSelections(list, { chat: 'chatgpt:gpt-6.2-astra' }), { chat: 'chatgpt:gpt-6.3-astra' });
 });
 
 test('a first check fetches the list, saves it with the moved choices in one write, and applies it', async () => {

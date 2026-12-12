@@ -190,6 +190,7 @@ export const modelSupportsWebSearch = (model: ChatModel) => !isLocalModel(model)
 const legacyModelLabels: Record<string, string> = {
   'gpt-6-sol': 'GPT-6 Sol',
   'gpt-6.1-sol': 'GPT-6.1 Sol',
+  'gpt-6-astra': 'GPT-6 Astra',
   'claude-fable-5-1': 'Claude Fable 5.1',
   'claude-sonnet-5': 'Claude Sonnet 5',
   'claude-haiku-4-5': 'Claude Haiku 4.5',
