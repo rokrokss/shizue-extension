@@ -1,10 +1,9 @@
 import Animal, { SMALL, type AnimalName } from '@/components/Character/Animal';
 import { evenScale } from '@/components/Character/evenScale';
 
-// The figures a message is drawn beside, in the Shizue app's order (the walking rabbit, the
-// animals, the standing rabbit), so that a message has the same figure in both.
+// The figures a message is drawn beside, in the Shizue app's order (the animals, then the
+// rabbit), so that a message has the same figure in both.
 const FIGURES: AnimalName[] = [
-  'walking',
   'bear',
   'raccoon',
   'puppy',

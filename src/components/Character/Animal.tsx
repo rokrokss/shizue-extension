@@ -30,17 +30,14 @@ import squirrel from '@/assets/character/squirrel.png';
 import squirrelLarge from '@/assets/character/squirrel_large.png';
 import standing from '@/assets/character/standing.png';
 import standingLarge from '@/assets/character/standing_large.png';
-import walking from '@/assets/character/walking_forward.png';
-import walkingLarge from '@/assets/character/walking_forward_large.png';
 import { evenScale } from '@/components/Character/evenScale';
 import { useEffect, useState } from 'react';
 
-// The rabbit, standing and walking, and the animals, each doing something of its day, as the Shizue
+// The rabbit and the animals, each doing something of its day, as the Shizue
 // app has them (its tools/animal_figures.py writes the strips): frames side by side with no gap. The
 // same strip shows in light and dark mode.
 export const ANIMALS = {
   standing: { image: standing, width: 17, height: 22, frames: 8, every: 110 },
-  walking: { image: walking, width: 17, height: 22, frames: 8, every: 110 },
   bear: { image: bear, width: 30, height: 22, frames: 8, every: 170 },
   raccoon: { image: raccoon, width: 32, height: 19, frames: 8, every: 130 },
   puppy: { image: puppy, width: 31, height: 22, frames: 8, every: 110 },
@@ -69,14 +66,13 @@ interface Sheet {
 }
 
 // Drawn in far fewer squares than the rest, so they looked too small from one message to the next.
-export const SMALL: AnimalName[] = ['walking', 'standing', 'frog', 'hamster', 'penguin'];
+export const SMALL: AnimalName[] = ['standing', 'frog', 'hamster', 'penguin'];
 
 // The strips redrawn a third larger, and the small figures' 7/4 as large, for a screen where a
 // square is one pixel.
 const LARGE = Object.fromEntries(
   Object.entries({
     standing: standingLarge,
-    walking: walkingLarge,
     bear: bearLarge,
     raccoon: raccoonLarge,
     puppy: puppyLarge,
