@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.8
+
+- GPT-6 Astra makes way for GPT-6.3 Astra. With Sign in with ChatGPT, GPT-6 Astra and GPT-6.2 Astra are no longer offered, and a chat or translation model set to either moves to GPT-6.3 Astra
+- Fix the copy button on code blocks covering the end of a long first line: the code scrolls in its own box, with the button beside it
+
 ## v0.6.7
 
 - Page translation translates what's on screen first, several paragraphs at once, and stops its requests to the model when you turn it off or leave the page
