@@ -4,6 +4,7 @@
 
 - GPT-6 Astra makes way for GPT-6.3 Astra. With Sign in with ChatGPT, GPT-6 Astra and GPT-6.2 Astra are no longer offered, and a chat or translation model set to either moves to GPT-6.3 Astra
 - Fix the copy button on code blocks covering the end of a long first line: the code scrolls in its own box, with the button beside it
+- The two rabbits in the chat are now one, with fat white ears that lean to the right and stretch and sway when it hops
 
 ## v0.6.7
 
