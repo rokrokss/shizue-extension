@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.11
+
+- Fix chat history showing an answer's Markdown marks, such as ** and ##: it shows the answer's words, and searching history looks in those words, not in link addresses
+
 ## v0.6.10
 
 - The logo rabbit's ears touch, with one line between them, as in the Shizue app
