@@ -17,6 +17,7 @@ site/build.sh            # shizue.net landing page into _site/
 
 - Tests are `node --test` files in `tests/`. Run the script for the area you changed, plus `pnpm compile`. There is no lint script.
 - `pnpm test:panel`, `pnpm test:page-translation`, `pnpm test:youtube-captions` and `node scripts/check-panel-settings.mjs` (run after `pnpm build`) start a headless Chrome, so the memory rules below apply to them.
+- `pnpm test:panel` runs its files one at a time, as more than one of them starts a Chrome. Its `tests/panel-scroll.test.mjs` draws the chat with the side panel stylesheet of the last `pnpm build` and is skipped without one.
 - `pnpm test:live-caption` replays recorded Twitch and YouTube live captions from `tests/fixtures/twitch/` and `tests/fixtures/youtube/`. `pnpm test:youtube-captions` regroups a recorded YouTube speech recognition track (`tests/fixtures/youtube/asr-*.json`) into sentences.
 
 ## Trying changes in a browser

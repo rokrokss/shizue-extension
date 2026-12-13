@@ -21,7 +21,6 @@ import {
 } from '@/lib/indexDB';
 import { hasPageLines } from '@/lib/pageLines';
 import { getDetailedAnalysisPrompt, getSummarizePageTextPrompt } from '@/lib/prompts';
-import { throttleTrailing } from '@/lib/throttleTrailing';
 import { createThreadLoader } from '@/lib/threadLoader';
 import type { AgentRun } from '@/lib/browserAgent';
 import type { WebSearchStep, WebSource } from '@/lib/webSources';
@@ -100,7 +99,6 @@ const Chat = () => {
   const { startStream, startRetryStream, cancelStream, answerAgentApproval, steerAgent } = useChromePortStream();
   const autoMemoryEnabled = useAutoMemoryValue().enabled;
 
-  const bottomRef = useRef<HTMLDivElement>(null);
   const aiIndexRef = useRef<number>(-1);
   const actionType = useRef<ActionType>('chat');
 
@@ -108,32 +106,76 @@ const Chat = () => {
 
   // An answer keeps the chat's end in view while the reader is there. Scrolling up to read stops
   // that, and scrolling back down to the end, a new question or another chat starts it again.
+  const scrollBoxRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
   const lastScrollTopRef = useRef(0);
-  const scrollToBottom = useCallback(() => {
-    if (followRef.current) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
-  // Only the reader scrolls up: following scrolls down, and a chat that gets shorter while at its
-  // end stays at its end.
-  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
-    const box = event.currentTarget;
-    if (box.scrollHeight - box.scrollTop - box.clientHeight < 8) followRef.current = true;
-    else if (box.scrollTop < lastScrollTopRef.current) followRef.current = false;
+  const keepEnd = () => {
+    const box = scrollBoxRef.current;
+    if (!box || !followRef.current) return;
+    box.scrollTop = box.scrollHeight;
+    // Not the reader's move: a turn up in the same frame still reads as one.
     lastScrollTopRef.current = box.scrollTop;
   };
-  // Suggested questions come after the answer's last scroll, so they scroll once they are drawn.
-  const lastSuggestions = messages[messages.length - 1]?.suggestions;
+  const follow = () => {
+    followRef.current = true;
+    keepEnd();
+  };
+  // Whatever makes the chat taller, once it is drawn: the answer's words as they show, a card the
+  // browser agent waits on, an error, questions that come later, or a taller chat box. It jumps
+  // rather than glides, as it moves with every frame while words show. The chat places its scroll
+  // itself, so Chrome's scroll anchoring is off: it moved what the reader opened at the end up.
   useEffect(() => {
-    if (lastSuggestions?.length) scrollToBottom();
-  }, [lastSuggestions, scrollToBottom]);
-
-  const scrollToBottomThrottled = useMemo(
-    () =>
-      throttleTrailing(() => {
-        scrollToBottom();
-      }, 300),
-    []
-  );
+    const box = scrollBoxRef.current;
+    const content = contentRef.current;
+    if (!box || !content) return;
+    const observer = new ResizeObserver(keepEnd);
+    observer.observe(box);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+  // The reader's own scroll upward stops following, however little: a turn of the wheel, a swipe
+  // or a key upward, and the chat moving up within a second. The chat also moves up without them
+  // when it gets shorter at its end, as an answer's last line does for a frame now and then while
+  // words show, and that leaves following on. Scrolling back down to the end starts it again.
+  const upwardAtRef = useRef(0);
+  const markUpward = () => {
+    upwardAtRef.current = Date.now();
+  };
+  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const box = event.currentTarget;
+    const up = box.scrollTop < lastScrollTopRef.current;
+    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 8;
+    if (up && Date.now() - upwardAtRef.current < 1000) followRef.current = false;
+    else if (!up && atEnd) followRef.current = true;
+    lastScrollTopRef.current = box.scrollTop;
+  };
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    if (event.deltaY < 0) markUpward();
+  };
+  const touchYRef = useRef(0);
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    touchYRef.current = event.touches[0].clientY;
+  };
+  const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (event.touches[0].clientY > touchYRef.current) markUpward();
+  };
+  useEffect(() => {
+    // Keys scroll the chat from the page, not from the chat box or another field.
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.isContentEditable || target.closest('input, textarea, select')) return;
+      const up = ['ArrowUp', 'PageUp', 'Home'].includes(event.key);
+      if (up || (event.key === ' ' && event.shiftKey)) markUpward();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+  // Opening the thinking, a run's steps or a search's pages stops it too: what opened stays where
+  // it is until the reader scrolls back down to the end.
+  const handleClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+    if ((event.target as Element).closest('[aria-expanded="false"]')) followRef.current = false;
+  };
 
   const handleTopMenuSettingsClick = () => {
     setSettingsAtProvider(false);
@@ -209,7 +251,6 @@ const Chat = () => {
     setMessages((cur) =>
       updateAIMessage(cur, { reasoning: (cur[aiIndexRef.current]?.reasoning ?? '') + delta })
     );
-    scrollToBottomThrottled();
   };
 
   const markThinkingMs = (thinkingMs: number) =>
@@ -217,7 +258,6 @@ const Chat = () => {
 
   const showWebSearches = (webSearches: WebSearchStep[]) => {
     setMessages((cur) => updateAIMessage(cur, { webSearches }));
-    scrollToBottomThrottled();
   };
 
   // The answer so far led up to a search and went to the thinking: it starts again after it.
@@ -226,7 +266,6 @@ const Chat = () => {
 
   const showAgentRun = (agentRun: AgentRun) => {
     setMessages((cur) => updateAIMessage(cur, { agentRun }));
-    scrollToBottomThrottled();
   };
 
   // What the browser agent's pill on the page says.
@@ -266,8 +305,7 @@ const Chat = () => {
       debugLog('handleRequestFromContextMenu addAIMessage');
       addAIMessage();
 
-      followRef.current = true;
-      scrollToBottomThrottled();
+      follow();
 
       startStream(
         { threadId: tId, actionType: actionType.current },
@@ -288,7 +326,6 @@ const Chat = () => {
               });
               return updatedMessages;
             });
-            scrollToBottomThrottled();
           },
           onDone: () => {
             setMessages((cur) =>
@@ -299,7 +336,6 @@ const Chat = () => {
             );
             touchThread(tId);
             setChatStatus('idle');
-            scrollToBottomThrottled();
             if (requestedActionType === 'askForSummary') void requestSuggestions(tId);
           },
           onError: (err, errorCode) => {
@@ -314,12 +350,11 @@ const Chat = () => {
             );
             touchThread(tId);
             setChatStatus('idle');
-            scrollToBottomThrottled();
           },
         }
       );
     },
-    [setChatStatus, startStream, scrollToBottomThrottled, setMessages, addAIMessage, threadLoader]
+    [setChatStatus, startStream, setMessages, addAIMessage, threadLoader]
   );
 
   const loadThreadBackground = useCallback(
@@ -370,14 +405,13 @@ const Chat = () => {
     cancelStream();
     chatService.cancelNotStartedMessage(threadId!);
     setChatStatus('idle');
-    scrollToBottomThrottled();
   };
 
   // The summary button's request shows at once, with its answer's loading dots, instead of only
   // once the page is read and stored. Its prompt has no page text yet, but the same opening that
   // picks the character beside it, so the character stays when the stored request replaces it.
   const handleSummaryStart = (tab: chrome.tabs.Tab, pdf: boolean) => {
-    followRef.current = true;
+    follow();
     setMessages((prev) => [
       ...(messagesThreadId === threadId ? prev : []),
       {
@@ -403,7 +437,6 @@ const Chat = () => {
         pending: true,
       },
     ]);
-    scrollToBottomThrottled();
   };
 
   const handleSummaryFailed = () => setMessages((cur) => cur.filter((m) => !m.pending));
@@ -646,8 +679,7 @@ const Chat = () => {
     const tId = await checkIfThreadExists(text || attachments?.[0]?.title || '');
 
     await addHumanMessage(tId, text, images, attachments, webSearch, videoMoment, browserAgent, autoApprove);
-    followRef.current = true;
-    scrollToBottomThrottled();
+    follow();
 
     startStream(
       { threadId: tId, actionType: actionType.current, ...(browserAgent ? { agentLabels: agentLabels() } : {}) },
@@ -668,7 +700,6 @@ const Chat = () => {
               done: false,
               onInterrupt: false,
             });
-            scrollToBottomThrottled();
             return updatedMessages;
           }),
         onDone: () => {
@@ -678,7 +709,6 @@ const Chat = () => {
           );
           touchThread(tId);
           setChatStatus('idle');
-          scrollToBottomThrottled();
         },
         onError: (err, errorCode) => {
           errorLog('Chat Stream error:', err);
@@ -688,7 +718,6 @@ const Chat = () => {
           );
           touchThread(tId);
           setChatStatus('idle');
-          scrollToBottomThrottled();
         },
       }
     );
@@ -703,6 +732,8 @@ const Chat = () => {
 
     actionType.current = messages[messageIdxToRetry - 1].actionType;
     aiIndexRef.current = messageIdxToRetry;
+    // Answered again at the chat's end, the answer is followed; further up, the chat stays put.
+    if (messageIdxToRetry === messages.length - 1) follow();
 
     setMessages((cur) => updateAIMessage(cur, {
       actionType: 'chat',
@@ -866,8 +897,7 @@ const Chat = () => {
     }
 
     await addTranslateModeMessage(tId);
-    followRef.current = true;
-    scrollToBottomThrottled();
+    follow();
 
     startStream(
       { threadId: tId, actionType: actionType.current },
@@ -885,7 +915,6 @@ const Chat = () => {
               done: false,
               onInterrupt: false,
             });
-            scrollToBottomThrottled();
             return updatedMessages;
           }),
         onDone: () => {
@@ -895,7 +924,6 @@ const Chat = () => {
           );
           touchThread(tId);
           setChatStatus('idle');
-          scrollToBottomThrottled();
         },
         onError: (err, errorCode) => {
           errorLog('Chat Stream error:', err);
@@ -905,7 +933,6 @@ const Chat = () => {
           );
           touchThread(tId);
           setChatStatus('idle');
-          scrollToBottomThrottled();
         },
       }
     );
@@ -930,33 +957,40 @@ const Chat = () => {
         sz:w-full
         sz:overflow-y-auto
         sz:scrollbar-hidden
+        sz:[overflow-anchor:none]
       "
+        ref={scrollBoxRef}
         onScroll={handleScroll}
+        onWheel={handleWheel}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onClickCapture={handleClickCapture}
       >
-        {/* **** aiIndexRef: {aiIndexRef.current} **** */}
-        {/* A summary request asked in a new chat shows before its chat is made, and stays while
-            that chat loads. */}
-        {threadId && messagesThreadId !== threadId && !summaryPending ? (
-          <Waiting />
-        ) : (threadId || summaryPending) && messages.length > 0 ? (
-          <Suspense fallback={<Waiting />}>
-            <ChatContainer
-              key={threadId}
-              messages={messages}
-              onRetry={handleRetry}
-              onDelete={handleDeleteFrom}
-              onDetailedAnalysis={handleDetailedAnalysis}
-              onAsk={(question) => void handleSubmit(question)}
-              onAgentApproval={answerAgentApproval}
-              onBrowserControl={(answerIdx) => void handleBrowserControlRetry(answerIdx)}
-              onChatGPTSignIn={openChatGPTSettings}
-              scrollToBottom={scrollToBottomThrottled}
-            />
-          </Suspense>
-        ) : (
-          <ChatGreeting />
-        )}
-        <div ref={bottomRef} />
+        {/* What the chat shows, whose height is watched to keep its end in view. */}
+        <div ref={contentRef} className="sz:flex-1 sz:flex sz:flex-col sz:items-center sz:w-full">
+          {/* **** aiIndexRef: {aiIndexRef.current} **** */}
+          {/* A summary request asked in a new chat shows before its chat is made, and stays while
+              that chat loads. */}
+          {threadId && messagesThreadId !== threadId && !summaryPending ? (
+            <Waiting />
+          ) : (threadId || summaryPending) && messages.length > 0 ? (
+            <Suspense fallback={<Waiting />}>
+              <ChatContainer
+                key={threadId}
+                messages={messages}
+                onRetry={handleRetry}
+                onDelete={handleDeleteFrom}
+                onDetailedAnalysis={handleDetailedAnalysis}
+                onAsk={(question) => void handleSubmit(question)}
+                onAgentApproval={answerAgentApproval}
+                onBrowserControl={(answerIdx) => void handleBrowserControlRetry(answerIdx)}
+                onChatGPTSignIn={openChatGPTSettings}
+              />
+            </Suspense>
+          ) : (
+            <ChatGreeting />
+          )}
+        </div>
       </div>
       <div className="sz:w-full">
         <ChatInput

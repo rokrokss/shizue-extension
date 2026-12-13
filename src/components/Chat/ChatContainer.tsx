@@ -72,7 +72,6 @@ const ChatContainer = ({
   onAgentApproval,
   onBrowserControl,
   onChatGPTSignIn,
-  scrollToBottom,
 }: {
   messages: Message[];
   onRetry: (messageIdxToRetry: number) => Promise<void>;
@@ -86,7 +85,6 @@ const ChatContainer = ({
   onBrowserControl: (answerIdx: number) => void;
   // Opens the AI provider settings, where ChatGPT is signed in again.
   onChatGPTSignIn: () => void;
-  scrollToBottom: () => void;
 }) => {
   const { t } = useTranslation();
   const characterIndexes: number[] = [];
@@ -99,9 +97,7 @@ const ChatContainer = ({
   // The answer whose detailed analysis was just asked for, so its button goes at once.
   const [detailedAskedFor, setDetailedAskedFor] = useState<number | null>(null);
 
-  const animatedText = useStreamText(messages[messages.length - 1].content.trim(), {
-    handleOnComplete: scrollToBottom,
-  });
+  const animatedText = useStreamText(messages[messages.length - 1].content.trim());
 
   const showRetryButton = (message: Message) =>
     (message.onInterrupt && !message.stopped) || message.stopped;
