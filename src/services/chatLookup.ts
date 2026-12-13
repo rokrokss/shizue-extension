@@ -11,7 +11,7 @@ import {
   type HistorySearchTerms,
   type PastFinds,
 } from '@/lib/chatLookup';
-import { db, loadThread, searchThreads, type ThreadSearchHit } from '@/lib/indexDB';
+import { db, loadThread, searchThreads, shownText, type ThreadSearchHit } from '@/lib/indexDB';
 import { readTabPage, readVideoTab, type PageText } from '@/lib/tabText';
 import { videoKey } from '@/lib/videoTranscript';
 
@@ -90,10 +90,10 @@ const searchHistory = async (
 const chatSnippet = async (threadId: string, { text, index }: ThreadSearchHit, query: string) => {
   if (text.replace(/\s+/g, ' ').trim().length <= query.length + BARE_MATCH_EXTRA) {
     const needle = query.toLowerCase();
-    const answer = (await loadThread(threadId)).find(
-      (m) => m.role === 'ai' && m.content.toLowerCase().includes(needle)
-    );
-    if (answer) return snippetAround(answer.content, answer.content.toLowerCase().indexOf(needle));
+    const answer = (await loadThread(threadId))
+      .flatMap((m) => (m.role === 'ai' ? [shownText(m)] : []))
+      .find((shown) => shown.toLowerCase().includes(needle));
+    if (answer) return snippetAround(answer, answer.toLowerCase().indexOf(needle));
   }
   return snippetAround(text, index);
 };

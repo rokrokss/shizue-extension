@@ -2,6 +2,7 @@ import { isSelectionActionType } from '@/config/constants';
 import { ActionType } from '@/hooks/global';
 import type { AgentRun } from '@/lib/browserAgent';
 import type { ContextSummary } from '@/lib/chatCompaction';
+import { plainText } from '@/lib/plainText';
 import type { WebSearchStep, WebSource } from '@/lib/webSources';
 import Dexie, { Table } from 'dexie';
 
@@ -267,11 +268,12 @@ export const getInitialMessagesForAllThreads = async (): Promise<ThreadWithIniti
   return result;
 };
 
-// The text a message shows in the chat: a summary request shows its page's title and a selection
-// action the selected text, not the page text sent with them. The translate mode prompt is fixed.
-const shownText = (m: Message) =>
+// The text a message shows in the chat: an answer its words without their Markdown marks, a
+// summary request its page's title and a selection action the selected text, not the page text sent
+// with them. The translate mode prompt is fixed.
+export const shownText = (m: Message) =>
   m.role !== 'human'
-    ? m.content
+    ? plainText(m.content)
     : m.translateMode
     ? ''
     : m.actionType === 'askForSummary'

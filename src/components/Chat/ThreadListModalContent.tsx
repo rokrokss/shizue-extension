@@ -7,6 +7,7 @@ import { getI8NLanguage, useLanguage } from '@/hooks/language';
 import {
   deleteThread,
   searchThreads,
+  shownText,
   ThreadSearchHit,
   ThreadWithInitialMessages,
 } from '@/lib/indexDB';
@@ -14,7 +15,7 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Import common locales
@@ -57,6 +58,17 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
   const shownThreads = hits
     ? threadsWithMessages?.filter((thread) => hits.has(thread.threadId))
     : threadsWithMessages;
+  // Each chat's second line, made once per change of the chats rather than at every key typed.
+  const previews = useMemo(
+    () =>
+      new Map(
+        threadsWithMessages?.map((thread) => [
+          thread.threadId,
+          thread.secondMessage && shownText(thread.secondMessage),
+        ])
+      ),
+    [threadsWithMessages]
+  );
 
   const { t } = useTranslation();
   const { lang } = useLanguage();
@@ -155,7 +167,11 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
                     </span>
                   </span>
                   <span className={`sz:block sz:truncate sz:min-h-[18px] sz:pr-[32px] sz:text-[13px] sz:leading-[18px] ${isSelected ? '' : 'sz:text-muted'}`}>
-                    {hit ? <SearchSnippet hit={hit} length={searched.length} /> : thread.secondMessage?.content}
+                    {hit ? (
+                      <SearchSnippet hit={hit} length={searched.length} />
+                    ) : (
+                      previews.get(thread.threadId)
+                    )}
                   </span>
                 </button>
                 <button
