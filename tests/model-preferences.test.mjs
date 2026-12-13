@@ -9,7 +9,7 @@ import { createStore } from 'jotai';
 const temporary = fileURLToPath(new URL(`../.wxt/model-preferences-${randomUUID()}.mjs`, import.meta.url));
 await build({ entryPoints: [fileURLToPath(new URL('../src/lib/modelPreferences.ts', import.meta.url))], outfile: temporary, bundle: true, platform: 'node', format: 'esm', packages: 'external', logLevel: 'silent' });
 after(() => rm(temporary, { force: true }));
-const { rememberProviderModels: remember, resolveProviderModels: resolve, isProviderModel, registeredAIProviders, resolveChatGPTSignOut } = await import(pathToFileURL(temporary).href);
+const { rememberProviderModels: remember, resolveProviderModels: resolve, isProviderModel, registeredAIProviders, resolveChatGPTSignOut, defaultChatGPTModels } = await import(pathToFileURL(temporary).href);
 const catalogs = {
   chatGPT: [{ id: 'gpt-6.2-sol' }, { id: 'gpt-6-luna' }, { id: 'custom-model' }],
   local: [{ id: 'local-one' }, { id: 'local-two' }],
@@ -141,6 +141,30 @@ test('excluded ChatGPT models cannot return through defaults or saved selections
   assert.equal(isProviderModel('chatgpt', 'chatgpt:gpt-6.2-sol'), true);
   assert.equal(isProviderModel('chatgpt', 'chatgpt:gpt-6-luna'), true);
   assert.deepEqual(resolve('chatgpt', apiSelection, undefined, { chatGPT: excluded.map(id => ({ id })), local: [] }), { chat: undefined, translation: undefined });
+});
+
+test('a new ChatGPT user chats with Sol and translates with Luna wherever the account lists them', () => {
+  const chatGPT = [
+    { id: 'gpt-6.3-astra' }, { id: 'gpt-6.1-terra' }, { id: 'gpt-5.4-mini' }, { id: 'gpt-6.2-sol-pro' },
+    { id: 'gpt-6.1-sol' }, { id: 'gpt-6.2-sol' }, { id: 'gpt-6-luna' },
+  ];
+  const expected = { chat: 'chatgpt:gpt-6.2-sol', translation: 'chatgpt:gpt-6-luna' };
+  // First sign-in (ChatGPTSettings) and switching to ChatGPT in settings pick the same models.
+  assert.deepEqual(defaultChatGPTModels(chatGPT), expected);
+  assert.deepEqual(resolve('chatgpt', apiSelection, undefined, { ...catalogs, chatGPT }), expected);
+});
+
+test('without Sol a new ChatGPT user chats with the first model, and without Luna translates with a mini or the chat model', () => {
+  assert.deepEqual(defaultChatGPTModels([{ id: 'gpt-6.3-astra' }, { id: 'gpt-6-luna' }]), {
+    chat: 'chatgpt:gpt-6.3-astra', translation: 'chatgpt:gpt-6-luna',
+  });
+  assert.deepEqual(defaultChatGPTModels([{ id: 'gpt-6.3-astra' }, { id: 'gpt-5.4-mini' }, { id: 'gpt-6.2-sol' }]), {
+    chat: 'chatgpt:gpt-6.2-sol', translation: 'chatgpt:gpt-5.4-mini',
+  });
+  assert.deepEqual(defaultChatGPTModels([{ id: 'gpt-6.3-astra' }, { id: 'gpt-6.2-sol' }]), {
+    chat: 'chatgpt:gpt-6.2-sol', translation: 'chatgpt:gpt-6.2-sol',
+  });
+  assert.equal(defaultChatGPTModels([{ id: 'gpt-6-sol' }, { id: 'gpt-5.6-luna' }]), undefined);
 });
 
 test('transient models from the other provider cannot erase a remembered selection', () => {

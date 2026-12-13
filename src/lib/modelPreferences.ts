@@ -1,5 +1,6 @@
 import {
   ApiKeyProvider,
+  ChatGPTModelRef,
   ChatModel,
   TranslateModel,
   chatGPTModelId,
@@ -105,19 +106,29 @@ export function resolveChatGPTSignOut(
   return { provider, selection, preferences: rememberProviderModels(remembered, provider, selection) };
 }
 
+// A new ChatGPT user chats with Sol and translates with Luna, the account's first of each that
+// isn't hidden. Without Sol, chat takes the first model; without Luna, translation takes a mini
+// model, else the chat model. Undefined when the account offers no model.
+export function defaultChatGPTModels(
+  catalog: readonly { id: string }[],
+): { chat: ChatGPTModelRef; translation: ChatGPTModelRef } | undefined {
+  const models = catalog.filter(({ id }) => isSelectableChatGPTModelId(id));
+  const chat = models.find(({ id }) => /-sol$/i.test(id)) ?? models[0];
+  if (!chat) return undefined;
+  const translation =
+    models.find(({ id }) => /-luna$/i.test(id)) ??
+    models.find(({ id }) => /mini/i.test(id)) ??
+    chat;
+  return { chat: chatGPTModelRef(chat.id), translation: chatGPTModelRef(translation.id) };
+}
+
 function defaultProviderModels(provider: AIProvider, catalogs: ProviderModelCatalogs): ProviderModelSelection {
   switch (provider) {
     case 'openrouter-api-key':
     case 'openai-api-key':
     case 'gemini-api-key':
     case 'anthropic-api-key': return { ...defaultModelsFor(provider) };
-    case 'chatgpt': {
-      const models = catalogs.chatGPT.filter(({ id }) => isSelectableChatGPTModelId(id));
-      const first = models[0];
-      if (!first) return {};
-      const fast = models.find(({ id }) => /luna|mini/i.test(id)) ?? first;
-      return { chat: chatGPTModelRef(first.id), translation: chatGPTModelRef(fast.id) };
-    }
+    case 'chatgpt': return defaultChatGPTModels(catalogs.chatGPT) ?? {};
     case 'local': {
       const first = catalogs.local[0];
       return first ? { chat: localModelRef(first.id), translation: localModelRef(first.id) } : {};

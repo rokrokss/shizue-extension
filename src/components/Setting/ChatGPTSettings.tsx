@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { BeatLabel } from '@/components/Parts/Beat';
 import { useChatGPTConnectionValue, useChatModel, useTranslateModel } from '@/hooks/models';
-import { chatGPTModelRef, isChatGPTModel, isSelectableChatGPTModelId, chatGPTModelId, type ChatGPTModelRef } from '@/lib/modelRegistry';
+import { isChatGPTModel, isSelectableChatGPTModelId, chatGPTModelId, type ChatGPTModelRef } from '@/lib/modelRegistry';
+import { defaultChatGPTModels } from '@/lib/modelPreferences';
 import { chatGPTSettings, chatGPTNeedsSignIn, ChatGPTSettingsError, type ChatGPTConnection, type ChatGPTSettingsOperation } from '@/lib/chatgpt';
 
 export default function ChatGPTSettings({ onConnected, onReadyChange, onWelcomeChange, onWelcomeConfirmed }: {
@@ -43,10 +44,11 @@ export default function ChatGPTSettings({ onConnected, onReadyChange, onWelcomeC
     setRevocationPending(Boolean(next.revocationPending));
     onReadyChange?.(next.connected && models.length > 0 && !showWelcome);
     if (next.errorCode) setError(t(chatGPTNeedsSignIn(next) ? 'chatgpt.signInRequired' : 'chatgpt.reconnectError'));
-    if (!next.connected || !models.length) return;
+    const defaults = defaultChatGPTModels(models);
+    if (!next.connected || !defaults) return;
     const available = (model: string) => isChatGPTModel(model) && models.some((m) => m.id === chatGPTModelId(model));
-    const chat = available(chatModel) ? chatModel as ChatGPTModelRef : chatGPTModelRef(models[0].id);
-    const translation = available(translateModel) ? translateModel as ChatGPTModelRef : chatGPTModelRef(models.find((m) => /luna|mini/i.test(m.id))?.id || models[0].id);
+    const chat = available(chatModel) ? chatModel as ChatGPTModelRef : defaults.chat;
+    const translation = available(translateModel) ? translateModel as ChatGPTModelRef : defaults.translation;
     if (selectModels) { setChatModel(chat); setTranslateModel(translation); }
     // First sign-in is complete only after the user acknowledges the usage notice.
     if (showWelcome) {
