@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.9
+
+- The rabbit in the logo has the same fat white ears, on the toolbar icon and wherever Shizue shows its logo
+
 ## v0.6.8
 
 - GPT-6 Astra makes way for GPT-6.3 Astra. With Sign in with ChatGPT, GPT-6 Astra and GPT-6.2 Astra are no longer offered, and a chat or translation model set to either moves to GPT-6.3 Astra
