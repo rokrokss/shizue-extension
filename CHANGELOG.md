@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.10
+
+- The logo rabbit's ears touch, with one line between them, as in the Shizue app
+
 ## v0.6.9
 
 - The rabbit in the logo has the same fat white ears, on the toolbar icon and wherever Shizue shows its logo
