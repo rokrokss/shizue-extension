@@ -16,8 +16,15 @@ import { ChatStatus, isChatWaiting, useReasoningEffort, useWebSearch } from '@/h
 import { continueSelectionAtom, continueTabsAtom, threadIdAtom } from '@/hooks/global';
 import { useThemeValue } from '@/hooks/layout';
 import { draftKeyOf, loadChatDraft, saveChatDraft } from '@/lib/chatDrafts';
+import { useBrainConnected } from '@/hooks/brain';
+import { brainLinesText, type BrainFailure } from '@/lib/brain';
 import { pastFindsText, type PastFinds } from '@/lib/chatLookup';
-import { findOpenTabPages, requestHistoryPermission, searchPast } from '@/services/chatLookup';
+import {
+  findOpenTabPages,
+  requestHistoryPermission,
+  searchBrain,
+  searchPast,
+} from '@/services/chatLookup';
 import { useChatModel, useLocalServerValue, useModelOptions } from '@/hooks/models';
 import type { PageAttachment } from '@/lib/indexDB';
 import {
@@ -131,6 +138,7 @@ const ChatInput = ({
     setBrowserAgent(true);
     setFindTabs(false);
     setSearchPastOn(false);
+    setBrainOn(false);
   }, [browserAgentTurnedOn]);
   // Find in open tabs, and Search past chats and history: looked up for each question until turned
   // off (services/chatLookup.ts). The browser agent reads the tab itself, so they are off with it.
@@ -138,7 +146,15 @@ const ChatInput = ({
   const [searchPastOn, setSearchPastOn] = useState(false);
   // Whether the browsing history may be read; past chats are searched either way.
   const [historyAllowed, setHistoryAllowed] = useState(true);
-  const [looking, setLooking] = useState<'tabs' | 'links' | 'past' | null>(null);
+  // Search my Shizue brain (lib/brain.ts), offered while the Shizue app is connected, and why the
+  // latest question got nothing from it.
+  const brainConnected = useBrainConnected();
+  const [brainOn, setBrainOn] = useState(false);
+  const [brainFailed, setBrainFailed] = useState<BrainFailure | null>(null);
+  useEffect(() => {
+    if (!brainConnected) setBrainOn(false);
+  }, [brainConnected]);
+  const [looking, setLooking] = useState<'tabs' | 'links' | 'past' | 'brain' | null>(null);
   // What Search past chats and history found for the question going out, until the user says
   // whether it goes with it (true), not (false), or takes the question back (null).
   const [pastFinds, setPastFinds] = useState<{
@@ -513,7 +529,8 @@ const ChatInput = ({
       ...attached.map((item) => item.url),
       ...found.map((page) => page.url),
     ]);
-    const room = MAX_ATTACHED_TABS - attached.length - found.length - (searchPastOn ? 1 : 0);
+    const room =
+      MAX_ATTACHED_TABS - attached.length - found.length - (searchPastOn ? 1 : 0) - (brainOn ? 1 : 0);
     const links = questionLinks(text)
       .filter((link) => !known.has(link))
       .slice(0, Math.max(0, Math.min(room, MAX_QUESTION_LINKS)));
@@ -534,11 +551,22 @@ const ChatInput = ({
     try {
       if (findTabs && attached.length === 0) {
         setLooking('tabs');
-        // Room is left for the past finds, which go as one more attachment.
-        const room = MAX_ATTACHED_TABS - (searchPastOn ? 1 : 0);
+        // Room is left for the past finds and the brain's lines, each one more attachment.
+        const room = MAX_ATTACHED_TABS - (searchPastOn ? 1 : 0) - (brainOn ? 1 : 0);
         found.push(...(await findOpenTabPages(text, threadPageUrls, room).catch(() => [])));
       }
       found.push(...(await readLinks(text, found)));
+      setBrainFailed(null);
+      if (brainOn) {
+        setLooking('brain');
+        const read = await searchBrain(text);
+        if ('failure' in read) {
+          setBrainFailed(read.failure);
+        } else if (read.lines.length > 0) {
+          const title = t('chat.brainFindsTitle', { count: read.lines.length });
+          found.push({ title, url: '', text: brainLinesText(read.lines), brain: true });
+        }
+      }
       if (searchPastOn) {
         setLooking('past');
         const finds = await searchPast(text, threadId);
@@ -764,6 +792,7 @@ const ChatInput = ({
     <div className="sz-chat-input sz:w-full sz:px-[12px] sz:pt-[8px] sz:pb-[12px] sz:flex sz:flex-col sz:gap-[8px]">
       {summaryFailed && <Notice onClose={() => setSummaryFailed(null)}>{t(summaryFailed)}</Notice>}
       {captureFailed && <Notice onClose={() => setCaptureFailed(false)}>{t('chat.captureFailed')}</Notice>}
+      {brainFailed && <Notice onClose={() => setBrainFailed(null)}>{t(`chat.brainFailed_${brainFailed}`)}</Notice>}
       {unreadLinks.length > 0 && (
         <Notice onClose={() => setUnreadLinks([])}>
           {t('chat.linksUnread', {
@@ -790,6 +819,8 @@ const ChatInput = ({
           onFindTabsOff={() => setFindTabs(false)}
           searchPast={searchPastOn}
           onSearchPastOff={() => setSearchPastOn(false)}
+          brain={brainOn}
+          onBrainOff={() => setBrainOn(false)}
           looking={looking}
           reasoningEffort={reasoningSupported ? reasoningEffort : undefined}
           onReasoningEffortReset={() => void setReasoningEffort('medium')}
@@ -907,6 +938,7 @@ const ChatInput = ({
               setBrowserAgent((on) => !on);
               setFindTabs(false);
               setSearchPastOn(false);
+              setBrainOn(false);
             }}
             findTabs={findTabs}
             onToggleFindTabs={() => {
@@ -924,6 +956,12 @@ const ChatInput = ({
               // it, past chats are still searched.
               void requestHistoryPermission().then(setHistoryAllowed);
               setSearchPastOn(true);
+              setBrowserAgent(false);
+            }}
+            brainConnected={brainConnected}
+            brain={brainOn}
+            onToggleBrain={() => {
+              setBrainOn((on) => !on);
               setBrowserAgent(false);
             }}
             autoApprove={autoApprove}

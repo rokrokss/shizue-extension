@@ -108,6 +108,8 @@ const AttachmentChips = ({
   onFindTabsOff,
   searchPast,
   onSearchPastOff,
+  brain,
+  onBrainOff,
   looking,
   reasoningEffort,
   onReasoningEffortReset,
@@ -129,7 +131,10 @@ const AttachmentChips = ({
   onFindTabsOff: () => void;
   searchPast: boolean;
   onSearchPastOff: () => void;
-  looking: 'tabs' | 'links' | 'past' | null;
+  // Search my Shizue brain, the same way.
+  brain: boolean;
+  onBrainOff: () => void;
+  looking: 'tabs' | 'links' | 'past' | 'brain' | null;
   // Shown when it isn't 'medium' and the model takes one.
   reasoningEffort?: ReasoningEffort;
   onReasoningEffortReset: () => void;
@@ -152,6 +157,7 @@ const AttachmentChips = ({
     !findTabs &&
     looking !== 'links' &&
     !searchPast &&
+    !brain &&
     !effortChip &&
     !videoMoment &&
     usage === null
@@ -186,6 +192,11 @@ const AttachmentChips = ({
       {searchPast ? (
         <Chip icon="history" loading={looking === 'past'} onOff={looking === 'past' ? undefined : onSearchPastOff}>
           <span className="sz-clip-cut">{looking === 'past' ? t('chat.searchingPast') : t('chat.searchPast')}</span>
+        </Chip>
+      ) : null}
+      {brain ? (
+        <Chip icon="person" loading={looking === 'brain'} onOff={looking === 'brain' ? undefined : onBrainOff}>
+          <span className="sz-clip-cut">{looking === 'brain' ? t('chat.searchingBrain') : t('chat.searchBrain')}</span>
         </Chip>
       ) : null}
       {effortChip ? (

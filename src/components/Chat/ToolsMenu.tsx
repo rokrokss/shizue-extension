@@ -60,6 +60,9 @@ const ToolsMenu = ({
   searchPast,
   historyAllowed,
   onToggleSearchPast,
+  brainConnected,
+  brain,
+  onToggleBrain,
   autoApprove,
   onToggleAutoApprove,
 }: {
@@ -77,6 +80,10 @@ const ToolsMenu = ({
   // Without the history permission only past chats are searched.
   historyAllowed: boolean;
   onToggleSearchPast: () => void;
+  // Search my Shizue brain (lib/brain.ts), there only while the Shizue app is connected.
+  brainConnected: boolean;
+  brain: boolean;
+  onToggleBrain: () => void;
   autoApprove: boolean;
   onToggleAutoApprove: () => void;
 }) => {
@@ -118,6 +125,15 @@ const ToolsMenu = ({
             checked={searchPast}
             onToggle={onToggleSearchPast}
           />
+          {brainConnected ? (
+            <Tool
+              icon="person"
+              name={t('chat.searchBrain')}
+              info={t('chat.searchBrainHint')}
+              checked={brain}
+              onToggle={onToggleBrain}
+            />
+          ) : null}
           <div className="sz-apart" />
           {/* It starts on the page beside the panel, which can't be a Web Store page. Once on, it can
               still be turned off there. */}

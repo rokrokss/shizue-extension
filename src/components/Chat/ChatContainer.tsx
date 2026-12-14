@@ -389,7 +389,9 @@ const ChatContainer = ({
                                 ? 'memo'
                                 : page.history
                                   ? 'history'
-                                  : 'link'
+                                  : page.brain
+                                    ? 'person'
+                                    : 'link'
                         }
                       >
                         {page.title || page.url}

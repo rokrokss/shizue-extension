@@ -23,6 +23,8 @@ import {
   MESSAGE_SUGGEST_QUESTIONS,
   MESSAGE_PICK_OPEN_TABS,
   MESSAGE_HISTORY_SEARCH_TERMS,
+  MESSAGE_BRAIN_SETTINGS,
+  MESSAGE_BRAIN_READ,
   MESSAGE_AGENT_RESUME,
   MESSAGE_AGENT_STOP,
   MESSAGE_FORM_FILL_PROPOSE,
@@ -38,6 +40,7 @@ import { DRAG_FREE_CSS, setDragFreeInFrame } from '@/lib/dragFree';
 import { addWord, createMemo, db, getLatestMessageForThread, loadThread } from '@/lib/indexDB';
 import { parsePlayerResponse } from '@/lib/youtube';
 import { getChatModelHandler } from '@/services/background/chatModelHandler';
+import { connectBrain, disconnectBrain, readBrain } from '@/services/background/brain';
 import { historySearchTerms, pickOpenTabs } from '@/services/background/chatLookupHandler';
 import { translateImage } from '@/services/background/imageTranslationHandler';
 import { proposeFormFill } from '@/services/background/formFillHandler';
@@ -324,6 +327,35 @@ async function handleHistorySearchTerms(msg: any, sendResponse: (response?: any)
   sendResponse(await historySearchTerms(String(msg.question ?? ''), String(msg.today ?? '')));
 }
 
+// The Shizue app's brain (lib/brain.ts), for the extension's own pages only: a page's content
+// script is told nothing.
+const fromOwnPage = (sender?: chrome.runtime.MessageSender) =>
+  sender?.id === chrome.runtime.id && Boolean(sender.url?.startsWith(chrome.runtime.getURL('')));
+
+async function handleBrainSettings(
+  msg: any,
+  sendResponse: (response?: any) => void,
+  sender?: chrome.runtime.MessageSender
+) {
+  if (!fromOwnPage(sender)) return sendResponse({ success: false });
+  if (msg.operation === 'connect') await connectBrain();
+  else if (msg.operation === 'disconnect') await disconnectBrain();
+  else return sendResponse({ success: false });
+  sendResponse({ success: true });
+}
+
+async function handleBrainRead(
+  msg: any,
+  sendResponse: (response?: any) => void,
+  sender?: chrome.runtime.MessageSender
+) {
+  if (!fromOwnPage(sender)) return sendResponse({ failure: 'failed' });
+  const queries = (Array.isArray(msg.queries) ? msg.queries : []).filter(
+    (query: unknown): query is string => typeof query === 'string'
+  );
+  sendResponse(await readBrain(queries, Number(msg.days) || 0));
+}
+
 // An image on a page (lib/imageTranslator.ts).
 async function handleTranslateImage(msg: any, sendResponse: (response?: any) => void) {
   sendResponse(await translateImage(msg.srcUrl, msg.dataUrl, msg.targetLanguage, msg.title ?? ''));
@@ -430,6 +462,8 @@ export const messageHandlers = {
   [MESSAGE_SUGGEST_QUESTIONS]: handleSuggestQuestions,
   [MESSAGE_PICK_OPEN_TABS]: handlePickOpenTabs,
   [MESSAGE_HISTORY_SEARCH_TERMS]: handleHistorySearchTerms,
+  [MESSAGE_BRAIN_SETTINGS]: handleBrainSettings,
+  [MESSAGE_BRAIN_READ]: handleBrainRead,
   [MESSAGE_TRANSLATE_IMAGE]: handleTranslateImage,
   [MESSAGE_FETCH_LINK_PREVIEW]: handleFetchLinkPreview,
   [MESSAGE_SUMMARIZE_LINK_PREVIEW]: handleSummarizeLinkPreview,

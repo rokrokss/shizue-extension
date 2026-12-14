@@ -1,4 +1,9 @@
-import { MESSAGE_HISTORY_SEARCH_TERMS, MESSAGE_PICK_OPEN_TABS } from '@/config/constants';
+import {
+  MESSAGE_BRAIN_READ,
+  MESSAGE_HISTORY_SEARCH_TERMS,
+  MESSAGE_PICK_OPEN_TABS,
+} from '@/config/constants';
+import type { BrainRead } from '@/lib/brain';
 import {
   fallbackSearchTerms,
   MAX_CHAT_FINDS,
@@ -133,13 +138,9 @@ const searchChats = async (
   );
 };
 
-// Search past chats and history: the chat model turns the question into search terms (it sees only
-// the question), and the search itself runs here, on this computer.
-export const searchPast = async (
-  question: string,
-  currentThreadId: string | undefined
-): Promise<PastFinds> => {
-  const now = Date.now();
+// The words to search with for the question: the chat model's (it sees only the question), or the
+// question's longest words when it can't say.
+const searchTerms = async (question: string, now: number): Promise<HistorySearchTerms> => {
   const asked: HistorySearchTerms | null = await chrome.runtime
     .sendMessage({
       action: MESSAGE_HISTORY_SEARCH_TERMS,
@@ -147,7 +148,27 @@ export const searchPast = async (
       today: new Date(now).toDateString(),
     })
     .catch(() => null);
-  const terms = asked?.queries?.length ? asked : fallbackSearchTerms(question);
+  return asked?.queries?.length ? asked : fallbackSearchTerms(question);
+};
+
+// Search my Shizue brain: the lines the Shizue app remembers that have the question's search terms
+// (lib/brain.ts). The background asks the app's server, which holds the connection's tokens.
+export const searchBrain = async (question: string): Promise<BrainRead> => {
+  const { queries, days } = await searchTerms(question, Date.now());
+  const read: BrainRead | undefined = await chrome.runtime
+    .sendMessage({ action: MESSAGE_BRAIN_READ, queries, days })
+    .catch(() => undefined);
+  return read && ('lines' in read || 'failure' in read) ? read : { failure: 'failed' };
+};
+
+// Search past chats and history: the chat model turns the question into search terms (it sees only
+// the question), and the search itself runs here, on this computer.
+export const searchPast = async (
+  question: string,
+  currentThreadId: string | undefined
+): Promise<PastFinds> => {
+  const now = Date.now();
+  const terms = await searchTerms(question, now);
   const [pages, chats] = await Promise.all([
     searchHistory(terms, now).catch(() => []),
     searchChats(terms, now, currentThreadId).catch(() => []),

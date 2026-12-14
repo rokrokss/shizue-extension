@@ -5,6 +5,7 @@ import { FoldRow, Group, PickRow, Row, SwitchRow } from '@/components/Parts/Rows
 import Value from '@/components/Parts/Value';
 import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToolbarSettings';
 import AutoMemorySettings from '@/components/Setting/AutoMemorySettings';
+import BrainSettings from '@/components/Setting/BrainSettings';
 import BridgeSettings, { isBridgeBuild } from '@/components/Setting/BridgeSettings';
 import BrowserAgentSettings, { useBrowserAgentKept } from '@/components/Setting/BrowserAgentSettings';
 import CustomInstructionsSettings from '@/components/Setting/CustomInstructionsSettings';
@@ -155,6 +156,9 @@ const SettingsList = ({ atProvider }: { atProvider?: boolean }) => {
         </FoldRow>
         <FoldRow label={t('settings.autoMemory')}>
           <AutoMemorySettings />
+        </FoldRow>
+        <FoldRow label={t('settings.brain')}>
+          <BrainSettings />
         </FoldRow>
         {browserAgentKept ? (
           <FoldRow label={t('settings.browserAgent')}>

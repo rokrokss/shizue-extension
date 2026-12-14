@@ -25,6 +25,9 @@ export interface PageAttachment {
   // What Search past chats and history found for the question and the user let go to the model
   // (lib/chatLookup.ts): a list of visited pages and earlier chats, not a page.
   history?: boolean;
+  // What Search my Shizue brain found for the question (lib/brain.ts): lines the Shizue app
+  // remembers, not a page.
+  brain?: boolean;
 }
 
 export interface Message {
