@@ -214,6 +214,10 @@ globalThis.chrome = { storage: {
         const result = await build({ stdin: { contents: browserTest, resolveDir: fileURLToPath(new URL('..', import.meta.url)), loader: 'tsx' },
           bundle: true, platform: 'browser', format: 'iife', write: false, logLevel: 'silent',
           define: { 'process.env.NODE_ENV': '"development"' },
+          // The logo among the symbols (Parts/Icon), drawn as nothing.
+          plugins: [{ name: 'svg-fixture', setup(builder) {
+            builder.onLoad({ filter: /\.svg$/ }, () => ({ contents: 'export default () => null;' }));
+          } }],
         });
         await Promise.all([
           writeFile(join(directory, 'fixture.js'), fixture),

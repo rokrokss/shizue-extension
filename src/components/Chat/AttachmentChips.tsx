@@ -134,7 +134,7 @@ const AttachmentChips = ({
   // Search my Shizue brain, the same way.
   brain: boolean;
   onBrainOff: () => void;
-  looking: 'tabs' | 'links' | 'past' | 'brain' | null;
+  looking: 'tabs' | 'links' | 'past' | null;
   // Shown when it isn't 'medium' and the model takes one.
   reasoningEffort?: ReasoningEffort;
   onReasoningEffortReset: () => void;
@@ -195,8 +195,8 @@ const AttachmentChips = ({
         </Chip>
       ) : null}
       {brain ? (
-        <Chip icon="person" loading={looking === 'brain'} onOff={looking === 'brain' ? undefined : onBrainOff}>
-          <span className="sz-clip-cut">{looking === 'brain' ? t('chat.searchingBrain') : t('chat.searchBrain')}</span>
+        <Chip icon="shizue" onOff={onBrainOff}>
+          <span className="sz-clip-cut">{t('chat.searchBrain')}</span>
         </Chip>
       ) : null}
       {effortChip ? (

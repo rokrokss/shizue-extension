@@ -74,6 +74,8 @@ export interface Message {
   // A summary request and its answer's loading dots, shown while the page is read. The stored
   // request replaces them (loadThreadBackground).
   pending?: boolean;
+  // The answer waits for Search my Shizue brain, which runs once the question shows. Not stored.
+  searchingBrain?: boolean;
 }
 
 // The asking moment of a video, kept with a question (see ChatInput).
@@ -100,6 +102,8 @@ const Chat = () => {
   const autoMemoryEnabled = useAutoMemoryValue().enabled;
 
   const aiIndexRef = useRef<number>(-1);
+  // Which Search my Shizue brain is under way, counted up by each and by Stop.
+  const brainRunRef = useRef(0);
   const actionType = useRef<ActionType>('chat');
 
   const { t } = useTranslation();
@@ -400,9 +404,12 @@ const Chat = () => {
         done: false,
         onInterrupt: true,
         stopped: true,
+        searchingBrain: false,
       }));
     }
     cancelStream();
+    // A search of the Shizue brain under way is let go of: its question is not sent (handleSubmit).
+    brainRunRef.current += 1;
     chatService.cancelNotStartedMessage(threadId!);
     setChatStatus('idle');
   };
@@ -566,6 +573,7 @@ const Chat = () => {
       stopped: false,
     });
     await touchThread(tId);
+    return id;
   };
 
   // Auto memory reads a chat once the user moves on from it: to another chat, a new one, or by
@@ -597,11 +605,13 @@ const Chat = () => {
     followRef.current = true;
     if (isChatIdle(chatStatus) && threadId) {
       cancelStream();
+      brainRunRef.current += 1;
       loadThreadBackground(threadId);
     }
 
     if (!threadId) {
       cancelStream();
+      brainRunRef.current += 1;
       setMessages([]);
       setMessagesThreadId(undefined);
     }
@@ -670,7 +680,8 @@ const Chat = () => {
     webSearch?: boolean,
     videoMoment?: VideoMoment,
     browserAgent?: boolean,
-    autoApprove?: boolean
+    autoApprove?: boolean,
+    readBrain?: () => Promise<PageAttachment | undefined>
   ) => {
     threadLoader.invalidate();
     setChatStatus('waiting');
@@ -678,8 +689,24 @@ const Chat = () => {
     // Attachments sent without a question name the chat after the first of them.
     const tId = await checkIfThreadExists(text || attachments?.[0]?.title || '');
 
-    await addHumanMessage(tId, text, images, attachments, webSearch, videoMoment, browserAgent, autoApprove);
+    const id = await addHumanMessage(tId, text, images, attachments, webSearch, videoMoment, browserAgent, autoApprove);
     follow();
+
+    // Search my Shizue brain, as a web search goes: the question shows first, the answer's place says
+    // what is under way, and what was found is added to the question before the model is asked.
+    if (readBrain) {
+      const run = ++brainRunRef.current;
+      setMessages((cur) => updateAIMessage(cur, { searchingBrain: true }));
+      const lines = await readBrain().catch(() => undefined);
+      // Stopped meanwhile: the question stays, unanswered, as one stopped before its first word.
+      if (run !== brainRunRef.current) return;
+      if (lines) {
+        const withLines = [...(attachments ?? []), lines];
+        setMessages((cur) => cur.map((m) => (m.id === id ? { ...m, attachments: withLines } : m)));
+        await updateMessage(id, { attachments: withLines });
+      }
+      setMessages((cur) => updateAIMessage(cur, { searchingBrain: false }));
+    }
 
     startStream(
       { threadId: tId, actionType: actionType.current, ...(browserAgent ? { agentLabels: agentLabels() } : {}) },

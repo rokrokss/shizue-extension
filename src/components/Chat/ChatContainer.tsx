@@ -236,8 +236,12 @@ const ChatContainer = ({
                     m.content.trim() ? (
                       getMarkdownText(animatedText, true, answerContext(idx))
                     ) : isRetryButtonVisible || m.reasoning || m.webSearches?.length || m.agentRun ? null : (
-                      <div aria-busy="true" className="sz:flex sz:items-center sz:h-[22px]">
+                      <div aria-busy="true" className="sz:flex sz:items-center sz:gap-[8px] sz:h-[22px]">
                         <Beat />
+                        {/* Search my Shizue brain, under way before the question goes to the model. */}
+                        {m.searchingBrain ? (
+                          <span className="sz:text-[13px] sz:leading-[18px] sz:text-muted">{t('chat.searchingBrain')}</span>
+                        ) : null}
                       </div>
                     )
                   ) : (
@@ -390,7 +394,7 @@ const ChatContainer = ({
                                 : page.history
                                   ? 'history'
                                   : page.brain
-                                    ? 'person'
+                                    ? 'shizue'
                                     : 'link'
                         }
                       >

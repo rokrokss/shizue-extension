@@ -127,7 +127,7 @@ const ToolsMenu = ({
           />
           {brainConnected ? (
             <Tool
-              icon="person"
+              icon="shizue"
               name={t('chat.searchBrain')}
               info={t('chat.searchBrainHint')}
               checked={brain}

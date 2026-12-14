@@ -163,6 +163,7 @@ test('background routes summary opens and panel readiness through the same hando
     '@/services/background/chatModelHandler': 'export const getChatModelHandler = () => ({});',
     '@/services/background/imageTranslationHandler': 'export const translateImage = async () => ({});',
     '@/services/background/browserAgentHandler': 'export const stopAgentInTab = () => {}; export const resumeAgentInTab = () => {};',
+    '@/services/background/brain': 'export const connectBrain = async () => {}; export const disconnectBrain = async () => {}; export const readBrain = async () => ({ lines: [] });',
     ...newHandlerStubs,
   });
 });
@@ -350,6 +351,7 @@ const backgroundHandlerStubs = {
   '@/services/background/chatModelHandler': 'export const getChatModelHandler = () => ({});',
   '@/services/background/imageTranslationHandler': 'export const translateImage = async () => ({});',
   '@/services/background/browserAgentHandler': 'export const stopAgentInTab = () => {}; export const resumeAgentInTab = () => {};',
+  '@/services/background/brain': 'export const connectBrain = async () => {}; export const disconnectBrain = async () => {}; export const readBrain = async () => ({ lines: [] });',
   '@/services/background/pdfTab': 'export const readPdf = (url, title) => globalThis.readPdfFile(url, title);',
   ...newHandlerStubs,
 };
@@ -403,6 +405,7 @@ test('background relays a tab\'s own transcript request to that tab\'s top frame
     '@/services/background/chatModelHandler': 'export const getChatModelHandler = () => ({});',
     '@/services/background/imageTranslationHandler': 'export const translateImage = async () => ({});',
     '@/services/background/browserAgentHandler': 'export const stopAgentInTab = () => {}; export const resumeAgentInTab = () => {};',
+    '@/services/background/brain': 'export const connectBrain = async () => {}; export const disconnectBrain = async () => {}; export const readBrain = async () => ({ lines: [] });',
     ...newHandlerStubs,
   });
 });

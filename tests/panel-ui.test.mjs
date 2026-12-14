@@ -101,7 +101,7 @@ const stubs = {
     };
     export const deleteThread = async id => { fixture.rows.delete(id); };
     export const addMessages = async messages => { for (const message of messages) await addMessage(message); };
-    export const updateMessage = async () => {};
+    export const updateMessage = async (id, changes) => { (fixture.updates ??= []).push([id, changes]); };
     export const touchThread = async () => {};`,
   '@/lib/imageUtils': 'export const convertFilesToBase64Array = async () => [];',
   '@/lib/prompts': `export const getSummarizePageTextPrompt = title => 'SUMMARY ' + title;
@@ -310,6 +310,38 @@ async function run() {
   await flush(() => chrome.storage.local.set({ GLOBAL_STATE: { actionType: 'attachSelection', selectionText: 'PASTED PART' } }));
   check(fixture.store.get(continueSelectionAtom) === 'PASTED PART', 'The selection did not reach the chat box');
   check(fixture.streams.length === cardStreams, 'Attaching a selection started an answer');
+  // Search my Shizue brain runs once the question shows in the chat, as a web search does: the
+  // answer's place says so, and the model is asked with what was found.
+  await flush(() => fixture.head.onNewChat());
+  const brainStreams = fixture.streams.length;
+  const brainLines = { title: 'BRAIN LINES', url: '', text: 'LINE', brain: true };
+  let foundInBrain;
+  const searchBrain = () => new Promise(resolve => { foundInBrain = resolve; });
+  const askBrain = text => flush(() => { void fixture.input.onSubmit(text, undefined, undefined, false, undefined, false, false, searchBrain); });
+  await askBrain('ASKED MY BRAIN');
+  check(host.textContent.includes('ASKED MY BRAIN'), 'The question waited for the brain search before it showed');
+  check(fixture.container.messages.at(-1).role === 'ai' && fixture.container.messages.at(-1).searchingBrain === true,
+    'The answer does not say the brain is being searched');
+  check(fixture.streams.length === brainStreams, 'The model was asked before the brain was searched');
+  await flush(() => foundInBrain(brainLines));
+  const [askedBrain, brainAnswer] = fixture.container.messages.slice(-2);
+  check(askedBrain.attachments?.length === 1 && askedBrain.attachments[0].brain, 'The brain lines were not added to the question');
+  check(fixture.updates?.some(([id, changes]) => id === askedBrain.id && changes.attachments?.[0]?.brain),
+    'The brain lines were not stored with the question, where the model reads it');
+  check(!brainAnswer.searchingBrain && fixture.streams.length === brainStreams + 1, 'The answer did not start once the brain was searched');
+  await flush(() => fixture.streamOptions.onDone());
+  // Stopped while the brain is searched, the question is not sent.
+  await askBrain('STOPPED SEARCH');
+  await flush(() => fixture.input.onCancel());
+  await flush(() => foundInBrain(brainLines));
+  check(fixture.streams.length === brainStreams + 1 && fixture.input.chatStatus === 'idle' &&
+    !fixture.container.messages.at(-1).searchingBrain, 'A stopped brain search still asked the model');
+  // And so is one whose chat was left for a new one.
+  await askBrain('LEFT SEARCH');
+  await flush(() => fixture.head.onNewChat());
+  await flush(() => foundInBrain(brainLines));
+  check(fixture.streams.length === brainStreams + 1 && host.textContent.includes('GREETING'), 'A brain search of a chat that was left still asked the model');
+
   await flush(() => fixture.head.onNewChat());
   const streams = fixture.streams.length;
 
@@ -338,6 +370,8 @@ test('React panel renders only the selected chat through delayed hydration and o
           builder.onResolve({ filter: /.*/ }, ({ path }) => path in stubs ? { path, namespace: 'fixture' } : undefined);
           builder.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ contents: stubs[path], loader: 'tsx',
             resolveDir: fileURLToPath(new URL('..', import.meta.url)) }));
+          // The logo among the symbols (Parts/Icon), drawn as nothing.
+          builder.onLoad({ filter: /\.svg$/ }, () => ({ contents: 'export default () => null;' }));
         } }],
       });
       await writeFile(join(directory, 'test.js'), result.outputFiles[0].text);

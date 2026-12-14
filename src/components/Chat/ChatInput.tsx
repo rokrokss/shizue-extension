@@ -105,7 +105,10 @@ const ChatInput = ({
     webSearch?: boolean,
     videoMoment?: VideoMoment,
     browserAgent?: boolean,
-    autoApprove?: boolean
+    autoApprove?: boolean,
+    // Search my Shizue brain: run once the question shows in the chat, as a web search is; what it
+    // found goes with the question.
+    readBrain?: () => Promise<PageAttachment | undefined>
   ) => Promise<void>;
   onCancel: () => Promise<void>;
   // A summary request shows in the chat while its page is read; the summary button waits for it.
@@ -154,7 +157,7 @@ const ChatInput = ({
   useEffect(() => {
     if (!brainConnected) setBrainOn(false);
   }, [brainConnected]);
-  const [looking, setLooking] = useState<'tabs' | 'links' | 'past' | 'brain' | null>(null);
+  const [looking, setLooking] = useState<'tabs' | 'links' | 'past' | null>(null);
   // What Search past chats and history found for the question going out, until the user says
   // whether it goes with it (true), not (false), or takes the question back (null).
   const [pastFinds, setPastFinds] = useState<{
@@ -334,7 +337,8 @@ const ChatInput = ({
       webSearch,
       await videoMoment,
       browserAgent,
-      browserAgent && autoApprove
+      browserAgent && autoApprove,
+      brainReader(text)
     );
     setChatInput('');
     setUploadedImages([]);
@@ -556,17 +560,6 @@ const ChatInput = ({
         found.push(...(await findOpenTabPages(text, threadPageUrls, room).catch(() => [])));
       }
       found.push(...(await readLinks(text, found)));
-      setBrainFailed(null);
-      if (brainOn) {
-        setLooking('brain');
-        const read = await searchBrain(text);
-        if ('failure' in read) {
-          setBrainFailed(read.failure);
-        } else if (read.lines.length > 0) {
-          const title = t('chat.brainFindsTitle', { count: read.lines.length });
-          found.push({ title, url: '', text: brainLinesText(read.lines), brain: true });
-        }
-      }
       if (searchPastOn) {
         setLooking('past');
         const finds = await searchPast(text, threadId);
@@ -588,6 +581,24 @@ const ChatInput = ({
     return found;
   };
 
+  // Search my Shizue brain for a question, once it shows in the chat (Chat's handleSubmit): the
+  // lines found, as one more attachment, or a notice of why there are none.
+  const brainReader = (text: string) => {
+    setBrainFailed(null);
+    if (!brainOn || !text || browserAgent) return undefined;
+    return async () => {
+      const read = await searchBrain(text);
+      if ('failure' in read) {
+        setBrainFailed(read.failure);
+        return undefined;
+      }
+      if (read.lines.length === 0) return undefined;
+      const title = t('chat.brainFindsTitle', { count: read.lines.length });
+      const lines = { title, url: '', text: brainLinesText(read.lines), brain: true };
+      return toPageAttachments([lines], SUMMARY_PAGE_TEXT_MAX_CHARS)[0];
+    };
+  };
+
   const handleSubmit = async (text: string) => {
     setRecallIndex(null);
     setMention(null);
@@ -607,7 +618,8 @@ const ChatInput = ({
         webSearch,
         await askedMoment(),
         browserAgent,
-        browserAgent && autoApprove
+        browserAgent && autoApprove,
+        brainReader(text)
       );
     }
   };

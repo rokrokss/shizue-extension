@@ -1,3 +1,5 @@
+import RabbitIcon from '@/assets/icons/selection/rabbit.svg?react';
+
 // Symbols of one line on a grid of 24, as in the Shizue apps.
 const PATHS = {
   back: 'M15 5l-7 7 7 7',
@@ -54,7 +56,8 @@ const PATHS = {
   power: 'M12 3.75v7.5M7.25 6.75a7.5 7.5 0 1 0 9.5 0',
 };
 
-export type IconName = keyof typeof PATHS;
+// And 'shizue': the Shizue app's logo, for what is the app's own. It is no line and keeps its colors.
+export type IconName = keyof typeof PATHS | 'shizue';
 
 // Filled dots: x, y and radius.
 const DOTS: Partial<Record<IconName, [number, number, number][]>> = {
@@ -69,7 +72,13 @@ const TICKS: Partial<Record<IconName, { d: string; width: number }>> = {
   translated: { d: 'M12.75 16.75l2.75 2.75 5-5.75', width: 2.5 },
 };
 
-const Icon = ({ name, size = 20, width = 1.75 }: { name: IconName; size?: number | string; width?: number }) => (
+const Icon = ({ name, size = 20, width = 1.75 }: { name: IconName; size?: number | string; width?: number }) =>
+  name === 'shizue' ? (
+    // The logo's squares are whole pixels at 14, wherever it is shown; it stands in the middle of the symbol's room.
+    <span aria-hidden className="sz:inline-flex sz:items-center sz:justify-center" style={{ width: size, height: size }}>
+      <RabbitIcon className="sz:w-[14px] sz:h-[14px] sz:block" />
+    </span>
+  ) : (
   <svg
     aria-hidden
     width={size}
@@ -85,6 +94,6 @@ const Icon = ({ name, size = 20, width = 1.75 }: { name: IconName; size?: number
     {DOTS[name]?.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="currentColor" stroke="none" />)}
     {TICKS[name] && <path d={TICKS[name].d} stroke="var(--sz-mint)" strokeWidth={TICKS[name].width} />}
   </svg>
-);
+  );
 
 export default Icon;
