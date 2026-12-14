@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.0
+
+- Answer from the Shizue app's brain: connect the Shizue app under Settings → Shizue app, then turn on "Search my Shizue brain" in the chat's tools. A question first looks in the people, promises and decisions the app remembers from your recordings, and the lines found go to the model with the question and are shown under the answer. Shizue only reads them, and disconnecting gives the access up. It needs the Shizue app with its subscription, and it is the one feature that uses a Shizue server: while connected, the search terms of such a question go to api.shizue.ai, as the privacy policy says
+- A new Sign in with ChatGPT chats with Sol and translates with Luna, whatever order the account lists its models in. Models you already chose stay
+- Fix the end of the chat slipping under the edge when something appeared by itself: browser control's approval cards, an error before the first word, an answer retried after stopping
+
 ## v0.6.11
 
 - Fix chat history showing an answer's Markdown marks, such as ** and ##: it shows the answer's words, and searching history looks in those words, not in link addresses
