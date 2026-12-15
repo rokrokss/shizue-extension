@@ -1,5 +1,6 @@
 import { SelectionActionType, STORAGE_GLOBAL_STATE } from '@/config/constants';
 import type { Language } from '@/hooks/language';
+import type { BrainConversation } from '@/lib/brain';
 import type { CardTask } from '@/lib/selectionCard';
 import { atomWithChromeStorage } from '@/lib/atomWithChromeStorage';
 import { atom, useAtom } from 'jotai';
@@ -79,6 +80,10 @@ export const continueTabsAtom = atom<number[]>([]);
 
 // Text selected on a page that the selection toolbar sent to the chat box, as pasted text.
 export const continueSelectionAtom = atom<string | null>(null);
+
+// A note Search my Shizue brain found, picked under its question (components/Chat/ChatContainer.tsx):
+// the chat box reads its whole conversation and attaches it.
+export const continueConversationAtom = atom<BrainConversation | null>(null);
 
 // Set when a form field's menu asks to fill its form from another tab; the chat shows the form fill
 // card for it (components/FormFill/FormFillCard.tsx) and clears it when the card closes.

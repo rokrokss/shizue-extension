@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "خواندن مغز Shizue به اشتراک Shizue نیاز دارد که اکنون فعال نیست.",
     "brainFailed_notYet": "برنامهٔ Shizue هنوز مغزش را تحویل نداده است. برنامهٔ Shizue را باز کنید و دوباره بپرسید.",
     "brainFailed_failed": "خواندن مغز Shizue ممکن نشد. پرسش بدون آن فرستاده شد.",
+    "brainFailed_conversation": "خواندن این گفتگو از برنامهٔ Shizue ممکن نشد.",
+    "brainConversationAttach": "پیوست کل گفتگو",
     "readingLinks": "در حال خواندن صفحه‌های پیوندشده…",
     "linksUnread": "{{sites}} خوانده نشد. اگر صفحه به ورود نیاز دارد، آن را در یک زبانه باز کنید و پیوست کنید.",
     "pastFindsFound": "{{pages}} صفحه بازدیدشده و {{chats}} گفتگوی قبلی پیدا شد. همراه پرسش شما فرستاده شوند؟",

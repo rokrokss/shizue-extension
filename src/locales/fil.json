@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "Kailangan ng Shizue subscription para mabasa ang Shizue brain mo, at hindi ito aktibo ngayon.",
     "brainFailed_notYet": "Hindi pa naibibigay ng Shizue app ang brain nito. Buksan ang Shizue app, saka magtanong muli.",
     "brainFailed_failed": "Hindi mabasa ang Shizue brain mo. Naipadala ang tanong nang wala ito.",
+    "brainFailed_conversation": "Hindi mabasa ang usapang ito mula sa Shizue app.",
+    "brainConversationAttach": "Ilakip ang buong usapan",
     "readingLinks": "Binabasa ang mga naka-link na page…",
     "linksUnread": "Hindi mabasa ang {{sites}}. Kung kailangang mag-sign in sa page, buksan ito sa tab at i-attach.",
     "pastFindsFound": "Nakahanap ng mga binisitang pahina ({{pages}}) at nakaraang chat ({{chats}}). Ipadala kasama ng tanong mo?",

@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "Reading your Shizue brain takes a Shizue subscription, which isn't running now.",
     "brainFailed_notYet": "The Shizue app hasn't handed over its brain yet. Open the Shizue app, then ask again.",
     "brainFailed_failed": "Couldn't read your Shizue brain. The question went without it.",
+    "brainFailed_conversation": "Couldn't read this conversation from the Shizue app.",
+    "brainConversationAttach": "Attach the whole conversation",
     "readingLinks": "Reading the linked pages…",
     "linksUnread": "Couldn't read {{sites}}. If the page needs a sign-in, open it in a tab and attach it.",
     "pastFindsFound": "Found visited pages ({{pages}}) and past chats ({{chats}}). Send them with your question?",

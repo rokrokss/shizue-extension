@@ -12,6 +12,7 @@ import {
   type BrainConnection,
   type BrainPending,
   type BrainRead,
+  type BrainTalkRead,
   type BrainTokens,
 } from '@/lib/brain';
 import { debugLog } from '@/logs';
@@ -57,6 +58,10 @@ export const disconnectBrain = async () => {
 // What the app holds for a question's search terms, looking `days` back (0: any time).
 export const readBrain = (queries: string[], days: number): Promise<BrainRead> =>
   client.found(queries, days);
+
+// The whole conversation a note was written from, up to `most` letters.
+export const readBrainConversation = (note: string, most: number): Promise<BrainTalkRead> =>
+  client.conversation(note, most);
 
 // The connect page goes back to a page of the server's once the app allowed it. Its address carries
 // the code: the tokens are taken with it and the tab is closed.

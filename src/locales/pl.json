@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "Odczyt mózgu Shizue wymaga subskrypcji Shizue, która obecnie nie jest aktywna.",
     "brainFailed_notYet": "Aplikacja Shizue nie przekazała jeszcze swojego mózgu. Otwórz aplikację Shizue i zapytaj ponownie.",
     "brainFailed_failed": "Nie udało się odczytać mózgu Shizue. Pytanie wysłano bez niego.",
+    "brainFailed_conversation": "Nie udało się odczytać tej rozmowy z aplikacji Shizue.",
+    "brainConversationAttach": "Dołącz całą rozmowę",
     "readingLinks": "Czytanie stron z linków…",
     "linksUnread": "Nie udało się odczytać {{sites}}. Jeśli strona wymaga logowania, otwórz ją w karcie i dołącz.",
     "pastFindsFound": "Znaleziono odwiedzone strony: {{pages}} i poprzednie czaty: {{chats}}. Wysłać je z pytaniem?",

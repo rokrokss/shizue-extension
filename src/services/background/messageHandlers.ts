@@ -25,6 +25,7 @@ import {
   MESSAGE_HISTORY_SEARCH_TERMS,
   MESSAGE_BRAIN_SETTINGS,
   MESSAGE_BRAIN_READ,
+  MESSAGE_BRAIN_CONVERSATION,
   MESSAGE_AGENT_RESUME,
   MESSAGE_AGENT_STOP,
   MESSAGE_FORM_FILL_PROPOSE,
@@ -34,13 +35,19 @@ import {
   MESSAGE_TRANSLATE_LIVE_CAPTION,
   MESSAGE_TRANSLATE_SUBTITLES,
   MESSAGE_WARM_UP_TRANSLATION,
+  SUMMARY_PAGE_TEXT_MAX_CHARS,
 } from '@/config/constants';
 import { openPanel, togglePanel } from '@/entrypoints/background/sidepanel';
 import { DRAG_FREE_CSS, setDragFreeInFrame } from '@/lib/dragFree';
 import { addWord, createMemo, db, getLatestMessageForThread, loadThread } from '@/lib/indexDB';
 import { parsePlayerResponse } from '@/lib/youtube';
 import { getChatModelHandler } from '@/services/background/chatModelHandler';
-import { connectBrain, disconnectBrain, readBrain } from '@/services/background/brain';
+import {
+  connectBrain,
+  disconnectBrain,
+  readBrain,
+  readBrainConversation,
+} from '@/services/background/brain';
 import { historySearchTerms, pickOpenTabs } from '@/services/background/chatLookupHandler';
 import { translateImage } from '@/services/background/imageTranslationHandler';
 import { proposeFormFill } from '@/services/background/formFillHandler';
@@ -356,6 +363,17 @@ async function handleBrainRead(
   sendResponse(await readBrain(queries, Number(msg.days) || 0));
 }
 
+async function handleBrainConversation(
+  msg: any,
+  sendResponse: (response?: any) => void,
+  sender?: chrome.runtime.MessageSender
+) {
+  if (!fromOwnPage(sender) || typeof msg.note !== 'string') {
+    return sendResponse({ failure: 'failed' });
+  }
+  sendResponse(await readBrainConversation(msg.note, SUMMARY_PAGE_TEXT_MAX_CHARS));
+}
+
 // An image on a page (lib/imageTranslator.ts).
 async function handleTranslateImage(msg: any, sendResponse: (response?: any) => void) {
   sendResponse(await translateImage(msg.srcUrl, msg.dataUrl, msg.targetLanguage, msg.title ?? ''));
@@ -464,6 +482,7 @@ export const messageHandlers = {
   [MESSAGE_HISTORY_SEARCH_TERMS]: handleHistorySearchTerms,
   [MESSAGE_BRAIN_SETTINGS]: handleBrainSettings,
   [MESSAGE_BRAIN_READ]: handleBrainRead,
+  [MESSAGE_BRAIN_CONVERSATION]: handleBrainConversation,
   [MESSAGE_TRANSLATE_IMAGE]: handleTranslateImage,
   [MESSAGE_FETCH_LINK_PREVIEW]: handleFetchLinkPreview,
   [MESSAGE_SUMMARIZE_LINK_PREVIEW]: handleSummarizeLinkPreview,

@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "读取 Shizue 大脑需要 Shizue 订阅，目前订阅未生效。",
     "brainFailed_notYet": "Shizue 应用尚未交出大脑内容。请打开 Shizue 应用后再提问。",
     "brainFailed_failed": "无法读取 Shizue 大脑，问题已单独发送。",
+    "brainFailed_conversation": "无法从 Shizue 应用读取这段对话。",
+    "brainConversationAttach": "附加整段对话",
     "readingLinks": "正在读取链接的页面…",
     "linksUnread": "无法读取 {{sites}}。如果页面需要登录，请在标签页中打开并附加。",
     "pastFindsFound": "找到 {{pages}} 个访问过的页面和 {{chats}} 个以前的对话。要随问题一起发送吗？",

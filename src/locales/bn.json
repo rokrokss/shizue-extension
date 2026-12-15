@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "Shizue ব্রেন পড়তে Shizue সাবস্ক্রিপশন লাগে, যা এখন চালু নেই।",
     "brainFailed_notYet": "Shizue অ্যাপ এখনও তার ব্রেন হস্তান্তর করেনি। Shizue অ্যাপ খুলুন, তারপর আবার জিজ্ঞাসা করুন।",
     "brainFailed_failed": "Shizue ব্রেন পড়া যায়নি। প্রশ্নটি সেটি ছাড়াই পাঠানো হয়েছে।",
+    "brainFailed_conversation": "Shizue অ্যাপ থেকে এই কথোপকথনটি পড়া যায়নি।",
+    "brainConversationAttach": "পুরো কথোপকথন সংযুক্ত করুন",
     "readingLinks": "লিঙ্ক করা পৃষ্ঠা পড়া হচ্ছে…",
     "linksUnread": "{{sites}} পড়া যায়নি। পৃষ্ঠায় সাইন-ইন লাগলে সেটি ট্যাবে খুলে সংযুক্ত করুন।",
     "pastFindsFound": "দেখা পৃষ্ঠা {{pages}}টি ও আগের চ্যাট {{chats}}টি পাওয়া গেছে। প্রশ্নের সঙ্গে পাঠাবেন?",

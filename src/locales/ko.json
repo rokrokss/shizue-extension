@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "시즈에 두뇌를 읽으려면 시즈에 구독이 필요한데, 지금은 구독 중이 아닙니다.",
     "brainFailed_notYet": "시즈에 앱에서 아직 두뇌를 넘겨주지 않았습니다. 시즈에 앱을 연 뒤 다시 물어보세요.",
     "brainFailed_failed": "시즈에 두뇌를 읽지 못해 질문만 보냈습니다.",
+    "brainFailed_conversation": "시즈에 앱에서 이 대화를 읽지 못했습니다.",
+    "brainConversationAttach": "대화 전체 붙이기",
     "readingLinks": "링크한 페이지를 읽는 중…",
     "linksUnread": "{{sites}}을(를) 읽지 못했습니다. 로그인이 필요한 페이지라면 탭으로 열어 첨부하세요.",
     "pastFindsFound": "방문한 페이지 {{pages}}개와 지난 대화 {{chats}}개를 찾았습니다. 질문과 함께 보낼까요?",

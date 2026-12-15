@@ -1,5 +1,6 @@
 import { isSelectionActionType } from '@/config/constants';
 import { ActionType } from '@/hooks/global';
+import type { BrainConversation } from '@/lib/brain';
 import type { AgentRun } from '@/lib/browserAgent';
 import type { ContextSummary } from '@/lib/chatCompaction';
 import { plainText } from '@/lib/plainText';
@@ -28,6 +29,11 @@ export interface PageAttachment {
   // What Search my Shizue brain found for the question (lib/brain.ts): lines the Shizue app
   // remembers, not a page.
   brain?: boolean;
+  // On what Search my Shizue brain found: the notes among it, whose whole conversations can be
+  // attached from under the question.
+  conversations?: BrainConversation[];
+  // The whole of a conversation the Shizue app wrote down, attached from such a note.
+  conversation?: boolean;
 }
 
 export interface Message {

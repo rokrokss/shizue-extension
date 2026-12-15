@@ -20,13 +20,15 @@ export interface AttachedItem {
   pdf?: boolean;
   file?: boolean;
   pasted?: boolean;
+  // The whole of a conversation the Shizue app wrote down (lib/brain.ts), read when it was picked.
+  conversation?: boolean;
   // A YouTube or Netflix video tab. Its captions are read when it is attached: `page` holds them,
   // read from `videoId` (a videoKey), and `captions` says whether there were any once the reading
   // is done.
   video?: boolean;
   captions?: boolean;
   videoId?: string | null;
-  // A picked file, or a video's captions, still being read.
+  // A picked file, a video's captions or a conversation, still being read.
   loading?: boolean;
   // Why the tab or file couldn't be read.
   error?: PageReadError;
@@ -231,7 +233,7 @@ const AttachmentChips = ({
       ) : null}
       {attached.map((item) => {
         const note = [
-          item.pasted && item.page ? t('chat.pastedChars', { count: item.page.text.length.toLocaleString() }) : '',
+          (item.pasted || item.conversation) && item.page ? t('chat.pastedChars', { count: item.page.text.length.toLocaleString() }) : '',
           // Not known for a video the tab went to after it was attached, until it is sent.
           item.video && item.captions !== undefined && !item.loading && !item.error
             ? t(item.captions ? 'chat.withCaptions' : 'chat.withoutCaptions')
@@ -249,7 +251,17 @@ const AttachmentChips = ({
         return (
           <Chip
             key={item.key}
-            icon={item.video ? 'play' : item.pdf || item.file ? 'file' : item.pasted ? 'memo' : 'tab'}
+            icon={
+              item.video
+                ? 'play'
+                : item.pdf || item.file
+                  ? 'file'
+                  : item.pasted
+                    ? 'memo'
+                    : item.conversation
+                      ? 'shizue'
+                      : 'tab'
+            }
             favicon={item.favicon}
             loading={item.loading}
             title={item.url || item.title}

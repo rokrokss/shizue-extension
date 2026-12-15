@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "Per leggere il tuo cervello Shizue serve un abbonamento Shizue, che al momento non è attivo.",
     "brainFailed_notYet": "L'app Shizue non ha ancora consegnato il suo cervello. Apri l'app Shizue e chiedi di nuovo.",
     "brainFailed_failed": "Impossibile leggere il tuo cervello Shizue. La domanda è stata inviata senza.",
+    "brainFailed_conversation": "Impossibile leggere questa conversazione dall'app Shizue.",
+    "brainConversationAttach": "Allega l'intera conversazione",
     "readingLinks": "Lettura delle pagine collegate…",
     "linksUnread": "Impossibile leggere {{sites}}. Se la pagina richiede l’accesso, aprila in una scheda e allegala.",
     "pastFindsFound": "Trovate pagine visitate ({{pages}}) e chat precedenti ({{chats}}). Inviarle con la tua domanda?",

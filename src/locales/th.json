@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "การอ่านสมอง Shizue ต้องมีการสมัครสมาชิก Shizue ซึ่งขณะนี้ยังไม่ทำงาน",
     "brainFailed_notYet": "แอป Shizue ยังไม่ได้ส่งมอบสมอง โปรดเปิดแอป Shizue แล้วถามอีกครั้ง",
     "brainFailed_failed": "อ่านสมอง Shizue ไม่ได้ คำถามถูกส่งไปโดยไม่มีข้อมูลนั้น",
+    "brainFailed_conversation": "อ่านบทสนทนานี้จากแอป Shizue ไม่ได้",
+    "brainConversationAttach": "แนบบทสนทนาทั้งหมด",
     "readingLinks": "กำลังอ่านหน้าที่ลิงก์ไว้…",
     "linksUnread": "อ่าน {{sites}} ไม่ได้ หากหน้านั้นต้องลงชื่อเข้าใช้ ให้เปิดในแท็บแล้วแนบไว้",
     "pastFindsFound": "พบหน้าที่เคยเข้า {{pages}} หน้า และแชทก่อนหน้า {{chats}} รายการ ส่งไปพร้อมคำถามไหม",

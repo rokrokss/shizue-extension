@@ -1,9 +1,10 @@
 import {
+  MESSAGE_BRAIN_CONVERSATION,
   MESSAGE_BRAIN_READ,
   MESSAGE_HISTORY_SEARCH_TERMS,
   MESSAGE_PICK_OPEN_TABS,
 } from '@/config/constants';
-import type { BrainRead } from '@/lib/brain';
+import type { BrainRead, BrainTalkRead } from '@/lib/brain';
 import {
   fallbackSearchTerms,
   MAX_CHAT_FINDS,
@@ -159,6 +160,14 @@ export const searchBrain = async (question: string): Promise<BrainRead> => {
     .sendMessage({ action: MESSAGE_BRAIN_READ, queries, days })
     .catch(() => undefined);
   return read && ('lines' in read || 'failure' in read) ? read : { failure: 'failed' };
+};
+
+// The whole conversation a note of the Shizue app was written from, for attaching.
+export const readConversation = async (note: string): Promise<BrainTalkRead> => {
+  const read: BrainTalkRead | undefined = await chrome.runtime
+    .sendMessage({ action: MESSAGE_BRAIN_CONVERSATION, note })
+    .catch(() => undefined);
+  return read && ('text' in read || 'failure' in read) ? read : { failure: 'failed' };
 };
 
 // Search past chats and history: the chat model turns the question into search terms (it sees only

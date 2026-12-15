@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "シズエの頭脳を読むにはシズエのサブスクリプションが必要ですが、現在は有効ではありません。",
     "brainFailed_notYet": "シズエアプリからまだ頭脳が渡されていません。シズエアプリを開いてから、もう一度質問してください。",
     "brainFailed_failed": "シズエの頭脳を読めなかったため、質問だけを送りました。",
+    "brainFailed_conversation": "シズエアプリからこの会話を読み込めませんでした。",
+    "brainConversationAttach": "会話全体を添付",
     "readingLinks": "リンク先のページを読み込み中…",
     "linksUnread": "{{sites}} を読み込めませんでした。ログインが必要なページなら、タブで開いて添付してください。",
     "pastFindsFound": "閲覧したページ{{pages}}件と過去のチャット{{chats}}件が見つかりました。質問と一緒に送りますか？",

@@ -3,7 +3,9 @@ import { Message } from '@/components/Chat';
 import Beat from '@/components/Parts/Beat';
 import Icon, { type IconName } from '@/components/Parts/Icon';
 import { isSelectionActionType } from '@/config/constants';
+import { useBrainConnected } from '@/hooks/brain';
 import { chatStatusAtom, isChatIdle } from '@/hooks/chat';
+import { continueConversationAtom } from '@/hooks/global';
 import { useChatGPTConnectionValue, useChatModel } from '@/hooks/models';
 import useStreamText from '@/hooks/useStreamText';
 import { CHATGPT_SIGN_IN_ENDED_ERROR } from '@/lib/chatgpt';
@@ -16,8 +18,8 @@ import MarkdownMessage from '@/components/Chat/MarkdownMessage';
 import ThinkingBlock from '@/components/Chat/ThinkingBlock';
 import { formatVideoTime, videoKey } from '@/lib/videoTranscript';
 import { seekVideo } from '@/lib/videoSeek';
-import { useAtomValue } from 'jotai';
-import { type ReactNode, useState } from 'react';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { Fragment, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // What an answer's [12:34] times and [¶12] line numbers point into (components/Chat/MarkdownMessage).
@@ -33,11 +35,13 @@ type AnswerContext = {
 const SmallLine = ({
   icon,
   href,
+  onClick,
   note,
   children,
 }: {
   icon: IconName;
   href?: string;
+  onClick?: () => void;
   note?: string | null;
   children: ReactNode;
 }) => {
@@ -55,6 +59,14 @@ const SmallLine = ({
     <a href={href} target="_blank" rel="noopener noreferrer" className={`${className} sz:hover:underline sz:underline-offset-2`}>
       {inner}
     </a>
+  ) : onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${className} sz:max-w-full sz:text-left sz:cursor-pointer sz:hover:underline sz:underline-offset-2`}
+    >
+      {inner}
+    </button>
   ) : (
     <div className={className}>{inner}</div>
   );
@@ -94,6 +106,9 @@ const ChatContainer = ({
   const researchSupported = modelSupportsWebSearch(chatModel);
   // Sent messages can be deleted only while nothing is answering.
   const idle = isChatIdle(useAtomValue(chatStatusAtom));
+  // A note the Shizue brain search found goes to the chat box, which attaches its conversation.
+  const brainConnected = useBrainConnected();
+  const attachConversation = useSetAtom(continueConversationAtom);
   // The answer whose detailed analysis was just asked for, so its button goes at once.
   const [detailedAskedFor, setDetailedAskedFor] = useState<number | null>(null);
 
@@ -380,26 +395,41 @@ const ChatContainer = ({
                     <div className="sz:whitespace-pre-wrap">{m.content}</div>
                     {/* A file from the computer and pasted text have no address to open. */}
                     {m.attachments?.map((page, pageIdx) => (
-                      <SmallLine
-                        key={`${idx}-page-${pageIdx}`}
-                        href={page.url || undefined}
-                        note={page.video ? captionsNote(page.captions) : null}
-                        icon={
-                          page.video
-                            ? 'play'
-                            : page.pdf || page.file
-                              ? 'file'
-                              : page.pasted
-                                ? 'memo'
-                                : page.history
-                                  ? 'history'
-                                  : page.brain
-                                    ? 'shizue'
-                                    : 'link'
-                        }
-                      >
-                        {page.title || page.url}
-                      </SmallLine>
+                      <Fragment key={`${idx}-page-${pageIdx}`}>
+                        <SmallLine
+                          href={page.url || undefined}
+                          note={page.video ? captionsNote(page.captions) : null}
+                          icon={
+                            page.video
+                              ? 'play'
+                              : page.pdf || page.file
+                                ? 'file'
+                                : page.pasted
+                                  ? 'memo'
+                                  : page.history
+                                    ? 'history'
+                                    : page.brain || page.conversation
+                                      ? 'shizue'
+                                      : 'link'
+                          }
+                        >
+                          {page.title || page.url}
+                        </SmallLine>
+                        {/* The notes the Shizue brain search found: a click reads the whole
+                            conversation and attaches it to the chat box, while the app is connected. */}
+                        {brainConnected
+                          ? page.conversations?.map((talk) => (
+                              <SmallLine
+                                key={talk.note}
+                                icon="memo"
+                                note={t('chat.brainConversationAttach')}
+                                onClick={() => attachConversation(talk)}
+                              >
+                                {[talk.title, talk.start.slice(5, 16)].filter(Boolean).join(' · ')}
+                              </SmallLine>
+                            ))
+                          : null}
+                      </Fragment>
                     ))}
                     {m.attachments?.some((page) => page.truncated) ? (
                       <div className="sz:pt-[4px] sz:text-[13px] sz:leading-[18px]">

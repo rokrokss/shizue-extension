@@ -30,6 +30,7 @@ export const MESSAGE_HISTORY_SEARCH_TERMS = 'action_history_search_terms';
 // lines read for a question before it goes out. Answered only to the extension's own pages.
 export const MESSAGE_BRAIN_SETTINGS = 'action_brain_settings';
 export const MESSAGE_BRAIN_READ = 'action_brain_read';
+export const MESSAGE_BRAIN_CONVERSATION = 'action_brain_conversation';
 // The browser agent (lib/browserAgent.ts): the panel's answer to an approval card, over the
 // answer's port, and the stop button of the agent's pill on the page.
 export const MESSAGE_AGENT_APPROVAL = 'action_agent_approval';

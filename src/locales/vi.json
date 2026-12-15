@@ -199,6 +199,8 @@
     "brainFailed_noPlan": "Đọc bộ não Shizue cần gói đăng ký Shizue, hiện gói này chưa hoạt động.",
     "brainFailed_notYet": "Ứng dụng Shizue chưa chuyển giao bộ não. Hãy mở ứng dụng Shizue rồi hỏi lại.",
     "brainFailed_failed": "Không đọc được bộ não Shizue. Câu hỏi đã được gửi mà không có nó.",
+    "brainFailed_conversation": "Không đọc được cuộc trò chuyện này từ ứng dụng Shizue.",
+    "brainConversationAttach": "Đính kèm toàn bộ cuộc trò chuyện",
     "readingLinks": "Đang đọc các trang được liên kết…",
     "linksUnread": "Không đọc được {{sites}}. Nếu trang cần đăng nhập, hãy mở trong một thẻ rồi đính kèm.",
     "pastFindsFound": "Đã tìm thấy {{pages}} trang đã xem và {{chats}} cuộc trò chuyện trước. Gửi kèm câu hỏi của bạn?",

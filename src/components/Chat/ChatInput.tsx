@@ -13,14 +13,26 @@ import { VALUES } from '@/config/values';
 import { PDF_UNREADABLE, requestPageSummary } from '@/services/pageSummary';
 import { useActiveWebTab } from '@/hooks/activeTab';
 import { ChatStatus, isChatWaiting, useReasoningEffort, useWebSearch } from '@/hooks/chat';
-import { continueSelectionAtom, continueTabsAtom, threadIdAtom } from '@/hooks/global';
+import {
+  continueConversationAtom,
+  continueSelectionAtom,
+  continueTabsAtom,
+  threadIdAtom,
+} from '@/hooks/global';
 import { useThemeValue } from '@/hooks/layout';
 import { draftKeyOf, loadChatDraft, saveChatDraft } from '@/lib/chatDrafts';
 import { useBrainConnected } from '@/hooks/brain';
-import { brainFoundCount, brainText, type BrainFailure } from '@/lib/brain';
+import {
+  brainFoundCount,
+  brainTalkText,
+  brainText,
+  MOST_CONVERSATIONS,
+  type BrainFailure,
+} from '@/lib/brain';
 import { pastFindsText, type PastFinds } from '@/lib/chatLookup';
 import {
   findOpenTabPages,
+  readConversation,
   requestHistoryPermission,
   searchBrain,
   searchPast,
@@ -153,7 +165,7 @@ const ChatInput = ({
   // latest question got nothing from it.
   const brainConnected = useBrainConnected();
   const [brainOn, setBrainOn] = useState(false);
-  const [brainFailed, setBrainFailed] = useState<BrainFailure | null>(null);
+  const [brainFailed, setBrainFailed] = useState<BrainFailure | 'conversation' | null>(null);
   useEffect(() => {
     if (!brainConnected) setBrainOn(false);
   }, [brainConnected]);
@@ -596,7 +608,17 @@ const ChatInput = ({
       const count = brainFoundCount(read);
       const title =
         count > 0 ? t('chat.brainFindsTitle', { count }) : t('chat.brainFindsNone');
-      const lines = { title, url: '', text: brainText(read, Date.now()), brain: true };
+      // The notes found, for attaching a whole conversation from under the question.
+      const conversations = read.notes
+        ?.slice(0, MOST_CONVERSATIONS)
+        .map((note) => ({ note: note.id, title: note.title, start: note.start }));
+      const lines = {
+        title,
+        url: '',
+        text: brainText(read, Date.now()),
+        brain: true,
+        ...(conversations?.length ? { conversations } : {}),
+      };
       return toPageAttachments([lines], SUMMARY_PAGE_TEXT_MAX_CHARS)[0];
     };
   };
@@ -659,6 +681,33 @@ const ChatInput = ({
       },
     ]);
   }, [continueSelection]);
+
+  // A note picked under a question that searched the Shizue brain: its whole conversation is read
+  // from the app's server and attached, as a file is.
+  const [continueConversation, setContinueConversation] = useAtom(continueConversationAtom);
+  useEffect(() => {
+    if (!continueConversation) return;
+    setContinueConversation(null);
+    const { note, title: named, start } = continueConversation;
+    if (attached.length >= MAX_ATTACHED_TABS || attached.some((item) => item.key === note)) return;
+    const title = named || start.slice(0, 16);
+    setBrainFailed(null);
+    setAttached((current) => [
+      ...current,
+      { key: note, title, url: '', conversation: true, loading: true },
+    ]);
+    void readConversation(note).then((read) => {
+      if ('failure' in read) {
+        setBrainFailed(read.failure === 'failed' ? 'conversation' : read.failure);
+        setAttached((current) => current.filter((item) => item.key !== note));
+        return;
+      }
+      const page = { title, url: '', text: brainTalkText(named, read), conversation: true };
+      setAttached((current) =>
+        current.map((item) => (item.key === note ? { ...item, loading: false, page } : item))
+      );
+    });
+  }, [continueConversation]);
 
   // ↑ in an empty chat box brings back this chat's earlier questions, newest first; ↓ goes the
   // other way and past the newest clears the box. Inside a recalled question of several lines

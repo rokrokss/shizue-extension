@@ -4,7 +4,7 @@
 // The extension connects to the app's server as ChatGPT and Claude do: it opens the server's connect
 // page, the user allows it in the Shizue app, and the extension takes its tokens (OAuth with PKCE)
 // and reads with the server's tools over MCP (`remembered`, `schedule`, `notes`, `said`,
-// `briefings`, `mood`). The server keeps a sealed copy only while something is connected to read it,
+// `briefings`, `mood`, and `transcript` when the user asks for a whole conversation). The server keeps a sealed copy only while something is connected to read it,
 // and opens it within a request that carries the token. Nothing in the app changes: it only reads.
 //
 // Pure, for the background (services/background/brain.ts) and the tests.
@@ -101,10 +101,28 @@ export interface BrainFound {
   moods?: BrainMood[];
 }
 
+// A note that was found, whose whole conversation the user can attach, and the most of them a
+// question offers.
+export const MOST_CONVERSATIONS = 5;
+export interface BrainConversation {
+  note: string;
+  title: string;
+  start: string;
+}
+
+// The conversation a note was written from, as the app wrote it down: each line with its time, who
+// spoke and what was heard. `cut` when it is longer than what was read.
+export interface BrainTalk {
+  began: string;
+  text: string;
+  cut: boolean;
+}
+
 // Why nothing was read: the connection ended, the Shizue subscription isn't running, the app hasn't
 // handed its copy over yet (it does when it is opened), or the server couldn't be asked.
 export type BrainFailure = 'signedOut' | 'noPlan' | 'notYet' | 'failed';
 export type BrainRead = BrainFound | { failure: BrainFailure };
+export type BrainTalkRead = BrainTalk | { failure: BrainFailure };
 
 // How many things were found, for the attachment's name.
 export const brainFoundCount = (found: BrainFound) =>
@@ -290,6 +308,14 @@ export const brainText = (found: BrainFound, now: number) => {
   }
   return text.join('\n');
 };
+
+// A whole conversation as an attachment's text, which says what it is.
+export const brainTalkText = (title: string, talk: BrainTalk) =>
+  [
+    `A conversation the user's Shizue app recorded and wrote down${title ? `, "${title}"` : ''}${talk.began ? `, which began ${clock(talk.began)}` : ''}. Each line has its time, who spoke and what was heard. A model transcribed it, so words and speakers can be wrong: quote it as what was written down, not as certain.${talk.cut ? ' It is longer than this: the rest was not read.' : ''}`,
+    '',
+    talk.text.trimEnd(),
+  ].join('\n');
 
 class SignedOut extends Error {}
 
@@ -520,6 +546,24 @@ export class BrainClient {
       }));
     }
     return found;
+  }
+
+  // The whole conversation a note was written from. The server gives it in pieces, each with the
+  // number of the line the next one starts at; they are read until the end or until `most` letters.
+  async conversation(note: string, most: number): Promise<BrainTalkRead> {
+    const talk: BrainTalk = { began: '', text: '', cut: false };
+    let after = 0;
+    for (;;) {
+      const answered = await this.tool('transcript', after > 0 ? { note, after } : { note });
+      if ('failure' in answered) return answered;
+      const { read } = answered;
+      if (typeof read.text !== 'string') return { failure: 'failed' };
+      if (after === 0 && typeof read.began === 'string') talk.began = read.began;
+      talk.text += read.text;
+      if (!Number.isInteger(read.next) || read.next <= after) return talk;
+      if (talk.text.length >= most) return { ...talk, cut: true };
+      after = read.next;
+    }
   }
 
   // Ends the connection on the server too, where the copy goes once nothing reads it. The tokens are

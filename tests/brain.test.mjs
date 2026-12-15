@@ -8,6 +8,7 @@ import {
   brainCallbackCode,
   brainDayBefore,
   brainFoundCount,
+  brainTalkText,
   brainText,
   challengeOf,
   newBrainPending,
@@ -76,7 +77,8 @@ const server = ({ unread, lines = LINES, more = {} } = {}) => {
             error: { code: -32602, message: 'no such tool' },
           });
         }
-        const answer = more[name];
+        const answer =
+          typeof more[name] === 'function' ? more[name](asked.params.arguments) : more[name];
         return json(200, {
           jsonrpc: '2.0',
           id: asked.id,
@@ -473,6 +475,64 @@ test('nothing found and not read are told apart for the model', () => {
   assert.match(old, /## Calendar and tasks\nThey could not be read this time\./);
   assert.match(old, /## Notes of recorded conversations\nThey could not be read this time\./);
   assert.match(old, /words\nThey could not be read this time\.$/);
+});
+
+// A conversation of 5 lines that the server gives 2 lines at a time, as it does a long one.
+const TALK = ['10:00 나: 견적서 얘기부터 하죠', '10:01 민지: 금요일까지 보낼게요', '10:02 나: 예산은요', '10:03 민지: 300만 원이요', '10:04 나: 좋아요'];
+const transcript = ({ note, after = 0 }) =>
+  note === '2026-12-14~r1~0'
+    ? {
+        note,
+        began: '2026-12-14 10:00 +09:00',
+        lines: TALK.length,
+        after,
+        text: TALK.slice(after, after + 2)
+          .map((line) => `${line}\n`)
+          .join(''),
+        next: after + 2 < TALK.length ? after + 2 : null,
+      }
+    : { unread: 'asked' };
+
+test('a whole conversation is read piece by piece to its end', async () => {
+  const at = server({ more: { transcript } });
+  const { client } = await connected(at);
+  const talk = await client.conversation('2026-12-14~r1~0', 100_000);
+  assert.deepEqual(talk, {
+    began: '2026-12-14 10:00 +09:00',
+    text: TALK.map((line) => `${line}\n`).join(''),
+    cut: false,
+  });
+  assert.deepEqual(
+    at.tools.filter(([name]) => name === 'transcript').map(([, asked]) => asked),
+    [
+      { note: '2026-12-14~r1~0' },
+      { note: '2026-12-14~r1~0', after: 2 },
+      { note: '2026-12-14~r1~0', after: 4 },
+    ]
+  );
+  const text = brainTalkText('견적 회의', talk);
+  assert.match(text, /^A conversation the user's Shizue app recorded and wrote down, "견적 회의", which began 2026-12-14 10:00\./);
+  assert.ok(!text.includes('the rest was not read'));
+  assert.ok(text.endsWith('10:04 나: 좋아요'));
+});
+
+test('a conversation longer than a message carries is cut, and says so', async () => {
+  const at = server({ more: { transcript } });
+  const { client } = await connected(at);
+  const talk = await client.conversation('2026-12-14~r1~0', 30);
+  assert.equal(talk.cut, true);
+  assert.equal(at.tools.filter(([name]) => name === 'transcript').length, 1);
+  assert.match(brainTalkText('', talk), /It is longer than this: the rest was not read\./);
+});
+
+test('a conversation the app does not hold, or an ended connection, reads nothing', async () => {
+  const at = server({ more: { transcript } });
+  const { client } = await connected(at);
+  assert.deepEqual(await client.conversation('2026-12-01~r9~0', 100_000), { failure: 'failed' });
+  at.connected = false;
+  assert.deepEqual(await client.conversation('2026-12-14~r1~0', 100_000), {
+    failure: 'signedOut',
+  });
 });
 
 test("looking back counts days on the user's clock", () => {
