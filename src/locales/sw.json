@@ -194,6 +194,7 @@
     "searchBrainHint": "Hutafuta kati ya watu, ahadi na maamuzi ambayo programu yako ya Shizue inakumbuka, kisha hujibu kwa kuyatumia.",
     "searchingBrain": "Inatafuta kwenye ubongo wa Shizue…",
     "brainFindsTitle": "Kutoka ubongo wangu wa Shizue ({{count}})",
+    "brainFindsNone": "Hakuna kilichopatikana kwenye ubongo wangu wa Shizue",
     "brainFailed_signedOut": "Programu ya Shizue haijaunganishwa tena. Iunganishe tena kwenye Mipangilio.",
     "brainFailed_noPlan": "Kusoma ubongo wako wa Shizue kunahitaji usajili wa Shizue, ambao hautumiki kwa sasa.",
     "brainFailed_notYet": "Programu ya Shizue bado haijakabidhi ubongo wake. Fungua programu ya Shizue, kisha uliza tena.",

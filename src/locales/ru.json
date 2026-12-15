@@ -194,6 +194,7 @@
     "searchBrainHint": "Ищет среди людей, обещаний и решений, которые запомнило приложение Shizue, и отвечает с их учётом.",
     "searchingBrain": "Поиск в мозге Shizue…",
     "brainFindsTitle": "Из моего мозга Shizue ({{count}})",
+    "brainFindsNone": "В моём мозге Shizue ничего не найдено",
     "brainFailed_signedOut": "Приложение Shizue больше не подключено. Подключите его снова в настройках.",
     "brainFailed_noPlan": "Для чтения мозга Shizue нужна подписка Shizue, а сейчас она не активна.",
     "brainFailed_notYet": "Приложение Shizue ещё не передало свой мозг. Откройте приложение Shizue и спросите ещё раз.",

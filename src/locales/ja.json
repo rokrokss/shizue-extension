@@ -194,6 +194,7 @@
     "searchBrainHint": "シズエアプリの頭脳にたまった人、約束、決定から探して答えます。",
     "searchingBrain": "シズエの頭脳から検索中…",
     "brainFindsTitle": "シズエの頭脳（{{count}}件）",
+    "brainFindsNone": "シズエの頭脳には見つかりませんでした",
     "brainFailed_signedOut": "シズエアプリとの接続が切れました。設定からもう一度接続してください。",
     "brainFailed_noPlan": "シズエの頭脳を読むにはシズエのサブスクリプションが必要ですが、現在は有効ではありません。",
     "brainFailed_notYet": "シズエアプリからまだ頭脳が渡されていません。シズエアプリを開いてから、もう一度質問してください。",

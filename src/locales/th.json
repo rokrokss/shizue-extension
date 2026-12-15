@@ -194,6 +194,7 @@
     "searchBrainHint": "ค้นหาจากบุคคล คำสัญญา และการตัดสินใจที่แอป Shizue ของคุณจำไว้ แล้วตอบโดยใช้ข้อมูลนั้น",
     "searchingBrain": "กำลังค้นหาในสมอง Shizue…",
     "brainFindsTitle": "จากสมอง Shizue ของฉัน ({{count}})",
+    "brainFindsNone": "ไม่พบในสมอง Shizue ของฉัน",
     "brainFailed_signedOut": "แอป Shizue ไม่ได้เชื่อมต่อแล้ว โปรดเชื่อมต่ออีกครั้งในการตั้งค่า",
     "brainFailed_noPlan": "การอ่านสมอง Shizue ต้องมีการสมัครสมาชิก Shizue ซึ่งขณะนี้ยังไม่ทำงาน",
     "brainFailed_notYet": "แอป Shizue ยังไม่ได้ส่งมอบสมอง โปรดเปิดแอป Shizue แล้วถามอีกครั้ง",

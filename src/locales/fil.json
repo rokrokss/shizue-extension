@@ -194,6 +194,7 @@
     "searchBrainHint": "Naghahanap sa mga tao, pangako at desisyong naaalala ng Shizue app mo, at sumasagot gamit ang mga iyon.",
     "searchingBrain": "Naghahanap sa Shizue brain…",
     "brainFindsTitle": "Mula sa aking Shizue brain ({{count}})",
+    "brainFindsNone": "Walang nahanap sa aking Shizue brain",
     "brainFailed_signedOut": "Hindi na nakakonekta ang Shizue app. Ikonekta itong muli sa Settings.",
     "brainFailed_noPlan": "Kailangan ng Shizue subscription para mabasa ang Shizue brain mo, at hindi ito aktibo ngayon.",
     "brainFailed_notYet": "Hindi pa naibibigay ng Shizue app ang brain nito. Buksan ang Shizue app, saka magtanong muli.",

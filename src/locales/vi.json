@@ -194,6 +194,7 @@
     "searchBrainHint": "Tìm trong những người, lời hứa và quyết định mà ứng dụng Shizue của bạn ghi nhớ rồi trả lời dựa trên đó.",
     "searchingBrain": "Đang tìm trong bộ não Shizue…",
     "brainFindsTitle": "Từ bộ não Shizue của tôi ({{count}})",
+    "brainFindsNone": "Không tìm thấy gì trong bộ não Shizue của tôi",
     "brainFailed_signedOut": "Ứng dụng Shizue không còn được kết nối. Hãy kết nối lại trong Cài đặt.",
     "brainFailed_noPlan": "Đọc bộ não Shizue cần gói đăng ký Shizue, hiện gói này chưa hoạt động.",
     "brainFailed_notYet": "Ứng dụng Shizue chưa chuyển giao bộ não. Hãy mở ứng dụng Shizue rồi hỏi lại.",

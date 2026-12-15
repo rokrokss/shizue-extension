@@ -194,6 +194,7 @@
     "searchBrainHint": "在 Shizue 应用记住的人物、承诺和决定中查找，并据此回答。",
     "searchingBrain": "正在 Shizue 大脑中查找…",
     "brainFindsTitle": "来自我的 Shizue 大脑（{{count}} 条）",
+    "brainFindsNone": "在我的 Shizue 大脑中没有找到",
     "brainFailed_signedOut": "Shizue 应用已断开连接。请在设置中重新连接。",
     "brainFailed_noPlan": "读取 Shizue 大脑需要 Shizue 订阅，目前订阅未生效。",
     "brainFailed_notYet": "Shizue 应用尚未交出大脑内容。请打开 Shizue 应用后再提问。",

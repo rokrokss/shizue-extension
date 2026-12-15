@@ -582,7 +582,8 @@ const ChatInput = ({
   };
 
   // Search my Shizue brain for a question, once it shows in the chat (Chat's handleSubmit): the
-  // lines found, as one more attachment, or a notice of why there are none.
+  // lines found, as one more attachment that says so when there are none, or a notice of why it
+  // could not be read.
   const brainReader = (text: string) => {
     setBrainFailed(null);
     if (!brainOn || !text || browserAgent) return undefined;
@@ -592,9 +593,11 @@ const ChatInput = ({
         setBrainFailed(read.failure);
         return undefined;
       }
-      if (read.lines.length === 0) return undefined;
-      const title = t('chat.brainFindsTitle', { count: read.lines.length });
-      const lines = { title, url: '', text: brainLinesText(read.lines), brain: true };
+      const title =
+        read.lines.length > 0
+          ? t('chat.brainFindsTitle', { count: read.lines.length })
+          : t('chat.brainFindsNone');
+      const lines = { title, url: '', text: brainLinesText(read.lines, Date.now()), brain: true };
       return toPageAttachments([lines], SUMMARY_PAGE_TEXT_MAX_CHARS)[0];
     };
   };

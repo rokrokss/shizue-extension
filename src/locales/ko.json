@@ -194,6 +194,7 @@
     "searchBrainHint": "시즈에 앱의 두뇌에 쌓인 사람, 약속, 결정에서 찾아 답합니다.",
     "searchingBrain": "시즈에 두뇌에서 찾는 중…",
     "brainFindsTitle": "시즈에 두뇌 {{count}}줄",
+    "brainFindsNone": "시즈에 두뇌에서 찾지 못함",
     "brainFailed_signedOut": "시즈에 앱과의 연결이 끊겼습니다. 설정에서 다시 연결해 주세요.",
     "brainFailed_noPlan": "시즈에 두뇌를 읽으려면 시즈에 구독이 필요한데, 지금은 구독 중이 아닙니다.",
     "brainFailed_notYet": "시즈에 앱에서 아직 두뇌를 넘겨주지 않았습니다. 시즈에 앱을 연 뒤 다시 물어보세요.",

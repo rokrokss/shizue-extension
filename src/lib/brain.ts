@@ -132,13 +132,19 @@ const KIND_LABELS: Record<string, string> = {
   decision: 'Decision',
 };
 
-// The lines as one attachment's text.
-export const brainLinesText = (lines: BrainLine[]) =>
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// The lines as one attachment's text, with the day they were searched on: the model is told no date
+// otherwise, and each line says when it was said. That none was found is said too, so that the model
+// knows the brain was searched.
+export const brainLinesText = (lines: BrainLine[], now: number) =>
   [
-    "What the user's Shizue app remembers from their recorded conversations. A model wrote these lines from what was said, and they can be wrong. In a line, I, me and my (나, 내) are the user.",
-    ...lines.map(
-      (line) => `- [${KIND_LABELS[line.kind] ?? line.kind}] ${line.text} (said ${line.said})`
-    ),
+    `What the user's Shizue app remembers from their recorded conversations, searched on ${brainDayBefore(now, 0)} (${WEEKDAYS[new Date(now).getDay()]}) on the user's clock. A model wrote these lines from what was said, and they can be wrong. In a line, I, me and my (나, 내) are the user.`,
+    ...(lines.length > 0
+      ? lines.map(
+          (line) => `- [${KIND_LABELS[line.kind] ?? line.kind}] ${line.text} (said ${line.said})`
+        )
+      : ['No line was found for this question.']),
   ].join('\n');
 
 class SignedOut extends Error {}

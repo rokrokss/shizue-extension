@@ -194,6 +194,7 @@
     "searchBrainHint": "آپ کی Shizue ایپ کو یاد لوگوں، وعدوں اور فیصلوں میں تلاش کرتا ہے اور ان کی بنیاد پر جواب دیتا ہے۔",
     "searchingBrain": "Shizue برین میں تلاش جاری ہے…",
     "brainFindsTitle": "میرے Shizue برین سے ({{count}})",
+    "brainFindsNone": "میرے Shizue برین میں کچھ نہیں ملا",
     "brainFailed_signedOut": "Shizue ایپ اب منسلک نہیں ہے۔ ترتیبات میں اسے دوبارہ منسلک کریں۔",
     "brainFailed_noPlan": "Shizue برین پڑھنے کے لیے Shizue سبسکرپشن درکار ہے، جو ابھی فعال نہیں ہے۔",
     "brainFailed_notYet": "Shizue ایپ نے ابھی تک اپنا برین حوالے نہیں کیا۔ Shizue ایپ کھولیں، پھر دوبارہ پوچھیں۔",

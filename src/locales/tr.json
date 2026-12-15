@@ -194,6 +194,7 @@
     "searchBrainHint": "Shizue uygulamanızın hatırladığı kişiler, sözler ve kararlar arasında arar ve bunlarla yanıt verir.",
     "searchingBrain": "Shizue beynimde aranıyor…",
     "brainFindsTitle": "Shizue beynimden ({{count}})",
+    "brainFindsNone": "Shizue beynimde bir şey bulunamadı",
     "brainFailed_signedOut": "Shizue uygulaması artık bağlı değil. Ayarlardan yeniden bağlayın.",
     "brainFailed_noPlan": "Shizue beyninizi okumak için Shizue aboneliği gerekir; abonelik şu anda etkin değil.",
     "brainFailed_notYet": "Shizue uygulaması beynini henüz aktarmadı. Shizue uygulamasını açın, sonra yeniden sorun.",

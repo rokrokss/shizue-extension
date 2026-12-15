@@ -277,10 +277,19 @@ test('disconnecting ends the connection on the server and forgets the tokens', a
 });
 
 test('the lines go to the model as one attachment that says what they are', () => {
-  const text = brainLinesText(LINES);
+  const text = brainLinesText(LINES, new Date(2026, 11, 15, 0, 30).getTime());
   assert.match(text, /^What the user's Shizue app remembers/);
   assert.match(text, /- \[Person\] 민지는 디자인 팀의 팀장이다 \(said 2026-12-01 10:00\)/);
   assert.match(text, /- \[Promise\] 내가 금요일까지 견적을 보내기로 했다/);
+  // The day on the user's clock, which is the next day already where UTC is still the 14th.
+  assert.match(text, /searched on 2026-12-15 \(Tuesday\) on the user's clock/);
+});
+
+test('a search that found nothing still tells the model it was made', () => {
+  const text = brainLinesText([], new Date(2026, 11, 15, 12).getTime());
+  assert.match(text, /^What the user's Shizue app remembers/);
+  assert.match(text, /searched on 2026-12-15 \(Tuesday\)/);
+  assert.match(text, /\nNo line was found for this question\.$/);
 });
 
 test("looking back counts days on the user's clock", () => {

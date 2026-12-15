@@ -343,7 +343,7 @@ ${page.text}
     ? "\nOne attachment lists what was found for this question in the user's browsing history and earlier chats with you. When you point to one of those pages or chats, link it exactly as it is listed, like [its title](its link). If none of them is what the user means, say so.\n"
     : '';
   const brain = pages.some((page) => page.brain)
-    ? "\nOne attachment lists what the user's Shizue app remembers for this question: people, promises and decisions from their recorded conversations. Use the lines that bear on the question and leave the rest out. If none of them does, say that Shizue remembers nothing about it.\n"
+    ? "\nOne attachment lists what the user's Shizue app remembers for this question, and the day it was searched on, which is the day the question was asked. Shizue's brain holds people, promises and decisions from the user's recorded conversations and nothing else: not their calendar or schedule, not their notes, not what was said word for word. Use the lines that bear on the question and leave the rest out. When the question is about the user's own people, promises or decisions and no line bears on it, or none was found, say that Shizue remembers nothing about it. When it asks for something the brain does not hold, such as a schedule or what they did on a day, say that Shizue's brain does not hold that, not that there is none. Answer any other question as you would without the attachment.\n"
     : '';
   return `${question}
 

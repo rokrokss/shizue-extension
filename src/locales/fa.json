@@ -194,6 +194,7 @@
     "searchBrainHint": "در میان افراد، قول‌ها و تصمیم‌هایی که برنامهٔ Shizue شما به خاطر سپرده جستجو می‌کند و با آن‌ها پاسخ می‌دهد.",
     "searchingBrain": "در حال جستجو در مغز Shizue…",
     "brainFindsTitle": "از مغز Shizue من ({{count}})",
+    "brainFindsNone": "در مغز Shizue من چیزی پیدا نشد",
     "brainFailed_signedOut": "برنامهٔ Shizue دیگر متصل نیست. در تنظیمات دوباره وصلش کنید.",
     "brainFailed_noPlan": "خواندن مغز Shizue به اشتراک Shizue نیاز دارد که اکنون فعال نیست.",
     "brainFailed_notYet": "برنامهٔ Shizue هنوز مغزش را تحویل نداده است. برنامهٔ Shizue را باز کنید و دوباره بپرسید.",

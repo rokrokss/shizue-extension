@@ -194,6 +194,7 @@
     "searchBrainHint": "आपके Shizue ऐप को याद लोगों, वादों और फ़ैसलों में खोजता है और उनके आधार पर जवाब देता है।",
     "searchingBrain": "Shizue ब्रेन में खोज रहा है…",
     "brainFindsTitle": "मेरे Shizue ब्रेन से ({{count}})",
+    "brainFindsNone": "मेरे Shizue ब्रेन में कुछ नहीं मिला",
     "brainFailed_signedOut": "Shizue ऐप अब कनेक्ट नहीं है। सेटिंग्स में इसे फिर से कनेक्ट करें।",
     "brainFailed_noPlan": "Shizue ब्रेन पढ़ने के लिए Shizue सब्सक्रिप्शन चाहिए, जो अभी चालू नहीं है।",
     "brainFailed_notYet": "Shizue ऐप ने अभी तक अपना ब्रेन नहीं सौंपा है। Shizue ऐप खोलें, फिर दोबारा पूछें।",

@@ -194,6 +194,7 @@
     "searchBrainHint": "يبحث في الأشخاص والوعود والقرارات التي يتذكرها تطبيق Shizue ويجيب اعتمادًا عليها.",
     "searchingBrain": "جارٍ البحث في دماغ Shizue…",
     "brainFindsTitle": "من دماغ Shizue الخاص بي ({{count}})",
+    "brainFindsNone": "لم يُعثر على شيء في دماغ Shizue الخاص بي",
     "brainFailed_signedOut": "لم يعد تطبيق Shizue متصلًا. أعد توصيله من الإعدادات.",
     "brainFailed_noPlan": "قراءة دماغ Shizue تتطلب اشتراك Shizue، وهو غير فعّال حاليًا.",
     "brainFailed_notYet": "لم يسلّم تطبيق Shizue دماغه بعد. افتح تطبيق Shizue ثم اسأل مرة أخرى.",

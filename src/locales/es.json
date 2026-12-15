@@ -194,6 +194,7 @@
     "searchBrainHint": "Busca entre las personas, promesas y decisiones que recuerda tu app de Shizue y responde con ellas.",
     "searchingBrain": "Buscando en mi cerebro de Shizue…",
     "brainFindsTitle": "De mi cerebro de Shizue ({{count}})",
+    "brainFindsNone": "No se encontró nada en mi cerebro de Shizue",
     "brainFailed_signedOut": "La app de Shizue ya no está conectada. Vuelve a conectarla en Ajustes.",
     "brainFailed_noPlan": "Leer tu cerebro de Shizue requiere una suscripción a Shizue, que ahora no está activa.",
     "brainFailed_notYet": "La app de Shizue aún no ha entregado su cerebro. Abre la app de Shizue y vuelve a preguntar.",

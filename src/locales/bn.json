@@ -194,6 +194,7 @@
     "searchBrainHint": "আপনার Shizue অ্যাপের মনে রাখা মানুষ, প্রতিশ্রুতি ও সিদ্ধান্তের মধ্যে খোঁজে এবং সেগুলো দিয়ে উত্তর দেয়।",
     "searchingBrain": "Shizue ব্রেনে খোঁজা হচ্ছে…",
     "brainFindsTitle": "আমার Shizue ব্রেন থেকে ({{count}})",
+    "brainFindsNone": "আমার Shizue ব্রেনে কিছু পাওয়া যায়নি",
     "brainFailed_signedOut": "Shizue অ্যাপ আর সংযুক্ত নেই। সেটিংসে আবার সংযুক্ত করুন।",
     "brainFailed_noPlan": "Shizue ব্রেন পড়তে Shizue সাবস্ক্রিপশন লাগে, যা এখন চালু নেই।",
     "brainFailed_notYet": "Shizue অ্যাপ এখনও তার ব্রেন হস্তান্তর করেনি। Shizue অ্যাপ খুলুন, তারপর আবার জিজ্ঞাসা করুন।",
