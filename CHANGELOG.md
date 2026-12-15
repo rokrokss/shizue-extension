@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.1
+
+- Search my Shizue brain reads more of what the Shizue app holds: your calendar and tasks, notes of recorded conversations, sentences that were said, briefings and moods, beside the people, promises and decisions. The notes found are listed under the question, and a click attaches that whole conversation to the chat box. It needs a Shizue app that hands these over; with an older one the remembered lines are read as before. Transcripts hold what other people said too, as the privacy policy says
+- When the brain search finds nothing the chat says so, and the model is told the day and what was and wasn't read, so it no longer answers that Shizue has no calendar
+- The brain search starts once the question shows in the chat, under the logo
+- A picture an answer names on the web is shown as a link and is not loaded
+
 ## v0.7.0
 
 - Answer from the Shizue app's brain: connect the Shizue app under Settings → Shizue app, then turn on "Search my Shizue brain" in the chat's tools. A question first looks in the people, promises and decisions the app remembers from your recordings, and the lines found go to the model with the question and are shown under the answer. Shizue only reads them, and disconnecting gives the access up. It needs the Shizue app with its subscription, and it is the one feature that uses a Shizue server: while connected, the search terms of such a question go to api.shizue.ai, as the privacy policy says
