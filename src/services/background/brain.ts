@@ -8,7 +8,6 @@ import {
   brainAuthorizeUrl,
   brainBackUrl,
   brainCallbackCode,
-  brainDayBefore,
   newBrainPending,
   type BrainConnection,
   type BrainPending,
@@ -55,12 +54,9 @@ export const disconnectBrain = async () => {
   await client.disconnect();
 };
 
-// The lines of the brain for a question's search terms, looking `days` back (0: any time).
+// What the app holds for a question's search terms, looking `days` back (0: any time).
 export const readBrain = (queries: string[], days: number): Promise<BrainRead> =>
-  client.remembered({
-    query: queries.join(' ') || undefined,
-    from: days > 0 ? brainDayBefore(Date.now(), days) : undefined,
-  });
+  client.found(queries, days);
 
 // The connect page goes back to a page of the server's once the app allowed it. Its address carries
 // the code: the tokens are taken with it and the tab is closed.

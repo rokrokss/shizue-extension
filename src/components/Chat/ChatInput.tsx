@@ -17,7 +17,7 @@ import { continueSelectionAtom, continueTabsAtom, threadIdAtom } from '@/hooks/g
 import { useThemeValue } from '@/hooks/layout';
 import { draftKeyOf, loadChatDraft, saveChatDraft } from '@/lib/chatDrafts';
 import { useBrainConnected } from '@/hooks/brain';
-import { brainLinesText, type BrainFailure } from '@/lib/brain';
+import { brainFoundCount, brainText, type BrainFailure } from '@/lib/brain';
 import { pastFindsText, type PastFinds } from '@/lib/chatLookup';
 import {
   findOpenTabPages,
@@ -581,9 +581,9 @@ const ChatInput = ({
     return found;
   };
 
-  // Search my Shizue brain for a question, once it shows in the chat (Chat's handleSubmit): the
-  // lines found, as one more attachment that says so when there are none, or a notice of why it
-  // could not be read.
+  // Search my Shizue brain for a question, once it shows in the chat (Chat's handleSubmit): what
+  // was found (the brain's lines, the calendar and tasks, notes, sentences, briefings and moods), as
+  // one more attachment that says so when there is nothing, or a notice of why it could not be read.
   const brainReader = (text: string) => {
     setBrainFailed(null);
     if (!brainOn || !text || browserAgent) return undefined;
@@ -593,11 +593,10 @@ const ChatInput = ({
         setBrainFailed(read.failure);
         return undefined;
       }
+      const count = brainFoundCount(read);
       const title =
-        read.lines.length > 0
-          ? t('chat.brainFindsTitle', { count: read.lines.length })
-          : t('chat.brainFindsNone');
-      const lines = { title, url: '', text: brainLinesText(read.lines, Date.now()), brain: true };
+        count > 0 ? t('chat.brainFindsTitle', { count }) : t('chat.brainFindsNone');
+      const lines = { title, url: '', text: brainText(read, Date.now()), brain: true };
       return toPageAttachments([lines], SUMMARY_PAGE_TEXT_MAX_CHARS)[0];
     };
   };

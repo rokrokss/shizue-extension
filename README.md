@@ -160,7 +160,7 @@ Shizue's features use no Shizue server. API keys, chat history, memos, and setti
 
 With Sign in with ChatGPT, the same content goes directly from your browser to OpenAI. OpenAI's sign-in returns to a `127.0.0.1` address, as its sign-in flow requires; nothing listens there, and Shizue catches that address inside the browser to finish signing in. OAuth tokens are kept in the extension's local storage, like API keys.
 
-One feature is the exception, and it is off until you connect it: reading what the separate Shizue app remembers (Settings → Shizue app). The search terms of a question then go to the app's server (`api.shizue.ai`), which returns the matching lines. The page text and your chats do not go there.
+One feature is the exception, and it is off until you connect it: reading what the separate Shizue app holds (Settings → Shizue app): what it remembers, your calendar and tasks, notes, transcripts, briefings and moods. The search terms of a question then go to the app's server (`api.shizue.ai`), which returns what matches. The page text and your chats do not go there.
 
 Video captions follow the same rule, and two paths send nothing to an AI provider: Twitch captions translated by Chrome's built-in translator (the default) stay on your device, and Netflix titles with subtitles in your language use those subtitles. Speech recognition on Twitch also runs on your device. Only if you pick it for a language your device can't recognize yet does Chrome send the tab's audio to Google, and Shizue asks you first.
 

@@ -170,6 +170,24 @@ const components: Components = {
       </>
     );
   },
+  // A picture an answer names on the web is not loaded by itself: asking for it tells its server
+  // whatever its address carries, and an answer is written with the user's pages, earlier chats and
+  // Shizue records before the model. It shows as a link the user may open.
+  img: function Picture({ node, src, alt, ...props }) {
+    if (typeof src === 'string' && /^https?:\/\//i.test(src)) {
+      return (
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sz:underline sz:underline-offset-2"
+        >
+          {alt || src}
+        </a>
+      );
+    }
+    return <img src={src} alt={alt} {...props} />;
+  },
   pre: function Pre({ node, children, ...props }) {
     const streaming = useContext(StreamingContext);
     const ref = useRef<HTMLPreElement>(null);
