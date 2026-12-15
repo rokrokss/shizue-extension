@@ -1,0 +1,65 @@
+@import '../../assets/values.css';
+
+body {
+  margin: 0;
+  background: var(--sz-paper);
+  color: var(--sz-ink);
+  font: 15px/1.6 system-ui, sans-serif;
+}
+main {
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+h1 {
+  margin: 16px 0 8px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+p {
+  margin: 0;
+}
+#code {
+  margin: 24px 0 12px;
+  padding: 20px 12px;
+  border: 1px solid var(--sz-line);
+  border-radius: 16px;
+  background: var(--sz-surface);
+  font: 600 clamp(17px, 5vw, 26px) / 1.4 ui-monospace, Menlo, Consolas, monospace;
+  text-align: center;
+  user-select: all;
+}
+#status,
+#what {
+  color: var(--sz-muted);
+  font-size: 13px;
+}
+#open,
+#again {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sz-button);
+  color: #fff;
+  font: 600 15px/1.4 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+#open[hidden],
+#again[hidden] {
+  display: none;
+}
+#what {
+  display: grid;
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--sz-line);
+  list-style: none;
+}

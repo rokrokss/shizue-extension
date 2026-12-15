@@ -360,7 +360,7 @@ const elementSummary = (element: PageElement) =>
 
 // The captions a YouTube or Netflix tab's content script reads (lib/tabText.ts does the same for
 // the panel).
-const readVideoTranscript = async (tabId: number): Promise<VideoTranscript | null> => {
+export const readVideoTranscript = async (tabId: number): Promise<VideoTranscript | null> => {
   const send = (): Promise<VideoTranscript | null> =>
     chrome.tabs.sendMessage(tabId, { action: MESSAGE_READ_VIDEO_TRANSCRIPT }, { frameId: 0 });
   try {

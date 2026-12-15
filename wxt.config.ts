@@ -36,6 +36,9 @@ export default defineConfig({
         'activeTab',
         'contextMenus',
         'declarativeNetRequestWithHostAccess',
+        // Copies of the open tabs for the Shizue app's chat, while it is connected
+        // (src/services/background/tabCopies.ts). No install warning.
+        'alarms',
         // A PDF tab's summary reads the file in an offscreen page (src/services/background/pdfTab.ts),
         // as the Claude Code bridge does. No install warning. Firefox and Safari have no offscreen
         // API, and their PDF viewers run no content scripts to ask for a summary.

@@ -24,6 +24,7 @@ import {
   MESSAGE_PICK_OPEN_TABS,
   MESSAGE_HISTORY_SEARCH_TERMS,
   MESSAGE_BRAIN_SETTINGS,
+  MESSAGE_BRAIN_ALLOWED,
   MESSAGE_BRAIN_READ,
   MESSAGE_BRAIN_CONVERSATION,
   MESSAGE_AGENT_RESUME,
@@ -43,6 +44,7 @@ import { addWord, createMemo, db, getLatestMessageForThread, loadThread } from '
 import { parsePlayerResponse } from '@/lib/youtube';
 import { getChatModelHandler } from '@/services/background/chatModelHandler';
 import {
+  brainAllowed,
   connectBrain,
   disconnectBrain,
   readBrain,
@@ -351,6 +353,15 @@ async function handleBrainSettings(
   sendResponse({ success: true });
 }
 
+async function handleBrainAllowed(
+  msg: any,
+  sendResponse: (response?: any) => void,
+  sender?: chrome.runtime.MessageSender
+) {
+  if (!fromOwnPage(sender)) return sendResponse({ success: false });
+  sendResponse({ success: await brainAllowed(String(msg.go), msg.pending, String(msg.root)) });
+}
+
 async function handleBrainRead(
   msg: any,
   sendResponse: (response?: any) => void,
@@ -481,6 +492,7 @@ export const messageHandlers = {
   [MESSAGE_PICK_OPEN_TABS]: handlePickOpenTabs,
   [MESSAGE_HISTORY_SEARCH_TERMS]: handleHistorySearchTerms,
   [MESSAGE_BRAIN_SETTINGS]: handleBrainSettings,
+  [MESSAGE_BRAIN_ALLOWED]: handleBrainAllowed,
   [MESSAGE_BRAIN_READ]: handleBrainRead,
   [MESSAGE_BRAIN_CONVERSATION]: handleBrainConversation,
   [MESSAGE_TRANSLATE_IMAGE]: handleTranslateImage,

@@ -1,16 +1,17 @@
 // Reading what the Shizue app holds: what it remembers (its "brain": the people, the promises and the
 // decisions it took from the user's recordings), the calendar and the tasks, the notes of the recorded
 // conversations and what was said in them, the briefings it prepared and the moods the user noted.
-// The extension connects to the app's server as ChatGPT and Claude do: it opens the server's connect
-// page, the user allows it in the Shizue app, and the extension takes its tokens (OAuth with PKCE)
+// The extension connects to the app's server as ChatGPT and Claude do, but with a connect page of its
+// own (entrypoints/app-connect): the user types the code it shows into the Shizue app, and the
+// extension takes its tokens (OAuth with PKCE)
 // and reads with the server's tools over MCP (`remembered`, `schedule`, `notes`, `said`,
 // `briefings`, `mood`, and `transcript` when the user asks for a whole conversation). The server keeps a sealed copy only while something is connected to read it,
 // and opens it within a request that carries the token. Nothing in the app changes: it only reads.
 //
 // Pure, for the background (services/background/brain.ts) and the tests.
 
-// How the extension names itself to the server, and the server's page its connect page goes back to.
-// The background reads the code from that page's address and closes the tab.
+// How the extension names itself to the server, and the address the server sends the connect page to
+// once the app allowed it. Nothing is there: the sign-in's code is read from the address itself.
 export const BRAIN_CLIENT_ID = 'shizue-extension';
 export const BRAIN_BACK_PATH = '/oauth/extension';
 // The server lets a connect page wait this long for the app.
@@ -143,6 +144,9 @@ export interface BrainAsk {
   limit?: number;
 }
 
+// How a copy of a tab went: `full` when the server takes no more.
+export type TabCopied = 'done' | 'noPlan' | 'full' | 'signedOut' | 'failed';
+
 export interface BrainVault {
   get(): Promise<BrainTokens | undefined>;
   set(tokens: BrainTokens | undefined): Promise<void>;
@@ -169,8 +173,9 @@ export const newBrainPending = (now: number): BrainPending => ({
 
 export const brainBackUrl = (server: string) => `${server}${BRAIN_BACK_PATH}`;
 
-// The server's connect page for this sign-in.
-export const brainAuthorizeUrl = async (server: string, pending: BrainPending) => {
+// Where the server is asked for this sign-in. `page` is what the app will name the connect page by
+// (lib/tabCopy.ts), made from the code the page shows.
+export const brainAuthorizeUrl = async (server: string, pending: BrainPending, page: string) => {
   const url = new URL(`${server}/oauth/authorize`);
   url.search = new URLSearchParams({
     response_type: 'code',
@@ -180,12 +185,13 @@ export const brainAuthorizeUrl = async (server: string, pending: BrainPending) =
     code_challenge: await challengeOf(pending.verifier),
     code_challenge_method: 'S256',
     resource: `${server}/mcp`,
+    page,
   }).toString();
   return url.href;
 };
 
-// What a tab's address says once the connect page went back: the code, for the sign-in that is open
-// and no other; null when the address is not that page's or belongs to no open sign-in.
+// What the address the server sends the connect page to says: the code, for the sign-in that is open
+// and no other; null when it is another address or belongs to no open sign-in.
 export const brainCallbackCode = (
   address: string,
   server: string,
@@ -407,18 +413,56 @@ export class BrainClient {
     });
   }
 
+  // A request with a token that is good, renewed where it has to be. Throws SignedOut once the
+  // connection has ended.
+  private async authorized(send: (tokens: BrainTokens) => Promise<Response>) {
+    let tokens = await this.vault.get();
+    if (!tokens) throw new SignedOut();
+    if (tokens.expiresAt - this.now() < RENEW_BEFORE_MS) tokens = await this.renew(tokens);
+    let response = await send(tokens);
+    if (response.status === 401) response = await send(await this.renew(tokens));
+    if (response.status === 401) {
+      await this.vault.set(undefined);
+      throw new SignedOut();
+    }
+    return response;
+  }
+
+  // A token for what is not asked with a request of its own (the socket the phone's orders come
+  // over); null once the connection has ended. `anew`: the last one was turned down.
+  async accessToken(anew = false): Promise<string | null> {
+    try {
+      const tokens = await this.vault.get();
+      if (!tokens) return null;
+      const good = !anew && tokens.expiresAt - this.now() >= RENEW_BEFORE_MS;
+      return (good ? tokens : await this.renew(tokens)).accessToken;
+    } catch (error) {
+      if (error instanceof SignedOut) return null;
+      throw error;
+    }
+  }
+
+  // Puts a sealed copy of a tab on the server (lib/tabCopy.ts), or takes the one of that name off.
+  async tabCopy(name: string, sealed: Uint8Array | null): Promise<TabCopied> {
+    try {
+      const response = await this.authorized((tokens) =>
+        this.fetcher(`${this.server}/v1/tabs/${name}`, {
+          method: sealed ? 'PUT' : 'DELETE',
+          headers: { Authorization: `Bearer ${tokens.accessToken}` },
+          body: sealed as BodyInit | null,
+        })
+      );
+      if (response.ok) return 'done';
+      return response.status === 402 ? 'noPlan' : response.status === 413 ? 'full' : 'failed';
+    } catch (error) {
+      return error instanceof SignedOut ? 'signedOut' : 'failed';
+    }
+  }
+
   // What one of the server's tools answers: what it read, or why it read nothing.
   private async tool(name: string, ask: object): Promise<{ read: any } | { failure: BrainFailure }> {
     try {
-      let tokens = await this.vault.get();
-      if (!tokens) return { failure: 'signedOut' };
-      if (tokens.expiresAt - this.now() < RENEW_BEFORE_MS) tokens = await this.renew(tokens);
-      let response = await this.call(tokens, name, ask);
-      if (response.status === 401) response = await this.call(await this.renew(tokens), name, ask);
-      if (response.status === 401) {
-        await this.vault.set(undefined);
-        return { failure: 'signedOut' };
-      }
+      const response = await this.authorized((tokens) => this.call(tokens, name, ask));
       if (!response.ok) return { failure: 'failed' };
       const result = (await response.json())?.result;
       if (result?.isError) {

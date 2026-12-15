@@ -14,7 +14,8 @@ import { pageTranslationPortListeners } from '@/services/background/pageTranslat
 import { selectionCardPortListeners } from '@/services/background/selectionCard';
 import { messageHandlers } from '@/services/background/messageHandlers';
 import { nativeBridgeListeners } from '@/services/background/nativeBridge';
-import { brainListeners } from '@/services/background/brain';
+import { phoneBrowserListeners } from '@/services/background/phoneBrowser';
+import { tabCopyListeners } from '@/services/background/tabCopies';
 import { CHATGPT_CALLBACK_MESSAGE, CHATGPT_SETTINGS_MESSAGE } from '@/lib/chatgpt';
 import { handleChatGPTCallback, handleChatGPTSettings } from '@/services/background/chatgpt';
 import { RECOVER_CONTENT_SCRIPTS } from '@/lib/contentScriptConnection';
@@ -76,7 +77,8 @@ export default defineBackground(() => {
   });
   contentScriptRecoveryListeners();
   nativeBridgeListeners();
-  brainListeners();
+  tabCopyListeners();
+  phoneBrowserListeners();
 
   // Shizue Plot's login page asks whether Shizue is here to carry its sign-in (see plotSignIn.ts).
   chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {

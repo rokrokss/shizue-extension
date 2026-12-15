@@ -1,29 +1,23 @@
 import {
   STORAGE_BRAIN_CONNECTION,
   STORAGE_BRAIN_CREDENTIALS,
-  STORAGE_BRAIN_PENDING,
 } from '@/config/constants';
 import {
   BrainClient,
-  brainAuthorizeUrl,
-  brainBackUrl,
   brainCallbackCode,
-  newBrainPending,
   type BrainConnection,
   type BrainPending,
   type BrainRead,
   type BrainTalkRead,
   type BrainTokens,
 } from '@/lib/brain';
+import { BRAIN_SERVER } from '@/lib/brainServer';
 import { debugLog } from '@/logs';
+import { startPhoneBrowser, stopPhoneBrowser } from '@/services/background/phoneBrowser';
+import { startTabCopies, stopTabCopies } from '@/services/background/tabCopies';
 
 // The Shizue app's server, which the extension reads the app's brain from (lib/brain.ts). The tokens
 // stay in the background: the panel sees only whether it is connected.
-const BRAIN_SERVER = (import.meta.env.WXT_BRAIN_SERVER || 'https://api.shizue.ai').replace(
-  /\/+$/,
-  ''
-);
-
 const published = (connection: BrainConnection) =>
   chrome.storage.local.set({ [STORAGE_BRAIN_CONNECTION]: connection });
 
@@ -37,23 +31,46 @@ const client = new BrainClient(BRAIN_SERVER, {
     } else {
       await chrome.storage.local.remove(STORAGE_BRAIN_CREDENTIALS);
       // Forgotten because the connection ended, here or from the app.
+      await stopTabCopies();
+      await stopPhoneBrowser();
       await published({ connected: false });
     }
   },
 });
 
-// Opens the server's connect page, where the user allows the extension in the Shizue app. The
-// sign-in waits in session storage: the worker may stop before the user has allowed it.
+// Opens the connect page (entrypoints/app-connect), or goes back to the one that is open: the user
+// may be typing its code into the app.
 export const connectBrain = async () => {
-  const pending = newBrainPending(Date.now());
-  await chrome.storage.session.set({ [STORAGE_BRAIN_PENDING]: pending });
-  await chrome.tabs.create({ url: await brainAuthorizeUrl(BRAIN_SERVER, pending) });
+  const url = chrome.runtime.getURL('/app-connect.html');
+  const [open] = await chrome.tabs.query({ url });
+  if (open?.id === undefined) await chrome.tabs.create({ url });
+  else await chrome.tabs.update(open.id, { active: true });
 };
 
-export const disconnectBrain = async () => {
-  await chrome.storage.session.remove(STORAGE_BRAIN_PENDING);
-  await client.disconnect();
+// The app allowed the connect page: the tokens are taken with the code in the address the server
+// sends it to, and the copies of the open tabs start, sealed with what the page made of its code.
+// One connection reads the app and is read by it.
+export const brainAllowed = async (address: string, pending: BrainPending, root: string) => {
+  const code = brainCallbackCode(address, BRAIN_SERVER, pending, Date.now());
+  if (!code) return false;
+  try {
+    await client.connect(code, pending);
+    await startTabCopies(root);
+    await startPhoneBrowser();
+    await published({ connected: true });
+    return true;
+  } catch (error) {
+    debugLog('Brain connect failed:', error);
+    return false;
+  }
 };
+
+export const brainAccessToken = (anew?: boolean) => client.accessToken(anew);
+
+export const putTabCopy = (name: string, sealed: Uint8Array | null) =>
+  client.tabCopy(name, sealed);
+
+export const disconnectBrain = () => client.disconnect();
 
 // What the app holds for a question's search terms, looking `days` back (0: any time).
 export const readBrain = (queries: string[], days: number): Promise<BrainRead> =>
@@ -62,30 +79,3 @@ export const readBrain = (queries: string[], days: number): Promise<BrainRead> =
 // The whole conversation a note was written from, up to `most` letters.
 export const readBrainConversation = (note: string, most: number): Promise<BrainTalkRead> =>
   client.conversation(note, most);
-
-// The connect page goes back to a page of the server's once the app allowed it. Its address carries
-// the code: the tokens are taken with it and the tab is closed.
-const onTabUpdated = async (tabId: number, address: string) => {
-  const { [STORAGE_BRAIN_PENDING]: pending } = (await chrome.storage.session.get(
-    STORAGE_BRAIN_PENDING
-  )) as { [STORAGE_BRAIN_PENDING]?: BrainPending };
-  const code = brainCallbackCode(address, BRAIN_SERVER, pending, Date.now());
-  if (!code || !pending) return;
-  // One code, one try: a reload of the page finds no sign-in open.
-  await chrome.storage.session.remove(STORAGE_BRAIN_PENDING);
-  try {
-    await client.connect(code, pending);
-    await published({ connected: true });
-    await chrome.tabs.remove(tabId).catch(() => {});
-  } catch (error) {
-    // The tab stays: its page says to connect again from the settings.
-    debugLog('Brain connect failed:', error);
-  }
-};
-
-export const brainListeners = () => {
-  const back = brainBackUrl(BRAIN_SERVER);
-  chrome.tabs.onUpdated.addListener((tabId, change) => {
-    if (change.url?.startsWith(`${back}?`)) void onTabUpdated(tabId, change.url);
-  });
-};

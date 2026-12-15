@@ -89,10 +89,10 @@ const TOOL_OUTPUT_CHARS = 4000;
 // What the user typed while a run worked, by the answer's port: the next turn reads it, and a
 // question waiting takes it as its answer.
 type Steering = { said: string[]; wake?: () => void };
-const steering = new Map<chrome.runtime.Port, Steering>();
+const steering = new Map<Pick<chrome.runtime.Port, 'postMessage'>, Steering>();
 
 // Text the user sent from the chat box while the agent works on this port's answer.
-export const steerAgent = (port: chrome.runtime.Port, text: string) => {
+export const steerAgent = (port: Pick<chrome.runtime.Port, 'postMessage'>, text: string) => {
   const run = steering.get(port);
   if (!run || !text.trim()) return;
   run.said.push(text.trim());
@@ -129,6 +129,16 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 export const activeWebTab = async () => {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   return tab?.id !== undefined && /^https?:/.test(tab.url ?? '') ? (tab as chrome.tabs.Tab & { id: number }) : null;
+};
+
+// A page in a tab of its own that isn't shown, in a window of its own where none is open (Chrome runs
+// on without one on a Mac).
+const openBehind = async (url: string, windowId?: number) => {
+  if (windowId !== undefined) {
+    const tab = await chrome.tabs.create({ url, windowId, active: false }).catch(() => null);
+    if (tab) return tab;
+  }
+  return (await chrome.windows.create({ url, focused: false }).catch(() => null))?.tabs?.[0] ?? null;
 };
 
 // The tools the page and its frames registered with WebMCP; none on most pages, and in Firefox.
@@ -465,6 +475,7 @@ export async function runBrowserAgent({
   reasoningEffort,
   modelPreset,
   canSee,
+  from,
   port,
   signal: panelSignal,
 }: {
@@ -482,7 +493,10 @@ export async function runBrowserAgent({
   modelPreset: ModelPreset;
   // The model reads images, so it may look at the tab.
   canSee: boolean;
-  port: chrome.runtime.Port;
+  // Asked for from the phone (phoneBrowser.ts): the page it starts on. It works behind the user's tab
+  // then, whatever the setting, and asks before it acts on any site, that one too.
+  from?: { url: string; windowId?: number };
+  port: Pick<chrome.runtime.Port, 'postMessage'>;
   signal: AbortSignal;
 }) {
   const run: AgentRun = { steps: [] };
@@ -503,7 +517,9 @@ export async function runBrowserAgent({
     await publish();
   };
 
-  const userTab = await activeWebTab();
+  const userTab: Pick<chrome.tabs.Tab, 'id' | 'url' | 'windowId' | 'index'> | null = from
+    ? ({ url: from.url, windowId: from.windowId } as chrome.tabs.Tab)
+    : await activeWebTab();
   if (!userTab) return end('unavailable');
   if (isWebStorePage(userTab.url)) return end('web_store');
   const stored = await chrome.storage.local
@@ -514,13 +530,13 @@ export async function runBrowserAgent({
   const alwaysAllowed = new Set<string>(
     Array.isArray(stored[STORAGE_AGENT_ALLOWED_SITES]) ? (stored[STORAGE_AGENT_ALLOWED_SITES] as string[]) : []
   );
-  const allowed = new Set<string>([siteOf(userTab.url!)]);
+  const allowed = new Set<string>(from ? [] : [siteOf(userTab.url!)]);
   const permitted = (site: string) => !site || allowed.has(site) || alwaysAllowed.has(site);
   const tips = (stored[STORAGE_AGENT_SITE_TIPS] ?? {}) as AgentSiteTips;
   const tipsGiven = new Set<string>();
   // Behind the user's tab: the run works in a copy of it, in the background, so the user keeps
   // theirs. A tab in the background can't be captured, so the run works from the text.
-  const behind = stored[STORAGE_AGENT_BACKGROUND] === true;
+  const behind = from !== undefined || stored[STORAGE_AGENT_BACKGROUND] === true;
   const seeing = canSee && !behind;
   let groupId: number | undefined;
 
@@ -529,11 +545,13 @@ export async function runBrowserAgent({
   panelSignal.addEventListener('abort', () => controller.abort(), { once: true });
   if (panelSignal.aborted) controller.abort();
 
-  let tabId = userTab.id;
+  let tabId = userTab.id!;
   if (behind) {
-    const copy = await chrome.tabs
-      .create({ url: userTab.url, active: false, index: userTab.index + 1, windowId: userTab.windowId, openerTabId: userTab.id })
-      .catch(() => null);
+    const copy = await (from
+      ? openBehind(from.url, from.windowId)
+      : chrome.tabs
+          .create({ url: userTab.url, active: false, index: userTab.index + 1, windowId: userTab.windowId, openerTabId: userTab.id })
+          .catch(() => null));
     if (copy?.id === undefined) return end('unavailable');
     tabId = copy.id;
     run.tabId = tabId;

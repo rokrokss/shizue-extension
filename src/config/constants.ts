@@ -29,6 +29,7 @@ export const MESSAGE_HISTORY_SEARCH_TERMS = 'action_history_search_terms';
 // The Shizue app's brain (lib/brain.ts): connecting and disconnecting from the settings, and the
 // lines read for a question before it goes out. Answered only to the extension's own pages.
 export const MESSAGE_BRAIN_SETTINGS = 'action_brain_settings';
+export const MESSAGE_BRAIN_ALLOWED = 'action_brain_allowed';
 export const MESSAGE_BRAIN_READ = 'action_brain_read';
 export const MESSAGE_BRAIN_CONVERSATION = 'action_brain_conversation';
 // The browser agent (lib/browserAgent.ts): the panel's answer to an approval card, over the
@@ -108,11 +109,17 @@ export const STORAGE_CHATGPT_CONNECTION = 'CHATGPT_CONNECTION';
 // OAuth tokens. Read only by the background (services/background/chatgpt.ts), never by the UI.
 export const STORAGE_CHATGPT_CREDENTIALS = 'CHATGPT_CREDENTIALS';
 // The Shizue app's brain (lib/brain.ts): whether the extension is connected to read it, and its
-// tokens, which only the background reads (services/background/brain.ts). A connect page that is
-// open waits in chrome.storage.session under STORAGE_BRAIN_PENDING.
+// tokens, which only the background reads (services/background/brain.ts).
 export const STORAGE_BRAIN_CONNECTION = 'BRAIN_CONNECTION';
 export const STORAGE_BRAIN_CREDENTIALS = 'BRAIN_CREDENTIALS';
-export const STORAGE_BRAIN_PENDING = 'BRAIN_PENDING';
+// The copies of the open tabs that the app's chat reads (services/background/tabCopies.ts): what they
+// are sealed with and which are kept. In chrome.storage.session, since when the browser is open.
+export const STORAGE_TAB_COPIES = 'TAB_COPIES';
+export const STORAGE_TABS_SINCE = 'TABS_SINCE';
+// What the app asked for in this browser (services/background/phoneBrowser.ts): the orders taken in
+// the last while, and how the work ended, until the phone was told.
+export const STORAGE_PHONE_ORDERS = 'PHONE_ORDERS';
+export const STORAGE_PHONE_ENDED = 'PHONE_ENDED';
 export const STORAGE_USER_MEMORY = 'USER_MEMORY';
 // How hard the chat model thinks: 'low', 'medium' (the model's default) or 'high' (lib/reasoning.ts).
 export const STORAGE_REASONING_EFFORT = 'REASONING_EFFORT';

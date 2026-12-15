@@ -133,7 +133,8 @@ const connected = async (at, now = () => 1000) => {
 
 test('the connect page is asked for as the extension, with a challenge only it can prove', async () => {
   const pending = newBrainPending(0);
-  const url = new URL(await brainAuthorizeUrl(SERVER, pending));
+  const url = new URL(await brainAuthorizeUrl(SERVER, pending, 'page_1'));
+  assert.equal(url.searchParams.get('page'), 'page_1');
   assert.equal(`${url.origin}${url.pathname}`, `${SERVER}/oauth/authorize`);
   assert.equal(url.searchParams.get('client_id'), 'shizue-extension');
   assert.equal(url.searchParams.get('redirect_uri'), `${SERVER}/oauth/extension`);
