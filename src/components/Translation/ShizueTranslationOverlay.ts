@@ -29,9 +29,38 @@ const overlays = new WeakMap<Element, ShizueTranslationOverlay>();
 // attribute, which shrinks its own text to nothing and hides its other children. The one style
 // element is unlayered, so it can't reorder the page's cascade layers.
 const TRANSLATION_ONLY_ATTR = 'data-shizue-translation-only';
-const TRANSLATION_ONLY_STYLE_ID = 'shizue-translation-only-style';
-const TRANSLATION_ONLY_CSS = `
+// A page's `max-width: 65ch` would shrink to nothing with that text, and the translation turn into
+// a column one letter wide, so the width it came to before is kept here.
+const MAX_WIDTH = '--shizue-max-width';
+
+// A translation inside a flex row would stand beside its original and share the row's width. In a
+// tight one (a badge, a label with a checkbox) Chinese, Japanese and Korean, which wrap at any
+// letter, then turned into columns one letter wide. Such a row becomes a grid with a column for each
+// thing in it and the translation under them all. The attribute holds the row's display, its number
+// of columns, and where its things stand (rowAlignment).
+const ROW_ATTR = 'data-shizue-row';
+const ROW_MAX_COLUMNS = 8;
+const ROW = `[${ROW_ATTR}]:not([${TRANSLATION_ONLY_ATTR}])`;
+const rowColumnsCss = Array.from({ length: ROW_MAX_COLUMNS }, (_, i) => {
+  const before = 'auto '.repeat(i);
+  return `${ROW}[${ROW_ATTR}~='${i + 1}'] { grid-template-columns: ${before}1fr !important; }
+${ROW}[${ROW_ATTR}~='${i + 1}'][${ROW_ATTR}~='spread'] { grid-template-columns: ${before}auto !important; }`;
+}).join('\n');
+
+// 'start': the last column takes the space left over, as the end of a row does. One thing alone is
+// aligned in its column. Several centered or spread by the page keep their own widths, which a longer
+// translation must not widen, or they would move.
+const rowAlignment = (justifyContent: string, columns: number): string => {
+  if (['normal', 'start', 'flex-start', 'left'].includes(justifyContent)) return 'start';
+  if (columns > 1) return 'spread';
+  if (justifyContent === 'space-between') return 'start';
+  return ['end', 'flex-end', 'right'].includes(justifyContent) ? 'end' : 'center';
+};
+
+const HOST_STYLE_ID = 'shizue-translation-host-style';
+const HOST_CSS = `
 [${TRANSLATION_ONLY_ATTR}] { font-size: 0 !important; }
+[${TRANSLATION_ONLY_ATTR}][style*='${MAX_WIDTH}'] { max-width: var(${MAX_WIDTH}) !important; }
 [${TRANSLATION_ONLY_ATTR}]::marker { font-size: 1rem; }
 [${TRANSLATION_ONLY_ATTR}] > :not(${TAG_NAME}) { display: none !important; }
 [${TRANSLATION_ONLY_ATTR}] > ${TAG_NAME} {
@@ -39,6 +68,17 @@ const TRANSLATION_ONLY_CSS = `
   line-height: var(--shizue-line-height) !important;
   opacity: 1 !important;
 }
+${ROW}[${ROW_ATTR}~='flex'] { display: grid !important; }
+${ROW}[${ROW_ATTR}~='inline-flex'] { display: inline-grid !important; }
+${ROW} { grid-auto-flow: column !important; row-gap: 0 !important; }
+${ROW}[${ROW_ATTR}~='center'] { justify-items: center !important; }
+${ROW}[${ROW_ATTR}~='end'] { justify-items: end !important; }
+${ROW} > ${TAG_NAME} { grid-row: 2 !important; }
+${ROW}[${ROW_ATTR}~='spread'] > ${TAG_NAME} {
+  width: 0 !important;
+  min-width: max(100%, var(--shizue-min-width, 0px)) !important;
+}
+${rowColumnsCss}
 `;
 
 let translationOnly = false;
@@ -55,20 +95,47 @@ export const setTranslationLabels = (next: TranslationLabels | undefined) => {
   if (next) labels = next;
 };
 
-// The translation-only rules go into each tree holding a translation: shadow roots don't see the
-// document's styles.
+// The rules for page elements go into each tree holding a translation that needs them: shadow roots
+// don't see the document's styles.
 const styledRoots = new WeakSet<Node>();
-const ensureTranslationOnlyStyle = (host: Element) => {
+const ensureHostStyle = (host: Element) => {
   const root = host.getRootNode();
   if (styledRoots.has(root)) return;
   styledRoots.add(root);
   const sheet = document.createElement('style');
-  sheet.id = TRANSLATION_ONLY_STYLE_ID;
-  sheet.textContent = TRANSLATION_ONLY_CSS;
+  sheet.id = HOST_STYLE_ID;
+  sheet.textContent = HOST_CSS;
   if (root instanceof ShadowRoot) root.appendChild(sheet);
-  else if (!document.getElementById(TRANSLATION_ONLY_STYLE_ID)) {
+  else if (!document.getElementById(HOST_STYLE_ID)) {
     (document.head ?? document.documentElement).appendChild(sheet);
   }
+};
+
+// How many columns a row's own content takes: each child, each run of bare text, ::before and ::after.
+const countColumns = (row: Element): number => {
+  const inRow = (style: CSSStyleDeclaration) =>
+    style.display !== 'none' && style.position !== 'absolute' && style.position !== 'fixed';
+  let columns = 0;
+  let inText = false;
+  for (const node of Array.from(row.childNodes)) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (inText || !node.textContent?.trim()) continue;
+      columns++;
+      inText = true;
+    } else if (
+      node.nodeType === Node.ELEMENT_NODE &&
+      !overlays.has(node as Element) &&
+      inRow(window.getComputedStyle(node as Element))
+    ) {
+      columns++;
+      inText = false;
+    }
+  }
+  for (const pseudo of ['::before', '::after']) {
+    const style = window.getComputedStyle(row, pseudo);
+    if (!['none', 'normal'].includes(style.content) && inRow(style)) columns++;
+  }
+  return columns;
 };
 
 const WARNING_ICON =
@@ -129,9 +196,16 @@ export class ShizueTranslationOverlay {
 
   private constructor(readonly element: HTMLElement) {}
 
-  // The page element's original shows again (the page took the translation away).
+  // The page element is as it was before its translation (the page took the translation away).
   static showOriginal(host: Element) {
+    ShizueTranslationOverlay.showText(host);
+    host.removeAttribute(ROW_ATTR);
+  }
+
+  private static showText(host: Element) {
     host.removeAttribute(TRANSLATION_ONLY_ATTR);
+    const { style } = host as HTMLElement;
+    if (style.getPropertyValue(MAX_WIDTH)) style.removeProperty(MAX_WIDTH);
   }
 
   static attach(parent: Element, language: Language | null): ShizueTranslationOverlay {
@@ -140,6 +214,7 @@ export class ShizueTranslationOverlay {
     if (language) Object.assign(overlay.element, translationAttributes(language));
     overlays.set(overlay.element, overlay);
     parent.appendChild(overlay.element);
+    overlay.placeUnder(parent);
     overlay.render();
     return overlay;
   }
@@ -151,8 +226,31 @@ export class ShizueTranslationOverlay {
   }
 
   remove() {
+    const host = this.element.parentElement;
     this.hide(false);
     this.element.remove();
+    if (host) ShizueTranslationOverlay.showOriginal(host);
+  }
+
+  // Keeps the translation under the original where the page lays its content out in a row or a grid.
+  private placeUnder(host: Element) {
+    const { style } = this.element;
+    const { display, flexDirection, flexWrap, justifyContent } = window.getComputedStyle(host);
+    if (display.endsWith('grid')) {
+      style.gridColumn = '1 / -1';
+    } else if (display.endsWith('flex') && flexDirection === 'row') {
+      if (flexWrap !== 'nowrap') {
+        // The row can already take another line: after ::after, as wide as the row.
+        style.order = '1';
+        style.flex = '0 0 100%';
+        return;
+      }
+      const columns = countColumns(host);
+      if (columns > ROW_MAX_COLUMNS) return;
+      style.gridColumn = '1 / -1';
+      ensureHostStyle(host);
+      host.setAttribute(ROW_ATTR, `${display} ${columns} ${rowAlignment(justifyContent, columns)}`);
+    }
   }
 
   // Shows the translation alone when that is the mode and it is complete; otherwise both.
@@ -175,11 +273,13 @@ export class ShizueTranslationOverlay {
       const style = window.getComputedStyle(host);
       el.style.setProperty('--shizue-font-size', style.fontSize);
       el.style.setProperty('--shizue-line-height', style.lineHeight);
-      ensureTranslationOnlyStyle(host);
+      const { maxWidth } = style;
+      ensureHostStyle(host);
       host.setAttribute(TRANSLATION_ONLY_ATTR, '');
+      if (style.maxWidth !== maxWidth) (host as HTMLElement).style.setProperty(MAX_WIDTH, maxWidth);
       this.hiddenHost = host;
     } else if (!on && this.hiddenHost) {
-      ShizueTranslationOverlay.showOriginal(host);
+      ShizueTranslationOverlay.showText(host);
       this.hiddenHost = null;
     }
   }
@@ -233,6 +333,7 @@ export class ShizueTranslationOverlay {
       el.style.lineHeight = '';
       el.style.whiteSpace = '';
       el.style.opacity = '0.5';
+      this.keepReadable();
 
       const targetHeight = el.scrollHeight + 'px';
       if (el.style.maxHeight !== targetHeight) {
@@ -285,6 +386,19 @@ export class ShizueTranslationOverlay {
     el.style.opacity = '1';
     el.style.overflow = 'visible';
     el.style.maxHeight = 'none';
+    this.keepReadable();
+  }
+
+  // Where the page squeezes the element (a badge in a tight card), the text keeps room for four
+  // letters a line, or for all of it when it is shorter.
+  private keepReadable() {
+    const { style } = this.element;
+    style.minWidth = '';
+    style.setProperty('width', 'max-content', 'important');
+    const width = this.element.offsetWidth + 1; // offsetWidth may have rounded down
+    style.width = '';
+    style.setProperty('--shizue-min-width', `min(4em, ${width}px)`);
+    style.minWidth = 'var(--shizue-min-width)';
   }
 
   // Public methods for external control

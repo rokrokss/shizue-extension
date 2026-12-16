@@ -417,6 +417,94 @@ run().then(() => { document.body.dataset.result = 'passed'; }, (error) => {
 });
 `;
 
+// Text in a row (a badge, a label with a checkbox) and its translation: Chinese, Japanese and Korean
+// wrap at any letter, so beside each other in a tight row both stood in columns one letter wide.
+const layoutTest = `
+import { PageTranslator } from './src/lib/pageTranslator';
+
+const check = (ok, message) => { if (!ok) throw new Error(message); };
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const $ = (selector) => document.querySelector(selector);
+const overlay = (id) => $('#' + id + ' > shizue-translation-overlay');
+const contents = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range; };
+const lines = (node) => new Set(Array.from(contents(node).getClientRects(), (rect) => Math.round(rect.top / 4))).size;
+const textOf = (id) => Array.from($('#' + id).childNodes).find((node) => node.nodeType === 3 && node.data.trim());
+
+async function run() {
+  document.getElementById('page').innerHTML = \`
+    <style>
+      #page { font: 12px/18px sans-serif; width: 600px; }
+      .row { display: flex; align-items: center; gap: 8px; }
+      .icon { width: 16px; height: 16px; flex: none; }
+    </style>
+    <div class="row" style="width: 260px">
+      <input type="checkbox"><span id="badge" class="row" style="padding: 2px 6px">小红书</span>
+      <b id="name" style="min-width: 0; overflow: hidden; white-space: nowrap">主号小红书示例号</b>
+      <small id="group">户外露营主号</small>
+    </div>
+    <label id="label" class="row" style="width: 120px"><svg class="icon"></svg>我已核对账号、文案、可见范围与排期</label>
+    <div id="pushed" class="row" style="width: 300px">发布素材<svg class="icon" style="margin-left: auto"></svg></div>
+    <div id="spread" class="row" style="width: 300px; justify-content: space-between">发布素材<svg class="icon"></svg></div>
+    <div id="centered" class="row" style="width: 300px; justify-content: center">发布素材</div>
+    <div id="pair" class="row" style="width: 300px; justify-content: center"><svg class="icon"></svg>发布素材</div>
+    <div id="wrapping" class="row" style="width: 120px; flex-wrap: wrap"><svg class="icon"></svg>发布素材<svg class="icon"></svg><svg class="icon"></svg><svg class="icon"></svg></div>
+    <div id="grid" style="display: grid; grid-template-columns: 16px 1fr; width: 200px"><svg class="icon"></svg>发布素材</div>
+    <p id="measured" style="max-width: 40ch">一次上传素材与主文案，按跨平台矩阵组一键错峰群发，并统一追踪全平台发布进度。</p>
+  \`;
+  const ids = ['badge', 'label', 'pushed', 'spread', 'centered', 'pair', 'wrapping', 'grid'];
+  const place = (id) => Array.from($('#' + id).querySelectorAll(':scope > svg'), (icon) => {
+    const { left, top } = $('#' + id).getBoundingClientRect();
+    const rect = icon.getBoundingClientRect();
+    return Math.round(rect.left - left) + ',' + Math.round(rect.top - top);
+  }).join(' ');
+  const before = Object.fromEntries(ids.map((id) => [id, {
+    lines: lines(textOf(id)), icons: place(id), left: contents(textOf(id)).getBoundingClientRect().left - $('#' + id).getBoundingClientRect().left,
+  }]));
+  const groupLines = lines($('#group').firstChild);
+  const measured = $('#measured').getBoundingClientRect().width;
+
+  const translator = new PageTranslator(null);
+  translator.activate('Korean_한국어');
+  await wait(1500);
+
+  for (const id of ids) {
+    const text = contents(textOf(id)).getBoundingClientRect();
+    const translation = overlay(id).getBoundingClientRect();
+    check(lines(textOf(id)) === before[id].lines, id + ': the original went from ' + before[id].lines + ' to ' + lines(textOf(id)) + ' lines');
+    check(translation.top >= text.bottom - 1, id + ': the translation is not under the original');
+    check(translation.width >= 48, id + ': the translation stands in a column ' + Math.round(translation.width) + 'px wide');
+    check(place(id) === before[id].icons, id + ': icons moved from ' + before[id].icons + ' to ' + place(id));
+    if (id !== 'badge') check(Math.abs(text.left - $('#' + id).getBoundingClientRect().left - before[id].left) < 1, id + ': the original moved sideways');
+  }
+  check(lines($('#group').firstChild) === groupLines, 'The badge squeezed the text next to it');
+
+  // Alone, the translation takes the original's place in the row.
+  fixture.setMode('translationOnly');
+  await wait(50);
+  check(getComputedStyle($('#badge')).display === 'flex', 'The row was still laid out for two texts');
+  check(overlay('badge').getBoundingClientRect().width >= 48, 'The translation alone stands in a column');
+  // A width in letters of the original (40ch) stays, though the original is hidden by making it 0px.
+  check(Math.abs(overlay('measured').getBoundingClientRect().width - measured) < 1,
+    'A paragraph ' + measured + 'px wide holds a translation ' + overlay('measured').getBoundingClientRect().width + 'px wide');
+  fixture.setMode('bilingual');
+  await wait(50);
+  check(overlay('badge').getBoundingClientRect().top >= contents(textOf('badge')).getBoundingClientRect().bottom - 1, 'Back to both, they are side by side');
+
+  // The page drops a translation (a re-render), and then translation stops: every row is as it was.
+  overlay('pushed').remove();
+  await wait(50);
+  check(getComputedStyle($('#pushed')).display === 'flex', 'A row stayed changed after the page removed its translation');
+  translator.deactivate();
+  check(ids.every((id) => getComputedStyle($('#' + id)).display === (id === 'grid' ? 'grid' : 'flex')), 'Turning translation off left a row changed');
+  check(Math.abs($('#measured').getBoundingClientRect().width - measured) < 1 && !$('#measured').getAttribute('style').includes('shizue'),
+    'Turning translation off left a paragraph changed: ' + $('#measured').getAttribute('style'));
+}
+run().then(() => { document.body.dataset.result = 'passed'; }, (error) => {
+  document.body.dataset.result = 'failed';
+  document.getElementById('result').textContent = error.stack;
+});
+`;
+
 // Bundles a test script with the stubbed extension APIs and runs it on a page in headless Chrome.
 async function runInChrome(script) {
   const directory = await mkdtemp(join(tmpdir(), 'shizue-page-translation-'));
@@ -447,6 +535,9 @@ test('A failed paragraph can be tried again; same-language text and private valu
 
 test('Batches go three at a time, those on screen first, stop when translation does, and say why they failed',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(queueTest));
+
+test('A translation goes under its original in a row or a grid, and neither is squeezed into a column',
+  { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(layoutTest));
 
 test('Private values are found without catching dates, versions or plain numbers', async () => {
   const { splitSensitive } = await import('../src/lib/sensitiveText.ts');
