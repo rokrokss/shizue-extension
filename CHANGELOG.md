@@ -7,6 +7,7 @@
 - Ask from your phone, and Shizue does it in this browser: it opens tabs behind yours, clicks and types, and asks on the phone before a new site and before sending, paying or deleting. The browser has to be open and the computer awake
 - A new Sign in with ChatGPT chats with Sol and translates with Luna, whatever order the account lists its models in. Models you already chose stay
 - A picture an answer names on the web is shown as a link and is not loaded
+- Rewrite, in the toolbar over selected text, is marked by a magic wand in place of the pencil
 - Fix the end of the chat slipping under the edge when something appeared by itself: browser control's approval cards, an error before the first word, an answer retried after stopping
 
 ## v0.6.11
