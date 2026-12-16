@@ -22,7 +22,6 @@
     "test:brain": "node --experimental-strip-types --test tests/brain.test.mjs tests/tab-copy.test.mjs tests/phone-browser.test.mjs",
     "test:models": "node --experimental-strip-types --test tests/model-*.test.mjs",
     "test:panel": "node --experimental-strip-types --test --test-concurrency=1 tests/panel-*.test.mjs tests/content-recovery.test.mjs",
-    "test:plot-signin": "node --experimental-strip-types --test tests/plot-signin.test.mjs",
     "test:live-caption": "node --experimental-strip-types --test tests/live-caption.test.mjs",
     "test:netflix": "node --experimental-strip-types --test tests/netflix.test.mjs",
     "test:lecture-captions": "node --experimental-strip-types --test tests/lecture-captions.test.mjs",

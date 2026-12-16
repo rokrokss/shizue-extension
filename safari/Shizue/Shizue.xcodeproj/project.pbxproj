@@ -30,7 +30,6 @@
 		90B29E083078FB5100783D11 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B29DC93078FB5100783D11 /* SafariWebExtensionHandler.swift */; };
 		90B29E093078FB5100783D11 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B29DC93078FB5100783D11 /* SafariWebExtensionHandler.swift */; };
 		90B29E273078FB5200783D11 /* panel-theme.js in Resources */ = {isa = PBXBuildFile; fileRef = 90B29E1B3078FB5200783D11 /* panel-theme.js */; };
-		B7C1A0E33078FB5200783D11 /* plot-signin-rules.json in Resources */ = {isa = PBXBuildFile; fileRef = B7C1A0E13078FB5200783D11 /* plot-signin-rules.json */; };
 		B7C1A0E43078FB5200783D11 /* pdfjs in Resources */ = {isa = PBXBuildFile; fileRef = B7C1A0E23078FB5200783D11 /* pdfjs */; };
 		90B29E283078FB5200783D11 /* chatgpt-callback.html in Resources */ = {isa = PBXBuildFile; fileRef = 90B29E1C3078FB5200783D11 /* chatgpt-callback.html */; };
 		90B29E293078FB5200783D11 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 90B29E1D3078FB5200783D11 /* background.js */; };
@@ -44,7 +43,6 @@
 		90B29E313078FB5200783D11 /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = 90B29E253078FB5200783D11 /* fonts */; };
 		90B29E323078FB5200783D11 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 90B29E263078FB5200783D11 /* assets */; };
 		90B29E333078FB5200783D11 /* panel-theme.js in Resources */ = {isa = PBXBuildFile; fileRef = 90B29E1B3078FB5200783D11 /* panel-theme.js */; };
-		B7C1A0E53078FB5200783D11 /* plot-signin-rules.json in Resources */ = {isa = PBXBuildFile; fileRef = B7C1A0E13078FB5200783D11 /* plot-signin-rules.json */; };
 		B7C1A0E63078FB5200783D11 /* pdfjs in Resources */ = {isa = PBXBuildFile; fileRef = B7C1A0E23078FB5200783D11 /* pdfjs */; };
 		90B29E343078FB5200783D11 /* chatgpt-callback.html in Resources */ = {isa = PBXBuildFile; fileRef = 90B29E1C3078FB5200783D11 /* chatgpt-callback.html */; };
 		90B29E353078FB5200783D11 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 90B29E1D3078FB5200783D11 /* background.js */; };
@@ -120,7 +118,6 @@
 		90B29DF63078FB5100783D11 /* Shizue Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Shizue Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		90B29DFB3078FB5100783D11 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		90B29E1B3078FB5200783D11 /* panel-theme.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "panel-theme.js"; path = "../../../dist/safari-mv3/panel-theme.js"; sourceTree = "<group>"; };
-		B7C1A0E13078FB5200783D11 /* plot-signin-rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "plot-signin-rules.json"; path = "../../../dist/safari-mv3/plot-signin-rules.json"; sourceTree = "<group>"; };
 		B7C1A0E23078FB5200783D11 /* pdfjs */ = {isa = PBXFileReference; lastKnownFileType = folder; name = pdfjs; path = "../../../dist/safari-mv3/pdfjs"; sourceTree = "<group>"; };
 		90B29E1C3078FB5200783D11 /* chatgpt-callback.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = "chatgpt-callback.html"; path = "../../../dist/safari-mv3/chatgpt-callback.html"; sourceTree = "<group>"; };
 		90B29E1D3078FB5200783D11 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = "../../../dist/safari-mv3/background.js"; sourceTree = "<group>"; };
@@ -255,7 +252,6 @@
 			isa = PBXGroup;
 			children = (
 				90B29E1B3078FB5200783D11 /* panel-theme.js */,
-				B7C1A0E13078FB5200783D11 /* plot-signin-rules.json */,
 				B7C1A0E23078FB5200783D11 /* pdfjs */,
 				90B29E1C3078FB5200783D11 /* chatgpt-callback.html */,
 				90B29E1D3078FB5200783D11 /* background.js */,
@@ -424,7 +420,6 @@
 				90B29E3A3078FB5200783D11 /* _locales in Resources */,
 				90B29E383078FB5200783D11 /* content-scripts in Resources */,
 				90B29E333078FB5200783D11 /* panel-theme.js in Resources */,
-				B7C1A0E53078FB5200783D11 /* plot-signin-rules.json in Resources */,
 				B7C1A0E63078FB5200783D11 /* pdfjs in Resources */,
 				90B29E353078FB5200783D11 /* background.js in Resources */,
 				90B29E343078FB5200783D11 /* chatgpt-callback.html in Resources */,
@@ -443,7 +438,6 @@
 				90B29E2E3078FB5200783D11 /* _locales in Resources */,
 				90B29E2C3078FB5200783D11 /* content-scripts in Resources */,
 				90B29E273078FB5200783D11 /* panel-theme.js in Resources */,
-				B7C1A0E33078FB5200783D11 /* plot-signin-rules.json in Resources */,
 				B7C1A0E43078FB5200783D11 /* pdfjs in Resources */,
 				90B29E293078FB5200783D11 /* background.js in Resources */,
 				90B29E283078FB5200783D11 /* chatgpt-callback.html in Resources */,

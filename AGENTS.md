@@ -9,7 +9,7 @@ pnpm dev                 # dev build with hot reload
 pnpm build               # production build into dist/chrome-mv3/
 pnpm compile             # type check (tsc --noEmit)
 pnpm zip                 # store ZIP
-pnpm test:models         # also test:chat, test:panel, test:chatgpt, test:plot-signin, test:live-caption, test:netflix,
+pnpm test:models         # also test:chat, test:panel, test:chatgpt, test:live-caption, test:netflix,
                          # test:youtube-captions, test:page-translation
 store/render.sh          # Chrome Web Store images, store/src → store/out
 site/build.sh            # shizue.net landing page into _site/
@@ -80,7 +80,6 @@ site/build.sh            # shizue.net landing page into _site/
 
 - `chatgpt:` refs use the user's ChatGPT plan through OpenAI's open-source OAuth flow, entirely inside the extension. `lib/chatgptAuth.ts` and `lib/chatgptResponses.ts` are pure; `services/background/chatgpt.ts` wires them to storage. Only the background reads `STORAGE_CHATGPT_CREDENTIALS`; the UI sees `STORAGE_CHATGPT_CONNECTION`.
 - The flow requires the redirect `http://127.0.0.1:<port>/auth/callback`, where nothing listens. A DNR session rule redirects that navigation to the web-accessible `chatgpt-callback.html`, which hands the query to the background and closes its tab.
-- Shizue Plot (`plot.shizue.net`) uses the same loopback trick through static rules in `public/plot-signin-rules.json`, and the extension only answers the site's presence ping. `PLOT_ORIGINS` in `lib/plotSignIn.ts`, `externally_connectable` in `wxt.config.ts` and the rule targets must list the same origins.
 
 ## Look
 
