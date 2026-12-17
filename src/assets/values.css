@@ -3,6 +3,10 @@
 :host {
   --sz-row: 50px;
   --sz-button-least: 64px;
+  --sz-switch-wide: 48px;
+  --sz-switch-high: 24px;
+  --sz-switch-knob-wide: 28px;
+  --sz-switch-knob-high: 20px;
   --sz-process-height: 224px;
 }
 :root,
@@ -19,6 +23,8 @@
   --sz-edge: #8a8a85;
   --sz-action: #0b7a6e;
   --sz-mint: #32ccbc;
+  --sz-switch-off: #cdcdc8;
+  --sz-switch-knob: #ffffff;
   --sz-button: #10302b;
 }
 [data-sz-look='dark'],
@@ -34,5 +40,7 @@
   --sz-edge: #70706b;
   --sz-action: #5ad6c8;
   --sz-mint: #32ccbc;
+  --sz-switch-off: #5a5a55;
+  --sz-switch-knob: #f2f2ee;
   --sz-button: #10302b;
 }

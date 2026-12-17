@@ -12,6 +12,8 @@ export const VALUES = {
     edge: '#8a8a85',
     action: '#0b7a6e',
     mint: '#32ccbc',
+    switchOff: '#cdcdc8',
+    switchKnob: '#ffffff',
     button: '#10302b',
   },
   dark: {
@@ -26,6 +28,8 @@ export const VALUES = {
     edge: '#70706b',
     action: '#5ad6c8',
     mint: '#32ccbc',
+    switchOff: '#5a5a55',
+    switchKnob: '#f2f2ee',
     button: '#10302b',
   },
 } as const;

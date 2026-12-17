@@ -88,12 +88,21 @@
   .sz-rows .sz-value { padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: end; }
   .sz-value[aria-expanded='true'] > svg { transform: rotate(180deg); }
 
-  .sz-switch { flex: none; position: relative; display: inline-block; width: 44px; height: 26px; padding: 0; border: 2px solid var(--sz-edge); border-radius: 13px; background: var(--sz-paper); cursor: pointer; }
-  .sz-switch::before { content: ''; position: absolute; top: 4px; left: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--sz-edge); transition: left .15s, width .15s, height .15s, top .15s; }
-  .sz-switch[aria-checked='true'] { border-color: var(--sz-mint); background: var(--sz-mint); }
-  .sz-switch[aria-checked='true']::before { top: 1px; left: 19px; width: 20px; height: 20px; background: var(--sz-on-ink); }
-  .sz-switch:focus-visible { outline-offset: 2px; }
-  .sz-switch:disabled { opacity: .4; cursor: not-allowed; }
+  /* A track with no line around it, and in it a long knob, as large and as light on as off. While it is held the
+     knob is 4 longer. The border is there for a contrast theme, which draws it. */
+  .sz-switch { flex: none; position: relative; display: inline-block; width: var(--sz-switch-wide); height: var(--sz-switch-high); padding: 0; border: 1px solid transparent; border-radius: 12px; background: var(--sz-switch-off); cursor: pointer; transition: background-color .25s ease-out; }
+  .sz-switch::before { content: ''; position: absolute; top: 1px; left: 1px; width: var(--sz-switch-knob-wide); height: var(--sz-switch-knob-high); border-radius: 10px; background: var(--sz-switch-knob); transition: left .3s cubic-bezier(.32, .72, 0, 1), width .15s ease-out; }
+  /* Pressed in 32, as in a caption menu nothing else of its line presses it. */
+  .sz-switch::after { content: ''; position: absolute; inset: -5px -1px; }
+  .sz-switch[aria-checked='true'] { background: var(--sz-mint); }
+  .sz-switch[aria-checked='true']::before { left: calc(100% - var(--sz-switch-knob-wide) - 1px); }
+  .sz-switch:active:not(:disabled)::before { width: calc(var(--sz-switch-knob-wide) + 4px); }
+  .sz-switch[aria-checked='true']:active:not(:disabled)::before { left: calc(100% - var(--sz-switch-knob-wide) - 5px); }
+  /* Outside the track, where it can't run into the knob; `button` outweighs the rule for all of them above. */
+  button.sz-switch:focus-visible { outline-offset: 2px; }
+  .sz-switch:disabled { opacity: .55; cursor: not-allowed; }
+  @media (forced-colors: active) { .sz-switch::before { background: ButtonText; } }
+  @media (prefers-reduced-motion: reduce) { .sz-switch, .sz-switch::before { transition: none; } }
   .sz-tick { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--sz-edge); border-radius: 4px; color: var(--sz-on-ink); }
   [aria-checked='true'] > .sz-tick { border-color: var(--sz-mint); background: var(--sz-mint); }
   [aria-checked='false'] > .sz-tick > svg { display: none; }
