@@ -8,6 +8,7 @@
 - A new Sign in with ChatGPT chats with Sol and translates with Luna, whatever order the account lists its models in. Models you already chose stay
 - A picture an answer names on the web is shown as a link and is not loaded
 - Rewrite, in the toolbar over selected text, is marked by a magic wand in place of the pencil
+- The on/off switches are drawn as in the Shizue app: a long light knob on a gray or mint track, with no outline
 - Fix page translation turning text on its side, one letter to a line: in badges and labels the translation stood beside the original and squeezed both, and with only the translation shown, paragraphs whose width the page sets in letters shrank to nothing
 - Fix the end of the chat slipping under the edge when something appeared by itself: browser control's approval cards, an error before the first word, an answer retried after stopping
 
