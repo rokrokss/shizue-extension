@@ -7,12 +7,10 @@ import { useTranslation } from 'react-i18next';
 // Over the chat: past chats at one end, and studying, a new chat and the settings at the other.
 const ChatHead = ({
   onHistory,
-  onTranslateMode,
   onNewChat,
   onSettings,
 }: {
   onHistory: () => void;
-  onTranslateMode: () => void;
   onNewChat: () => void;
   onSettings: () => void;
 }) => {
@@ -25,7 +23,7 @@ const ChatHead = ({
       ) : null}
       <HeadMark label={t('chat.history')} icon="history" onClick={onHistory} />
       <span className="sz:flex-1" />
-      <StudyMenu onTranslateMode={onTranslateMode} />
+      <StudyMenu />
       <HeadMark label={t('chat.newChat')} icon="edit" onClick={onNewChat} />
       <TopMenu onSettingsClick={onSettings} />
     </div>

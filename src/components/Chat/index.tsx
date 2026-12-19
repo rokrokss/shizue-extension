@@ -459,54 +459,6 @@ const Chat = () => {
     return tid;
   };
 
-  const addTranslateModeMessage = async (tId: string) => {
-    const text = t('chat.translateModeDescription');
-    const id = crypto.randomUUID();
-
-    setMessagesThreadId(tId);
-    setMessages((prev) => {
-      if (messagesThreadId !== tId) prev = [];
-      actionType.current = 'chat';
-      // human 메시지 + AI 메시지를 추가하므로 AI 메시지는 prev.length + 1 위치
-      aiIndexRef.current = prev.length + 1;
-      return [
-        ...prev,
-        {
-          id,
-          role: 'human',
-          actionType: 'chat',
-          content: text,
-          done: true,
-          onInterrupt: false,
-          stopped: false,
-          translateMode: true,
-        },
-        {
-          role: 'ai',
-          actionType: 'chat',
-          content: '',
-          done: false,
-          onInterrupt: false,
-          stopped: false,
-        },
-      ];
-    });
-
-    await addMessage({
-      id,
-      threadId: tId,
-      role: 'human',
-      actionType: 'chat',
-      content: text,
-      createdAt: Date.now(),
-      done: true,
-      onInterrupt: false,
-      stopped: false,
-      translateMode: true,
-    });
-    await touchThread(tId);
-  };
-
   const addHumanMessage = async (
     tId: string,
     text: string,
@@ -913,63 +865,10 @@ const Chat = () => {
     switchThread(undefined);
   };
 
-  const handleTranslateMode = async () => {
-    threadLoader.invalidate();
-    setChatStatus('waiting');
-
-    let tId = threadId;
-    if (!tId) {
-      tId = await createThread(t('chat.translateMode').slice(0, 20));
-      setThreadId(tId);
-    }
-
-    await addTranslateModeMessage(tId);
-    follow();
-
-    startStream(
-      { threadId: tId, actionType: actionType.current },
-      {
-        onContextTruncated: markContextTruncated,
-        onReasoning: appendReasoning,
-        onThinkingMs: markThinkingMs,
-        onWebSearches: showWebSearches,
-        onAnswerRestarted: restartAnswer,
-        onContextUsage: markContextUsage,
-        onDelta: (delta) =>
-          setMessages((cur) => {
-            const updatedMessages = updateAIMessage(cur, {
-              content: (cur[aiIndexRef.current]?.content || '') + delta,
-              done: false,
-              onInterrupt: false,
-            });
-            return updatedMessages;
-          }),
-        onDone: () => {
-          setMessages((cur) =>
-            // The AI slot may not exist yet if the stream ends before the first delta.
-            updateAIMessage(cur, { done: true, onInterrupt: false })
-          );
-          touchThread(tId);
-          setChatStatus('idle');
-        },
-        onError: (err, errorCode) => {
-          errorLog('Chat Stream error:', err);
-          setMessages((cur) =>
-            // The AI slot may not exist yet if the request fails before the first delta.
-            updateAIMessage(cur, { done: false, onInterrupt: true, errorMessage: err, errorCode })
-          );
-          touchThread(tId);
-          setChatStatus('idle');
-        },
-      }
-    );
-  };
-
   return (
     <div className="sz-chat sz-paper sz:w-full sz:h-full sz:flex sz:flex-col sz:items-center">
       <ChatHead
         onHistory={handleOpenHistory}
-        onTranslateMode={() => void handleTranslateMode()}
         onNewChat={() => void handleNewChat()}
         onSettings={handleTopMenuSettingsClick}
       />
