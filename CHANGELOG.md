@@ -10,6 +10,7 @@
 - Rewrite, in the toolbar over selected text, is marked by a magic wand in place of the pencil
 - Translate Mode is gone from the chat's Study menu, which now holds Memo and Word list. Chats that used it stay as they were
 - The on/off switches are drawn as in the Shizue app: a long light knob on a gray or mint track, with no outline
+- Browser control shows what it does on the page: mint light around the edges, a pointer that goes to what it presses, and square dots that spread from there. It rests while the model thinks, and keeps still when the computer is set to reduce motion
 - Fix page translation turning text on its side, one letter to a line: in badges and labels the translation stood beside the original and squeezed both, and with only the translation shown, paragraphs whose width the page sets in letters shrank to nothing
 - Fix the end of the chat slipping under the edge when something appeared by itself: browser control's approval cards, an error before the first word, an answer retried after stopping
 

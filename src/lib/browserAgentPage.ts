@@ -16,8 +16,12 @@ type AgentGlobals = {
     label: HTMLElement;
     button: HTMLElement;
     resume: HTMLElement;
+    glow: HTMLElement;
+    pointer: SVGElement;
+    waiting: boolean;
   };
-  __shizueAgentRing?: (element: Element | null) => void;
+  // `point`: where in the element, when that isn't its middle.
+  __shizueAgentRing?: (element: Element | null, point?: { x: number; y: number }) => void;
   // A click on the pill, from the listener that hears it before the page can stop it
   // (entrypoints/agent-pill.content.ts); true when it pressed one of the pill's buttons.
   __shizueAgentPillPress?: (event: MouseEvent) => boolean;
@@ -574,9 +578,9 @@ export function cancelPick() {
 }
 
 // Before a screenshot: each numbered control on screen gets a badge with its number, and the
-// agent's own frame and pill step aside. `false` puts things back. Gives the viewport's size in CSS
+// agent's own light and pill step aside. `false` puts things back. Gives the viewport's size in CSS
 // pixels, which the screenshot is scaled to.
-export function markElements(on: boolean): { width: number; height: number } {
+export async function markElements(on: boolean): Promise<{ width: number; height: number }> {
   const globals = globalThis as unknown as AgentGlobals;
   globals.__shizueAgentMarks?.remove();
   globals.__shizueAgentMarks = undefined;
@@ -619,6 +623,12 @@ export function markElements(on: boolean): { width: number; height: number } {
   }
   document.documentElement.append(host);
   globals.__shizueAgentMarks = host;
+  // A capture takes what is on screen, which is still the page as it was until the next frame has
+  // been drawn. A window that is covered draws none.
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    setTimeout(resolve, 300);
+  });
   return size;
 }
 
@@ -627,7 +637,7 @@ export async function clickAt(point: { x: number; y: number }): Promise<{ ok: bo
   const globals = globalThis as unknown as AgentGlobals;
   const element = document.elementFromPoint(point.x, point.y);
   if (!element) return { ok: false, error: 'not_found' };
-  globals.__shizueAgentRing?.(element);
+  globals.__shizueAgentRing?.(element, point);
   await new Promise((resolve) => setTimeout(resolve, 150));
   // What the page does from here on is its answer.
   if (globals.__shizueAgentWatch) Object.assign(globals.__shizueAgentWatch, { changedAt: null, acted: element });
@@ -722,8 +732,9 @@ export function takeDialogs(): AskedDialog[] {
   );
 }
 
-// While the agent works the tab: a soft frame around the page, a pill at the top saying so with a
-// button to stop (it sends `labels.stopAction`), and the ring an action draws around its element.
+// While the agent works the tab: light around the page, a pill at the top saying so with a button to
+// stop (it sends `labels.stopAction`), and at an action the ring around its element, a pointer that
+// goes there and square dots that spread from it.
 // On the user's turn the pill says what to do and gets a button to hand back (`resume` sends
 // `resumeAction`, for a real click only). `null` takes it all away.
 export function showAgentOverlay(
@@ -759,17 +770,29 @@ export function showAgentOverlay(
     style.textContent = `${state.css}
       /* The page's own !important rules can't hide the frame and its stop button: the shadow's win. */
       :host { display: block !important; opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; clip-path: none !important; }
-      .frame { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px var(--mint); animation: breathe 2.4s ease-in-out infinite; }
+      .glow, .dots { position: fixed; top: 0; left: 0; pointer-events: none; color: var(--mint); }
+      .glow { width: 100%; height: 100%; transition: opacity 240ms ease; }
+      .glow.faint { opacity: 0.5; }
+      .dots { image-rendering: pixelated; }
+      .pointer { position: fixed; top: -2px; left: -4px; width: 24px; height: 24px; pointer-events: none; fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; stroke-linejoin: round; opacity: 0; transform-origin: 4px 2px; transition: translate 140ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 140ms ease; }
+      .pointer.on { opacity: 1; }
       .pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); animation: drop 240ms ease-out both; }
       .label { overflow: hidden; text-overflow: ellipsis; max-width: min(60vw, 520px); }
       .ring { position: fixed; border-radius: 8px; pointer-events: none; opacity: 0; box-shadow: 0 0 0 2px var(--mint); transition: opacity 200ms ease, left 180ms ease, top 180ms ease, width 180ms ease, height 180ms ease; }
       .ring.on { opacity: 1; }
-      @keyframes breathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
       @keyframes drop { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
-      @media (prefers-reduced-motion: reduce) { .frame, .pill { animation: none; } .ring { transition: none; } }
+      @media (prefers-reduced-motion: reduce) { .pill { animation: none; } .ring, .glow, .pointer { transition: none; } }
     `;
-    const frame = document.createElement('div');
-    frame.className = 'frame';
+    const glow = document.createElement('canvas');
+    glow.className = 'glow';
+    const dots = document.createElement('canvas');
+    dots.className = 'dots';
+    const pointer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    pointer.setAttribute('class', 'pointer');
+    pointer.setAttribute('viewBox', '0 0 24 24');
+    const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    arrow.setAttribute('d', 'M4 2v17l4.4-3.9 2.9 6.4 3-1.3-2.9-6.3 5.9-.5z');
+    pointer.append(arrow);
     const ring = document.createElement('div');
     ring.className = 'ring';
     const pill = document.createElement('div');
@@ -788,12 +811,201 @@ export function showAgentOverlay(
       pill.addEventListener(type, (event) => event.stopPropagation());
     }
     pill.append(dot, label, button, resume);
-    shadow.append(style, frame, ring, pill);
+    shadow.append(style, glow, dots, ring, pointer, pill);
     document.documentElement.append(host);
-    overlay = { host, dot, label, button, resume };
+    overlay = { host, dot, label, button, resume, glow, pointer, waiting: state.waitingNow };
     globals.__shizueAgentOverlay = overlay;
+
+    // The light and the dots move as the work starts on the page, when a band of light goes up it,
+    // and at each action, and rest while the model thinks: an animation as large as the page that
+    // never ends keeps the GPU busy.
+    const GLOW = 4; // The page's pixels to one of the light's, which is blurred anyway.
+    const DOT = 3; // A dot's side, and one pixel of the dots' canvas.
+    const PITCH = 3; // From one dot to the next, in dots.
+    const GLIDE_MS = 140; // The pointer's way, within the wait before an action.
+    const SPREAD_MS = 1700;
+    const FADE_MS = 500;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const [red, green, blue] = (getComputedStyle(glow).color.match(/\d+/g) ?? []).map(Number);
+    const lightContext = glow.getContext('2d')!;
+    const dotsContext = dots.getContext('2d')!;
+    const born = performance.now();
+    let width = 0;
+    let height = 0;
+    let edge = new Float32Array(0);
+    let lightImage: ImageData;
+    let dotsImage: ImageData;
+    let until = 0;
+    let drawn = 0;
+    let frame = 0;
+    // How far the dots are lit, and how far the light has drifted along the sides.
+    let life = 0;
+    let drift = 0;
+    let from = { x: 0, y: 0 };
+    let to = { x: 0, y: 0 };
+    let glided = -Infinity;
+    let presses: { x: number; y: number; time: number }[] = [];
+
+    const between = (value: number) => Math.min(1, Math.max(0, value));
+    const smooth = (start: number, end: number, value: number) => {
+      const t = between((value - start) / (end - start));
+      return t * t * (3 - 2 * t);
+    };
+    const random = (x: number, y: number) => {
+      const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return value - Math.floor(value);
+    };
+    const noise = (x: number, y: number) => {
+      const column = Math.floor(x);
+      const row = Math.floor(y);
+      const across = smooth(0, 1, x - column);
+      const down = smooth(0, 1, y - row);
+      const upper = random(column, row) * (1 - across) + random(column + 1, row) * across;
+      const lower = random(column, row + 1) * (1 - across) + random(column + 1, row + 1) * across;
+      return upper * (1 - down) + lower * down;
+    };
+
+    const draw = (now: number, resting: boolean) => {
+      const seconds = (now - born) / 1000;
+      const sweeping = !resting && seconds < 2.2;
+      const passed = Math.min(0.1, (now - drawn) / 1000);
+      drawn = now;
+      life = resting ? 0 : life + ((now < until - FADE_MS ? 1 : 0) - life) * 0.25;
+      drift += passed * 0.16 * life;
+      // How far below the front of the band, which has lit what it passed.
+      const risen = (height + 150) * smooth(0, 1.5, seconds) - height - 30;
+      const behind = (x: number, y: number) =>
+        sweeping
+          ? y + risen - 9 * Math.sin(x * 0.012 + seconds * 1.6) - 5 * Math.sin(x * 0.027 - seconds * 2)
+          : Infinity;
+      const flare = resting ? 1 : 1 + 0.4 * Math.exp(-Math.max(0, seconds - 1.1) * 1.6);
+
+      const lit = lightImage.data;
+      for (let row = 0, pixel = 0; row < glow.height; row++) {
+        const y = ((row + 0.5) * height) / glow.height;
+        const strength = 0.75 + 0.25 * Math.cos(2 * Math.PI * (y / height + drift));
+        for (let column = 0; column < glow.width; column++, pixel++) {
+          let alpha = Math.min(1, edge[pixel] * strength * flare);
+          let pale = 0;
+          if (sweeping) {
+            const depth = behind(((column + 0.5) * width) / glow.width, y);
+            const tail = depth < 0 ? between(1 + depth / 26) ** 3 : (1 - between(depth / 130)) ** 2.2;
+            const band = tail * (0.42 + 0.5 * edge[pixel]) * (1 - smooth(1.5, 2.2, seconds));
+            alpha = band + alpha * smooth(-18, 12, depth) * (1 - band);
+            pale = alpha > 0 ? (band / alpha) * 0.45 : 0;
+          }
+          lit[pixel * 4] = red + (255 - red) * pale;
+          lit[pixel * 4 + 1] = green + (255 - green) * pale;
+          lit[pixel * 4 + 2] = blue + (255 - blue) * pale;
+          lit[pixel * 4 + 3] = 255 * alpha;
+        }
+      }
+      lightContext.putImageData(lightImage, 0, 0);
+
+      const dotted = dotsImage.data.fill(0);
+      if (!resting) {
+        const way = 1 - (1 - between((now - glided) / GLIDE_MS)) ** 3;
+        const tip = { x: from.x + (to.x - from.x) * way, y: from.y + (to.y - from.y) * way };
+        const beat = Math.floor(seconds * 7);
+        // The same room on both sides of the last whole dot.
+        const left = Math.floor((dots.width % PITCH) / 2) + 1;
+        const top = Math.floor((dots.height % PITCH) / 2) + 1;
+        for (let row = top; row < dots.height; row += PITCH) {
+          for (let column = left; column < dots.width; column += PITCH) {
+            const x = (column + 0.5) * DOT;
+            const y = (row + 0.5) * DOT;
+            let light =
+              0.5 *
+              smooth(
+                0.52,
+                0.82,
+                0.62 * noise(x * 0.014 + seconds * 0.22, y * 0.02 - seconds * 0.3) +
+                  0.38 * noise(x * 0.05 - seconds * 0.3, y * 0.05 + seconds * 0.2)
+              );
+            if (presses.length) light += 0.75 * Math.exp(-((x - tip.x) ** 2 + (y - tip.y) ** 2) / 2600);
+            for (const press of presses) {
+              const age = (now - press.time) / 1000;
+              if (age <= 0 || age * 1000 >= SPREAD_MS) continue;
+              const off = Math.hypot(x - press.x, y - press.y) - age * 210;
+              light += 0.95 * Math.exp((-off * off) / 340) * (1 - (age * 1000) / SPREAD_MS);
+            }
+            light =
+              Math.min(1, light) *
+              life *
+              smooth(0, 60, behind(x, y)) *
+              smooth(6, 58, Math.min(x, width - x)) *
+              smooth(6, 58, Math.min(y, height - y));
+            if (light < 0.05 || random(x + beat * 0.37, y) > light * 1.5 + 0.12) continue;
+            const pixel = (row * dots.width + column) * 4;
+            dotted[pixel] = red;
+            dotted[pixel + 1] = green;
+            dotted[pixel + 2] = blue;
+            dotted[pixel + 3] = 255 * Math.min(0.9, light);
+          }
+        }
+      }
+      dotsContext.putImageData(dotsImage, 0, 0);
+    };
+    const tick = (now: number) => {
+      const resting = still || now >= until;
+      frame = resting ? 0 : requestAnimationFrame(tick);
+      if (width && (resting || now - drawn > 30)) draw(now, resting);
+    };
+    const wake = (ms: number) => {
+      until = Math.max(until, performance.now() + ms);
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const measure = () => {
+      // Out of the page for a screenshot (markElements), it has no size.
+      if (!host.clientWidth || (host.clientWidth === width && host.clientHeight === height)) return;
+      width = host.clientWidth;
+      height = host.clientHeight;
+      glow.width = Math.ceil(width / GLOW);
+      glow.height = Math.ceil(height / GLOW);
+      dots.width = Math.ceil(width / DOT);
+      dots.height = Math.ceil(height / DOT);
+      Object.assign(dots.style, { width: `${dots.width * DOT}px`, height: `${dots.height * DOT}px` });
+      lightImage = lightContext.createImageData(glow.width, glow.height);
+      dotsImage = dotsContext.createImageData(dots.width, dots.height);
+      // All four sides count toward how near an edge is, so the light bends round the corners. By the
+      // nearest side alone, two sides would meet in a crease.
+      const nearness = (at: number, size: number) => at ** -2.4 + (size - at) ** -2.4;
+      const across = Array.from({ length: glow.width }, (_, i) => nearness(((i + 0.5) * width) / glow.width, width));
+      const down = Array.from({ length: glow.height }, (_, i) => nearness(((i + 0.5) * height) / glow.height, height));
+      edge = new Float32Array(glow.width * glow.height);
+      for (let pixel = 0; pixel < edge.length; pixel++) {
+        const squared = (across[pixel % glow.width] + down[Math.floor(pixel / glow.width)]) ** (-2 / 2.4);
+        edge[pixel] = 0.58 * Math.exp(-squared / 480) + 0.42 * Math.exp(-squared / 45);
+      }
+      draw(performance.now(), still || performance.now() >= until);
+    };
+    wake(3000);
+    new ResizeObserver(measure).observe(host);
+
+    const glide = (point: { x: number; y: number }) => {
+      const target = { x: Math.min(width, Math.max(0, point.x)), y: Math.min(height, Math.max(0, point.y)) };
+      if (pointer.classList.contains('on')) {
+        from = to;
+      } else {
+        // The first time it comes from close by.
+        from = { x: target.x + (target.x > width / 2 ? -36 : 36), y: target.y + (target.y > height / 2 ? -44 : 44) };
+        pointer.style.transition = 'none';
+        pointer.style.translate = `${from.x}px ${from.y}px`;
+        pointer.getBoundingClientRect();
+        pointer.style.transition = '';
+      }
+      to = target;
+      pointer.classList.add('on');
+      pointer.style.translate = `${to.x}px ${to.y}px`;
+      if (still) return;
+      pointer.animate([{ scale: 1 }, { scale: 0.75 }, { scale: 1 }], { delay: GLIDE_MS, duration: 220 });
+      glided = performance.now();
+      presses = [...presses.filter((press) => glided - press.time < SPREAD_MS), { ...to, time: glided + GLIDE_MS }];
+      wake(GLIDE_MS + SPREAD_MS + FADE_MS);
+    };
+
     let fade: ReturnType<typeof setTimeout> | undefined;
-    globals.__shizueAgentRing = (element) => {
+    globals.__shizueAgentRing = (element, point) => {
       clearTimeout(fade);
       if (!element) return ring.classList.remove('on');
       const rect = element.getBoundingClientRect();
@@ -805,6 +1017,9 @@ export function showAgentOverlay(
       });
       ring.classList.add('on');
       fade = setTimeout(() => ring.classList.remove('on'), 1400);
+      // On the user's turn the ring follows their own pointer (pickElement).
+      if (globals.__shizueAgentOverlay?.waiting) return;
+      glide(point ?? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
     };
   }
   const stopAction = state.stopAction;
@@ -838,6 +1053,9 @@ export function showAgentOverlay(
     else return false;
     return true;
   };
+  overlay.waiting = state.waitingNow;
+  overlay.glow.classList.toggle('faint', state.waitingNow);
+  if (state.waitingNow) overlay.pointer.classList.remove('on');
   overlay.resume.hidden = !(state.waitingNow && state.resume && resumeAction);
   overlay.resume.textContent = state.resume ?? '';
   overlay.dot.className = state.waitingNow ? 'square' : 'square beats';
