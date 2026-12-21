@@ -23,7 +23,7 @@ import { askInPage } from '@/lib/bridgePage';
 import { floatStyle, pickedTheme } from '@/lib/floatStyle';
 import { MAIN_TEXT_EXCLUDE, readPageContent } from '@/lib/mainText';
 import { transcriptText, videoKey, type VideoTranscript } from '@/lib/videoTranscript';
-import { activityOf, askedDialogs, execute, screenshot, settle, snapshotOf } from '@/services/background/browserAgentHandler';
+import { askedDialogs, beginAction, execute, screenshot, settle, snapshotOf } from '@/services/background/browserAgentHandler';
 import { recoverTabContentScripts } from '@/services/background/contentScriptRecovery';
 import { readPdf } from '@/services/background/pdfTab';
 import { debugLog } from '@/logs';
@@ -409,9 +409,9 @@ const doAction = async (
   // The user may have stopped the agent here since the call came in.
   if ((await pausedTabs()).includes(tabId)) return { ...step, status: 'denied' };
   const frameId = element?.frameId ?? 0;
-  await activityOf(tabId, frameId, true);
+  const wasLoading = await beginAction(tabId, frameId);
   Object.assign(step, await execute(tabId, action, element));
-  await settle(tabId, frameId, action.kind, new AbortController().signal);
+  await settle(tabId, frameId, action.kind, new AbortController().signal, wasLoading);
   return step;
 };
 

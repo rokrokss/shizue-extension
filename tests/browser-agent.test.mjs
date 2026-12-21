@@ -6,6 +6,7 @@ import {
   agentUrl,
   browserControlMarkSplitter,
   elementLabel,
+  followsAtOnce,
   formatSnapshot,
   isChallengeFrame,
   looksCommitting,
@@ -51,6 +52,32 @@ test('Typing waits for the suggestions a search box fetches, even after the box 
   assert.equal(pageSettled('type', { elapsed: 400, sinceChange: 350, busy: false }), false);
   assert.equal(pageSettled('type', { elapsed: 700, sinceChange: 650, busy: false }), true);
   assert.equal(pageSettled('type', { elapsed: 700, sinceChange: null, busy: false }), true);
+});
+
+test('A page with the rest of it still loading is read once it is quiet for longer', () => {
+  const loading = true;
+  assert.equal(pageSettled('navigate', { elapsed: 400, sinceChange: 400, busy: false, loading }), false);
+  assert.equal(pageSettled('navigate', { elapsed: 500, sinceChange: 500, busy: false, loading }), true);
+  // Text or a spinner still comes, for a while.
+  assert.equal(pageSettled('navigate', { elapsed: 1400, sinceChange: 100, busy: false, loading }), false);
+  assert.equal(pageSettled('navigate', { elapsed: 1400, sinceChange: 900, busy: true, loading }), false);
+  assert.equal(pageSettled('navigate', { elapsed: 1500, sinceChange: 100, busy: true, loading }), true);
+  // An action on such a page waits for its own answer, as on any other.
+  assert.equal(pageSettled('click', { elapsed: 320, sinceChange: 300, busy: false, loading }), true);
+});
+
+test('Fields of a form are filled one after another, and only the last one is waited for', () => {
+  const type = { kind: 'type', ref: 1, text: 'Ada' };
+  const field = { ref: 1, tag: 'input', type: 'text', name: 'Name' };
+  assert.equal(followsAtOnce(type, field, { ...type, ref: 2 }), true);
+  assert.equal(followsAtOnce(type, field, undefined), false);
+  // What a click presses may need the page to have taken the text, and a choice may change the form.
+  assert.equal(followsAtOnce(type, field, { kind: 'click', ref: 3 }), false);
+  assert.equal(followsAtOnce({ kind: 'select', ref: 1, text: 'Korea' }, field, { ...type, ref: 2 }), false);
+  assert.equal(followsAtOnce({ ...type, submit: true }, field, { ...type, ref: 2 }), false);
+  // A box that suggests is given the time for it.
+  assert.equal(followsAtOnce(type, { ...field, search: true }, { ...type, ref: 2 }), false);
+  assert.equal(followsAtOnce(type, { ...field, role: 'combobox' }, { ...type, ref: 2 }), false);
 });
 
 test('A reply is read flat or nested, fenced or not, and bad ones are refused', () => {

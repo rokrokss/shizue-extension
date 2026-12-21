@@ -19,6 +19,7 @@ import {
   AgentTab,
   BROWSER_AGENT_MAX_STEPS,
   elementLabel,
+  followsAtOnce,
   formatSnapshot,
   needsApproval,
   PageElement,
@@ -43,6 +44,7 @@ import {
   runWebMcpTool,
   showAgentOverlay,
   snapshotPage,
+  stillComing,
   takeDialogs,
   waitForText,
 } from '@/lib/browserAgentPage';
@@ -67,6 +69,8 @@ const PAGE_TEXT_CHARS = 5000;
 const LEFT_OUT = '(page details left out)';
 const SETTLE_TIMEOUT_MS = 10_000;
 const SETTLE_POLL_MS = 100;
+// For a page's frames, before it is read without those that haven't come.
+const FRAMES_TIMEOUT_MS = 1000;
 
 // An approval card's answer: 'always' allows a site for good.
 type Approval = boolean | 'always';
@@ -147,6 +151,7 @@ const webMcpToolsOf = async (tabId: number): Promise<WebMcpTool[]> => {
     const injections = await chrome.scripting.executeScript({
       target: { tabId, allFrames: true },
       world: 'MAIN',
+      injectImmediately: true,
       func: readWebMcpTools,
     });
     const seen = new Set<string>();
@@ -164,12 +169,36 @@ const webMcpToolsOf = async (tabId: number): Promise<WebMcpTool[]> => {
   }
 };
 
+// Until the page and its frames are there to read, or their time is up. Without injectImmediately
+// Chrome answers only once every frame has been parsed, and one ad that never comes holds up the
+// others, so whatever runs in all frames asks for it.
+const framesReady = async (tabId: number) => {
+  const start = Date.now();
+  for (;;) {
+    const frames = await chrome.scripting
+      .executeScript({
+        target: { tabId, allFrames: true },
+        injectImmediately: true,
+        func: stillComing,
+        args: [FRAMES_TIMEOUT_MS],
+      })
+      .catch(() => []);
+    const waited = Date.now() - start;
+    const waiting = frames.some(
+      ({ frameId, result }) => result && waited < (frameId === 0 ? SETTLE_TIMEOUT_MS : FRAMES_TIMEOUT_MS)
+    );
+    if (!waiting) return;
+    await sleep(SETTLE_POLL_MS);
+  }
+};
+
 // The page and its frames (a form or a document embedded from elsewhere), read together, with the
 // tools the site offers.
 export const snapshotOf = async (tabId: number): Promise<PageSnapshot | null> => {
   const read = (target: chrome.scripting.InjectionTarget) =>
-    chrome.scripting.executeScript({ target, func: snapshotPage, args: [PAGE_TEXT_CHARS] });
+    chrome.scripting.executeScript({ target, injectImmediately: true, func: snapshotPage, args: [PAGE_TEXT_CHARS] });
   try {
+    await framesReady(tabId);
     // A frame that can't be read leaves the page itself.
     const [injections, tools] = await Promise.all([
       read({ tabId, allFrames: true }).catch(() => read({ tabId, frameIds: [0] })),
@@ -272,34 +301,63 @@ const imageName = (dataUrl: string, number: number) => {
   return `image-${number}.${type === 'jpeg' ? 'jpg' : type.replace(/\+.*$/, '')}`;
 };
 
-export const activityOf = async (tabId: number, frameId: number, begin: boolean) => {
+const activityOf = async (tabId: number, frameId: number, begin: boolean) => {
   const [injection] = await chrome.scripting
-    .executeScript({ target: { tabId, frameIds: [frameId] }, func: pageActivity, args: [begin] })
+    .executeScript({
+      target: { tabId, frameIds: [frameId] },
+      injectImmediately: true,
+      func: pageActivity,
+      args: [begin],
+    })
     .catch(() => []);
   return injection?.result as ReturnType<typeof pageActivity> | undefined;
 };
 
+// Before an action: starts following what the page does. Tells whether the tab was loading already,
+// for settle.
+export const beginAction = async (tabId: number, frameId: number) => {
+  const [tab] = await Promise.all([chrome.tabs.get(tabId).catch(() => null), activityOf(tabId, frameId, true)]);
+  return tab?.status === 'loading';
+};
+
 // Until the tab has loaded what the action started, if anything, and the frame acted in has
-// answered (pageSettled). A frame that can't be asked counts as one that shows no change.
-export const settle = async (tabId: number, frameId: number, kind: AgentActionKind, signal: AbortSignal) => {
+// answered (pageSettled). A frame that can't be asked counts as one that shows no change. A new
+// page is there once it can be read, whatever else the tab still loads for it; the same goes for
+// the page acted on, when the tab `wasLoading` before.
+export const settle = async (
+  tabId: number,
+  frameId: number,
+  kind: AgentActionKind,
+  signal: AbortSignal,
+  wasLoading = false
+) => {
   let since = Date.now();
   const until = since + SETTLE_TIMEOUT_MS;
+  let onlyTheRest = wasLoading && kind !== 'navigate' && kind !== 'back';
+  let loaded = false;
   while (!signal.aborted && Date.now() < until) {
     const tab = await chrome.tabs.get(tabId).catch(() => null);
     if (!tab) return;
-    if (tab.status === 'complete') {
-      const activity = await activityOf(tabId, frameId, false);
-      // The action took it to a new page, whose time starts now.
-      if (activity?.newDocument) {
-        since = Date.now();
-        kind = 'navigate';
-      }
+    const loading = tab.status !== 'complete';
+    const activity = await activityOf(tabId, frameId, false);
+    // The action took it to a new page, whose time starts now, and again once it has all loaded.
+    if (activity?.newDocument) {
+      kind = 'navigate';
+      onlyTheRest = true;
+      loaded = false;
+      since = Date.now();
+    }
+    if (kind === 'navigate' && !loading && !loaded) {
+      loaded = true;
+      since = Date.now();
+    }
+    if (loading && !(onlyTheRest && activity?.readable)) {
+      since = Date.now();
+    } else {
       const now = Date.now();
       const changedAt = activity?.changedAt ?? null;
-      const sinceChange = changedAt === null ? null : now - changedAt;
-      if (pageSettled(kind, { elapsed: now - since, sinceChange, busy: activity?.busy ?? false })) return;
-    } else {
-      since = Date.now();
+      const sinceChange = changedAt === null ? null : now - (kind === 'navigate' ? Math.max(changedAt, since) : changedAt);
+      if (pageSettled(kind, { elapsed: now - since, sinceChange, busy: activity?.busy ?? false, loading })) return;
     }
     await sleep(SETTLE_POLL_MS, signal);
   }
@@ -329,7 +387,7 @@ export const execute = async (
     // The time is settle's, which ends it early if the page answers.
     if (action.kind === 'wait') return { status: 'done' };
     await chrome.scripting
-      .executeScript({ target: { tabId, allFrames: true }, world: 'MAIN', func: guardDialogs })
+      .executeScript({ target: { tabId, allFrames: true }, world: 'MAIN', injectImmediately: true, func: guardDialogs })
       .catch(() => []);
     const [injection] = await chrome.scripting.executeScript({
       target: { tabId, frameIds: [element?.frameId ?? 0] },
@@ -350,7 +408,7 @@ export const execute = async (
 // model with `whatNow`: what it can do when the page needed a yes. Nothing when it asked nothing.
 export const askedDialogs = async (tabId: number, whatNow: string) => {
   const injections = await chrome.scripting
-    .executeScript({ target: { tabId, allFrames: true }, world: 'MAIN', func: takeDialogs })
+    .executeScript({ target: { tabId, allFrames: true }, world: 'MAIN', injectImmediately: true, func: takeDialogs })
     .catch(() => []);
   const asked = injections.flatMap(
     (injection) => (injection.result as AskedDialog[] | undefined) ?? []
@@ -903,7 +961,7 @@ export async function runBrowserAgent({
         openedTabId = null;
         const acting = Date.now();
         const frameId = tool?.frameId ?? element?.frameId ?? 0;
-        await activityOf(tabId, frameId, true);
+        const wasLoading = await beginAction(tabId, frameId);
         if (action.kind === 'look') {
           shot = await screenshot(tabId);
           shotScale = shot?.scale ?? shotScale;
@@ -983,9 +1041,13 @@ export async function runBrowserAgent({
         publish();
         const settling = Date.now();
         timing.act = settling - acting;
+        // The page's answer to a field, while the next one is filled (followsAtOnce).
+        let unsettled: (() => Promise<void>) | null = null;
         // Moving to a tab has settled already, and a wait for a text has waited.
-        if (!['look', 'open_tab', 'switch_tab'].includes(action.kind) && !(action.kind === 'wait' && action.text)) {
-          await settle(tabId, frameId, action.kind, signal);
+        if (step.status === 'done' && followsAtOnce(action, element, reply.then[0])) {
+          unsettled = () => settle(tabId, frameId, action.kind, signal, wasLoading);
+        } else if (!['look', 'open_tab', 'switch_tab'].includes(action.kind) && !(action.kind === 'wait' && action.text)) {
+          await settle(tabId, frameId, action.kind, signal, wasLoading);
         }
         if (openedTabId !== null) await moveTo(openedTabId);
         timing.settle = Date.now() - settling;
@@ -993,7 +1055,7 @@ export async function runBrowserAgent({
         // The rest of a batch, on the same page by the same numbers, until one fails, needs the
         // user's go-ahead or the page moves on.
         const onTab = tabId;
-        for (const next of reply.then) {
+        for (const [index, next] of reply.then.entries()) {
           const last = more[more.length - 1] ?? step;
           const nextElement = next.ref !== undefined ? snapshot.elements.find((e) => e.ref === next.ref) : undefined;
           const now = await chrome.tabs.get(tabId).catch(() => null);
@@ -1016,12 +1078,17 @@ export async function runBrowserAgent({
           more.push(extra);
           publish();
           const nextFrame = nextElement?.frameId ?? 0;
-          await activityOf(tabId, nextFrame, true);
+          const nextWasLoading = await beginAction(tabId, nextFrame);
           Object.assign(extra, await execute(tabId, next, nextElement));
           publish();
-          await settle(tabId, nextFrame, next.kind, signal);
+          unsettled = () => settle(tabId, nextFrame, next.kind, signal, nextWasLoading);
+          if (extra.status === 'done' && followsAtOnce(next, nextElement, reply.then[index + 1])) continue;
+          await unsettled();
+          unsettled = null;
           if (openedTabId !== null) await moveTo(openedTabId);
         }
+        // The next field wasn't filled after all.
+        await unsettled?.();
       }
       if (signal.aborted) return end('stopped');
       const dialogs = await askedDialogs(

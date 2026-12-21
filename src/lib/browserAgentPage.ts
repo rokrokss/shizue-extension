@@ -26,7 +26,15 @@ type AgentGlobals = {
   // (entrypoints/agent-pill.content.ts); true when it pressed one of the pill's buttons.
   __shizueAgentPillPress?: (event: MouseEvent) => boolean;
   __shizueAgentMarks?: HTMLElement;
-  __shizueAgentWatch?: { changedAt: number | null; acted?: Element; busyBefore: Set<Element>; stop: () => void };
+  __shizueAgentWatch?: {
+    changedAt: number | null;
+    acted?: Element;
+    busyBefore: Set<Element>;
+    leaving: boolean;
+    stop: () => void;
+  };
+  // When this frame was first waited for (stillComing).
+  __shizueAgentAwaited?: number;
   // What the user clicked when asked to point (pickElement), whether the agent was told so, and
   // how a pick waiting now ends.
   __shizueAgentPicked?: Element;
@@ -41,7 +49,14 @@ type AgentGlobals = {
 // itself, so it doesn't stay after the run.
 // A spinner on screen before the action isn't its answer on the way, and often isn't a spinner: a
 // class named "loading" stays on many a page.
-export function pageActivity(begin: boolean): { changedAt: number | null; busy: boolean; newDocument: boolean } {
+// `readable`: there is something to read here before the tab has loaded everything. Not on a page
+// that is being left (its next one is still on the way), and not before its text is there.
+export function pageActivity(begin: boolean): {
+  changedAt: number | null;
+  busy: boolean;
+  newDocument: boolean;
+  readable: boolean;
+} {
   const globals = globalThis as unknown as AgentGlobals;
   const spinners = () =>
     [
@@ -63,20 +78,54 @@ export function pageActivity(begin: boolean): { changedAt: number | null; busy: 
       if (changed) watch.changedAt = Date.now();
     });
     observer.observe(document, { subtree: true, childList: true, characterData: true });
+    const leave = () => {
+      watch.leaving = true;
+    };
+    addEventListener('beforeunload', leave);
     const timer = setTimeout(() => watch.stop(), 15_000);
     const watch: NonNullable<AgentGlobals['__shizueAgentWatch']> = {
       changedAt: begin ? null : Date.now(),
       busyBefore: new Set(begin ? spinners() : []),
+      leaving: false,
       stop: () => {
         clearTimeout(timer);
         observer.disconnect();
+        removeEventListener('beforeunload', leave);
         globals.__shizueAgentWatch = undefined;
       },
     };
     globals.__shizueAgentWatch = watch;
   }
-  const { changedAt, busyBefore } = globals.__shizueAgentWatch!;
-  return { changedAt, busy: spinners().some((element) => !busyBefore.has(element)), newDocument };
+  const { changedAt, busyBefore, leaving } = globals.__shizueAgentWatch!;
+  const parsed =
+    document.readyState === 'complete' ||
+    (document.readyState === 'interactive' && Boolean(document.body?.innerText.trim()));
+  return {
+    changedAt,
+    busy: spinners().some((element) => !busyBefore.has(element)),
+    newDocument,
+    readable: parsed && !leaving,
+  };
+}
+
+// Whether the page, or a frame on screen of a size to hold something, has yet to come: it is still
+// being parsed, or its address hasn't answered and an empty page stands in for it. A frame is
+// waited for `ms` in all, not again at each reading.
+export function stillComing(ms: number): boolean {
+  if (window !== window.top) {
+    if (window.innerWidth < 200 || window.innerHeight < 100) return false;
+    const globals = globalThis as unknown as AgentGlobals;
+    globals.__shizueAgentAwaited ??= Date.now();
+    if (Date.now() - globals.__shizueAgentAwaited >= ms) return false;
+    // Null in a frame from elsewhere. The empty page counts as the page's own.
+    const holder = window.frameElement as HTMLIFrameElement | null;
+    if (holder) {
+      const box = holder.getBoundingClientRect();
+      if (box.bottom <= 0 || box.top >= window.parent.innerHeight) return false;
+      if (location.href === 'about:blank' && /^https?:/.test(holder.src)) return true;
+    }
+  }
+  return document.readyState === 'loading';
 }
 
 // The page as the agent reads it: the text on screen, and the controls on screen and a little

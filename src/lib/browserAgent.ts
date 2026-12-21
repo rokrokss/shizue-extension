@@ -234,12 +234,15 @@ export const withSiteTip = (tips: AgentSiteTips, site: string, tip: string): Age
 export const BROWSER_AGENT_MAX_STEPS = 100;
 
 // What the page has done since an action, in ms. sinceChange is null while it hasn't changed.
-export type PageActivity = { elapsed: number; sinceChange: number | null; busy: boolean };
+// `loading`: the tab still loads the rest of the page (its ads, images and trackers).
+export type PageActivity = { elapsed: number; sinceChange: number | null; busy: boolean; loading?: boolean };
 
 // Whether the page can be read again after an action. One that changed and went quiet has answered.
 // One that shows no change may still be fetching, so it gets the time actions always got. A spinner
 // is waited for, and one that keeps moving (a ticker) or never stops spinning is read anyway.
-export const pageSettled = (kind: AgentActionKind, { elapsed, sinceChange, busy }: PageActivity) => {
+export const pageSettled = (kind: AgentActionKind, { elapsed, sinceChange, busy, loading }: PageActivity) => {
+  // Its text may still come with the rest of a new page, so that has to be quiet for longer.
+  if (kind === 'navigate' && loading) return elapsed >= 1500 || (!busy && sinceChange !== null && sinceChange >= 500);
   const unchanged = kind === 'scroll' ? 500 : kind === 'wait' ? 2000 : 700;
   // A search box fetches its suggestions a moment after the box itself changed.
   if (kind === 'type' && elapsed < unchanged) return false;
@@ -248,6 +251,16 @@ export const pageSettled = (kind: AgentActionKind, { elapsed, sinceChange, busy 
   if (busy) return false;
   return sinceChange === null ? elapsed >= unchanged : sinceChange >= 300;
 };
+
+// Whether the next action of a batch can go right after this one, without waiting for the page: a
+// form's fields are filled one after another, and the page is read when they are all in. A search
+// box is given the time to fetch its suggestions.
+export const followsAtOnce = (action: AgentAction, element: PageElement | undefined, next: AgentAction | undefined) =>
+  action.kind === 'type' &&
+  !action.submit &&
+  next?.kind === 'type' &&
+  !element?.search &&
+  !['combobox', 'searchbox'].includes(element?.role ?? '');
 
 // With browser control off, the chat model starts its answer with this line when the user asked
 // it to act in their tab (prompts.ts). The background takes it off and the panel offers to turn

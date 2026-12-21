@@ -26,7 +26,7 @@
     "test:netflix": "node --experimental-strip-types --test tests/netflix.test.mjs",
     "test:lecture-captions": "node --experimental-strip-types --test tests/lecture-captions.test.mjs",
     "test:meeting-captions": "node --experimental-strip-types --test tests/meeting-captions.test.mjs",
-    "test:browser-agent": "node --experimental-strip-types --test tests/browser-agent.test.mjs",
+    "test:browser-agent": "node --experimental-strip-types --test tests/browser-agent.test.mjs tests/browser-agent-waits.test.mjs",
     "test:bridge": "node --test tests/native-bridge.test.mjs",
     "test:bridge-e2e": "node --test tests/native-bridge-e2e.test.mjs",
     "test:image-translation": "node --experimental-strip-types --test tests/image-translation.test.mjs",
