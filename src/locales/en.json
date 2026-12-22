@@ -42,6 +42,7 @@
     "dragFreeOff": "Restore the page's blocks",
     "translateImage": "Translate image",
     "translatePageImages": "Translate all images on page",
+    "draftReply": "Draft a reply",
     "fillFormFromTab": "Fill this form from an open tab",
     "previewLink": "Preview link",
     "xraySelection": "Look up in this page"
@@ -674,6 +675,10 @@
     "continueInChat": "Continue in chat",
     "replace": "Replace",
     "insertBelow": "Insert below",
+    "insert": "Insert",
+    "reply": "Reply draft",
+    "replyPlaceholder": "What to say, e.g. I can’t do Friday",
+    "replyNothing": "Couldn’t find anything to reply to here. Say what you want to write.",
     "language": "Language",
     "error": "Couldn’t get an answer. Try again.",
     "cutNote": "Answered only from what you’ve read so far",

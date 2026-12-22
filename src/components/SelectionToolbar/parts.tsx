@@ -12,6 +12,7 @@ export const TASK_ICONS: Record<CardTask, IconName> = {
   fix: 'fix',
   rewrite: 'rewrite',
   writeTranslate: 'translate',
+  reply: 'chat',
 };
 
 // Above everything on the page, as the toggle is.

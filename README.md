@@ -53,6 +53,7 @@ Shizue provides a free, open-source alternative to commercial services (e.g., [S
 ### ✏️ Selection Toolbar:
   - Select text on a page and a small toolbar opens beside it. Translate, explain, summarize, or ask about what you read, with the answer in a card next to the text. Copy it, save it to memos, or continue in the side panel chat.
   - In a text field, fix the grammar with each change marked, rewrite in another tone, or translate what you wrote. Replace puts the result in the field.
+  - Right-click a text field and pick Draft a reply: Shizue reads the mail, comment or chat around the field and drafts an answer in its language. Say what to write to have it drafted again. Insert puts it at the caret, and sending is left to you.
   - Look up a name or term in the page, using only what you've read so far, so nothing ahead is given away.
   - Press Alt (Option) over text to select the word or sentence under the mouse. Choose how and where the toolbar shows, or turn it off on a site, from its menu.
 

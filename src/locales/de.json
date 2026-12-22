@@ -42,6 +42,7 @@
     "dragFreeOff": "Sperren der Seite wiederherstellen",
     "translateImage": "Bild übersetzen",
     "translatePageImages": "Alle Bilder der Seite übersetzen",
+    "draftReply": "Antwort entwerfen",
     "fillFormFromTab": "Dieses Formular aus einem offenen Tab ausfüllen",
     "previewLink": "Link-Vorschau",
     "xraySelection": "Bedeutung auf dieser Seite nachschlagen"
@@ -674,6 +675,10 @@
     "continueInChat": "Im Chat fortsetzen",
     "replace": "Ersetzen",
     "insertBelow": "Darunter einfügen",
+    "insert": "Einfügen",
+    "reply": "Antwortentwurf",
+    "replyPlaceholder": "Was du sagen willst, z. B. Freitag geht nicht",
+    "replyNothing": "Hier wurde nichts gefunden, worauf man antworten kann. Schreib, was du sagen willst.",
     "language": "Sprache",
     "error": "Keine Antwort erhalten. Versuche es erneut.",
     "cutNote": "Antwort nur anhand dessen, was du bisher gelesen hast",

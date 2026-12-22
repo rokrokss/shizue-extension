@@ -5,7 +5,8 @@ import type { Language } from '@/hooks/language';
 
 // What a card does with the selected text. Reading: translate, explain, summarize, look it up in
 // the page (an X-ray, lib/xray.ts) or ask about it. Writing, in an input field: fix it, rewrite
-// it, or translate it into the language being written in.
+// it, or translate it into the language being written in; or, from the field's context menu, draft a
+// reply to what the page says around it (lib/replyContext.ts).
 export type CardTask =
   | 'translate'
   | 'explain'
@@ -14,7 +15,8 @@ export type CardTask =
   | 'ask'
   | 'fix'
   | 'rewrite'
-  | 'writeTranslate';
+  | 'writeTranslate'
+  | 'reply';
 
 export type RewriteStyle = 'natural' | 'shorter' | 'longer' | 'polite' | 'casual' | 'custom';
 
@@ -22,6 +24,7 @@ export const REWRITE_STYLES: RewriteStyle[] = ['natural', 'shorter', 'longer', '
 
 export type CardRequest = {
   task: CardTask;
+  // The selected text; for a reply, the page's text around the field.
   text: string;
   // The page's title, for the tasks whose prompt names it.
   title: string;
@@ -29,16 +32,21 @@ export type CardRequest = {
   language?: Language;
   // lookup: the page's passages that mention the text, and whether they stop where the reader is.
   xray?: { passages: string; cut: boolean };
-  // ask: the question.
+  // ask: the question. reply: what the user wants to say, if they said.
   question?: string;
   // rewrite: how, and for 'custom' the user's own words.
   style?: RewriteStyle;
   instruction?: string;
 };
 
-// The writing tasks give back text to put in place of the selection.
+// The writing tasks give back text to put in place of the selection, or for a reply at the caret.
 export const isWritingTask = (task: CardTask) =>
-  task === 'fix' || task === 'rewrite' || task === 'writeTranslate';
+  task === 'fix' || task === 'rewrite' || task === 'writeTranslate' || task === 'reply';
+
+// In the page's text around a field: where the field starts and ends, and where the reply goes.
+export const FIELD_START = '[[my field starts]]';
+export const FIELD_END = '[[my field ends]]';
+export const REPLY_MARK = '[[my reply goes here]]';
 
 const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 

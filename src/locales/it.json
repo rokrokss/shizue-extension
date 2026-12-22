@@ -42,6 +42,7 @@
     "dragFreeOff": "Ripristina i blocchi della pagina",
     "translateImage": "Traduci immagine",
     "translatePageImages": "Traduci tutte le immagini della pagina",
+    "draftReply": "Scrivi una bozza di risposta",
     "fillFormFromTab": "Compila questo modulo da una scheda aperta",
     "previewLink": "Anteprima del link",
     "xraySelection": "Cerca il significato in questa pagina"
@@ -674,6 +675,10 @@
     "continueInChat": "Continua nella chat",
     "replace": "Sostituisci",
     "insertBelow": "Inserisci sotto",
+    "insert": "Inserisci",
+    "reply": "Bozza di risposta",
+    "replyPlaceholder": "Cosa dire, ad es. venerdì non posso",
+    "replyNothing": "Qui non c’è nulla a cui rispondere. Scrivi cosa vuoi dire.",
     "language": "Lingua",
     "error": "Impossibile ottenere una risposta. Riprova.",
     "cutNote": "Risposta basata solo su quanto hai letto finora",

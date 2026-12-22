@@ -195,6 +195,19 @@ test('A card streams its answer and asks without the persona for text being writ
   assert.match(card.calls[0].messages[0].content, /===how to rewrite it===\nas a haiku/);
 
   card.calls = [];
+  const thread = 'Kim: Friday?\n[[my reply goes here]]\nSend';
+  await open({ task: 'reply', text: thread, title: 'Mail (mail.example)' }).finished();
+  assert.equal(card.calls[0].messages.length, 1, 'a reply goes without the persona too');
+  assert.equal(card.calls[0].options.fast, true);
+  const reply = card.calls[0].messages[0].content;
+  assert.ok(reply.endsWith(`===text of the page around the field===\n${thread}`));
+  assert.match(reply, /Mail \(mail\.example\)/);
+  assert.doesNotMatch(reply, /===what I want to say===/);
+  card.calls = [];
+  await open({ task: 'reply', text: thread, title: 'Mail', question: '금요일은 어려워요' }).finished();
+  assert.match(card.calls[0].messages[0].content, /===what I want to say===\n금요일은 어려워요\n/);
+
+  card.calls = [];
   await open({ task: 'explain', text: 'REM', title: 'Page' }).finished();
   assert.equal(card.calls[0].options.fast, false);
   assert.equal(card.calls[0].options.reasoningEffort, 'medium');

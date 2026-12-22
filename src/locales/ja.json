@@ -42,6 +42,7 @@
     "dragFreeOff": "ページの制限に戻す",
     "translateImage": "画像を翻訳",
     "translatePageImages": "ページの画像をすべて翻訳",
+    "draftReply": "返信の下書きを作成",
     "fillFormFromTab": "開いているタブからこのフォームに入力",
     "previewLink": "リンクをプレビュー",
     "xraySelection": "このページでの意味を調べる"
@@ -674,6 +675,10 @@
     "continueInChat": "チャットで続ける",
     "replace": "置き換える",
     "insertBelow": "下に挿入",
+    "insert": "挿入",
+    "reply": "返信の下書き",
+    "replyPlaceholder": "伝えたいこと（例: 金曜日は難しいです）",
+    "replyNothing": "ここには返信する内容が見つかりませんでした。伝えたいことを入力してください。",
     "language": "言語",
     "error": "回答を取得できませんでした。もう一度お試しください。",
     "cutNote": "ここまで読んだ部分だけをもとに回答しました",

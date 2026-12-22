@@ -42,6 +42,7 @@
     "dragFreeOff": "Ibalik ang mga block ng page",
     "translateImage": "Isalin ang larawan",
     "translatePageImages": "Isalin ang lahat ng larawan sa pahina",
+    "draftReply": "Gumawa ng draft na sagot",
     "fillFormFromTab": "Punan ang form na ito mula sa bukas na tab",
     "previewLink": "I-preview ang link",
     "xraySelection": "Hanapin ang kahulugan sa pahinang ito"
@@ -674,6 +675,10 @@
     "continueInChat": "Ituloy sa chat",
     "replace": "Palitan",
     "insertBelow": "Ilagay sa ibaba",
+    "insert": "Ilagay",
+    "reply": "Draft na sagot",
+    "replyPlaceholder": "Ano ang sasabihin, hal. hindi ako puwede sa Biyernes",
+    "replyNothing": "Walang nahanap na masasagot dito. Isulat kung ano ang gusto mong sabihin.",
     "language": "Wika",
     "error": "Hindi nakakuha ng sagot. Subukan ulit.",
     "cutNote": "Sinagot batay lang sa nabasa mo hanggang ngayon",

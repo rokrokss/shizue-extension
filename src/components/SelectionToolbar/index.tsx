@@ -13,6 +13,7 @@ import {
 import SelectionToolbarSettings from '@/components/SelectionToolbar/SelectionToolbarSettings';
 import Toolbar, { ToolbarButton, toolbarWidth } from '@/components/SelectionToolbar/Toolbar';
 import {
+  MESSAGE_CONTEXT_MENU_DRAFT_REPLY,
   MESSAGE_SAVE_MEMO,
   MESSAGE_UPDATE_PANEL_INIT_DATA,
   SUMMARY_PAGE_TEXT_MAX_CHARS,
@@ -30,6 +31,7 @@ import {
 } from '@/hooks/selectionToolbar';
 import { hashStringToIndex } from '@/lib/hash';
 import { initSelectionAttachContent, initSelectionCardContent } from '@/lib/initPanelData';
+import { conversationAround } from '@/lib/replyContext';
 import {
   type CardRequest,
   type CardTask,
@@ -37,7 +39,15 @@ import {
   isShortSelection,
   REWRITE_STYLES,
 } from '@/lib/selectionCard';
-import { editableRoot, type EditTarget, fieldSelection } from '@/lib/selectionEdit';
+import {
+  caretTarget,
+  deepActiveElement,
+  editableRoot,
+  type EditTarget,
+  fieldOf,
+  fieldSelection,
+  frameCaretTarget,
+} from '@/lib/selectionEdit';
 import { clamp, keepInWindow, placeToolbar, viewport } from '@/lib/selectionPlace';
 import { selectText, type TextAtPoint, textAtPoint } from '@/lib/textAtPoint';
 import { isInLanguage } from '@/lib/textLanguage';
@@ -49,7 +59,8 @@ import { useTranslation } from 'react-i18next';
 
 // The selection toolbar (issue #49): selecting text on a page shows a faint rabbit button beside
 // it, which opens a toolbar of what Shizue can do with the text; each tool answers in a card next
-// to it. Text selected in an input field gets the writing tools, whose answer can replace it.
+// to it. Text selected in an input field gets the writing tools, whose answer can replace it. A
+// field's context menu opens a card too, which drafts a reply to what the page says around it.
 
 type Selected = {
   text: string;
@@ -172,6 +183,14 @@ const SelectionToolbar = () => {
   const anchorRef = useRef<HTMLSpanElement>(null);
   // The last place of the card, kept when its text scrolls away or is gone.
   const cardPlaceRef = useRef<CSSProperties | null>(null);
+  // What the last right click was on and where, with the caret the field had before the click, which
+  // moves it and on a Mac selects the word there.
+  const pressedRef = useRef<{
+    target: Element;
+    caret: EditTarget | null;
+    x: number;
+    y: number;
+  } | null>(null);
 
   const settings = { enabled, mode, scope, altUnit, hiddenSites };
   const settingsRef = useRef(settings);
@@ -233,9 +252,16 @@ const SelectionToolbar = () => {
     const onMouseDown = (event: MouseEvent) => {
       if (!event.isTrusted || inside(event)) return;
       if (openRef.current.selected) close();
+      // Control and a click is a Mac's other right click.
+      if (event.button === 2 || event.ctrlKey) {
+        const target = event.composedPath()[0] as Element;
+        const caret = caretTarget(target);
+        pressedRef.current = { target, caret, x: event.clientX, y: event.clientY };
+      }
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (!event.isTrusted || inside(event)) return;
+      pressedRef.current = null;
       // In every mode, pressing Alt over text already selected shows the toolbar too, not only
       // holding it while selecting. With none selected, it selects the sentence or word under the
       // mouse first; with the rabbit or toolbar open, Alt over other text moves the selection
@@ -358,6 +384,40 @@ const SelectionToolbar = () => {
     setMenu(null);
     setPhase('card');
   };
+
+  // "Draft a reply" in a field's context menu.
+  useEffect(() => {
+    const onMessage = (message: any) => {
+      if (message?.action !== MESSAGE_CONTEXT_MENU_DRAFT_REPLY) return;
+      // A click in a frame isn't seen here, nor is the menu key; the field has the focus then.
+      const pressed = message.frameId === 0 ? pressedRef.current : null;
+      const at = pressed
+        ? (pressed.caret ?? caretTarget(pressed.target) ?? pressed.target)
+        : (frameCaretTarget() ?? document.body);
+      const edit = 'kind' in at ? at : null;
+      // The card stands by the click, or by the frame that holds the field.
+      const element = pressed
+        ? edit
+          ? fieldOf(edit)
+          : pressed.target
+        : (deepActiveElement() ?? document.body);
+      const { left, top, width } = element.getBoundingClientRect();
+      setSelected({
+        text: conversationAround(at),
+        edit,
+        range: null,
+        field: {
+          element,
+          x: pressed ? pressed.x - left : width / 2,
+          y: pressed ? pressed.y - top : 24,
+        },
+      });
+      cardPlaceRef.current = null;
+      openCard({ task: 'reply' });
+    };
+    chrome.runtime.onMessage.addListener(onMessage);
+    return () => chrome.runtime.onMessage.removeListener(onMessage);
+  }, [anyModelAvailable]);
 
   const handOff = (write: () => Promise<void>) => {
     // The panel opens first, inside the click: it can't open after an await.

@@ -28,7 +28,7 @@ const overlays = new WeakMap<Element, ShizueTranslationOverlay>();
 // "Translation only" hides the original with CSS and never removes it: the page element gets this
 // attribute, which shrinks its own text to nothing and hides its other children. The one style
 // element is unlayered, so it can't reorder the page's cascade layers.
-const TRANSLATION_ONLY_ATTR = 'data-shizue-translation-only';
+export const TRANSLATION_ONLY_ATTR = 'data-shizue-translation-only';
 // A page's `max-width: 65ch` would shrink to nothing with that text, and the translation turn into
 // a column one letter wide, so the width it came to before is kept here.
 const MAX_WIDTH = '--shizue-max-width';

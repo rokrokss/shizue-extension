@@ -55,6 +55,7 @@ export const MESSAGE_CONTEXT_MENU_DESCRIBE_IMAGE = 'context_menu_describe_image'
 export const MESSAGE_CONTEXT_MENU_EXTRACT_IMAGE_TEXT = 'context_menu_extract_image_text';
 export const MESSAGE_CONTEXT_MENU_SELECTION_ACTION = 'context_menu_selection_action';
 export const MESSAGE_CONTEXT_MENU_PREVIEW_LINK = 'context_menu_preview_link';
+export const MESSAGE_CONTEXT_MENU_DRAFT_REPLY = 'context_menu_draft_reply';
 // Page → background: a link's page for its preview card, then its key lines (lib/linkPreview.ts).
 export const MESSAGE_FETCH_LINK_PREVIEW = 'fetch_link_preview';
 export const MESSAGE_SUMMARIZE_LINK_PREVIEW = 'summarize_link_preview';

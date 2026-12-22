@@ -6,6 +6,7 @@ import { browserControlMarkSplitter } from '@/lib/browserAgent';
 import { getModelInstance, isLocalModel, localContextLength } from '@/lib/models';
 import {
   getInitialSystemMessage,
+  getReplyPrompt,
   getSelectionActionPrompt,
   getSelectionAskPrompt,
   getSelectionFixPrompt,
@@ -47,6 +48,8 @@ const promptFor = (req: CardRequest) => {
           : 'natural',
         req.instruction
       );
+    case 'reply':
+      return getReplyPrompt(req.text, req.title, req.question);
   }
 };
 
@@ -63,6 +66,7 @@ const isCardRequest = (msg: any): msg is CardRequest =>
     'fix',
     'rewrite',
     'writeTranslate',
+    'reply',
   ].includes(msg.task);
 
 // The answer of a selection toolbar card (components/SelectionToolbar). Unlike the side panel's

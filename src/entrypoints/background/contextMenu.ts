@@ -1,6 +1,7 @@
 import {
   isSelectionActionType,
   MESSAGE_CONTEXT_MENU_DESCRIBE_IMAGE,
+  MESSAGE_CONTEXT_MENU_DRAFT_REPLY,
   MESSAGE_CONTEXT_MENU_EXTRACT_IMAGE_TEXT,
   MESSAGE_CONTEXT_MENU_PREVIEW_LINK,
   MESSAGE_CONTEXT_MENU_SELECTION_ACTION,
@@ -104,6 +105,12 @@ export const createContextMenu = async () => {
           linkUrl: info.linkUrl,
           frameId: info.frameId,
         }, { frameId: 0 }).catch((error) => errorLog('Page action receiver unavailable; reload the page', error));
+      } else if (info.menuItemId === 'draftReply') {
+        // The card shows in the top frame, beside the field or the frame that holds it.
+        void chrome.tabs.sendMessage(tab.id, {
+          action: MESSAGE_CONTEXT_MENU_DRAFT_REPLY,
+          frameId: info.frameId,
+        }, { frameId: 0 }).catch((error) => errorLog('Page action receiver unavailable; reload the page', error));
       } else if (isSelectionActionType(info.menuItemId)) {
         void chrome.tabs.sendMessage(tab.id, {
           action: MESSAGE_CONTEXT_MENU_SELECTION_ACTION,
@@ -180,6 +187,12 @@ export const createContextMenu = async () => {
       parentId: 'shizue-parent',
       title: i18n.t('overlayMenu.previewLink'),
       contexts: ['link'],
+    },
+    {
+      id: 'draftReply',
+      parentId: 'shizue-parent',
+      title: i18n.t('overlayMenu.draftReply'),
+      contexts: ['editable'],
     },
     {
       id: 'fillFormFromTab',

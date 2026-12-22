@@ -42,6 +42,7 @@
     "dragFreeOff": "페이지의 막힘 되돌리기",
     "translateImage": "이미지 번역",
     "translatePageImages": "페이지의 이미지 모두 번역",
+    "draftReply": "답장 초안 쓰기",
     "fillFormFromTab": "열린 탭으로 이 양식 채우기",
     "previewLink": "링크 미리보기",
     "xraySelection": "이 글에서 뜻 찾기"
@@ -674,6 +675,10 @@
     "continueInChat": "채팅에서 이어가기",
     "replace": "바꾸기",
     "insertBelow": "아래에 넣기",
+    "insert": "넣기",
+    "reply": "답장 초안",
+    "replyPlaceholder": "하고 싶은 말 (예: 금요일은 어려워요)",
+    "replyNothing": "여기서 답할 글을 찾지 못했습니다. 하고 싶은 말을 적어 주세요.",
     "language": "언어",
     "error": "답을 받지 못했습니다. 다시 해 주세요.",
     "cutNote": "지금 읽은 곳까지만 보고 답했습니다",

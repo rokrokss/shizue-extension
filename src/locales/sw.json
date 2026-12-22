@@ -42,6 +42,7 @@
     "dragFreeOff": "Rudisha vizuizi vya ukurasa",
     "translateImage": "Tafsiri picha",
     "translatePageImages": "Tafsiri picha zote za ukurasa",
+    "draftReply": "Andika rasimu ya jibu",
     "fillFormFromTab": "Jaza fomu hii kutoka kwenye kichupo kilicho wazi",
     "previewLink": "Hakiki kiungo",
     "xraySelection": "Tafuta maana katika ukurasa huu"
@@ -674,6 +675,10 @@
     "continueInChat": "Endelea kwenye gumzo",
     "replace": "Badilisha",
     "insertBelow": "Weka chini",
+    "insert": "Weka",
+    "reply": "Rasimu ya jibu",
+    "replyPlaceholder": "Unachotaka kusema, k.m. siwezi Ijumaa",
+    "replyNothing": "Hakuna cha kujibu kilichopatikana hapa. Andika unachotaka kusema.",
     "language": "Lugha",
     "error": "Imeshindwa kupata jibu. Jaribu tena.",
     "cutNote": "Imejibu kutokana na ulichosoma hadi sasa pekee",

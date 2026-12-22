@@ -42,6 +42,7 @@
     "dragFreeOff": "Przywróć blokady strony",
     "translateImage": "Przetłumacz obraz",
     "translatePageImages": "Przetłumacz wszystkie obrazy na stronie",
+    "draftReply": "Napisz szkic odpowiedzi",
     "fillFormFromTab": "Wypełnij ten formularz z otwartej karty",
     "previewLink": "Podgląd linku",
     "xraySelection": "Sprawdź znaczenie na tej stronie"
@@ -674,6 +675,10 @@
     "continueInChat": "Kontynuuj na czacie",
     "replace": "Zastąp",
     "insertBelow": "Wstaw poniżej",
+    "insert": "Wstaw",
+    "reply": "Szkic odpowiedzi",
+    "replyPlaceholder": "Co napisać, np. piątek mi nie pasuje",
+    "replyNothing": "Nie znaleziono tu nic, na co można odpowiedzieć. Napisz, co chcesz przekazać.",
     "language": "Język",
     "error": "Nie udało się uzyskać odpowiedzi. Spróbuj ponownie.",
     "cutNote": "Odpowiedź tylko na podstawie dotąd przeczytanej części",

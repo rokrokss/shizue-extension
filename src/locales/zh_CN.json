@@ -42,6 +42,7 @@
     "dragFreeOff": "恢复页面的限制",
     "translateImage": "翻译图片",
     "translatePageImages": "翻译页面上的所有图片",
+    "draftReply": "起草回复",
     "fillFormFromTab": "用打开的标签页填写此表单",
     "previewLink": "预览链接",
     "xraySelection": "在本页中查含义"
@@ -674,6 +675,10 @@
     "continueInChat": "在对话中继续",
     "replace": "替换",
     "insertBelow": "插入到下方",
+    "insert": "插入",
+    "reply": "回复草稿",
+    "replyPlaceholder": "想说什么，例如：周五不行",
+    "replyNothing": "这里没有找到可回复的内容。请写下你想说的话。",
     "language": "语言",
     "error": "未能获取回答。请重试。",
     "cutNote": "仅根据你目前读过的部分作答",

@@ -42,6 +42,7 @@
     "dragFreeOff": "Sayfanın engellerini geri getir",
     "translateImage": "Görseli çevir",
     "translatePageImages": "Sayfadaki tüm görselleri çevir",
+    "draftReply": "Yanıt taslağı yaz",
     "fillFormFromTab": "Bu formu açık bir sekmeden doldur",
     "previewLink": "Bağlantıyı önizle",
     "xraySelection": "Bu sayfadaki anlamını bul"
@@ -674,6 +675,10 @@
     "continueInChat": "Sohbette devam et",
     "replace": "Değiştir",
     "insertBelow": "Altına ekle",
+    "insert": "Ekle",
+    "reply": "Yanıt taslağı",
+    "replyPlaceholder": "Ne demek istediğin, örn. cuma günü uygun değilim",
+    "replyNothing": "Burada yanıtlanacak bir şey bulunamadı. Ne demek istediğini yaz.",
     "language": "Dil",
     "error": "Yanıt alınamadı. Tekrar deneyin.",
     "cutNote": "Yalnızca şu ana kadar okuduğunuz kısma göre yanıtlandı",

@@ -10,6 +10,7 @@ import type { Language } from '@/hooks/language';
 import { CHATGPT_SIGN_IN_ENDED_ERROR } from '@/lib/chatgpt';
 import { languageOptions } from '@/lib/language';
 import { thinkingSeconds } from '@/lib/reasoning';
+import { hasConversation } from '@/lib/replyContext';
 import {
   type CardRequest,
   type CardTask,
@@ -85,16 +86,21 @@ const Card = ({
   // What the last button did, shown in the footer for a moment.
   const [notice, setNotice] = useState<string | null>(null);
   const writing = isWritingTask(spec.task);
+  const replying = spec.task === 'reply';
   const translating = spec.task === 'translate' || spec.task === 'writeTranslate';
   const xray = useMemo(
     () => (spec.task === 'lookup' ? xrayOfPage(text) : undefined),
     [spec.task, text]
   );
 
+  // Nothing on the page to answer: the user says what to write first.
+  const nothingToAnswer = replying && !hasConversation(text);
+
   const request = (q: string | null = asked): CardRequest => ({
     task: spec.task,
     text,
-    title: document.title,
+    // For a reply the site tells whether it is a mail, a comment or a chat.
+    title: replying ? `${document.title} (${location.hostname})` : document.title,
     ...(translating ? { language } : {}),
     ...(xray ? { xray } : {}),
     ...(q ? { question: q } : {}),
@@ -104,7 +110,7 @@ const Card = ({
   const run = (q?: string) => start(request(q));
 
   useEffect(() => {
-    if (spec.task !== 'ask') run();
+    if (spec.task !== 'ask' && !nothingToAnswer) run();
     // A new language asks again.
   }, [language]);
 
@@ -122,7 +128,8 @@ const Card = ({
   };
 
   const streaming = !!answer && !answer.done;
-  const result = writing && answer?.done && !answer.error ? cleanRewrite(answer.text, text) : '';
+  const result =
+    writing && answer?.done && !answer.error ? cleanRewrite(answer.text, replying ? '' : text) : '';
   const diff = useMemo(
     () => (spec.task === 'fix' && result ? diffText(text, result) : null),
     [spec.task, result, text]
@@ -152,9 +159,9 @@ const Card = ({
     if (response?.status === 'success') setNotice(t('selectionToolbar.memoSaved'));
   };
 
-  const put = async (where: 'replace' | 'below') => {
+  const put = async (where: 'replace' | 'below' | 'caret') => {
     if (!edit || !result) return;
-    if (writeEdit(edit, result, where)) {
+    if (await writeEdit(edit, result, where)) {
       onClose();
       return;
     }
@@ -175,6 +182,8 @@ const Card = ({
   let body;
   if (spec.task === 'ask' && !asked) {
     body = null;
+  } else if (nothingToAnswer && !answer) {
+    body = t('selectionToolbar.replyNothing');
   } else if (!answer || (!answer.text && !answer.done)) {
     body =
       // What the side panel shows while it waits (Chat/ChatContainer, Chat/ThinkingBlock).
@@ -227,6 +236,36 @@ const Card = ({
     answer?.truncated ? t('selectionToolbar.truncated') : '',
     unchanged ? t('selectionToolbar.noFixes') : '',
   ].filter(Boolean);
+
+  // ask: the question. reply: what to say, which drafts it again.
+  const questionForm = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        ask(question);
+      }}
+      className="sz:mx-[8px] sz:mt-[4px] sz:mb-[8px] sz:shrink-0 sz:flex sz:items-center sz:gap-[6px] sz:border sz:border-solid sz:border-edge sz:rounded-[15px] sz:py-[2px] sz:pr-[2px] sz:pl-[10px]"
+    >
+      <input
+        // A reply is drafted without being asked, and the caret stays in the page's field.
+        autoFocus={!replying}
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        placeholder={t(
+          replying ? 'selectionToolbar.replyPlaceholder' : 'selectionToolbar.askPlaceholder'
+        )}
+        className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-sans sz:text-[13px] sz:text-ink"
+      />
+      <button
+        type="submit"
+        aria-label={t('selectionToolbar.send')}
+        disabled={!question.trim()}
+        className="sz-send sz:w-[24px] sz:h-[24px]"
+      >
+        <Icon name="up" size={16} />
+      </button>
+    </form>
+  );
 
   const stopKeys = (event: KeyboardEvent) => {
     // Page shortcuts don't fire while typing here.
@@ -312,7 +351,9 @@ const Card = ({
             “{text}”
           </div>
         )}
-        {asked && <div className="sz:font-bold sz:mb-[4px] sz:break-words">{asked}</div>}
+        {asked && !replying && (
+          <div className="sz:font-bold sz:mb-[4px] sz:break-words">{asked}</div>
+        )}
         {body}
         {notes.map((note) => (
           <div key={note} className="sz:text-[12px] sz:font-medium sz:text-muted sz:mt-[6px]">
@@ -320,6 +361,8 @@ const Card = ({
           </div>
         ))}
       </div>
+
+      {replying && questionForm}
 
       {spec.task === 'ask' && !asked ? (
         <>
@@ -335,29 +378,7 @@ const Card = ({
               </button>
             ))}
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              ask(question);
-            }}
-            className="sz:mx-[8px] sz:mb-[8px] sz:flex sz:items-center sz:gap-[6px] sz:border sz:border-solid sz:border-edge sz:rounded-[15px] sz:py-[2px] sz:pr-[2px] sz:pl-[10px]"
-          >
-            <input
-              autoFocus
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder={t('selectionToolbar.askPlaceholder')}
-              className="sz:flex-1 sz:min-w-0 sz:border-0 sz:outline-none sz:bg-transparent sz:font-sans sz:text-[13px] sz:text-ink"
-            />
-            <button
-              type="submit"
-              aria-label={t('selectionToolbar.send')}
-              disabled={!question.trim()}
-              className="sz-send sz:w-[24px] sz:h-[24px]"
-            >
-              <Icon name="up" size={16} />
-            </button>
-          </form>
+          {questionForm}
         </>
       ) : (
         <div className="sz:flex sz:items-center sz:gap-[2px] sz:pt-[4px] sz:px-[8px] sz:pb-[8px] sz:shrink-0">
@@ -373,26 +394,40 @@ const Card = ({
               <IconButton
                 label={t('selectionToolbar.retry')}
                 onClick={() => run()}
-                disabled={streaming}
+                disabled={streaming || (nothingToAnswer && !asked)}
               >
                 <Icon name="again" size={18} />
               </IconButton>
-              <button
-                type="button"
-                disabled={!result || !edit || unchanged}
-                onClick={() => put('below')}
-                className="sz-quiet sz:ml-auto sz:mr-[8px] sz:font-sans"
-              >
-                {t('selectionToolbar.insertBelow')}
-              </button>
-              <button
-                type="button"
-                disabled={!result || !edit || unchanged}
-                onClick={() => put('replace')}
-                className="sz-filled sz:mr-[4px] sz:font-sans"
-              >
-                {t('selectionToolbar.replace')}
-              </button>
+              {replying ? (
+                // A field in another site's frame can't be written in from here.
+                <button
+                  type="button"
+                  disabled={!result}
+                  onClick={() => (edit ? put('caret') : copy())}
+                  className="sz-filled sz:ml-auto sz:mr-[4px] sz:font-sans"
+                >
+                  {t(edit ? 'selectionToolbar.insert' : 'selectionToolbar.copy')}
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled={!result || !edit || unchanged}
+                    onClick={() => put('below')}
+                    className="sz-quiet sz:ml-auto sz:mr-[8px] sz:font-sans"
+                  >
+                    {t('selectionToolbar.insertBelow')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!result || !edit || unchanged}
+                    onClick={() => put('replace')}
+                    className="sz-filled sz:mr-[4px] sz:font-sans"
+                  >
+                    {t('selectionToolbar.replace')}
+                  </button>
+                </>
+              )}
             </>
           ) : (
             <>

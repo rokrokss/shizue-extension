@@ -42,6 +42,7 @@
     "dragFreeOff": "恢復頁面的限制",
     "translateImage": "翻譯圖片",
     "translatePageImages": "翻譯頁面上的所有圖片",
+    "draftReply": "草擬回覆",
     "fillFormFromTab": "用開啟的分頁填寫此表單",
     "previewLink": "預覽連結",
     "xraySelection": "在本頁中查含義"
@@ -674,6 +675,10 @@
     "continueInChat": "在對話中繼續",
     "replace": "取代",
     "insertBelow": "插入到下方",
+    "insert": "插入",
+    "reply": "回覆草稿",
+    "replyPlaceholder": "想說什麼，例如：週五不行",
+    "replyNothing": "這裡沒有找到可回覆的內容。請寫下你想說的話。",
     "language": "語言",
     "error": "無法取得回答。請再試一次。",
     "cutNote": "僅根據你目前讀過的部分回答",

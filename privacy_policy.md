@@ -1,6 +1,6 @@
 # Shizue Privacy Policy (개인정보처리방침)
 
-**Last Updated: [2026-12-17]**
+**Last Updated: [2026-12-22]**
 
 Shizue is a Chrome extension designed to enhance your Browse experience by integrating Large Language Models (LLMs).
 
@@ -20,6 +20,7 @@ Shizue's developers **do not operate any server that receives your data from Shi
   * Image translation: the image (resized on your device, and cut into pieces when it is tall) and the page title. To get the image, Shizue downloads it again from its site with your cookies for that site, as the page did.
   * Browser control: your request, the last few earlier messages in that conversation, and at each step a reading of the tab it works in: the address and title, up to 5,000 characters of the page's text, and up to 160 buttons, links, and fields with their labels, link addresses, and what is in them; when it works in more than one tab, each tab's site and title. Forms that a page embeds from another site are read the same way, with that site's name, up to 1,500 characters of text, and up to 40 elements. What is in password and card fields is never read, and CAPTCHA frames are left out. When your model reads images and browser control works in your own tab (not in a separate tab), it can also take a screenshot of the part of the tab on screen, up to 1,280 pixels wide, with numbers drawn on the page's controls; the screenshot shows whatever is on screen there. What a site's own tools for AI agents (WebMCP) return is sent too, and so are the tips you kept for a site, the first time it reads that site in a request. One request takes at most 100 steps. Images you give with the request are not sent to your AI provider, only their names; an image it puts into an upload field goes to that site, as if you had chosen the file.
   * Fill this form from an open tab: the fields of the form you right-clicked (up to 60, with their labels, types, choices, and what is already in them; password, card, and one-time code fields are left out), that page's title and address, and the title, address, and up to 40,000 characters of the text of the tab you pick. Nothing is typed until you check the values, and the form is never submitted.
+  * Draft a reply: when you pick it in the menu of a text field, up to 10,000 characters of the page's text around that field (such as the mail thread, post, or chat above it, and what is already in the field), the page title and the site's name, and what you say you want to write. Nothing goes in the field until you press Insert, and nothing is sent or posted for you.
   * Find in open tabs (off until you turn it on in the Tools menu): with each question, the question and the titles and sites of up to 40 of your open tabs, so your chat model can pick the ones that answer it. The tabs it picks are read and sent like tabs you attach. Tabs in private windows, tabs that are asleep, and banking, payment, health, and mail sites are left out.
   * Search history (past chats and visited pages; off until you turn it on in the Tools menu, which asks for Chrome's history permission): with each question, only the question and today's date are sent to your chat model, to turn the question into search terms. Shizue then searches your browsing history of the last 90 days and your past chats on your device, passing over banking, payment, health, and mail sites. You see what was found, and only if you choose to send it do up to 10 pages (their titles, addresses, and the day you last visited) and up to 5 chats (their titles, dates, and the part that matched) go with your question.
   * Link preview: Shizue loads the linked page itself (below) and sends its title and up to 12,000 characters of its text.
@@ -60,7 +61,7 @@ If you have any questions about this Privacy Policy, please contact us by email 
 
 # Shizue 개인정보처리방침
 
-**최종 업데이트: [2026-12-17]**
+**최종 업데이트: [2026-12-22]**
 
 Shizue는 대규모 언어 모델(LLM)을 통합하여 여러분의 브라우징 경험을 향상시키기 위해 설계된 크롬 확장 프로그램입니다.
 
@@ -80,6 +81,7 @@ Shizue 개발자는 **Shizue의 기능으로 여러분의 데이터를 받는 �
   * 이미지 번역: 이미지(기기에서 크기를 줄이고, 세로로 길면 여러 조각으로 나눔)와 페이지 제목. 이미지를 얻기 위해 Shizue가 그 사이트에서 이미지를 다시 내려받으며, 페이지가 그랬듯 그 사이트의 쿠키가 함께 갑니다.
   * 브라우저 조작: 요청 내용, 그 대화의 직전 메시지 몇 개, 그리고 단계마다 조작하는 탭을 읽은 내용(주소와 제목, 페이지 텍스트 최대 5,000자, 버튼·링크·입력 칸 최대 160개와 그 이름, 링크 주소, 칸에 든 값, 탭 여러 개에서 일할 때는 각 탭의 사이트와 제목). 페이지가 다른 사이트에서 끼워 넣은 양식도 같은 방식으로 읽으며, 그 사이트 이름, 텍스트 최대 1,500자, 요소 최대 40개를 보냅니다. 비밀번호 칸과 카드 칸의 값은 읽지 않고, CAPTCHA 프레임은 뺍니다. 모델이 이미지를 읽을 수 있고 브라우저 조작이 별도 탭이 아닌 내 탭에서 일할 때는, 탭에서 화면에 보이는 부분을 캡처해(가로 최대 1,280픽셀, 페이지의 컨트롤에 번호를 그려 넣음) 보낼 수도 있으며, 이 캡처에는 그때 화면에 보이는 것이 그대로 담깁니다. 사이트가 AI 에이전트용으로 제공하는 자체 도구(WebMCP)가 돌려준 내용과, 그 사이트에 대해 저장해 둔 팁(요청 하나에서 그 사이트를 처음 읽을 때)도 함께 보냅니다. 요청 하나는 최대 100단계입니다. 요청과 함께 준 이미지는 AI 제공사로 보내지 않고 이름만 보내며, 업로드 칸에 넣은 이미지는 직접 파일을 고른 것처럼 그 사이트로 갑니다.
   * 열린 탭으로 이 양식 채우기: 오른쪽 클릭한 양식의 칸(최대 60개, 칸 이름·종류·선택지·이미 든 값. 비밀번호·카드·일회용 코드 칸은 뺌), 그 페이지의 제목과 주소, 고른 탭의 제목·주소·텍스트 최대 40,000자. 값을 확인하기 전에는 아무것도 입력하지 않으며, 양식을 제출하지는 않습니다.
+  * 답장 초안 쓰기: 입력칸의 메뉴에서 이 기능을 고르면, 그 칸 둘레의 페이지 텍스트 최대 10,000자(위에 있는 메일 대화, 게시물, 채팅과 칸에 이미 든 글 등), 페이지 제목과 사이트 이름, 하고 싶은 말로 적은 내용. '넣기'를 누르기 전에는 칸에 아무것도 넣지 않으며, 대신 보내거나 올리지 않습니다.
   * 열린 탭에서 찾기(도구 메뉴에서 켜기 전에는 꺼져 있음): 질문할 때마다 질문과 열린 탭 최대 40개의 제목과 사이트를 채팅 모델에 보내, 답이 될 탭을 고르게 합니다. 고른 탭은 직접 첨부한 탭처럼 읽어서 보냅니다. 시크릿 창의 탭, 잠든 탭, 은행·결제·의료·메일 사이트는 뺍니다.
   * 히스토리에서 찾기(지난 채팅과 방문 기록. 도구 메뉴에서 켜기 전에는 꺼져 있으며, 켤 때 크롬의 방문 기록 권한을 요청함): 질문할 때마다 질문과 오늘 날짜만 채팅 모델에 보내 검색어로 바꿉니다. 그다음 Shizue가 최근 90일 방문 기록과 지난 채팅을 기기 안에서 찾으며, 은행·결제·의료·메일 사이트는 건너뜁니다. 찾은 내용을 먼저 보여 주고, 보내기로 고른 경우에만 페이지 최대 10개(제목, 주소, 마지막 방문일)와 채팅 최대 5개(제목, 날짜, 맞은 부분)가 질문과 함께 갑니다.
   * 링크 미리보기: Shizue가 링크한 페이지를 직접 불러와(아래 참고) 그 제목과 텍스트 최대 12,000자를 보냅니다.

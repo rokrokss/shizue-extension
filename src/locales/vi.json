@@ -42,6 +42,7 @@
     "dragFreeOff": "Khôi phục các chặn của trang",
     "translateImage": "Dịch hình ảnh",
     "translatePageImages": "Dịch tất cả hình ảnh trên trang",
+    "draftReply": "Soạn bản nháp trả lời",
     "fillFormFromTab": "Điền biểu mẫu này từ một thẻ đang mở",
     "previewLink": "Xem trước liên kết",
     "xraySelection": "Tra nghĩa trong trang này"
@@ -674,6 +675,10 @@
     "continueInChat": "Tiếp tục trong cuộc trò chuyện",
     "replace": "Thay thế",
     "insertBelow": "Chèn bên dưới",
+    "insert": "Chèn",
+    "reply": "Bản nháp trả lời",
+    "replyPlaceholder": "Điều muốn nói, vd: thứ Sáu tôi không được",
+    "replyNothing": "Không tìm thấy nội dung để trả lời ở đây. Hãy viết điều bạn muốn nói.",
     "language": "Ngôn ngữ",
     "error": "Không nhận được câu trả lời. Hãy thử lại.",
     "cutNote": "Chỉ trả lời dựa trên phần bạn đã đọc đến giờ",

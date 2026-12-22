@@ -42,6 +42,7 @@
     "dragFreeOff": "Repor os bloqueios da página",
     "translateImage": "Traduzir imagem",
     "translatePageImages": "Traduzir todas as imagens da página",
+    "draftReply": "Escrever um rascunho de resposta",
     "fillFormFromTab": "Preencher este formulário a partir de um separador aberto",
     "previewLink": "Pré-visualizar ligação",
     "xraySelection": "Procurar o sentido nesta página"
@@ -674,6 +675,10 @@
     "continueInChat": "Continuar na conversa",
     "replace": "Substituir",
     "insertBelow": "Inserir abaixo",
+    "insert": "Inserir",
+    "reply": "Rascunho de resposta",
+    "replyPlaceholder": "O que dizer, p. ex.: na sexta não posso",
+    "replyNothing": "Não foi encontrado nada a que responder aqui. Escreva o que quer dizer.",
     "language": "Idioma",
     "error": "Não foi possível obter uma resposta. Tente de novo.",
     "cutNote": "Resposta baseada só no que leu até agora",
