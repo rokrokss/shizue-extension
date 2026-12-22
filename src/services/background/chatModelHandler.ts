@@ -33,6 +33,7 @@ import { db, loadThread, Message } from '@/lib/indexDB';
 import {
   ChatModel,
   ConnectionMode,
+  controlsAtLow,
   defaultThinkingFor,
   getModelInstance,
   getWebSearchModelInstance,
@@ -108,6 +109,14 @@ export const reasoningEffortFor = async (modelName: ChatModel) => {
   const stored = await readStorage<ReasoningEffort>(STORAGE_REASONING_EFFORT);
   const effort = isReasoningEffort(stored) ? effortWithin(stored, efforts) : 'medium';
   return effort !== 'medium' ? effort : defaultThinkingFor(modelName);
+};
+
+// Browser control's: each step is one small choice, and the user waits for every one of them. An
+// effort the user chose is kept; 'medium' is the menu's default.
+export const agentEffortFor = async (modelName: ChatModel) => {
+  const stored = await readStorage<ReasoningEffort>(STORAGE_REASONING_EFFORT);
+  const chosen = isReasoningEffort(stored) && stored !== 'medium';
+  return !chosen && controlsAtLow(modelName) ? 'low' : reasoningEffortFor(modelName);
 };
 
 // The model's suggested questions: at most three, each short, none twice.
@@ -297,7 +306,7 @@ export class ChatModelHandler {
         lang: getCurrentLanguage(),
         labels,
         autoApprove: task.autoApprove,
-        reasoningEffort: await reasoningEffortFor(modelName),
+        reasoningEffort: await agentEffortFor(modelName),
         modelPreset,
         canSee: modelSupportsImages(modelName, localServer),
         port,

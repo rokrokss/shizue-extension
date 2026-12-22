@@ -6,6 +6,8 @@ import {
   agentUrl,
   browserControlMarkSplitter,
   elementLabel,
+  elementNamed,
+  flips,
   followsAtOnce,
   formatSnapshot,
   isChallengeFrame,
@@ -75,6 +77,8 @@ test('Fields of a form are filled one after another, and only the last one is wa
   assert.equal(followsAtOnce(type, field, { kind: 'click', ref: 3 }), false);
   assert.equal(followsAtOnce({ kind: 'select', ref: 1, text: 'Korea' }, field, { ...type, ref: 2 }), false);
   assert.equal(followsAtOnce({ ...type, submit: true }, field, { ...type, ref: 2 }), false);
+  // One that this field may bring up.
+  assert.equal(followsAtOnce(type, field, { kind: 'type', target: 'Company', text: 'Ada' }), false);
   // A box that suggests is given the time for it.
   assert.equal(followsAtOnce(type, { ...field, search: true }, { ...type, ref: 2 }), false);
   assert.equal(followsAtOnce(type, { ...field, role: 'combobox' }, { ...type, ref: 2 }), false);
@@ -377,12 +381,58 @@ test('More actions on the same page follow the first, up to the first that is no
     { kind: 'type', ref: 2, text: 'kim@example.com' },
     { kind: 'select', ref: 3, text: 'Seoul' },
   ]);
-  // At most four follow.
-  const many = parseAgentReply(JSON.stringify({ thought: '', action: 'click', ref: 1, then: Array.from({ length: 9 }, (_, i) => ({ action: 'click', ref: i + 2 })) }));
-  assert.equal(many.then.length, 4);
-  // Nothing follows what leaves the page.
+  // At most nine follow.
+  const many = parseAgentReply(JSON.stringify({ thought: '', action: 'click', ref: 1, then: Array.from({ length: 12 }, (_, i) => ({ action: 'click', ref: i + 2 })) }));
+  assert.equal(many.then.length, 9);
+  // Another address has none of this page's numbers.
   assert.deepEqual(parseAgentReply(JSON.stringify({ thought: '', action: 'navigate', url: 'example.com', then: [{ action: 'click', ref: 1 }] })).then, []);
   assert.deepEqual(parseAgentReply('{"thought":"","action":"click","ref":1}').then, []);
+});
+
+const batch = (reply) => parseAgentReply(JSON.stringify({ thought: '', ...reply }));
+
+test('What the actions before it bring up is named, after an address too, but never by the first action', () => {
+  const { then } = batch({
+    action: 'navigate',
+    url: 'example.com',
+    then: [{ action: 'wait', text: 'Results' }, { action: 'type', target: ' Search ', text: 'shoes' }, { action: 'click', ref: 3, target: 'Buy' }],
+  });
+  assert.deepEqual(then, [{ kind: 'wait', text: 'Results' }, { kind: 'type', target: 'Search', text: 'shoes' }]);
+  // A number says more than a name.
+  assert.deepEqual(batch({ action: 'click', ref: 1, then: [{ action: 'click', ref: 3, target: 'Buy' }] }).then, [{ kind: 'click', ref: 3 }]);
+  assert.equal(batch({ action: 'click', target: 'Settings' }), null);
+});
+
+test('Only the action marked sensitive is, and one marked as a whole may be any but filling in a field', () => {
+  const then = [{ action: 'type', ref: 2, text: 'Hi' }, { action: 'click', ref: 3 }];
+  const marked = batch({ action: 'type', ref: 1, text: 'Kim', then: [then[0], { ...then[1], sensitive: true }] });
+  assert.equal(marked.sensitive, false);
+  assert.deepEqual(marked.then.map((next) => next.sensitive === true), [false, true]);
+  assert.deepEqual(batch({ action: 'click', ref: 1, sensitive: true, then }).then.map((next) => next.sensitive === true), [false, true]);
+  const both = batch({ action: 'click', ref: 1, sensitive: true, then: [then[1], { ...then[1], sensitive: true }] });
+  assert.deepEqual(both.then.map((next) => next.sensitive === true), [false, true]);
+});
+
+test('A control is found by its whole name, or by a part only it has', () => {
+  const link = (ref, name, href) => ({ ref, tag: 'a', name, href });
+  const page = { elements: [link(1, 'Settings', '/s'), link(2, 'Settings  and privacy', '/p'), link(3, 'Paris (CDG)', '/cdg'), link(4, 'Paris (ORY)', '/ory')] };
+  assert.equal(elementNamed(page, 'settings').ref, 1);
+  assert.equal(elementNamed(page, 'and privacy').ref, 2);
+  assert.equal(elementNamed(page, '(CDG)').ref, 3);
+  assert.equal(elementNamed(page, 'Paris'), 2);
+  assert.equal(elementNamed(page, 'Berlin'), 0);
+  // A picture and its title that open the same page are one.
+  assert.equal(elementNamed({ elements: [link(1, 'Lamp', '/lamp'), link(2, 'Lamp', '/lamp')] }, 'Lamp').ref, 1);
+  assert.equal(elementNamed({ elements: [link(1, 'Edit'), link(2, 'Edit')] }, 'Edit'), 2);
+});
+
+test('A switch or a box pressed by its name alone could be turned the wrong way; a radio button could not', () => {
+  const box = { ref: 1, tag: 'input', type: 'checkbox', name: 'News', checked: true };
+  assert.equal(flips({ kind: 'click', target: 'News' }, box), true);
+  assert.equal(flips({ kind: 'press', target: 'News', key: ' ' }, box), true);
+  assert.equal(flips({ kind: 'hover', target: 'News' }, box), false);
+  assert.equal(flips({ kind: 'click', target: 'News' }, { ...box, type: 'radio' }), false);
+  assert.equal(flips({ kind: 'click', target: 'News' }, { ref: 1, tag: 'button', name: 'News' }), false);
 });
 
 test('A tip comes only with finishing', () => {

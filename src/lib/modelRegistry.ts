@@ -125,6 +125,14 @@ const listedSpec = (model: ChatModel) => {
 // ChatGPT account model takes the one of the OpenAI slot with the same model.
 export const defaultThinkingFor = (model: ChatModel) => listedSpec(model)?.defaultThinking;
 
+// Whether browser control thinks at Low when the user hasn't chosen an effort. Not the small models,
+// whose least effort the list sets under 'low' (Haiku got more tasks wrong there), nor Gemini, which
+// hasn't been tried.
+export const controlsAtLow = (model: ChatModel) => {
+  const spec = listedSpec(model);
+  return spec?.openrouter.fastEffort === 'low' && spec.provider !== 'gemini-api-key';
+};
+
 const LOCAL_PREFIX = 'local:';
 
 export const isLocalModel = (model: ChatModel): model is LocalModelRef =>

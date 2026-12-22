@@ -19,6 +19,8 @@ import {
   AgentTab,
   BROWSER_AGENT_MAX_STEPS,
   elementLabel,
+  elementNamed,
+  flips,
   followsAtOnce,
   formatSnapshot,
   needsApproval,
@@ -84,6 +86,8 @@ const ASK_TIMEOUT_MS = 5 * 60_000;
 const TURN_TIMEOUT_MS = 10 * 60_000;
 // wait with a text waits this long for it.
 const WAIT_FOR_TEXT_MS = 10_000;
+// A batch's action on a control the ones before it bring up waits this long for it.
+const TARGET_TIMEOUT_MS = 3000;
 // What acts on the page it is on, and so needs the user's leave on a site new to the run.
 const ACTS_ON_PAGE: AgentActionKind[] = ['click', 'type', 'select', 'press', 'hover', 'upload', 'click_at', 'tool'];
 // Screenshots are at most this wide, in pixels, to keep their tokens down.
@@ -193,10 +197,11 @@ const framesReady = async (tabId: number) => {
 };
 
 // The page and its frames (a form or a document embedded from elsewhere), read together, with the
-// tools the site offers.
-export const snapshotOf = async (tabId: number): Promise<PageSnapshot | null> => {
+// tools the site offers. `after`: in the middle of a batch (snapshotPage).
+export const snapshotOf = async (tabId: number, after?: number): Promise<PageSnapshot | null> => {
+  const args: [number, number?] = after === undefined ? [PAGE_TEXT_CHARS] : [PAGE_TEXT_CHARS, after];
   const read = (target: chrome.scripting.InjectionTarget) =>
-    chrome.scripting.executeScript({ target, injectImmediately: true, func: snapshotPage, args: [PAGE_TEXT_CHARS] });
+    chrome.scripting.executeScript({ target, injectImmediately: true, func: snapshotPage, args });
   try {
     await framesReady(tabId);
     // A frame that can't be read leaves the page itself.
@@ -363,6 +368,32 @@ export const settle = async (
   }
 };
 
+// The control by the name `target` once the page shows it, with the page's address, or why there is
+// none to act on. The numbers up to `after` stay the page's (snapshotPage).
+const awaitTarget = async (tabId: number, target: string, after: number, signal: AbortSignal) => {
+  const until = Date.now() + TARGET_TIMEOUT_MS;
+  for (;;) {
+    const page = await snapshotOf(tabId, after);
+    const found = page ? elementNamed(page, target) : 0;
+    if (page && typeof found !== 'number' && !found.disabled) return { element: found, url: page.url };
+    if (signal.aborted || Date.now() >= until) {
+      const name = JSON.stringify(target);
+      const missing =
+        typeof found !== 'number' ? `${name} is disabled` : found ? `${found} controls have ${name} in their name` : `nothing named ${name} showed`;
+      return { missing };
+    }
+    await sleep(SETTLE_POLL_MS, signal);
+  }
+};
+
+// Whether the text showed on the page before its time was up.
+const awaitText = async (tabId: number, text: string): Promise<Pick<AgentStep, 'status' | 'error'>> => {
+  const [injection] = await chrome.scripting
+    .executeScript({ target: { tabId, frameIds: [0] }, func: waitForText, args: [text, WAIT_FOR_TEXT_MS] })
+    .catch(() => []);
+  return injection?.result === true ? { status: 'done' } : { status: 'failed', error: 'timed_out' };
+};
+
 // The action, in the frame its element is in. Tabs, screenshots and the site's tools are the
 // loop's own (runBrowserAgent).
 export const execute = async (
@@ -392,7 +423,7 @@ export const execute = async (
     const [injection] = await chrome.scripting.executeScript({
       target: { tabId, frameIds: [element?.frameId ?? 0] },
       func: performAction,
-      args: [element?.frameRef !== undefined ? { ...action, ref: element.frameRef } : action, files ?? []],
+      args: [element ? { ...action, ref: element.frameRef ?? element.ref } : action, files ?? []],
     });
     const result = injection?.result as { ok: boolean; error?: AgentStep['error'] } | undefined;
     if (!result) return { status: 'failed', error: 'failed' };
@@ -646,6 +677,12 @@ export async function runBrowserAgent({
     const moved = await chrome.tabs.get(tabId).catch(() => null);
     if (moved?.url) run.host = new URL(moved.url).host;
   };
+  // To the tab an action opened, if it did.
+  const followOpened = async () => {
+    const opened = openedTabId;
+    openedTabId = null;
+    if (opened !== null) await moveTo(opened);
+  };
   const tabList = async (): Promise<AgentTab[]> => {
     if (tabs.length < 2) return [];
     const found = await Promise.all(tabs.map((id) => chrome.tabs.get(id).catch(() => null)));
@@ -737,6 +774,8 @@ export async function runBrowserAgent({
       new HumanMessage(`Task: ${task}${upload}\n\n${pageNow(snapshot)}`),
     ];
     let unreadable = 0;
+    // The latest answer that was no JSON at all, until an action follows it.
+    let plain = '';
     let modelMs = 0;
     for (let turn = 0; turn < BROWSER_AGENT_MAX_STEPS; turn++) {
       if (signal.aborted) return end('stopped');
@@ -756,7 +795,14 @@ export async function runBrowserAgent({
       if (!reply) {
         // A reply that isn't the JSON asked for gets two more chances.
         if (++unreadable > 2) return end('failed');
-        messages.push(new AIMessage(answer || ' '), new HumanMessage('Answer with only the JSON object described, one action.'));
+        // Often it is the final answer, written out plainly: it needn't be written again.
+        if (!answer.includes('{')) plain = answer.trim() || plain;
+        messages.push(
+          new AIMessage(answer || ' '),
+          new HumanMessage(
+            `Answer with only the JSON object described, one action.${plain ? ' If that was your final answer to the user, {"thought": "", "action": "finish"} is enough: they get it as you wrote it.' : ''}`
+          )
+        );
         continue;
       }
       unreadable = 0;
@@ -773,7 +819,7 @@ export async function runBrowserAgent({
 
       const { action } = reply;
       if (action.kind === 'finish') {
-        const content = action.text ?? '';
+        const content = action.text || plain;
         if (content) {
           port.postMessage({ delta: content });
           await db.messages.update(messageId, { content });
@@ -786,6 +832,7 @@ export async function runBrowserAgent({
         return end('finished');
       }
 
+      plain = '';
       const element = action.ref !== undefined ? snapshot.elements.find((e) => e.ref === action.ref) : undefined;
       const tool = action.kind === 'tool' ? snapshot.tools?.find((t) => t.name === action.name) : undefined;
       const timing: NonNullable<AgentStep['timing']> = { model: modelMs };
@@ -954,7 +1001,7 @@ export async function runBrowserAgent({
       // What goes to the model with the page: a tool's output, a screenshot.
       let output = '';
       let shot: Awaited<ReturnType<typeof screenshot>> = null;
-      // The actions after it on the same page, as many as were done, and why the rest weren't.
+      // The actions after it, as many as were done, and why the rest weren’t.
       const more: AgentStep[] = [];
       let stoppedBecause = '';
       if (step.status === 'running') {
@@ -1027,10 +1074,7 @@ export async function runBrowserAgent({
             if (result?.error && result.error !== 'no_tool') output = `Tool error: ${result.error}`;
           }
         } else if (action.kind === 'wait' && action.text) {
-          const [injection] = await chrome.scripting
-            .executeScript({ target: { tabId, frameIds: [0] }, func: waitForText, args: [action.text, WAIT_FOR_TEXT_MS] })
-            .catch(() => []);
-          Object.assign(step, injection?.result === true ? { status: 'done' } : { status: 'failed', error: 'timed_out' });
+          Object.assign(step, await awaitText(tabId, action.text));
         } else {
           const files =
             action.kind === 'upload'
@@ -1049,34 +1093,62 @@ export async function runBrowserAgent({
         } else if (!['look', 'open_tab', 'switch_tab'].includes(action.kind) && !(action.kind === 'wait' && action.text)) {
           await settle(tabId, frameId, action.kind, signal, wasLoading);
         }
-        if (openedTabId !== null) await moveTo(openedTabId);
+        await followOpened();
         timing.settle = Date.now() - settling;
 
-        // The rest of a batch, on the same page by the same numbers, until one fails, needs the
-        // user's go-ahead or the page moves on.
+        // The rest of a batch, until one fails or is declined: on the same page by the same numbers,
+        // or on what the ones before brought up, by its name, on the next page too.
         const onTab = tabId;
+        const lastRef = Math.max(0, ...snapshot.elements.map((e) => Math.max(e.ref, e.frameRef ?? 0)));
         for (const [index, next] of reply.then.entries()) {
           const last = more[more.length - 1] ?? step;
-          const nextElement = next.ref !== undefined ? snapshot.elements.find((e) => e.ref === next.ref) : undefined;
+          let nextElement = next.ref !== undefined ? snapshot.elements.find((e) => e.ref === next.ref) : undefined;
           const now = await chrome.tabs.get(tabId).catch(() => null);
+          let url = now?.url ?? '';
           if (signal.aborted) break;
-          if (last.status !== 'done') stoppedBecause = 'the one before failed';
-          else if (tabId !== onTab || !now || now.url !== snapshot.url) stoppedBecause = 'the page changed';
+          if (last.status !== 'done') stoppedBecause = last.status === 'denied' ? 'the user declined the one before' : 'the one before failed';
+          else if (said.said.length) stoppedBecause = 'the user added something';
+          else if (next.target !== undefined) {
+            const awaited = await awaitTarget(tabId, next.target, lastRef, signal);
+            if (signal.aborted) break;
+            if (awaited.element) {
+              nextElement = awaited.element;
+              url = awaited.url;
+              run.host = new URL(url).host;
+              if (flips(next, nextElement)) stoppedBecause = `${JSON.stringify(next.target)} is a switch or box; see how it is set, then use its number`;
+            } else stoppedBecause = awaited.missing;
+          } else if (next.kind !== 'wait' && (tabId !== onTab || url !== snapshot.url)) stoppedBecause = 'the page changed';
           else if (next.ref !== undefined && !nextElement) stoppedBecause = 'its number is not on the page';
-          else if (next.kind === 'type' && nextElement?.secret) stoppedBecause = 'it is a sensitive field';
-          else if (!permitted(siteOf(snapshot.url))) stoppedBecause = 'the site needs the user’s leave';
-          else if (needsApproval(next, nextElement, reply.sensitive) && !autoApprove) stoppedBecause = 'it needs the user’s go-ahead; send it on its own';
+          if (!stoppedBecause) {
+            if (next.kind === 'type' && nextElement?.secret) stoppedBecause = 'it is a sensitive field';
+            else if (next.kind !== 'wait' && !permitted(siteOf(url))) stoppedBecause = 'the site needs the user’s leave';
+          }
           if (stoppedBecause) break;
           const extra: AgentStep = {
             id: crypto.randomUUID(),
             action: next,
             target: elementLabel(nextElement),
             status: 'running',
-            ...(needsApproval(next, nextElement, reply.sensitive) ? { autoApproved: true } : {}),
           };
           run.steps.push(extra);
           more.push(extra);
+          // On a page the batch came to, the light and the pointer have to be put again.
+          if (next.target !== undefined) await overlay(tabId, labels, false);
+          if (needsApproval(next, nextElement, next.sensitive === true)) {
+            if (autoApprove) extra.autoApproved = true;
+            else extra.status = (await askToAllow(extra)) ? 'running' : 'denied';
+            if (signal.aborted) {
+              extra.status = 'denied';
+              return end('stopped');
+            }
+          }
           publish();
+          if (extra.status === 'denied') continue;
+          if (next.kind === 'wait' && next.text) {
+            Object.assign(extra, await awaitText(tabId, next.text));
+            publish();
+            continue;
+          }
           const nextFrame = nextElement?.frameId ?? 0;
           const nextWasLoading = await beginAction(tabId, nextFrame);
           Object.assign(extra, await execute(tabId, next, nextElement));
@@ -1085,7 +1157,7 @@ export async function runBrowserAgent({
           if (extra.status === 'done' && followsAtOnce(next, nextElement, reply.then[index + 1])) continue;
           await unsettled();
           unsettled = null;
-          if (openedTabId !== null) await moveTo(openedTabId);
+          await followOpened();
         }
         // The next field wasn't filled after all.
         await unsettled?.();
@@ -1107,7 +1179,7 @@ export async function runBrowserAgent({
         actionResult(step),
         ...more.map(
           (extra, index) =>
-            `Then ${index + 2} (${extra.action.kind}${extra.action.ref !== undefined ? ` [${extra.action.ref}]` : ''}): ${actionResult(extra).replace(/^Result: /, '')}`
+            `Then ${index + 2} (${extra.action.kind}${extra.action.ref !== undefined ? ` [${extra.action.ref}]` : extra.action.target ? ` ${JSON.stringify(extra.action.target)}` : ''}): ${actionResult(extra).replace(/^Result: /, '')}`
         ),
         ...(reply.then.length > more.length
           ? [

@@ -14,6 +14,8 @@
 - The on/off switches are drawn as in the Shizue app: a long light knob on a gray or mint track, with no outline
 - Browser control shows what it does on the page: mint light around the edges, a pointer that goes to what it presses, and square dots that spread from there. It rests while the model thinks, and keeps still when the computer is set to reduce motion
 - Browser control waits less: it fills a form's fields one after another and waits once at the end, reads a new page while its ads and images still load, and gives a frame that doesn't come a second
+- Browser control asks the model less often: one answer can go on past the page it saw, to a menu's item or a button on the next page, by its name. It asks you only for the step that needs your OK, in its place, and goes on after it. A switch it hasn't seen is never flipped this way
+- Browser control thinks at Low until you pick a thinking effort yourself, with Claude Sonnet, Opus and Fable and GPT Sol and Astra. The other models think as they did
 - Fix page translation turning text on its side, one letter to a line: in badges and labels the translation stood beside the original and squeezed both, and with only the translation shown, paragraphs whose width the page sets in letters shrank to nothing
 - Fix the end of the chat slipping under the edge when something appeared by itself: browser control's approval cards, an error before the first word, an answer retried after stopping
 - Fix a sign-in that ChatGPT refuses, as it does with free plans, being called an expired session: Shizue now says a paid plan is needed

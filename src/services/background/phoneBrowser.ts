@@ -28,7 +28,7 @@ import { debugLog } from '@/logs';
 import { brainAccessToken } from '@/services/background/brain';
 import { answerAgentApproval, runBrowserAgent, steerAgent } from '@/services/background/browserAgentHandler';
 import { chatErrorCode } from '@/services/background/chatgpt';
-import { getChatModelPreset, reasoningEffortFor } from '@/services/background/chatModelHandler';
+import { agentEffortFor, getChatModelPreset } from '@/services/background/chatModelHandler';
 import { sealingRoot } from '@/services/background/tabCopies';
 
 // While the Shizue app is connected, this browser holds a socket to the app's server, over which the
@@ -167,7 +167,7 @@ const start = async (order: PhoneOrder & { do: 'start' }) => {
       history: [],
       lang: lang === 'ko' ? 'Korean_한국어' : 'English',
       labels: phoneLabels(t, lang),
-      reasoningEffort: await reasoningEffortFor(modelPreset.modelName),
+      reasoningEffort: await agentEffortFor(modelPreset.modelName),
       modelPreset,
       // A tab that isn't shown can't be captured.
       canSee: false,

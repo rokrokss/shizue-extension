@@ -129,10 +129,13 @@ export function stillComing(ms: number): boolean {
 }
 
 // The page as the agent reads it: the text on screen, and the controls on screen and a little
-// below, numbered. Inputs give their value, except passwords and card fields.
-export function snapshotPage(maxText: number): PageSnapshot {
+// below, numbered. Inputs give their value, except passwords and card fields. `after`: read in the
+// middle of a batch, whose other actions go by the numbers given before. Those stay as they are, and
+// a control that is new gets one above `after`, the highest of them.
+export function snapshotPage(maxText: number, after?: number): PageSnapshot {
   const globals = globalThis as unknown as AgentGlobals;
-  const refs = new Map<number, Element>();
+  const refs = new Map<number, Element>(after === undefined ? [] : globals.__shizueAgentRefs);
+  const kept = new Map([...refs].map(([ref, element]) => [element, ref]));
   globals.__shizueAgentRefs = refs;
   const viewport = window.innerHeight;
   const width = window.innerWidth;
@@ -242,7 +245,7 @@ export function snapshotPage(maxText: number): PageSnapshot {
   const onScreen: PageElement[] = [];
   const below: PageElement[] = [];
   const seen = new Set<Element>();
-  let next = 1;
+  let next = Math.max(after ?? 0, ...refs.keys()) + 1;
   const consider = (element: Element) => {
     if (seen.has(element)) return;
     seen.add(element);
@@ -252,7 +255,8 @@ export function snapshotPage(maxText: number): PageSnapshot {
     if (!visible(element)) return;
     const tag = element.tagName.toLowerCase();
     const secret = isSecret(element);
-    const found: PageElement = { ref: next, tag, name: nameOf(element) };
+    const ref = kept.get(element) ?? next++;
+    const found: PageElement = { ref, tag, name: nameOf(element) };
     const role = element.getAttribute('role');
     if (role) found.role = role;
     if (element instanceof HTMLInputElement) {
@@ -273,8 +277,7 @@ export function snapshotPage(maxText: number): PageSnapshot {
     const href = hrefOf(element);
     if (href) found.href = href;
     if (rect.top >= viewport) found.below = true;
-    refs.set(next, element);
-    next++;
+    refs.set(ref, element);
     (found.below ? below : onScreen).push(found);
   };
 

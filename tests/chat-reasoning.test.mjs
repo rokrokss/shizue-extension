@@ -112,6 +112,27 @@ test('Models the list sets to think by default think at the medium effort, with 
   assert.deepEqual(params('gemma', { streaming: false }).generationConfig.thinkingConfig, { includeThoughts: false, thinkingLevel: 'MINIMAL' });
 });
 
+test('Browser control thinks at Low until the user picks an effort, on the models that did as well there', async () => {
+  const stored = {};
+  globalThis.chrome = {
+    runtime: { id: 'test', getURL: (path) => path, getManifest: () => ({ version: '0' }) },
+    storage: { local: { get: async (key) => ({ [key]: stored[key] }), set: async () => {} }, onChanged: { addListener() {} } },
+    i18n: { getUILanguage: () => 'en' },
+  };
+  const { agentEffortFor } = await bundle('../src/services/background/chatModelHandler.ts');
+  const efforts = (models) => Promise.all(models.map(agentEffortFor));
+  const lowered = ['gpt', 'gpt-astra', 'chatgpt:gpt-6.2-sol', 'claude-fable', 'claude-opus', 'claude-sonnet'];
+  const kept = ['gpt-terra', 'gpt-mini', 'claude-haiku', 'gemini-argon', 'gemini-flash', 'deepseek-pro', 'chatgpt:unknown', 'gemma'];
+  const own = [undefined, undefined, undefined, 'medium', undefined, 'high', undefined, undefined];
+  assert.deepEqual(await efforts(lowered), lowered.map(() => 'low'));
+  assert.deepEqual(await efforts(kept), own);
+  // 'medium' is what the menu shows before anything is picked.
+  stored.REASONING_EFFORT = 'medium';
+  assert.deepEqual(await efforts(lowered), lowered.map(() => 'low'));
+  stored.REASONING_EFFORT = 'high';
+  assert.deepEqual(await efforts([...lowered, 'claude-haiku', 'gemini-argon']), [...lowered, 'claude-haiku', 'gemini-argon'].map(() => 'high'));
+});
+
 test('Extra and Max are offered only for the models that take them, and a choice above a model runs at its highest', () => {
   const keys = { openaiKey: 'k', openrouterKey: 'k', anthropicKey: 'k', geminiKey: 'k' };
   const params = (modelName, reasoningEffort, connectionMode = 'direct') =>

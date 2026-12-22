@@ -63,11 +63,16 @@ export type AgentAction = {
   file?: number;
   // plan: the sites it will work on, by host.
   sites?: string[];
+  // In `then`, in place of `ref`: the name, or a part of it, of a control that isn't on the page
+  // yet and that the actions before it bring up.
+  target?: string;
+  // In `then`: it can't be undone, so the user approves it first.
+  sensitive?: boolean;
 };
 
-// `then`: more actions on the same page, done in order after `action` until one fails, needs the
-// user's go-ahead or the page changes. `tip`: with finish, how this site does something it had to
-// search for, offered to the user to keep for next time.
+// `then`: more actions, done in order after `action` until one fails, is declined or finds the page
+// changed under its number. `sensitive` is about `action`; those in `then` have their own. `tip`: with
+// finish, how this site does something it had to search for, offered to the user to keep for next time.
 export type AgentReply = { thought: string; action: AgentAction; sensitive: boolean; then: AgentAction[]; tip?: string };
 
 export type PageElement = {
@@ -259,6 +264,7 @@ export const followsAtOnce = (action: AgentAction, element: PageElement | undefi
   action.kind === 'type' &&
   !action.submit &&
   next?.kind === 'type' &&
+  next.target === undefined &&
   !element?.search &&
   !['combobox', 'searchbox'].includes(element?.role ?? '');
 
@@ -334,9 +340,9 @@ const KINDS: AgentActionKind[] = [
   'plan',
 ];
 
-// What may follow an action in `then`: what works on the same page by its numbers.
+// What `then` may follow, and what it may hold besides waiting: what works on the page itself.
 const BATCHABLE: AgentActionKind[] = ['click', 'type', 'select', 'press', 'hover', 'scroll'];
-export const MAX_BATCH = 5;
+export const MAX_BATCH = 10;
 
 // Keys the agent may press, as KeyboardEvent.key names them.
 const KEYS = [
@@ -411,6 +417,8 @@ const actionFrom = (kind: string, field: (name: string) => unknown): AgentAction
   if (typeof key === 'string') action.key = keyOf(key);
   const file = Number(field('file'));
   if (Number.isInteger(file) && file >= 1) action.file = file;
+  const target = field('target');
+  if (action.ref === undefined && typeof target === 'string' && target.trim()) action.target = target.trim();
   const sites = field('sites');
   if (Array.isArray(sites)) {
     action.sites = [
@@ -420,7 +428,7 @@ const actionFrom = (kind: string, field: (name: string) => unknown): AgentAction
       .slice(0, 10);
   }
 
-  if (['click', 'type', 'select', 'hover', 'upload'].includes(kind) && action.ref === undefined) return null;
+  if (['click', 'type', 'select', 'hover', 'upload'].includes(kind) && action.ref === undefined && !action.target) return null;
   if ((kind === 'type' || kind === 'select') && action.text === undefined) return null;
   if (kind === 'navigate' || kind === 'open_tab') {
     const whole = agentUrl(action.url ?? action.text ?? '');
@@ -473,26 +481,35 @@ export const parseAgentReply = (answer: string): AgentReply | null => {
   const nested = parsed.action && typeof parsed.action === 'object' ? (parsed.action as Record<string, unknown>) : null;
   const field = (name: string) => (nested && name in nested ? nested[name] : parsed[name]);
   const kind = nested ? kindOf(nested) : String(parsed.action ?? '').toLowerCase();
-  const action = actionFrom(kind, field);
+  // Only what follows an action can be on a control the page doesn't have yet.
+  const action = actionFrom(kind, (name) => (name === 'target' ? undefined : field(name)));
   if (!action) return null;
 
-  // The actions after it on the same page, up to the first that isn't whole or can't follow.
+  // The actions after it, up to the first that isn't whole or can't follow.
   const then: AgentAction[] = [];
-  if (BATCHABLE.includes(action.kind) && Array.isArray(parsed.then)) {
+  if ([...BATCHABLE, 'navigate'].includes(action.kind) && Array.isArray(parsed.then)) {
     for (const item of parsed.then.slice(0, MAX_BATCH - 1)) {
       if (!item || typeof item !== 'object') break;
       const fields = item as Record<string, unknown>;
       const next = actionFrom(kindOf(fields), (name) => fields[name]);
-      if (!next || !BATCHABLE.includes(next.kind)) break;
+      if (!next || ![...BATCHABLE, 'wait'].includes(next.kind)) break;
+      // Another address has none of this page's numbers.
+      if (action.kind === 'navigate' && next.ref !== undefined) break;
+      if (fields.sensitive === true) next.sensitive = true;
       then.push(next);
     }
+  }
+  const sensitive = parsed.sensitive === true || field('sensitive') === true;
+  // Marked only on the reply as a whole, it may be about any of them but filling in a field.
+  if (sensitive && !then.some((next) => next.sensitive)) {
+    for (const next of then) if (next.kind !== 'type' || next.submit) next.sensitive = true;
   }
   const thought = typeof parsed.thought === 'string' ? parsed.thought.trim() : '';
   const tip = action.kind === 'finish' && typeof parsed.tip === 'string' ? parsed.tip.trim().slice(0, MAX_TIP) : '';
   return {
     thought,
     action,
-    sensitive: parsed.sensitive === true || field('sensitive') === true,
+    sensitive,
     then,
     ...(tip ? { tip } : {}),
   };
@@ -608,6 +625,25 @@ export const needsApproval = (
   }
   return false;
 };
+
+// The control a `target` names: the only one by that name, or else the only one whose name has it
+// in it. Links to the same place count as one. Otherwise how many there are.
+export const elementNamed = (snapshot: PageSnapshot, target: string): PageElement | number => {
+  const plain = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+  const wanted = plain(target);
+  const same = snapshot.elements.filter((element) => plain(element.name) === wanted);
+  const found = same.length ? same : snapshot.elements.filter((element) => plain(element.name).includes(wanted));
+  const one = found.length === 1 || (found[0]?.href && found.every((element) => element.href === found[0].href));
+  return one ? found[0] : found.length;
+};
+
+// Whether the action turns a switch or a box over. By its name alone the model hasn't seen how it is
+// set, which may be as the user wants it already. Pressing a radio button again changes nothing.
+export const flips = (action: AgentAction, element: PageElement) =>
+  ['click', 'press'].includes(action.kind) &&
+  element.checked !== undefined &&
+  element.type !== 'radio' &&
+  !['radio', 'menuitemradio'].includes(element.role ?? '');
 
 // The same action on the same page: a page that changed (scrolled, loaded more, typed into) makes
 // it another.
