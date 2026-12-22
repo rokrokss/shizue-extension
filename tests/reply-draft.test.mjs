@@ -129,7 +129,7 @@ const tests = {
     await writeEdit(caretTarget(field), 'Yes', 'caret');
     equal(field.value, 'Yes\\n-- Rok', 'a text field');
   },
-  async 'Several lines go to an editor with a paste of its own as one paste'() {
+  async 'Text goes to an editor with a paste of its own as one paste, a single line too'() {
     const editor = show('<div id="field" contenteditable="true"><p><br></p></div>');
     const pasted = [];
     editor.addEventListener('paste', (event) => {
@@ -141,8 +141,46 @@ const tests = {
     check(await writeEdit(caretTarget(editor), 'One\\n\\nTwo', 'caret'), 'The paste counted as nothing written');
     equal(JSON.stringify(pasted), JSON.stringify(['One\\n\\nTwo']), 'pasted');
     equal(editor.innerText, 'drawn by the editor', 'nothing is typed over the paste');
-    await writeEdit(caretTarget(editor), 'line', 'caret');
-    equal(pasted.length, 1, 'a single line is typed');
+    editor.firstChild.textContent = '';
+    getSelection().collapse(editor.firstChild, 0);
+    check(await writeEdit(caretTarget(editor), 'line', 'caret'), 'The line counted as nothing written');
+    equal(JSON.stringify(pasted), JSON.stringify(['One\\n\\nTwo', 'line']), 'pasted');
+    equal(editor.innerText, 'drawn by the editor', 'nothing is typed over the line');
+  },
+  async 'An editor that leaves the paste and writes only what beforeinput brings it, as Slate does, holds what is on screen'() {
+    const editor = show('<div id="field" contenteditable="true"><p>안녕하세요</p></div>');
+    const line = editor.firstChild.firstChild;
+    const brought = [];
+    editor.addEventListener('beforeinput', (event) => {
+      event.preventDefault();
+      brought.push([event.inputType, event.data, event.getTargetRanges()[0].endOffset]);
+      line.data = event.data;
+    });
+    const all = document.createRange();
+    all.selectNodeContents(line);
+    check(await writeEdit({ kind: 'editable', root: editor, range: all, text: '안녕하세요' }, 'Hello', 'replace'), 'It counted as nothing written');
+    equal(JSON.stringify(brought), JSON.stringify([['insertText', 'Hello', 5]]), 'brought');
+    equal(editor.innerText, 'Hello', 'nothing is typed over it');
+  },
+  async 'Text under the selection is on its own line, in an editor with a paste of its own too'() {
+    const write = (editor) => {
+      const range = document.createRange();
+      range.selectNodeContents(editor.firstChild.firstChild);
+      return writeEdit({ kind: 'editable', root: editor, range, text: '안녕하세요' }, 'Hello', 'below');
+    };
+    const plain = show('<div id="field" contenteditable="true"><p>안녕하세요</p></div>');
+    check(await write(plain), 'Nothing was written');
+    equal(plain.innerText.replace(/\\n+/g, '|'), '안녕하세요|Hello', 'an editor of the browser');
+    const editor = show('<div id="field" contenteditable="true"><p>안녕하세요</p></div>');
+    const pasted = [];
+    editor.addEventListener('paste', (event) => {
+      event.preventDefault();
+      pasted.push(event.clipboardData.getData('text/plain'));
+      editor.append('drawn by the editor');
+    });
+    check(await write(editor), 'The paste counted as nothing written');
+    equal(JSON.stringify(pasted), JSON.stringify(['\\nHello']), 'pasted');
+    equal(editor.querySelectorAll('p').length, 1, 'nothing is typed over the paste');
   },
 };
 const failures = [];

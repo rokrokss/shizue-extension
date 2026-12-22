@@ -123,10 +123,31 @@ const pasteInto = (root: HTMLElement, text: string) => {
   );
 };
 
-// Puts `text` in place of the selection, on a new line under it, or at the caret (caretTarget).
-// execCommand types it as the user would, so editors that keep their own state (React fields, rich
-// text editors) see the change and it can be undone. Returns false when the target changed or took
-// nothing, for the card to copy the text instead.
+// Types in an editor that left the paste. execCommand leaves out the `beforeinput` that the user's
+// own typing sends, and Slate (Discord's message field) writes only what that brings: the text was
+// on screen alone, and the field sent and took nothing more until the page was loaded again. An
+// editor that writes it itself cancels the event.
+const typeInto = (
+  root: HTMLElement,
+  selection: Selection,
+  inputType: 'insertText' | 'insertParagraph',
+  data?: string
+) =>
+  !root.dispatchEvent(
+    new InputEvent('beforeinput', {
+      inputType,
+      data,
+      targetRanges: [new StaticRange(selection.getRangeAt(0))],
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    })
+  ) || root.ownerDocument.execCommand(inputType, false, data);
+
+// Puts `text` in place of the selection, on a new line under it, or at the caret (caretTarget). It
+// goes in as the user's own typing or paste would, so editors that keep their own state (React
+// fields, rich text editors) see the change and it can be undone. Returns false when the target
+// changed or took nothing, for the card to copy the text instead.
 export const writeEdit = async (
   target: EditTarget,
   answer: string,
@@ -161,16 +182,20 @@ export const writeEdit = async (
   root.focus();
   const selection = selectionAt(root);
   if (!selection) return false;
-  const page = root.ownerDocument;
   const at = range.cloneRange();
   if (where === 'below') at.collapse(false);
   selection.removeAllRanges();
   selection.addRange(at);
   await settle();
-  if (where === 'below' && !page.execCommand('insertParagraph')) return false;
-  // Typed, several lines came out as one in Lexical, as the last one in Draft.js, and in Slate only
-  // on screen. Each takes them pasted.
-  if (!text.includes('\n') || !pasteInto(root, text)) page.execCommand('insertText', false, text);
+  // Pasted first, a single line too: typed, several lines came out as one in Lexical and as the
+  // last one in Draft.js, and any text in an empty Draft.js field broke it.
+  if (!pasteInto(root, where === 'below' ? `\n${text}` : text)) {
+    if (where === 'below') {
+      if (!typeInto(root, selection, 'insertParagraph')) return false;
+      await settle();
+    }
+    typeInto(root, selection, 'insertText', text);
+  }
   await settle();
   return root.textContent !== before;
 };
