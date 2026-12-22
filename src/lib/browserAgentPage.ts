@@ -454,8 +454,53 @@ export async function performAction(
       range.selectNodeContents(element);
       selection?.removeAllRanges();
       selection?.addRange(range);
-      // Editors follow the input events this sends; setting the text would bypass them.
-      if (!document.execCommand('insertText', false, text)) html.textContent = text;
+      // Editors that keep their own state read the selection a moment after it changes.
+      await sleep(100);
+      // As writeEdit does (lib/selectionEdit.ts): execCommand leaves out the events that the user's
+      // own typing and pasting send, and Slate (Discord's message field) writes only what those
+      // bring. An editor that writes it itself cancels the event. Several lines are pasted, and
+      // clearing the field is a deletion: Slate takes typing nothing for nothing to do.
+      const pasted = () => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData('text/plain', text);
+        return !element.dispatchEvent(
+          new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true, composed: true })
+        );
+      };
+      const typed = () =>
+        !element.dispatchEvent(
+          new InputEvent('beforeinput', {
+            inputType: text ? 'insertText' : 'deleteContentBackward',
+            data: text || null,
+            targetRanges: [new StaticRange(range)],
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+          })
+        );
+      // Editors follow the input events execCommand sends; setting the text would bypass them.
+      // Draft.js writes only what it is pasted and what its keys do: what execCommand wrote in its
+      // empty field took the editor off the page.
+      const draft = element.querySelector('[data-contents="true"] [data-block="true"]') !== null;
+      const erased = () =>
+        !element.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Backspace',
+            code: 'Backspace',
+            keyCode: 8,
+            which: 8,
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+          } as KeyboardEventInit)
+        );
+      const written =
+        (draft ? (text ? pasted() : erased()) : text.includes('\n') && pasted()) ||
+        typed() ||
+        document.execCommand(text ? 'insertText' : 'delete', false, text);
+      if (!written) html.textContent = text;
+      // The page hears from its editor a moment later: an Enter at once sent what was there before.
+      if (action.submit) await sleep(100);
     } else {
       return { ok: false, error: 'failed' };
     }
