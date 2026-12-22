@@ -1,5 +1,6 @@
 import { STORAGE_TAB_COPIES, STORAGE_TABS_SINCE, SUMMARY_PAGE_TEXT_MAX_CHARS } from '@/config/constants';
 import { MAIN_TEXT_EXCLUDE, readPageContent } from '@/lib/mainText';
+import { PDF_PAGE_BREAK } from '@/lib/pageLines';
 import {
   copiedAddress,
   fromBase64url,
@@ -75,7 +76,7 @@ const textOf = async (tabId: number, url: string): Promise<{ text: string; whole
     // Without an offscreen page (Firefox, Safari) a PDF is not read.
     if (!chrome.offscreen) return null;
     const pdf = await readPdf(page.url, page.title);
-    return 'page' in pdf ? { text: pdf.page.text, whole: true } : null;
+    return 'page' in pdf ? { text: pdf.page.text.replaceAll(PDF_PAGE_BREAK, '\n'), whole: true } : null;
   }
   return { text: page.text };
 };

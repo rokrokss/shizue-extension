@@ -36,6 +36,7 @@ Shizue provides a free, open-source alternative to commercial services (e.g., [S
 ### 💬 AI Chat Sidebar:
   - Quickly launch the sidebar using a keyboard shortcut (default: Ctrl/Cmd+Shift+E) to interact with LLMs via a side panel for queries, brainstorming, or information retrieval without navigating away from the current page.
   - Attach pages, open tabs, images, PDFs, and Word, Excel, PowerPoint, HWPX, and EPUB files.
+  - Answers about attached pages and PDFs show where each part comes from: a button finds the line on the page, or opens the PDF at that page.
   - Turn on "Find in open tabs" or "Search history" in the Tools menu, and each question brings in the open tabs, past chats, and visited pages that answer it. History is searched on your computer, and you choose whether to send what it found.
   - A new chat offers to pick up recent chats whose pages are still open, and text you typed but didn't send stays in the chat box for 7 days.
 

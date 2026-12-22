@@ -1,4 +1,5 @@
-// A page summary's [¶12] buttons: show the summarized page and select that line in it.
+// An answer's [¶12] buttons: show the page it read and select that line in it, or the PDF at that
+// page.
 
 const withoutHash = (url: string) => url.split('#')[0];
 
@@ -60,26 +61,52 @@ const selectLine = (line: string) => {
 const fragmentText = (text: string) =>
   encodeURIComponent(text).replace(/-/g, '%2D');
 
-// The tab showing `url` (this window's first), or a new one. A new tab is opened with a text
-// fragment, which Chrome scrolls to and highlights once the page loads.
-export const seekPageLine = async (url: string, line: string) => {
+// Brings the tab showing `url` (this window's first) to the front, and gives its id.
+const showPageTab = async (url: string) => {
   const tabs = await chrome.tabs.query({});
   const current = await chrome.windows.getCurrent().catch(() => null);
   const tab = tabs
     .filter((t) => t.url && withoutHash(t.url) === withoutHash(url))
     .sort((a, b) => Number(b.windowId === current?.id) - Number(a.windowId === current?.id))[0];
-  if (tab?.id === undefined) {
+  if (tab?.id === undefined) return undefined;
+  await chrome.tabs.update(tab.id, { active: true });
+  await chrome.windows.update(tab.windowId, { focused: true });
+  return tab.id;
+};
+
+// In the tab showing `url`, or a new one. A new tab is opened with a text fragment, which Chrome
+// scrolls to and highlights once the page loads.
+export const seekPageLine = async (url: string, line: string) => {
+  const tabId = await showPageTab(url);
+  if (tabId === undefined) {
     const start = line.trim().split(/\s+/).slice(0, 8).join(' ');
     await chrome.tabs.create({
       url: `${url}${url.includes('#') ? '' : '#'}:~:text=${fragmentText(start)}`,
     });
     return;
   }
-  await chrome.tabs.update(tab.id, { active: true });
-  await chrome.windows.update(tab.windowId, { focused: true });
   await chrome.scripting.executeScript({
-    target: { tabId: tab.id, frameIds: [0] },
+    target: { tabId, frameIds: [0] },
     func: selectLine,
     args: [line],
+  });
+};
+
+// In the tab showing the PDF, or a new one. Chrome's PDF viewer reads #page= only while it loads, so
+// an open one is loaded again at that page.
+export const seekPdfPage = async (url: string, page: number) => {
+  const hash = `#page=${page}`;
+  const tabId = await showPageTab(url);
+  if (tabId === undefined) {
+    await chrome.tabs.create({ url: withoutHash(url) + hash });
+    return;
+  }
+  await chrome.scripting.executeScript({
+    target: { tabId, frameIds: [0] },
+    func: (to: string) => {
+      history.replaceState(null, '', to);
+      location.reload();
+    },
+    args: [hash],
   });
 };

@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "تفصیلی تجزیہ + ویب سرچ",
     "detailedAnalysisRequestText": "تفصیل سے تجزیہ کریں! Shizue!",
     "inPage": "اصل متن",
+    "pdfPage": "صفحہ {{page}}",
     "webSource": "ماخذ",
     "backToPage": "صفحے پر واپس جائیں",
     "deleteMessage": "پیغام حذف کریں",

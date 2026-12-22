@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "Szczegółowa analiza + wyszukiwanie w sieci",
     "detailedAnalysisRequestText": "Przeanalizuj to szczegółowo! Shizue!",
     "inPage": "Oryginał",
+    "pdfPage": "s. {{page}}",
     "webSource": "Źródło",
     "backToPage": "Wróć do strony",
     "deleteMessage": "Usuń wiadomość",

@@ -93,6 +93,7 @@ const stubs = {
       fixture.rows.set(message.threadId, rows);
       fixture.store.set(fixture.countAtom(message.threadId), rows.length);
     };
+    export const loadThread = async id => fixture.rows.get(id) ?? [];
     export const deleteMessagesFrom = async (threadId, id) => {
       const rows = fixture.rows.get(threadId) ?? [];
       const from = rows.findIndex(m => m.id === id);

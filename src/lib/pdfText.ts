@@ -1,4 +1,6 @@
-// The text of a PDF, page by page, until it has `limit` characters. pdf.js and its worker load
+import { PDF_PAGE_BREAK } from '@/lib/pageLines';
+
+// The text of a PDF, page by page with a break between them, until it has `limit` characters. pdf.js and its worker load
 // only when a PDF is read. The CJK character maps some fonts need are extension files, copied to
 // pdfjs/cmaps by wxt.config.ts.
 export const readPdfText = async (data: ArrayBuffer, limit: number) => {
@@ -18,8 +20,9 @@ export const readPdfText = async (data: ArrayBuffer, limit: number) => {
     for (let n = 1; n <= pdf.numPages && text.length < limit; n++) {
       const { items } = await (await pdf.getPage(n)).getTextContent();
       text +=
+        (n > 1 ? PDF_PAGE_BREAK : '') +
         items.map((item) => ('str' in item ? item.str + (item.hasEOL ? '\n' : '') : '')).join('') +
-        '\n\n';
+        '\n';
     }
     return text;
   } finally {

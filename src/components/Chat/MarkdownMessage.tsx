@@ -7,8 +7,8 @@ import { CHAT_LINK_PATTERN } from '@/lib/chatLookup';
 import { db } from '@/lib/indexDB';
 import { parseChartSpec } from '@/lib/chartSpec';
 import { hasMath, prepareMath } from '@/lib/mathText';
-import { linkPageLines, pageLines } from '@/lib/pageLines';
-import { seekPageLine } from '@/lib/pageSeek';
+import { linkPageLines, pdfPageOf } from '@/lib/pageLines';
+import { seekPageLine, seekPdfPage } from '@/lib/pageSeek';
 import { seekVideo } from '@/lib/videoSeek';
 import { formatVideoTime, linkVideoTimes } from '@/lib/videoTranscript';
 import { CITATION_TITLE, tidyCitations } from '@/lib/webSources';
@@ -57,9 +57,10 @@ const StreamingContext = createContext(false);
 // The video an answer's #t=<seconds> links play, as a videoKey (lib/videoTranscript.ts), and its
 // storyboard for the scenes at #s=<seconds> (a section's start).
 const VideoContext = createContext<{ key: string; storyboard?: string } | null>(null);
-// The summarized page an answer's #p=<line> links point into, and the prompt whose numbered lines
-// they refer to (lib/pageLines.ts).
-const PageContext = createContext<{ url: string; prompt: string } | null>(null);
+// A page or PDF an answer's #p=<line> links point into, with its numbered lines (lib/pageLines.ts).
+// `title` tells attached pages apart; a PDF from the computer has no address.
+export type PageSource = { url: string; title?: string; lines: Map<number, string> };
+const PageContext = createContext<PageSource[]>([]);
 // Whether the answer's web links cite what it found on the web (a detailed analysis with web search).
 const CitationContext = createContext(false);
 
@@ -68,7 +69,7 @@ const CitationContext = createContext(false);
 const components: Components = {
   a: function Link({ node, href, children, ...props }) {
     const video = useContext(VideoContext);
-    const page = useContext(PageContext);
+    const pages = useContext(PageContext);
     const citations = useContext(CitationContext);
     const { t } = useTranslation();
     const switchThread = useSetAtom(switchThreadAtom);
@@ -90,17 +91,37 @@ const components: Components = {
       );
     }
     const [, kind, value] = href?.match(/^#([tsp])=(\d+)$/) ?? [];
-    if (kind === 'p' && page) {
-      const line = pageLines(page.prompt).get(Number(value));
-      if (!line) return null;
+    if (kind === 'p' && pages.length) {
+      const page = pages.find(({ lines }) => lines.has(Number(value)));
+      if (!page) return null;
+      const line = page.lines.get(Number(value))!;
+      const pdfPage = pdfPageOf(line);
+      const title = [page.title, pdfPage ? null : line.trim().slice(0, 200)]
+        .filter(Boolean)
+        .join('\n');
+      const label = pdfPage ? t('chat.pdfPage', { page: pdfPage }) : t('chat.inPage');
+      if (!page.url) {
+        return (
+          <span
+            title={title}
+            className="sz-cite sz:cursor-default sz:hover:text-muted sz:hover:border-line"
+          >
+            {label}
+          </span>
+        );
+      }
       return (
         <button
           type="button"
-          title={line.trim().slice(0, 200)}
-          onClick={() => void seekPageLine(page.url, line).catch(() => {})}
+          title={title}
+          onClick={() =>
+            void (pdfPage ? seekPdfPage(page.url, pdfPage) : seekPageLine(page.url, line)).catch(
+              () => {}
+            )
+          }
           className="sz-cite"
         >
-          {t('chat.inPage')}
+          {label}
         </button>
       );
     }
@@ -219,21 +240,22 @@ const components: Components = {
 // An answer's Markdown, with TeX math and ```chart blocks drawn. While the answer is still
 // coming, an unfinished chart block shows as a loader instead of half-written JSON. In an answer
 // about a YouTube or Netflix `video`, [12:34] times play it from there, and a section's time shows
-// its scene when the video has a `storyboard`. In an answer about a summarized `page`, [¶12] line
-// numbers select that line in the page. With `citations`, its web links are source chips.
+// its scene when the video has a `storyboard`. In an answer about `pages` the chat read, [¶12]
+// numbers select that line in the page or open the PDF at that page. With `citations`, its web links
+// are source chips.
 const MarkdownMessage = ({
   content,
   streaming = false,
   video = null,
   storyboard,
-  page = null,
+  pages = [],
   citations = false,
 }: {
   content: string;
   streaming?: boolean;
   video?: string | null;
   storyboard?: string;
-  page?: { url: string; prompt: string } | null;
+  pages?: PageSource[];
   citations?: boolean;
 }) => {
   const math = hasMath(content);
@@ -246,12 +268,12 @@ const MarkdownMessage = ({
   const withMath = math && mathPlugins;
   // Source chips are small enough to stay; plain citations of a page show only the first time.
   const cited = citations ? content : tidyCitations(content);
-  const linked = page ? linkPageLines(cited) : cited;
+  const linked = pages.length ? linkPageLines(cited) : cited;
   const text = video ? linkVideoTimes(linked) : linked;
   return (
     <StreamingContext.Provider value={streaming}>
       <VideoContext.Provider value={video ? { key: video, storyboard } : null}>
-        <PageContext.Provider value={page}>
+        <PageContext.Provider value={pages}>
           <CitationContext.Provider value={citations}>
             <Markdown
               // remarkCjkFriendly lets **‘불가’**입니다 close its bold next to Korean text.

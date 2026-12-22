@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "詳細分析 + 網路搜尋",
     "detailedAnalysisRequestText": "詳細分析一下！Shizue！",
     "inPage": "原文",
+    "pdfPage": "第 {{page}} 頁",
     "webSource": "來源",
     "backToPage": "返回頁面",
     "deleteMessage": "刪除訊息",

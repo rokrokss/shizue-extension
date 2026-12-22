@@ -14,7 +14,7 @@ const LIST_ITEM = /^\s*(?:[-*+]|\d{1,9}[.)])\s+(?:\[[ xX]\]\s+)?/;
 const CODE_SPAN = /`([^`]+)`/g;
 const CODE_MARK = /\uE000(\d+)\uE001/g;
 // [¶12] page line numbers, which the chat draws as a chip (lib/pageLines.ts).
-const PAGE_LINE = /\[¶ ?\d+[^\]\n]{0,20}\](?!\()/g;
+const PAGE_LINE = /\[¶ ?\d+[^\]\n]{0,40}\](?!\()/g;
 // A web citation after a sentence, as tidyCitations leaves it: the chat draws it as a source chip.
 const CITED = new RegExp(
   String.raw`[ \t]*\[[^\]]*\]\((?:[^()\s]|\([^()\s]*\))+\s+"${CITATION_TITLE}"\)`,

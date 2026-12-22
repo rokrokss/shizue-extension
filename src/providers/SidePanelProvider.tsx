@@ -14,7 +14,8 @@ import {
   updateGlobalStateAtom,
 } from '@/hooks/global';
 import { useTranslateTargetLanguageValue } from '@/hooks/language';
-import { addMessage, addMessages, createThread } from '@/lib/indexDB';
+import { addMessage, addMessages, createThread, loadThread } from '@/lib/indexDB';
+import { nextPageLine } from '@/lib/pageLines';
 import { getSelectionActionPrompt, getSummarizePageTextPrompt } from '@/lib/prompts';
 import { readStorage } from '@/lib/storageBackend';
 import { debugLog, errorLog } from '@/logs';
@@ -124,7 +125,9 @@ const SidePanelProvider = ({
         const summarizePageTextPrompt = getSummarizePageTextPrompt(
           summaryTitle!,
           summaryText!,
-          !!summaryCaptions
+          !!summaryCaptions,
+          !!summaryPdf,
+          isNewThread ? 1 : nextPageLine(await loadThread(tid))
         );
 
         await addMessage({

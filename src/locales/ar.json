@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "تحليل مفصل + البحث في الويب",
     "detailedAnalysisRequestText": "حلله بالتفصيل! Shizue!",
     "inPage": "الأصل",
+    "pdfPage": "ص {{page}}",
     "webSource": "المصدر",
     "backToPage": "العودة إلى الصفحة",
     "deleteMessage": "حذف الرسالة",

@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "Detalyadong pagsusuri + paghahanap sa web",
     "detailedAnalysisRequestText": "Suriin ito nang detalyado! Shizue!",
     "inPage": "Orihinal",
+    "pdfPage": "p. {{page}}",
     "webSource": "Pinagmulan",
     "backToPage": "Bumalik sa pahina",
     "deleteMessage": "Burahin ang mensahe",

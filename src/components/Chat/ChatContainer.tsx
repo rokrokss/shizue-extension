@@ -11,10 +11,10 @@ import useStreamText from '@/hooks/useStreamText';
 import { CHATGPT_SIGN_IN_ENDED_ERROR } from '@/lib/chatgpt';
 import { hashStringToIndex } from '@/lib/hash';
 import { modelSupportsWebSearch } from '@/lib/modelRegistry';
-import { hasPageLines } from '@/lib/pageLines';
+import { attachedLines, dropPageLines, hasPageLines, pageLines } from '@/lib/pageLines';
 import AgentRunBlock from '@/components/Chat/AgentRunBlock';
 import CopyButton from '@/components/Chat/CopyButton';
-import MarkdownMessage from '@/components/Chat/MarkdownMessage';
+import MarkdownMessage, { type PageSource } from '@/components/Chat/MarkdownMessage';
 import ThinkingBlock from '@/components/Chat/ThinkingBlock';
 import { formatVideoTime, videoKey } from '@/lib/videoTranscript';
 import { seekVideo } from '@/lib/videoSeek';
@@ -22,11 +22,11 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { Fragment, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// What an answer's [12:34] times and [¶12] line numbers point into (components/Chat/MarkdownMessage).
+// What an answer's [12:34] times and [¶12] numbers point into (components/Chat/MarkdownMessage).
 type AnswerContext = {
   video?: string | null;
   storyboard?: string;
-  page?: { url: string; prompt: string } | null;
+  pages?: PageSource[];
   citations?: boolean;
 };
 
@@ -124,44 +124,42 @@ const ChatContainer = ({
   // Whether a video's captions went with the question.
   const captionsNote = (captions?: boolean) => t(captions ? 'chat.withCaptions' : 'chat.withoutCaptions');
 
-  // The summary prompt of `url` with numbered lines, at or before `from`: a detailed summary's own
-  // prompt has none and refers to the earlier one.
-  const numberedPrompt = (from: number, url: string) => {
-    for (let i = from; i >= 0; i--) {
-      const m = messages[i];
-      if (m.role === 'human' && m.actionType === 'askForSummary' && m.summaryPageLink === url) {
-        if (hasPageLines(m.content)) return m.content;
-      }
-    }
-    return null;
-  };
-
   // What an answer's references point into: the video whose captions the conversation last
   // attached or summarized (unless that was more than one), with its storyboard when summarized,
-  // or the page it last summarized, for its [¶12] line numbers.
+  // for its [12:34] times, and the pages and PDFs it has read, the latest first, for its [¶12]
+  // numbers.
   const referenceContext = (idx: number): AnswerContext => {
+    // An X-ray's passages are numbered like a summary's lines (lib/xray.ts). Its numbers hold for
+    // its own answer; later answers in the chat keep to the pages before it, if any.
+    const asked = messages[idx - 1];
+    if (asked?.actionType === 'xraySelection') {
+      return asked.summaryPageLink
+        ? { pages: [{ url: asked.summaryPageLink, lines: pageLines(asked.content) }] }
+        : {};
+    }
+    let video: AnswerContext | null = null;
+    const pages: PageSource[] = [];
     for (let i = idx - 1; i >= 0; i--) {
       const m = messages[i];
-      if (m.role !== 'human') continue;
-      // An X-ray's passages are numbered like a summary's lines (lib/xray.ts). Its numbers hold for
-      // its own answer; later answers in the chat keep to the summary before it, if any.
-      if (m.actionType === 'xraySelection') {
-        if (i !== idx - 1) continue;
-        return m.summaryPageLink && hasPageLines(m.content)
-          ? { page: { url: m.summaryPageLink, prompt: m.content } }
-          : {};
-      }
+      if (m.role !== 'human' || m.actionType === 'xraySelection') continue;
       if (m.actionType === 'askForSummary') {
-        if (m.summaryCaptions) {
-          return { video: videoKey(m.summaryPageLink), storyboard: m.summaryStoryboard };
+        video ??= m.summaryCaptions
+          ? { video: videoKey(m.summaryPageLink), storyboard: m.summaryStoryboard }
+          : {};
+        if (m.summaryPageLink && hasPageLines(m.content)) {
+          pages.push({ url: m.summaryPageLink, lines: pageLines(m.content) });
         }
-        const prompt = m.summaryPageLink ? numberedPrompt(i, m.summaryPageLink) : null;
-        return prompt ? { page: { url: m.summaryPageLink!, prompt } } : {};
+        continue;
       }
       const videos = (m.attachments ?? []).filter((page) => page.captions);
-      if (videos.length) return { video: videos.length === 1 ? videoKey(videos[0].url) : null };
+      if (videos.length) video ??= { video: videos.length === 1 ? videoKey(videos[0].url) : null };
+      for (const page of m.attachments ?? []) {
+        if (page.firstLine !== undefined) {
+          pages.push({ url: page.url, title: page.title || page.url, lines: attachedLines(page) });
+        }
+      }
     }
-    return {};
+    return { ...video, pages };
   };
 
   // An answer's references, and whether it is a detailed analysis with web search, whose web links
@@ -192,7 +190,8 @@ const ChatContainer = ({
                 m.content.trim() === '') ||
               (idx > 0 && messages[idx - 1].role === 'ai' && m.content.trim() === '');
             const isRetryButtonVisible = showRetryButton(m);
-            // A finished or stopped answer can be copied as written, in Markdown.
+            // A finished or stopped answer can be copied as written, in Markdown, without the
+            // numbers that point into its pages.
             const copyable =
               (m.done || m.stopped) && !(m.onInterrupt && !m.stopped) && Boolean(m.content.trim());
             const showSuggestions = idle && idx === messages.length - 1 && m.done && !!m.suggestions?.length;
@@ -274,7 +273,7 @@ const ChatContainer = ({
                   ) : null}
                   {copyable ? (
                     <div className="sz:flex sz:pt-[4px]">
-                      <CopyButton text={() => m.content.trim()} className="sz-answer-copy" />
+                      <CopyButton text={() => dropPageLines(m.content.trim())} className="sz-answer-copy" />
                     </div>
                   ) : null}
                   {m.contextCompacted ? <Note>{t('chat.contextCompacted')}</Note> : null}

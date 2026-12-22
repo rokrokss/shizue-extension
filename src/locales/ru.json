@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "Подробный анализ + поиск в интернете",
     "detailedAnalysisRequestText": "Разбери подробно! Shizue!",
     "inPage": "Оригинал",
+    "pdfPage": "с. {{page}}",
     "webSource": "Источник",
     "backToPage": "Вернуться на страницу",
     "deleteMessage": "Удалить сообщение",

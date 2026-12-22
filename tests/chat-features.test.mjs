@@ -36,7 +36,19 @@ const {
   getInitialSystemMessage,
   getSummarizePageTextPrompt,
 } = await load('../src/lib/prompts.ts');
-const { hasPageLines, linkPageLines, numberPageLines, pageLines } = await load('../src/lib/pageLines.ts');
+const {
+  attachedLines,
+  dropPageLines,
+  hasPageLines,
+  hasPdfPages,
+  linkPageLines,
+  nextPageLine,
+  numberPageLines,
+  pageLines,
+  PDF_PAGE_BREAK,
+  pdfPageOf,
+  withPageLines,
+} = await load('../src/lib/pageLines.ts');
 const { storyboardFrame } = await load('../src/lib/storyboard.ts');
 const {
   formatVideoTime,
@@ -480,6 +492,54 @@ test('a page summary numbers long lines and links the numbers its answer gives',
   const prompt = getSummarizePageTextPrompt('T', `Menu\n${long}`);
   assert.match(prompt, /6\. The text's longer lines are numbered like \[¶12\]\./);
   assert.match(prompt, /===innerText got from the page===\nMenu\n\[¶1\] A line/);
+});
+
+test('several numbers in one bracket are linked each, and all are left out of a copied answer', () => {
+  assert.equal(linkPageLines('Both [¶3, ¶15].'), 'Both [¶3](#p=3) [¶15](#p=15).');
+  assert.equal(linkPageLines('Both [¶3, 15; ¶18-20]'), 'Both [¶3](#p=3) [¶15](#p=15) [¶18](#p=18)');
+  assert.equal(
+    dropPageLines('Up 7% [¶3] [¶4, ¶15].\n- Next [¶5]\n`[¶6]` stays'),
+    'Up 7%.\n- Next\n`[¶6]` stays'
+  );
+});
+
+test("a PDF's pages are numbered, and its summary points to them", () => {
+  const text = ['First page', '', 'Third page'].join(PDF_PAGE_BREAK);
+  const prompt = getSummarizePageTextPrompt('Paper', text, false, true, 5);
+  assert.match(prompt, /\[¶5\] \(page 1\)\nFirst page\n\[¶6\] \(page 2\)\n\n\[¶7\] \(page 3\)\nThird page/);
+  assert.match(prompt, /6\. The text's pages are numbered like \[¶12\]\..*the number of the page where/);
+  assert.equal(hasPageLines(prompt) && hasPdfPages(prompt), true);
+  assert.deepEqual([...pageLines(prompt)].map(([n, line]) => [n, pdfPageOf(line)]), [[5, 1], [6, 2], [7, 3]]);
+  assert.match(getDetailedAnalysisPrompt(false, 'page', false), /the number of the page where .* like \[¶12\]\./);
+  // A web page's numbered lines are longer than a PDF's page marks.
+  assert.equal(hasPdfPages(numberPageLines('(page 1)\nA line long enough to be where a section of the page starts.')), false);
+  assert.equal(pdfPageOf('(page 3) and then a line of a web page that goes on'), null);
+});
+
+test('attached pages and PDFs are numbered on from what the chat has read', () => {
+  const long = 'A line long enough to be where a section of the page starts.';
+  const page = { title: 'Page', url: 'https://page.example/', text: `Menu\n${long}\n${long}` };
+  const pdf = { title: 'paper.pdf', url: '', text: `One${PDF_PAGE_BREAK}Two`, pdf: true };
+  const captions = { title: 'Talk', url: 'https://www.youtube.com/watch?v=abc', text: long, video: true, captions: true };
+  const pasted = { title: 'Pasted', url: '', text: long, pasted: true };
+  const short = { title: 'Short', url: 'https://short.example/', text: 'Price: 10 dollars' };
+  const chat = [
+    { role: 'human', content: getSummarizePageTextPrompt('T', `${long}\n${long}\n${long}`) },
+    { role: 'ai', content: 'As said [¶3]' },
+  ];
+  assert.equal(nextPageLine([]), 1);
+  assert.equal(nextPageLine(chat), 4);
+  const numbered = withPageLines([page, captions, pdf, pasted, short], chat);
+  assert.deepEqual(numbered.map((p) => p.firstLine), [4, undefined, 6, undefined, undefined]);
+  assert.deepEqual([...attachedLines(numbered[0])], [[4, long], [5, long]]);
+  assert.deepEqual([...attachedLines(numbered[2])], [[6, '(page 1)'], [7, '(page 2)']]);
+  assert.equal(nextPageLine([...chat, { role: 'human', content: 'Q?', attachments: numbered }]), 8);
+
+  const prompt = getAttachedPagesPrompt('Q?', numbered);
+  assert.match(prompt, /are numbered like \[¶12\]\. At the end of each paragraph or list item/);
+  assert.ok(prompt.includes(`Menu\n[¶4] ${long}\n[¶5] ${long}\n===end of attached page 1===`));
+  assert.ok(prompt.includes('[¶6] (page 1)\nOne\n[¶7] (page 2)\nTwo\n===end of attached page 3==='));
+  assert.doesNotMatch(getAttachedPagesPrompt('Q?', [short, pasted]), /numbered/);
 });
 
 test('a summary takes the shape of its kind of text', () => {

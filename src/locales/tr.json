@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "Ayrıntılı analiz + web araması",
     "detailedAnalysisRequestText": "Ayrıntılı analiz et! Shizue!",
     "inPage": "Orijinal",
+    "pdfPage": "s. {{page}}",
     "webSource": "Kaynak",
     "backToPage": "Sayfaya dön",
     "deleteMessage": "Mesajı sil",

@@ -8,6 +8,7 @@
 - A new Sign in with ChatGPT chats with Sol and translates with Luna, whatever order the account lists its models in. Models you already chose stay
 - A picture an answer names on the web is shown as a link and is not loaded
 - Draft a reply: right-click a text field and pick it in Shizue's menu. Shizue reads the mail, comment or chat around the field and drafts an answer in its language, and drafts it again when you say what to write. Insert puts it at the caret and keeps what you had typed; sending is left to you. The text around the field goes to your chat model when you pick it
+- Answers about attached pages and PDFs show where each part comes from: "Original" selects the line on the page, and "p. 3" opens the PDF at that page. A PDF's summary points to its pages too; a PDF from your computer shows the page number only. Copying an answer leaves these marks out
 - Rewrite, in the toolbar over selected text, is marked by a magic wand in place of the pencil
 - Translate Mode is gone from the chat's Study menu, which now holds Memo and Word list. Chats that used it stay as they were
 - The on/off switches are drawn as in the Shizue app: a long light knob on a gray or mint track, with no outline

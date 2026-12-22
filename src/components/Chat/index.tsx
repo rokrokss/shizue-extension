@@ -19,7 +19,7 @@ import {
   touchThread,
   updateMessage,
 } from '@/lib/indexDB';
-import { hasPageLines } from '@/lib/pageLines';
+import { hasPageLines, hasPdfPages, withPageLines } from '@/lib/pageLines';
 import { getDetailedAnalysisPrompt, getSummarizePageTextPrompt } from '@/lib/prompts';
 import { createThreadLoader } from '@/lib/threadLoader';
 import type { AgentRun } from '@/lib/browserAgent';
@@ -641,7 +641,9 @@ const Chat = () => {
     // Attachments sent without a question name the chat after the first of them.
     const tId = await checkIfThreadExists(text || attachments?.[0]?.title || '');
 
-    const id = await addHumanMessage(tId, text, images, attachments, webSearch, videoMoment, browserAgent, autoApprove);
+    const pages = attachments && withPageLines(attachments, messagesThreadId === tId ? messages : []);
+
+    const id = await addHumanMessage(tId, text, images, pages, webSearch, videoMoment, browserAgent, autoApprove);
     follow();
 
     // Search my Shizue brain, as a web search goes: the question shows first, the answer's place says
@@ -653,7 +655,7 @@ const Chat = () => {
       // Stopped meanwhile: the question stays, unanswered, as one stopped before its first word.
       if (run !== brainRunRef.current) return;
       if (lines) {
-        const withLines = [...(attachments ?? []), lines];
+        const withLines = [...(pages ?? []), lines];
         setMessages((cur) => cur.map((m) => (m.id === id ? { ...m, attachments: withLines } : m)));
         await updateMessage(id, { attachments: withLines });
       }
@@ -814,7 +816,13 @@ const Chat = () => {
   const handleDetailedAnalysis = async (answerIdx: number, research: boolean) => {
     const request = messages[answerIdx - 1];
     if (!threadId || !request) return;
-    const refs = request.summaryCaptions ? 'time' : hasPageLines(request.content) ? 'line' : null;
+    const refs = request.summaryCaptions
+      ? 'time'
+      : hasPdfPages(request.content)
+        ? 'page'
+        : hasPageLines(request.content)
+          ? 'line'
+          : null;
     await addMessage({
       id: crypto.randomUUID(),
       threadId,

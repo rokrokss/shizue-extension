@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "تحلیل مفصل + جستجوی وب",
     "detailedAnalysisRequestText": "مفصل تحلیل کنید! Shizue!",
     "inPage": "متن اصلی",
+    "pdfPage": "ص {{page}}",
     "webSource": "منبع",
     "backToPage": "بازگشت به صفحه",
     "deleteMessage": "حذف پیام",

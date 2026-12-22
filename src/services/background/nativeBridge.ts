@@ -22,6 +22,7 @@ import { showAgentOverlay } from '@/lib/browserAgentPage';
 import { askInPage } from '@/lib/bridgePage';
 import { floatStyle, pickedTheme } from '@/lib/floatStyle';
 import { MAIN_TEXT_EXCLUDE, readPageContent } from '@/lib/mainText';
+import { PDF_PAGE_BREAK } from '@/lib/pageLines';
 import { transcriptText, videoKey, type VideoTranscript } from '@/lib/videoTranscript';
 import { askedDialogs, beginAction, execute, screenshot, settle, snapshotOf } from '@/services/background/browserAgentHandler';
 import { recoverTabContentScripts } from '@/services/background/contentScriptRecovery';
@@ -386,7 +387,7 @@ const textOf = async (tab: SharedTab) => {
   if (page.pdf) {
     const pdf = await readPdf(page.url, page.title);
     if ('error' in pdf) throw new Error('This PDF has no text to read (a scanned PDF), or it could not be fetched.');
-    return `Title: ${page.title}\nURL: ${page.url}\n\n${pdf.page.text}`;
+    return `Title: ${page.title}\nURL: ${page.url}\n\n${pdf.page.text.replaceAll(PDF_PAGE_BREAK, '\n')}`;
   }
   return `Title: ${page.title}\nURL: ${page.url}\n\n${page.text}`;
 };

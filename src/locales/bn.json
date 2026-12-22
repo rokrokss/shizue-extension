@@ -149,6 +149,7 @@
     "detailedAnalysisWithWebSearch": "বিস্তারিত বিশ্লেষণ + ওয়েব সার্চ",
     "detailedAnalysisRequestText": "বিস্তারিত বিশ্লেষণ করুন! Shizue!",
     "inPage": "মূল লেখা",
+    "pdfPage": "পৃ. {{page}}",
     "webSource": "সূত্র",
     "backToPage": "পৃষ্ঠায় ফিরে যান",
     "deleteMessage": "বার্তা মুছুন",
