@@ -7,6 +7,7 @@
     "duplicateAccountRevocationPending": "Deine bestehende ChatGPT-Verbindung wurde beibehalten. Der Widerruf der neuen Sitzung konnte nicht bestätigt werden; prüfe die Shizue-Verbindungen in den ChatGPT-Einstellungen.",
     "reconnect": "Erneut bei ChatGPT anmelden",
     "signInRequired": "Deine ChatGPT-Sitzung ist abgelaufen oder der Zugriff wurde widerrufen. Bitte melde dich erneut an.",
+    "signInRefused": "ChatGPT hat diese Anmeldung abgelehnt. Kostenlose ChatGPT-Konten werden nicht unterstützt; du brauchst ein kostenpflichtiges Abo wie Plus oder Pro. Wenn du eines hast, melde dich bitte erneut an.",
     "signedInAgain": "Du bist wieder bei ChatGPT angemeldet. Tippe auf „Wiederholen“, um die Antwort zu erhalten.",
     "signOut": "Abmelden",
     "retry": "Verbindung prüfen",

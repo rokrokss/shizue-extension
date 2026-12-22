@@ -167,7 +167,13 @@ export class ChatGPTAuth {
       emit({ authorizationUrl: url.href });
       const { code, clientId } = await callback;
       await listener.close();
-      const tokens = await this.tokenRequest({ grant_type: 'authorization_code', client_id: clientId, code, code_verifier: pending.verifier, redirect_uri: pending.redirectUri });
+      const tokens = await this.tokenRequest({ grant_type: 'authorization_code', client_id: clientId, code, code_verifier: pending.verifier, redirect_uri: pending.redirectUri })
+        .catch((error) => {
+          // A Free account gets through the consent page and is refused here with a bare
+          // invalid_grant, which on a refresh means the session ended (seen 2026-12).
+          throw error instanceof ProviderError && error.code === 'invalid_grant'
+            ? new ProviderError('sign_in_refused', 'ChatGPT refused the sign-in.') : error;
+        });
       let validated: Awaited<ReturnType<ChatGPTAuth['validatedTokens']>>;
       try {
         validated = await this.validatedTokens(tokens, clientId, pending.nonce);

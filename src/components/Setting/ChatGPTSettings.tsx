@@ -80,6 +80,7 @@ export default function ChatGPTSettings({ onConnected, onReadyChange, onWelcomeC
       if (isCurrent()) {
         const errorLabels: Record<string, string> = {
           request_timeout: 'chatgpt.timeout',
+          sign_in_refused: 'chatgpt.signInRefused',
           account_unavailable: 'chatgpt.accountUnavailable',
           account_already_registered: 'chatgpt.accountAlreadyRegistered',
           duplicate_account_revocation_pending: 'chatgpt.duplicateAccountRevocationPending',

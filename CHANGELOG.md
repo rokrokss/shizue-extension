@@ -15,6 +15,7 @@
 - Browser control waits less: it fills a form's fields one after another and waits once at the end, reads a new page while its ads and images still load, and gives a frame that doesn't come a second
 - Fix page translation turning text on its side, one letter to a line: in badges and labels the translation stood beside the original and squeezed both, and with only the translation shown, paragraphs whose width the page sets in letters shrank to nothing
 - Fix the end of the chat slipping under the edge when something appeared by itself: browser control's approval cards, an error before the first word, an answer retried after stopping
+- Fix a sign-in that ChatGPT refuses, as it does with free plans, being called an expired session: Shizue now says a paid plan is needed
 
 ## v0.6.11
 

@@ -403,6 +403,27 @@ test('a sign-in without plan access revokes its grant and keeps the saved regist
   }, [savedRegistration], 200, 'openid');
 });
 
+test('a code refused at sign-in is told apart from a session that ended', async () => {
+  // OpenAI lets a Free account through its consent page, then refuses the code with a bare
+  // invalid_grant, the code an ended session gets when its token is refreshed.
+  const vault = memoryVault();
+  const loopback = testLoopback();
+  const auth = new ChatGPTAuth(vault, { loopback, fetch: async () => Response.json({ error: 'invalid_grant' }, { status: 400 }) });
+  auth.oidc = { issuer: 'https://auth.openai.com' };
+  await assert.rejects(auth.signIn(undefined, ({ authorizationUrl }) => {
+    const authorize = new URL(authorizationUrl);
+    const callback = new URL(authorize.searchParams.get('redirect_uri'));
+    callback.search = new URLSearchParams({ state: authorize.searchParams.get('state'), code: 'code', client_id: 'oaiapp_free' });
+    loopback.deliver(callback);
+  }), { code: 'sign_in_refused' });
+  assert.deepEqual((await vault.read()).accounts, []);
+  await vault.locked((data) => {
+    data.activeId = savedRegistration.clientId;
+    data.accounts.push({ ...savedRegistration, tokens: { ...savedRegistration.tokens, expiresAt: 0 } });
+  });
+  await assert.rejects(auth.access(), { code: 'invalid_grant' });
+});
+
 for (const secondUser of ['same-user', 'different-user']) {
   test(`simultaneous first sign-ins cannot save a second registration (${secondUser})`, async () => {
     await withRegistrationFixture(async ({ vault, register, revoked, authorizations }) => {
