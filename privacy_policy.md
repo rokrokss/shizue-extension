@@ -2,7 +2,7 @@
 
 **Last Updated: [2026-12-22]**
 
-Shizue is a Chrome extension designed to enhance your Browse experience by integrating Large Language Models (LLMs).
+Shizue is a Chrome extension that brings large language models (LLMs) into your browsing.
 
 **Data Collection and Usage**
 
@@ -63,7 +63,7 @@ If you have any questions about this Privacy Policy, please contact us by email 
 
 **최종 업데이트: [2026-12-22]**
 
-Shizue는 대규모 언어 모델(LLM)을 통합하여 여러분의 브라우징 경험을 향상시키기 위해 설계된 크롬 확장 프로그램입니다.
+Shizue는 웹을 보면서 대규모 언어 모델(LLM)을 사용할 수 있게 하는 크롬 확장 프로그램입니다.
 
 **데이터 수집 및 사용**
 

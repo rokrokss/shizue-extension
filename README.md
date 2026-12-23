@@ -1,7 +1,7 @@
 <div align="center">
   <img src="store/out/promo-marquee-1400x560.png" alt="Shizue: your AI sidekick on every page" width="100%" />
   <h1>Shizue</h1>
-  <p>Supercharge your Browse experience with the power of LLMs</p>
+  <p>An AI assistant in Chrome's side panel</p>
   <p><b>Sign in with ChatGPT and use your ChatGPT plan, no API key needed.</b></p>
 
 

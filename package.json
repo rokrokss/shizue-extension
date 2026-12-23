@@ -2,7 +2,7 @@
   "name": "shizue",
   "displayName": "Shizue",
   "version": "0.7.1",
-  "description": "Supercharge your Browse experience with the power of LLMs",
+  "description": "An AI assistant in Chrome's side panel",
   "repository": {
     "type": "git",
     "url": "https://github.com/rokrokss/shizue-extension.git"
