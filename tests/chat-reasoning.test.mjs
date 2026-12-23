@@ -99,7 +99,7 @@ test('Models the list sets to think by default think at the medium effort, with 
   assert.equal(params('claude-opus', { reasoningEffort: 'high' }, 'openrouter').reasoning.effort, 'high');
   const fable = params('claude-fable', { reasoningEffort: 'high' });
   assert.deepEqual(fable.thinking, { type: 'adaptive', display: 'summarized' });
-  // Opus 5.5's own default is medium: it thinks there, and the thinking is shown.
+  // Opus 5.6's own default is medium: it thinks there, and the thinking is shown.
   const opus = params('claude-opus', { reasoningEffort: 'medium' });
   assert.deepEqual([opus.output_config?.effort ?? opus.outputConfig?.effort, opus.thinking, opus.max_tokens],
     ['medium', { type: 'adaptive', display: 'summarized' }, 32_000]);

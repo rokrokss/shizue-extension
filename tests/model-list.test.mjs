@@ -65,7 +65,7 @@ test('the deployed file passes as is, keeping every value it holds', () => {
   assert.deepEqual(bundledModelList, parseModelList(file));
   assert.deepEqual(parseModelList(bundledModelList), bundledModelList);
   assert.equal(getModelSpec('gpt-terra').id, 'gpt-6.1-terra');
-  assert.equal(getModelSpec('claude-sonnet').id, 'claude-sonnet-5-5');
+  assert.equal(getModelSpec('claude-sonnet').id, 'claude-sonnet-5-6');
   assert.equal(getModelSpec('gemini-argon').geminiFastEffort, 'low');
   assert.equal(getModelSpec('claude-opus').defaultThinking, 'medium');
   assert.deepEqual(getModelSpec('claude-opus').higherEfforts, ['xhigh', 'max']);
