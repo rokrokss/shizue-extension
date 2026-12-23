@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.1
+
+- Claude Opus 5.5 and Claude Sonnet 5.5 make way for Claude Opus 5.6 and Claude Sonnet 5.6, and DeepSeek V4.1 Flash moves to its 1214 release. A chat or translation model set to one of them moves along with it
+
 ## v0.7.0
 
 - Answer from the Shizue app's brain: connect the Shizue app under Settings → Shizue app, then turn on "Search my Shizue brain" in the chat's tools. A question first looks in what the app holds: the people, promises and decisions it remembers from your recordings, your calendar and tasks, notes of recorded conversations, sentences that were said, briefings and moods. What is found goes to the model with the question and is shown under the answer, and when nothing is found the chat says so. The notes found are listed under the question, and a click attaches that whole conversation to the chat box. Shizue only reads them, and disconnecting gives the access up. It needs the Shizue app with its subscription, and this connection is the one thing that uses a Shizue server: while connected, the search terms of such a question go to api.shizue.ai, as the privacy policy says. Transcripts hold what other people said too, as the privacy policy says
