@@ -84,7 +84,7 @@ export default function BridgeSettings() {
                 <span className={`sz:flex sz:mt-[5px] ${entry.ok ? 'sz:text-action' : 'sz:text-muted'}`}>
                   <Icon name={entry.ok ? 'tick' : 'close'} size={16} />
                 </span>
-                <span className="sz:flex-1 sz:min-w-0 sz:py-[4px] sz:text-[13px] sz:leading-[18px]">
+                <span className="sz:flex-1 sz:min-w-0 sz:py-[4px] sz:text-[13px] sz:leading-[19px]">
                   <span className="sz:flex sz:gap-[8px] sz:text-muted">
                     <span className="sz:shrink-0">{new Date(entry.at).toLocaleTimeString()}</span>
                     {entry.agent && <span className="sz:shrink-0">{entry.agent}</span>}

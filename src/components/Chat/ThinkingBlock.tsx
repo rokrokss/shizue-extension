@@ -197,7 +197,7 @@ const ThinkingBlock = ({
         <div
           ref={body}
           onScroll={onScroll}
-          className="sz-thinking-body sz-steps sz:mt-[4px] sz:max-h-[224px] sz:overflow-y-auto sz:text-[13px] sz:leading-[18px] sz:text-muted sz:[scrollbar-width:thin]"
+          className="sz-thinking-body sz-steps sz:mt-[4px] sz:max-h-[224px] sz:overflow-y-auto sz:text-[13px] sz:leading-[19px] sz:text-muted sz:[scrollbar-width:thin]"
           style={scrolled ? { maskImage: 'linear-gradient(to bottom, transparent, black 32px)' } : undefined}
         >
           {thoughtsAndSearches(reasoning, searches).map((part, i) =>

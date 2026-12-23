@@ -36,9 +36,9 @@ const PastFindsCard = ({
     });
 
   return (
-    <div role="dialog" aria-label={t('chat.searchPast')} className="sz-card sz-card-in sz:text-[13px] sz:leading-[18px]">
+    <div role="dialog" aria-label={t('chat.searchPast')} className="sz-card sz-card-in sz:text-[13px] sz:leading-[19px]">
       <div className="sz:flex sz:items-start sz:gap-[8px]">
-        <div className="sz:flex-1 sz:text-[15px] sz:leading-[22px]">
+        <div className="sz:flex-1 sz:text-[15px] sz:leading-[23px]">
           {pages && chats
             ? t('chat.pastFindsFound', { pages, chats })
             : pages

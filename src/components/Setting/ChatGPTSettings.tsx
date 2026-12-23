@@ -142,8 +142,8 @@ export default function ChatGPTSettings({ onConnected, onReadyChange, onWelcomeC
           </BeatLabel>
         </button>
       )}
-      {revocationPending && <div role="alert" className="sz:text-[13px] sz:leading-[18px]">{t('chatgpt.revocationPending')}</div>}
-      {error && <div role="alert" className="sz:text-[13px] sz:leading-[18px]">{error}</div>}
+      {revocationPending && <div role="alert" className="sz:text-[13px] sz:leading-[19px]">{t('chatgpt.revocationPending')}</div>}
+      {error && <div role="alert" className="sz:text-[13px] sz:leading-[19px]">{error}</div>}
     </div>
   );
 }

@@ -197,7 +197,7 @@ export const WordPopup = ({
               {meaning.lemma && meaning.lemma !== open.word ? ` · ${open.word}` : ''}
             </div>
           ) : null}
-          <div className="sz:text-[15px] sz:leading-[22px]">{meaning.meaning}</div>
+          <div className="sz:text-[15px] sz:leading-[23px]">{meaning.meaning}</div>
           {meaning.note ? <div className="sz:text-muted">{meaning.note}</div> : null}
           <div className="sz-ends sz:items-center">
             {saved === 'yes' ? (

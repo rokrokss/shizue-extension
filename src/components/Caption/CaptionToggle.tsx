@@ -37,7 +37,7 @@ export const CaptionMenuRow = ({ label, children }: { label: string; children: R
 export const CaptionMenuNumber = (props: InputNumberProps<number>) => (
   <InputNumber<number>
     size="small"
-    className="sz:w-[64px] sz:[&_input]:text-right sz:[&_input]:font-mono"
+    className="sz:w-[64px] sz:[&_input]:text-right sz:[&_input]:tabular-nums"
     {...props}
   />
 );

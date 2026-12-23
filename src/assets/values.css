@@ -21,6 +21,7 @@
   --sz-muted: #5e5e5a;
   --sz-line: #e6e6e2;
   --sz-edge: #8a8a85;
+  --sz-fill: #11111111;
   --sz-action: #0b7a6e;
   --sz-mint: #32ccbc;
   --sz-switch-off: #cdcdc8;
@@ -38,6 +39,7 @@
   --sz-muted: #a3a39d;
   --sz-line: #30302d;
   --sz-edge: #70706b;
+  --sz-fill: #f2f2ee1d;
   --sz-action: #5ad6c8;
   --sz-mint: #32ccbc;
   --sz-switch-off: #5a5a55;

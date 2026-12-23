@@ -131,7 +131,7 @@ const MemoListModalContent = ({
       <Look placeholder={t('memo.searchMemo')} value={searchTerm} onChange={setSearchTerm} />
       {/* A reload (e.g. after a delete) keeps the current list until the new one replaces it. */}
       {sortedMemos.length > 0 ? (
-        <div className="sz-card sz-rows">
+        <div className="sz-rows sz-read">
           {sortedMemos.map((memo) => {
             const isSelected = memo.id === selectedMemoId;
             const muted = isSelected ? '' : 'sz:text-muted';
@@ -151,7 +151,7 @@ const MemoListModalContent = ({
                     <span className="sz:flex-1 sz:min-w-0 sz:truncate">{memo.title}</span>
                     <span className={`sz:shrink-0 sz:text-[13px] ${muted}`}>{dayjs(memo.updatedAt).fromNow()}</span>
                   </span>
-                  <span className={`sz:block sz:truncate sz:pr-[64px] sz:text-[13px] sz:leading-[18px] ${muted}`}>
+                  <span className={`sz:block sz:truncate sz:pr-[64px] sz:text-[13px] sz:leading-[19px] ${muted}`}>
                     {memo.content || t('memo.noContent')}
                   </span>
                 </button>

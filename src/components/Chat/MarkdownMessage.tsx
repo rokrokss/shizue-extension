@@ -149,7 +149,7 @@ const components: Components = {
           target="_blank"
           rel="noopener noreferrer"
           title={href}
-          className="sz:inline-flex sz:items-center sz:gap-[4px] sz:max-w-full sz:align-middle sz:text-[13px] sz:leading-[18px] sz:text-muted sz:hover:text-ink"
+          className="sz:inline-flex sz:items-center sz:gap-[4px] sz:max-w-full sz:align-middle sz:text-[13px] sz:leading-[19px] sz:text-muted sz:hover:text-ink"
         >
           <span className="sz:flex sz:shrink-0">
             <Icon name="link" size={14} />

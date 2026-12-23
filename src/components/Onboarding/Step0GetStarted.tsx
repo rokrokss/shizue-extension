@@ -38,7 +38,7 @@ export default function StepGetStarted({
         <div className="sz:flex-none">
           <Animal name="standing" scale={2} />
         </div>
-        <div className="sz:flex-1 sz:min-h-[60px] sz:font-pixel sz:text-[20px] sz:leading-[30px]">
+        <div className="sz:flex-1 sz:min-h-[64px] sz:font-pixel sz:text-[24px] sz:leading-[32px]">
           {isBackClicked ? (
             <>
               <div>{t('onboarding.greeting_0')}</div>

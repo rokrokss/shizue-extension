@@ -41,7 +41,7 @@ const AskCard = ({
       </div>
       <div className="sz-small">{hint}</div>
     </div>
-    <div className="sz:text-[13px] sz:leading-[18px] sz:whitespace-pre-wrap">{body}</div>
+    <div className="sz:text-[13px] sz:leading-[19px] sz:whitespace-pre-wrap">{body}</div>
     {children ? <div className="sz-ends">{children}</div> : null}
   </div>
 );
@@ -151,7 +151,7 @@ const AgentRunBlock = ({
             {run.steps.map((step) => (
               <li
                 key={step.id}
-                className="sz:text-[13px] sz:leading-[18px] sz:animate-[sz-fade-in_0.25s_ease-out] sz:motion-reduce:animate-none"
+                className="sz:text-[13px] sz:leading-[19px] sz:animate-[sz-fade-in_0.25s_ease-out] sz:motion-reduce:animate-none"
               >
                 <div className={step.status === 'denied' ? 'sz:text-muted sz:line-through' : ''}>
                   {agentStepLabel(step, t)}

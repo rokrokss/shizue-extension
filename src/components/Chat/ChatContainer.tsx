@@ -54,7 +54,7 @@ const SmallLine = ({
       {note ? <span className="sz:shrink-0">· {note}</span> : null}
     </>
   );
-  const className = 'sz:flex sz:items-center sz:gap-[6px] sz:min-w-0 sz:mt-[2px] sz:min-h-[24px] sz:text-[13px] sz:leading-[18px]';
+  const className = 'sz:flex sz:items-center sz:gap-[6px] sz:min-w-0 sz:mt-[2px] sz:min-h-[24px] sz:text-[13px] sz:leading-[19px]';
   return href ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={`${className} sz:hover:underline sz:underline-offset-2`}>
       {inner}
@@ -254,7 +254,7 @@ const ChatContainer = ({
                         <Beat />
                         {/* Search my Shizue brain, under way before the question goes to the model. */}
                         {m.searchingBrain ? (
-                          <span className="sz:text-[13px] sz:leading-[18px] sz:text-muted">{t('chat.searchingBrain')}</span>
+                          <span className="sz:text-[13px] sz:leading-[19px] sz:text-muted">{t('chat.searchingBrain')}</span>
                         ) : null}
                       </div>
                     )
@@ -385,7 +385,7 @@ const ChatContainer = ({
                       <button
                         type="button"
                         onClick={() => void seekVideo(m.videoMoment!.video, m.videoMoment!.seconds)}
-                        className="sz:flex sz:items-center sz:gap-[4px] sz:text-[13px] sz:leading-[18px] sz:cursor-pointer sz:hover:underline sz:underline-offset-2"
+                        className="sz:flex sz:items-center sz:gap-[4px] sz:text-[13px] sz:leading-[19px] sz:cursor-pointer sz:hover:underline sz:underline-offset-2"
                       >
                         <Icon name="clock" size={14} />
                         {t('chat.videoMomentAt', { time: formatVideoTime(m.videoMoment.seconds) })}
@@ -431,7 +431,7 @@ const ChatContainer = ({
                       </Fragment>
                     ))}
                     {m.attachments?.some((page) => page.truncated) ? (
-                      <div className="sz:pt-[4px] sz:text-[13px] sz:leading-[18px]">
+                      <div className="sz:pt-[4px] sz:text-[13px] sz:leading-[19px]">
                         {m.attachments.every((page) => !page.truncated || page.captions)
                           ? t('chat.attachmentTruncatedVideo')
                           : t('chat.attachmentTruncated')}
@@ -462,7 +462,7 @@ const ChatContainer = ({
                 ) : isSelectionActionType(m.actionType) ? (
                   <>
                     {t(`chat.${m.actionType}Request`)}
-                    <div className="sz:my-[4px] sz:pl-[8px] sz:border-l-2 sz:border-mint sz:text-[13px] sz:leading-[18px] sz:whitespace-pre-wrap sz:line-clamp-6">
+                    <div className="sz:my-[4px] sz:pl-[8px] sz:border-l-2 sz:border-mint sz:text-[13px] sz:leading-[19px] sz:whitespace-pre-wrap sz:line-clamp-6">
                       {m.selectionText}
                     </div>
                     <SmallLine icon="link" href={m.summaryPageLink}>

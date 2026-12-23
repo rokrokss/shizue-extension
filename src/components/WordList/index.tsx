@@ -70,7 +70,7 @@ const WordList = () => {
         <>
           {t('words.title')}
           {words?.length ? (
-            <span className="sz:ml-[8px] sz:font-mono sz:text-[13px] sz:font-normal sz:text-muted">{words.length}</span>
+            <span className="sz:ml-[8px] sz:tabular-nums sz:text-[13px] sz:font-normal sz:text-muted">{words.length}</span>
           ) : null}
         </>
       }
@@ -88,18 +88,18 @@ const WordList = () => {
       {words === null ? null : shown.length === 0 ? (
         <div className="sz:text-muted">{words.length === 0 ? t('words.empty') : t('words.noResults')}</div>
       ) : (
-        <div className="sz-card sz-rows">
+        <div className="sz-rows sz-read">
           {shown.map((word) => (
             <div
               key={word.id}
-              className="sz:group sz:relative sz:flex-col sz:items-stretch sz:gap-[2px] sz:py-[12px] sz:text-[13px] sz:leading-[18px]"
+              className="sz:group sz:relative sz:flex-col sz:items-stretch sz:gap-[2px] sz:py-[12px] sz:text-[13px] sz:leading-[19px]"
             >
               <div className="sz:flex sz:flex-wrap sz:items-baseline sz:gap-x-[8px] sz:pr-[32px] sz:text-muted">
                 <b className="sz:text-[15px] sz:leading-[22px] sz:font-semibold sz:text-ink">{word.lemma || word.word}</b>
                 {word.reading ? <span>{word.reading}</span> : null}
                 {word.partOfSpeech ? <span>{word.partOfSpeech}</span> : null}
               </div>
-              <div className="sz:text-[15px] sz:leading-[22px]">{word.meaning}</div>
+              <div className="sz:text-[15px] sz:leading-[23px]">{word.meaning}</div>
               <div className="sz:pt-[6px]">
                 <Sentence sentence={word.sentence} word={word.word} />
               </div>

@@ -71,7 +71,7 @@ export default function ApiKeyBox({
         </button>
       </div>
       {valid === false ? (
-        <div role="alert" className="sz:text-[13px] sz:leading-[18px]">
+        <div role="alert" className="sz:text-[13px] sz:leading-[19px]">
           {t('onboarding.selectProvider.openaiApiKey.invalid')}
         </div>
       ) : null}

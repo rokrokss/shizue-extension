@@ -145,7 +145,7 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
     <>
       <Look placeholder={t('chat.searchChats')} value={query} onChange={setQuery} />
       {shownThreads && shownThreads.length > 0 ? (
-        <div className="sz-card sz-rows">
+        <div className="sz-rows sz-read">
           {shownThreads.map((thread) => {
             const hit = hits?.get(thread.threadId);
             const isSelected = thread.threadId === threadId;
@@ -166,7 +166,7 @@ const ThreadListModal = ({ onClose }: { onClose: () => void }) => {
                       {dayjs(thread.updatedAt).fromNow()}
                     </span>
                   </span>
-                  <span className={`sz:block sz:truncate sz:min-h-[18px] sz:pr-[32px] sz:text-[13px] sz:leading-[18px] ${isSelected ? '' : 'sz:text-muted'}`}>
+                  <span className={`sz:block sz:truncate sz:min-h-[19px] sz:pr-[32px] sz:text-[13px] sz:leading-[19px] ${isSelected ? '' : 'sz:text-muted'}`}>
                     {hit ? (
                       <SearchSnippet hit={hit} length={searched.length} />
                     ) : (

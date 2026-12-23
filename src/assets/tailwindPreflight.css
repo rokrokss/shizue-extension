@@ -9,20 +9,8 @@
   font-style: normal;
 }
 @font-face {
-  font-family: 'Shizue JetBrains Mono';
-  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-}
-@font-face {
-  font-family: 'Shizue JetBrains Mono';
-  src: url('/fonts/JetBrainsMono-Medium.woff2') format('woff2');
-  font-weight: 500 700;
-  font-style: normal;
-}
-@font-face {
-  font-family: 'Shizue Galmuri11';
-  src: url('/fonts/Galmuri11-Bold.woff2') format('woff2');
+  font-family: 'Shizue Squares';
+  src: url('/fonts/ShizueSquares-Regular.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
 }

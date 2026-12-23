@@ -303,6 +303,6 @@ export default function LocalModelSettings({
   }
 
   return (
-    <div className="sz:flex sz:flex-col sz:gap-[8px] sz:w-full sz:min-w-0 sz:text-[13px] sz:leading-[18px]">{content}</div>
+    <div className="sz:flex sz:flex-col sz:gap-[8px] sz:w-full sz:min-w-0 sz:text-[13px] sz:leading-[19px]">{content}</div>
   );
 }

@@ -77,7 +77,7 @@ const OpenTabs = ({
         <Icon name="tab" size={18} />
         <span>{t('chat.attachTabs')}</span>
         {attachedTotal > 0 ? (
-          <span className="sz:font-mono sz:text-[12px] sz:text-muted">
+          <span className="sz:tabular-nums sz:text-[12px] sz:text-muted">
             {attachedTotal} / {MAX_ATTACHED_TABS}
           </span>
         ) : null}

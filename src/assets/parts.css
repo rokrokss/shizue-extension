@@ -5,14 +5,14 @@
   .sz-paper {
     color: var(--sz-ink);
     font-size: 15px;
-    line-height: 22px;
+    line-height: 23px;
     word-break: keep-all;
     overflow-wrap: anywhere;
     background: var(--sz-paper);
   }
-  .sz-small { font-size: 13px; line-height: 18px; color: var(--sz-muted); }
+  .sz-small { font-size: 13px; line-height: 19px; color: var(--sz-muted); }
   .sz-label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--sz-muted); }
-  .sz-title { font-size: 22px; line-height: 30px; font-weight: 600; }
+  .sz-title { font-size: 20px; line-height: 28px; font-weight: 600; }
 
   /* A screen of the panel: a head of 52 with round symbols, and what is under it. */
   .sz-head { flex: none; display: flex; align-items: center; min-height: 52px; padding: 0 8px; }
@@ -31,13 +31,17 @@
   :is(.sz-mark, .sz-head-mark):disabled { opacity: .35; cursor: not-allowed; }
   :is(.sz-mark, .sz-head-mark, .sz-row-press, .sz-item, .sz-slide-track button, .sz-quiet, .sz-filled, .sz-value, .sz-words, .sz-switch, .sz-choice button, .sz-rows > button, .sz-pick, .sz-items button, .sz-clip, .sz-clip button, .sz-send, .sz-info, .sz-cite, .sz-did):focus-visible { outline: 2px solid var(--sz-ink); outline-offset: -2px; }
 
-  /* Boxes. Rows are parted by hairlines. */
+  /* Boxes. Rows are parted by hairlines, which stand 16 from both sides of the card. */
   .sz-card { background: var(--sz-surface); border-radius: 16px; box-shadow: 0 .75px 2.5px rgb(17 17 17 / 5%); }
   .sz-card-in { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
-  .sz-group { display: flex; flex-direction: column; gap: 6px; }
-  .sz-group > .sz-label { margin: 0 16px; }
-  .sz-rows > * { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--sz-row); padding: 6px 16px; border: 0; border-top: 1px solid var(--sz-line); background: none; color: inherit; font: inherit; text-align: left; }
-  .sz-rows > :first-child { border-top: 0; border-radius: 16px 16px 0 0; }
+  .sz-group { display: flex; flex-direction: column; gap: 8px; }
+  /* A group's name: as large as the words, heavier, where its card begins. In what a row unfolds it stays small. */
+  .sz-group > .sz-label { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--sz-ink); }
+  .sz-fold .sz-group { gap: 6px; }
+  .sz-fold .sz-group > .sz-label { margin: 0 16px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--sz-muted); }
+  .sz-rows > * { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--sz-row); padding: 6px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+  .sz-rows > * + *::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; border-top: 1px solid var(--sz-line); }
+  .sz-rows > :first-child { border-radius: 16px 16px 0 0; }
   .sz-rows > :last-child { border-radius: 0 0 16px 16px; }
   .sz-rows > :only-child { border-radius: 16px; }
   .sz-rows > button { cursor: pointer; }
@@ -56,6 +60,11 @@
   .sz-fold > .sz-group > .sz-label { margin: 0; padding: 12px 16px 4px; }
   .sz-fold .sz-card { border-radius: 0; background: none; box-shadow: none; }
   .sz-fold .sz-rows > * { border-radius: 0; }
+  /* A list that is read, as the chats and the words: lines on the paper from side to side of a screen whose
+     sides are 16, with no card and nothing between them. */
+  .sz-read { margin-inline: -16px; }
+  .sz-rows.sz-read > * { border-radius: 0; }
+  .sz-rows.sz-read > *::before { content: none; }
   /* A row pressed as a whole with another button over it: the row has no padding of its own. */
   .sz-row-press { display: block; flex: 1; min-width: 0; padding: 8px 16px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .sz-row-press:hover { background: color-mix(in srgb, var(--sz-mint) 8%, transparent); }
@@ -65,15 +74,16 @@
   .sz-pick > svg { flex: none; color: var(--sz-muted); }
   .sz-pick[aria-expanded='true'] > svg { transform: rotate(180deg); }
 
-  /* Buttons: filled for what Shizue is asked to do, quiet for the rest, words for the least. */
+  /* Buttons: filled for what Shizue is asked to do, quiet for the rest, words for the least. A quiet one stands
+     on a thin layer of ink with no line around it, as does one that cannot be pressed yet. */
   .sz-quiet, .sz-filled { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--sz-button-least); max-width: 100%; min-height: 26px; padding: 3px 10px; border-radius: 4px; font-size: 13px; line-height: 18px; text-align: center; cursor: pointer; }
-  .sz-quiet { border: 1px solid var(--sz-edge); background: var(--sz-surface); color: var(--sz-ink); }
-  .sz-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--sz-mint) 8%, var(--sz-surface)); }
+  .sz-quiet { border: 1px solid transparent; background: var(--sz-fill); color: var(--sz-ink); font-weight: 500; }
+  .sz-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--sz-mint) 8%, var(--sz-fill)); }
   .sz-quiet:disabled { color: var(--sz-edge); cursor: not-allowed; }
   .sz-filled { border: 0; background: var(--sz-mint); color: var(--sz-on-ink); font-weight: 600; }
   .sz-filled:hover:not(:disabled) { background: color-mix(in srgb, var(--sz-ink) 8%, var(--sz-mint)); }
   /* Not to be pressed yet: not mint, as pale words on pale mint can hardly be read. */
-  .sz-filled:disabled { background: var(--sz-surface); color: var(--sz-edge); box-shadow: inset 0 0 0 1px var(--sz-edge); cursor: not-allowed; }
+  .sz-filled:disabled { background: var(--sz-fill); color: var(--sz-edge); cursor: not-allowed; }
   .sz-wide { width: 100%; min-height: 44px; font-size: 15px; line-height: 22px; }
   .sz-ends { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   .sz-words { padding: 0; border: 0; border-radius: 4px; background: none; color: var(--sz-action); font-size: 13px; line-height: 18px; cursor: pointer; }
@@ -107,9 +117,14 @@
   [aria-checked='true'] > .sz-tick { border-color: var(--sz-mint); background: var(--sz-mint); }
   [aria-checked='false'] > .sz-tick > svg { display: none; }
 
-  /* One of a few, side by side. */
-  .sz-choice { flex: none; display: flex; max-width: 100%; overflow: hidden; border: 1px solid var(--sz-edge); border-radius: 4px; }
-  .sz-choice button { min-height: 30px; padding: 0 10px; border: 0; background: var(--sz-surface); color: var(--sz-ink); font-size: 13px; line-height: 18px; cursor: pointer; }
+  /* One of a few, side by side on a quiet button's ground: the picked one is pale mint. */
+  .sz-choice { flex: none; display: flex; max-width: 100%; padding: 2px; border: 1px solid transparent; border-radius: 8px; background: var(--sz-fill); }
+  .sz-choice button { min-height: 30px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: var(--sz-ink); font-size: 13px; line-height: 18px; cursor: pointer; }
+  /* For those who ask the system for more contrast, the line is around them as it was. */
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .sz-quiet, .sz-choice { border-color: var(--sz-edge); }
+    .sz-filled:disabled { box-shadow: inset 0 0 0 1px var(--sz-edge); }
+  }
   .sz-choice button[aria-checked='true'] { background: var(--sz-picked); color: var(--sz-on-picked); }
 
   /* The lists that buttons open. */
@@ -177,9 +192,9 @@
   .sz-typed:focus { border-color: var(--sz-ink); }
   :is(.sz-look input, .sz-typed, .sz-write)::placeholder { color: var(--sz-muted); opacity: 1; }
 
-  .sz-info { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 1px solid var(--sz-edge); border-radius: 50%; background: none; color: var(--sz-muted); font: 600 10px/1 var(--sz-mono); cursor: default; }
+  .sz-info { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 1px solid var(--sz-edge); border-radius: 50%; background: none; color: var(--sz-muted); font-family: inherit; font-size: 10px; line-height: 1; font-weight: 600; cursor: default; }
   .sz-info:hover { color: var(--sz-ink); border-color: var(--sz-ink); }
-  .sz-key { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--sz-edge); border-radius: 4px; background: var(--sz-surface); font: 12px/1 var(--sz-mono); }
+  .sz-key { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--sz-edge); border-radius: 4px; background: var(--sz-surface); font-family: inherit; font-size: 12px; line-height: 1; font-weight: 500; }
 
   /* The user's words in the chat. */
   .sz-bubble { max-width: 100%; padding: 10px 14px; border-radius: 16px; background: var(--sz-picked); color: var(--sz-on-picked); }

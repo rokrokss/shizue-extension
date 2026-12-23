@@ -1,4 +1,4 @@
-/* An answer's text (components/Chat/MarkdownMessage), at 15/22. Tailwind's preflight removes list
+/* An answer's text (components/Chat/MarkdownMessage), at 15/23. Tailwind's preflight removes list
    markers, indents and headings' sizes. */
 .sz-message p,
 .sz-message ul,
@@ -110,7 +110,7 @@
   max-width: 100%;
   overflow-x: auto;
   font-size: 13px;
-  line-height: 18px;
+  line-height: 19px;
   scrollbar-width: thin;
 }
 .sz-message :is(th, td) {

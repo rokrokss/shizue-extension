@@ -15,10 +15,6 @@
   src: url('../../src/public/fonts/PretendardVariable.woff2') format('woff2');
   font-weight: 45 920;
 }
-@font-face {
-  font-family: 'Shizue JetBrains Mono';
-  src: url('../../src/public/fonts/JetBrainsMono-Regular.woff2') format('woff2');
-}
 
 :root {
   --cream: #f6f3dc;
@@ -38,7 +34,7 @@
   /* How large the panel and the button's list are drawn, and how wide the panel is in the image. */
   --z: 1;
   --panel: 400px;
-  --sz-mono: 'Shizue JetBrains Mono', 'Shizue Pretendard', ui-monospace, monospace;
+  --sz-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sys: system-ui, sans-serif;
 }
 
@@ -284,7 +280,7 @@ body { -webkit-font-smoothing: antialiased; overflow: hidden; }
 .menu .v { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; color: var(--sz-muted); white-space: nowrap; }
 .menu .v > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .menu .v svg { flex: none; }
-.menu .num { width: 64px; height: 24px; flex: none; padding: 0 7px; border: 1px solid var(--sz-edge); border-radius: 4px; text-align: right; font: 400 13px/22px var(--sz-mono); }
+.menu .num { width: 64px; height: 24px; flex: none; padding: 0 7px; border: 1px solid var(--sz-edge); border-radius: 4px; text-align: right; font: 400 13px/22px var(--ui); font-variant-numeric: tabular-nums; }
 .menu .btns { display: flex; gap: 8px; padding: 4px; }
 .menu .btns span { flex: 1; }
 .controls .sz svg { fill: none; stroke: #fff; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }

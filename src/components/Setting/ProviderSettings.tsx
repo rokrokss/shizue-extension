@@ -91,7 +91,7 @@ export default function ProviderSettings() {
           {registered.map(([name, there]) => (
             <span
               key={name}
-              className={`sz:flex sz:items-center sz:gap-[6px] sz:text-[13px] sz:leading-[18px] ${there ? '' : 'sz:text-muted'}`}
+              className={`sz:flex sz:items-center sz:gap-[6px] sz:text-[13px] sz:leading-[19px] ${there ? '' : 'sz:text-muted'}`}
             >
               <span aria-hidden className={`sz-square ${there ? '' : 'sz-square-off'}`} />
               {name}
