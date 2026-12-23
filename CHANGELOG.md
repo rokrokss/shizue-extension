@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.2
+
+- A lighter look, as in the Shizue apps. Buttons and choices stand on a soft ground with no line around them, and the lists of chats, memos and words are plain lines with no box. In the settings a group's name is larger and a card's lines stop short of its sides. Text has a little more room between its lines
+- The greeting beside the rabbit is in the apps' own pixel typeface. API keys, model ids and code are in your system's fixed-width typeface, and counts and shortcut keys in the text's own
+- With "Increase contrast" on in the system, buttons keep the line around them
+
 ## v0.7.1
 
 - Claude Opus 5.5 and Claude Sonnet 5.5 make way for Claude Opus 5.6 and Claude Sonnet 5.6, and DeepSeek V4.1 Flash moves to its 1214 release. A chat or translation model set to one of them moves along with it
