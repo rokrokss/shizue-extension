@@ -22,7 +22,7 @@ await build({
 after(() => rm(temporary, { force: true }));
 const {
   parseModelList, bundledModelList, getModelList, setModelList, watchModelList, syncModelList,
-  migrateModelSelections, isChatModel, isSelectableChatGPTModelId, chatGPTFastEffort, getModelSpec, MAX_MODEL_LIST_CHARS,
+  migrateModelSelections, isChatModel, isSelectableChatGPTModelId, chatGPTFastEffort, getModelSpec, formatModelName, MAX_MODEL_LIST_CHARS,
 } = await import(pathToFileURL(temporary).href);
 const file = JSON.parse(await readFile(new URL('../site/models/v1.json', import.meta.url), 'utf8'));
 const variant = (change) => { const copy = structuredClone(file); change(copy); return copy; };
@@ -66,11 +66,11 @@ test('the deployed file passes as is, keeping every value it holds', () => {
   assert.deepEqual(parseModelList(bundledModelList), bundledModelList);
   assert.equal(getModelSpec('gpt-terra').id, 'gpt-6.1-terra');
   assert.equal(getModelSpec('claude-sonnet').id, 'claude-sonnet-5-6');
-  assert.equal(getModelSpec('gemini-argon').geminiFastEffort, 'low');
+  assert.equal(getModelSpec('gemini-carbon').geminiFastEffort, 'low');
   assert.equal(getModelSpec('claude-opus').defaultThinking, 'medium');
   assert.deepEqual(getModelSpec('claude-opus').higherEfforts, ['xhigh', 'max']);
   assert.deepEqual(getModelSpec('deepseek-pro').higherEfforts, ['max']);
-  assert.equal(getModelSpec('gemini-argon').higherEfforts, undefined);
+  assert.equal(getModelSpec('gemini-carbon').higherEfforts, undefined);
   assert.equal(isSelectableChatGPTModelId('gpt-5.6-terra'), false);
   assert.equal(isSelectableChatGPTModelId('gpt-6-astra'), false);
   assert.equal(isSelectableChatGPTModelId('gpt-6.2-astra'), false);
@@ -100,7 +100,7 @@ test('a file with any missing, unknown or out-of-range value is rejected whole',
     'a ChatGPT effort the code cannot send': (copy) => { copy.chatgpt.fastEffort['gpt-6-astra'] = 'max'; },
     'a default thinking the code cannot send': (copy) => { model(copy, 'claude-opus').defaultThinking = 'low'; },
     'a Gemini fast effort on another provider': (copy) => { model(copy, 'gpt').geminiFastEffort = 'low'; },
-    'a Gemini fast effort the code cannot send': (copy) => { model(copy, 'gemini-argon').geminiFastEffort = 'minimal'; },
+    'a Gemini fast effort the code cannot send': (copy) => { model(copy, 'gemini-carbon').geminiFastEffort = 'minimal'; },
     'a higher effort the code cannot send': (copy) => { model(copy, 'gpt').higherEfforts = ['xhigh', 'ultra']; },
     'a base effort listed as a higher one': (copy) => { model(copy, 'gpt').higherEfforts = ['high']; },
     'a repeated higher effort': (copy) => { model(copy, 'gpt').higherEfforts = ['max', 'max']; },
@@ -166,6 +166,13 @@ test('saved choices move off dropped slots to their successor, else to the provi
   assert.deepEqual(migrateModelSelections(list, { chat: 'chatgpt:gpt-6.1-sol' }), { chat: 'chatgpt:gpt-6.2-sol' });
   assert.deepEqual(migrateModelSelections(list, { chat: 'chatgpt:gpt-6-astra' }), { chat: 'chatgpt:gpt-6.3-astra' });
   assert.deepEqual(migrateModelSelections(list, { chat: 'chatgpt:gpt-6.2-astra' }), { chat: 'chatgpt:gpt-6.3-astra' });
+  // Gemini 4 Argon was shut down on 2026-12-15: a saved choice of it moves to Carbon.
+  assert.deepEqual(
+    migrateModelSelections(bundledModelList, { chat: 'gemini-argon', translation: 'gemini-flash-lite' }),
+    { chat: 'gemini-carbon' }
+  );
+  assert.equal(getModelSpec('gemini-carbon').id, 'gemini-4-carbon');
+  assert.equal(formatModelName('gemini-4-argon'), 'Gemini 4 Argon');
 });
 
 test('a first check fetches the list, saves it with the moved choices in one write, and applies it', async () => {

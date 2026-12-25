@@ -88,14 +88,14 @@ test('Models the list sets to think by default think at the medium effort, with 
     getModelInstance({ modelPreset: { modelName, connectionMode, ...keys }, streaming: true, ...options }).invocationParams({});
 
   // A ChatGPT account model follows the OpenAI slot with the same model.
-  const models = ['gpt', 'gpt-astra', 'chatgpt:gpt-6.2-sol', 'chatgpt:gpt-6.3-astra', 'gemini-argon', 'claude-opus', 'claude-fable', 'deepseek-pro',
+  const models = ['gpt', 'gpt-astra', 'chatgpt:gpt-6.2-sol', 'chatgpt:gpt-6.3-astra', 'gemini-carbon', 'claude-opus', 'claude-fable', 'deepseek-pro',
     'gpt-terra', 'claude-sonnet', 'gemini-flash', 'chatgpt:gpt-6.1-terra', 'chatgpt:unknown', 'local:qwen3.5:9b'];
   assert.deepEqual(models.map(defaultThinkingFor), ['medium', 'medium', 'medium', 'medium', 'medium', 'medium', 'high', 'high',
     undefined, undefined, undefined, undefined, undefined, undefined]);
 
   // What each provider is sent at those efforts.
   assert.equal(params('gpt-astra', { reasoningEffort: 'medium' }).reasoning_effort, 'medium');
-  assert.equal(params('gemini-argon', { reasoningEffort: 'medium' }, 'openrouter').reasoning.effort, 'medium');
+  assert.equal(params('gemini-carbon', { reasoningEffort: 'medium' }, 'openrouter').reasoning.effort, 'medium');
   assert.equal(params('claude-opus', { reasoningEffort: 'high' }, 'openrouter').reasoning.effort, 'high');
   const fable = params('claude-fable', { reasoningEffort: 'high' });
   assert.deepEqual(fable.thinking, { type: 'adaptive', display: 'summarized' });
@@ -103,10 +103,10 @@ test('Models the list sets to think by default think at the medium effort, with 
   const opus = params('claude-opus', { reasoningEffort: 'medium' });
   assert.deepEqual([opus.output_config?.effort ?? opus.outputConfig?.effort, opus.thinking, opus.max_tokens],
     ['medium', { type: 'adaptive', display: 'summarized' }, 32_000]);
-  assert.deepEqual(params('gemini-argon', { reasoningEffort: 'medium' }).generationConfig.thinkingConfig, { includeThoughts: true, thinkingLevel: 'MEDIUM' });
+  assert.deepEqual(params('gemini-carbon', { reasoningEffort: 'medium' }).generationConfig.thinkingConfig, { includeThoughts: true, thinkingLevel: 'MEDIUM' });
 
-  // Argon and 3.8 Flash have no 'minimal': their fast calls think at low, with no thoughts mixed into the text.
-  assert.deepEqual(params('gemini-argon', { fast: true, streaming: false }).generationConfig.thinkingConfig, { includeThoughts: false, thinkingLevel: 'LOW' });
+  // Carbon and 3.8 Flash have no 'minimal': their fast calls think at low, with no thoughts mixed into the text.
+  assert.deepEqual(params('gemini-carbon', { fast: true, streaming: false }).generationConfig.thinkingConfig, { includeThoughts: false, thinkingLevel: 'LOW' });
   assert.deepEqual(params('gemini-flash', { fast: true, streaming: false }).generationConfig.thinkingConfig, { includeThoughts: false, thinkingLevel: 'LOW' });
   assert.deepEqual(params('gemini-flash-lite', { fast: true, streaming: false }).generationConfig.thinkingConfig, { includeThoughts: false, thinkingLevel: 'MINIMAL' });
   assert.deepEqual(params('gemma', { streaming: false }).generationConfig.thinkingConfig, { includeThoughts: false, thinkingLevel: 'MINIMAL' });
@@ -122,7 +122,7 @@ test('Browser control thinks at Low until the user picks an effort, on the model
   const { agentEffortFor } = await bundle('../src/services/background/chatModelHandler.ts');
   const efforts = (models) => Promise.all(models.map(agentEffortFor));
   const lowered = ['gpt', 'gpt-astra', 'chatgpt:gpt-6.2-sol', 'claude-fable', 'claude-opus', 'claude-sonnet'];
-  const kept = ['gpt-terra', 'gpt-mini', 'claude-haiku', 'gemini-argon', 'gemini-flash', 'deepseek-pro', 'chatgpt:unknown', 'gemma'];
+  const kept = ['gpt-terra', 'gpt-mini', 'claude-haiku', 'gemini-carbon', 'gemini-flash', 'deepseek-pro', 'chatgpt:unknown', 'gemma'];
   const own = [undefined, undefined, undefined, 'medium', undefined, 'high', undefined, undefined];
   assert.deepEqual(await efforts(lowered), lowered.map(() => 'low'));
   assert.deepEqual(await efforts(kept), own);
@@ -130,7 +130,7 @@ test('Browser control thinks at Low until the user picks an effort, on the model
   stored.REASONING_EFFORT = 'medium';
   assert.deepEqual(await efforts(lowered), lowered.map(() => 'low'));
   stored.REASONING_EFFORT = 'high';
-  assert.deepEqual(await efforts([...lowered, 'claude-haiku', 'gemini-argon']), [...lowered, 'claude-haiku', 'gemini-argon'].map(() => 'high'));
+  assert.deepEqual(await efforts([...lowered, 'claude-haiku', 'gemini-carbon']), [...lowered, 'claude-haiku', 'gemini-carbon'].map(() => 'high'));
 });
 
 test('Extra and Max are offered only for the models that take them, and a choice above a model runs at its highest', () => {
@@ -145,7 +145,7 @@ test('Extra and Max are offered only for the models that take them, and a choice
     ['claude-fable', all], ['claude-opus', all], ['claude-sonnet', all], ['claude-haiku', all],
     ['chatgpt:gpt-6.2-sol', all], ['chatgpt:unknown', base],
     ['deepseek-pro', ['low', 'medium', 'high', 'max']], ['deepseek-flash', ['low', 'medium', 'high', 'max']],
-    ['gemini-argon', base], ['gemini-flash', base], ['gemini-flash-lite', base], ['gemma', []],
+    ['gemini-carbon', base], ['gemini-flash', base], ['gemini-flash-lite', base], ['gemma', []],
     ['local:qwen3.5:9b', base],
   ]) assert.deepEqual(reasoningEffortsFor(model, server), efforts, model);
 

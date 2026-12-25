@@ -48,15 +48,15 @@
       "openrouter": { "id": "openai/gpt-6-luna", "fastEffort": "none" }
     },
     {
-      "slot": "gemini-argon",
-      "id": "gemini-4-argon",
-      "label": "Gemini 4 Argon",
+      "slot": "gemini-carbon",
+      "id": "gemini-4-carbon",
+      "label": "Gemini 4 Carbon",
       "provider": "gemini-api-key",
       "supportsTemperature": false,
       "supportsImages": true,
       "geminiFastEffort": "low",
       "defaultThinking": "medium",
-      "openrouter": { "id": "google/gemini-4-argon", "fastEffort": "low" }
+      "openrouter": { "id": "google/gemini-4-carbon", "fastEffort": "low" }
     },
     {
       "slot": "gemini-flash",
@@ -154,7 +154,7 @@
     "anthropic-api-key": { "chat": "claude-sonnet", "translation": "claude-haiku" },
     "openrouter-api-key": { "chat": "gpt", "translation": "gpt-mini" }
   },
-  "successors": {},
+  "successors": { "gemini-argon": "gemini-carbon" },
   "chatgpt": {
     "hidden": ["gpt-6.2-astra", "gpt-6-astra", "gpt-6.1-sol", "gpt-6-sol", "gpt-5.6-sol", "gpt-5.6-luna", "gpt-5.6-terra", "gpt-5.6-terra-pro"],
     "successors": {
