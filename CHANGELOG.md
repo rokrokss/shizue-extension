@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3
+
+- On a Gemini API key, a chat question that Google turns down as over quota is asked again without web search. Web search is on by default, and the free tier of a Gemini key has no Google Search
+- A model that doesn't take web search is remembered for an hour, also while the extension rests, so its answers no longer start with a request that is refused. This was the case for Gemma 4 31B
+- Gemini 4 Argon, which Google shut down, makes way for Gemini 4 Carbon. A chat or translation model set to it moves along with it
+
 ## v0.7.2
 
 - A lighter look, as in the Shizue apps. Buttons and choices stand on a soft ground with no line around them, and the lists of chats, memos and words are plain lines with no box. In the settings a group's name is larger and a card's lines stop short of its sides. Text has a little more room between its lines
