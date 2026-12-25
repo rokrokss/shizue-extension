@@ -127,6 +127,9 @@ export const STORAGE_REASONING_EFFORT = 'REASONING_EFFORT';
 // Whether chat questions go with the provider's web search tool, which the model uses when it
 // needs to (boolean, on by default).
 export const STORAGE_WEB_SEARCH = 'WEB_SEARCH';
+// The models whose provider turned down the web search tool, and when (lib/webSearchRefusal.ts).
+// In chrome.storage.session, read only by the background.
+export const STORAGE_WEB_SEARCH_REFUSALS = 'WEB_SEARCH_REFUSALS';
 // The browser agent: sites the user allowed it for good (string[]), tips kept per site
 // (AgentSiteTips), and whether it works in a tab of its own behind the user's (boolean).
 export const STORAGE_AGENT_ALLOWED_SITES = 'AGENT_ALLOWED_SITES';

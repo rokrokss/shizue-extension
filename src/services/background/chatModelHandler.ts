@@ -3,6 +3,7 @@ import {
   STORAGE_AUTO_MEMORY,
   STORAGE_REASONING_EFFORT,
   STORAGE_USER_MEMORY,
+  STORAGE_WEB_SEARCH_REFUSALS,
   STREAM_FLUSH_THRESHOLD_0,
   STREAM_FLUSH_THRESHOLD_1,
 } from '@/config/constants';
@@ -36,6 +37,7 @@ import {
   controlsAtLow,
   defaultThinkingFor,
   getModelInstance,
+  getModelSpec,
   getWebSearchModelInstance,
   isLocalModel,
   localContextLength,
@@ -63,6 +65,14 @@ import { CLOUD_CONTEXT_TOKENS, planCompaction } from '@/lib/chatCompaction';
 import { readStorage, setStorage } from '@/lib/storageBackend';
 import { trackStreamingTokenUsage, trackTokenUsage } from '@/lib/tokenUsageTracker';
 import { collectWebSources, orderedWebSources, WebSource, webSearchTracker } from '@/lib/webSources';
+import {
+  overLimit,
+  readRefusals,
+  refusalKey,
+  searchRefused,
+  turnedDown,
+  type WebSearchRefusals,
+} from '@/lib/webSearchRefusal';
 import { type AgentLabels, browserControlMarkSplitter } from '@/lib/browserAgent';
 import { runBrowserAgent } from '@/services/background/browserAgentHandler';
 import { chatErrorCode } from '@/services/background/chatgpt';
@@ -236,17 +246,19 @@ const agentTask = (history: Message[]) => {
 const asksForWebSearch = (history: Message[]) =>
   Boolean([...history].reverse().find((m) => m.role === 'human')?.webSearch);
 
-// Web search is on by default, so a model whose provider turns down requests with the search tool
-// (an Anthropic organization with web search disabled, a model without the tool) is asked again
-// without it, and from then on until the background restarts.
-const webSearchRefused = new Set<ChatModel>();
-
-// A request the provider turned down as it was made: a 4xx other than a bad key or a rate limit.
-const turnedDown = (err: unknown) => {
-  const e = err as { status?: unknown; response?: { status?: unknown }; message?: unknown } | null;
-  const status = Number(e?.status ?? e?.response?.status);
-  if (Number.isInteger(status)) return status >= 400 && status < 500 && status !== 401 && status !== 429;
-  return /\b(400|403|404|422)\b/.test(String(e?.message ?? ''));
+// The models asked without the search tool for now (lib/webSearchRefusal.ts). Kept in
+// chrome.storage.session: the worker stops after half a minute idle, and each start would
+// otherwise send a request that is refused before the one that is answered.
+let webSearchRefusals: Promise<WebSearchRefusals> | undefined;
+const loadWebSearchRefusals = () =>
+  (webSearchRefusals ??= chrome.storage.session
+    .get(STORAGE_WEB_SEARCH_REFUSALS)
+    .then((stored) => readRefusals(stored[STORAGE_WEB_SEARCH_REFUSALS], Date.now()))
+    .catch(() => ({})));
+const rememberWebSearchRefusal = async (key: string) => {
+  const refusals = { ...readRefusals(await loadWebSearchRefusals(), Date.now()), [key]: Date.now() };
+  webSearchRefusals = Promise.resolve(refusals);
+  await chrome.storage.session.set({ [STORAGE_WEB_SEARCH_REFUSALS]: refusals }).catch(() => {});
 };
 
 const toModelMessage = (
@@ -344,10 +356,15 @@ export class ChatModelHandler {
       const modelPreset = getChatModelPreset(modelName);
       const provider = providerFromName(modelPreset.modelName);
       // The model may have been switched to a local one since the question was asked.
+      const searchKey = refusalKey(modelPreset.modelName, modelPreset.connectionMode);
       let webSearch =
         webSearchRequested &&
         modelSupportsWebSearch(modelPreset.modelName) &&
-        !webSearchRefused.has(modelPreset.modelName);
+        !searchRefused(await loadWebSearchRefusals(), searchKey, Date.now());
+      // The free tier of a Gemini key has no Google Search, which may come back as a spent quota.
+      const geminiKeyed =
+        modelPreset.connectionMode === 'direct' &&
+        getModelSpec(modelPreset.modelName)?.provider === 'gemini-api-key';
       const modelOptions = {
         streaming: true,
         reasoningEffort: await reasoningEffortFor(modelPreset.modelName),
@@ -388,11 +405,12 @@ export class ChatModelHandler {
       try {
         opened = await open(webSearch);
       } catch (err) {
-        if (!webSearch || abortController.signal.aborted || !turnedDown(err)) throw err;
+        const refused = turnedDown(err) || (geminiKeyed && overLimit(err));
+        if (!webSearch || abortController.signal.aborted || !refused) throw err;
         debugLog('ChatModelHandler [_executeStreamAndUpdate] web search turned down, asking without it:', err);
         opened = await open(false);
         webSearch = false;
-        webSearchRefused.add(modelPreset.modelName);
+        await rememberWebSearchRefusal(searchKey);
       }
       const { iterator, first } = opened;
       const stream = async function* () {

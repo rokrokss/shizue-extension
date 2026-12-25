@@ -26,6 +26,9 @@ const { parseChartSpec } = await load('../src/lib/chartSpec.ts');
 const { collectWebSources, tidyCitations, orderedWebSources, webSearchTracker } = await load(
   '../src/lib/webSources.ts'
 );
+const { overLimit, readRefusals, refusalKey, searchRefused, turnedDown, WEB_SEARCH_REFUSAL_MS } = await load(
+  '../src/lib/webSearchRefusal.ts'
+);
 const { isPdfFile, isTextFile, readTextFile } = await load('../src/lib/tabText.ts');
 const { mergeMemoryFacts, parseMemoryFacts, questionsToRemember, AUTO_MEMORY_MAX_FACTS } = await load(
   '../src/lib/autoMemory.ts'
@@ -259,6 +262,40 @@ test('web searches are followed through every provider shape, placed where they 
 
   // Only the searches seen while running were placed as live: they may move the answer before them.
   assert.deepEqual(placed, [true, true, false, false, false, false, false]);
+});
+
+test('a search request that is refused is told from one that failed, and remembered for an hour', () => {
+  // Refused as it was made: asked again without the tool on every provider.
+  for (const err of [{ status: 400 }, { status: 403 }, { response: { status: 404 } }, { statusCode: 422 }, new Error('400 Bad Request')]) {
+    assert.equal(turnedDown(err), true);
+    assert.equal(overLimit(err), false);
+  }
+  // A bad key, a server error and a dropped connection are shown as they are.
+  for (const err of [{ status: 401 }, { status: 500 }, new Error('Failed to fetch'), null, undefined]) {
+    assert.equal(turnedDown(err), false);
+    assert.equal(overLimit(err), false);
+  }
+  // A 429 is a refusal only where the handler asks for it (a Gemini key, whose free tier has no search).
+  for (const err of [{ status: 429 }, { response: { status: 429 } }, new Error('[429 Too Many Requests] quota'), new Error('RESOURCE_EXHAUSTED')]) {
+    assert.equal(turnedDown(err), false);
+    assert.equal(overLimit(err), true);
+  }
+
+  const now = 1_800_000_000_000;
+  const flash = refusalKey('gemini-flash', 'direct');
+  assert.notEqual(flash, refusalKey('gemini-flash', 'openrouter'));
+  assert.equal(searchRefused({}, flash, now), false);
+  assert.equal(searchRefused({ [flash]: now }, flash, now), true);
+  assert.equal(searchRefused({ [flash]: now }, refusalKey('gemma', 'direct'), now), false);
+  assert.equal(searchRefused({ [flash]: now - WEB_SEARCH_REFUSAL_MS + 1 }, flash, now), true);
+  assert.equal(searchRefused({ [flash]: now - WEB_SEARCH_REFUSAL_MS }, flash, now), false);
+  // A clock set back doesn't keep a model without search for longer than the hour.
+  assert.equal(searchRefused({ [flash]: now + 1 }, flash, now), false);
+  assert.equal(searchRefused({}, 'constructor', now), false);
+
+  // What the session storage holds is read without what ran out or was never a refusal.
+  assert.deepEqual(readRefusals({ [flash]: now - 1000, old: now - WEB_SEARCH_REFUSAL_MS, bad: 'x', nan: NaN }, now), { [flash]: now - 1000 });
+  for (const raw of [undefined, null, 'x', 3, [now]]) assert.deepEqual(readRefusals(raw, now), {});
 });
 
 test('text and code files are read as attachments; binary and blank ones are not', async () => {
