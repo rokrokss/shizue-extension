@@ -839,8 +839,8 @@ const ChatInput = ({
 
   const attachedTabIds = attached.flatMap((item) => (item.tabId !== undefined ? [item.tabId] : []));
   const nothingToSend = chatInput.trim() === '' && uploadedImages.length === 0 && attached.length === 0;
-  const focusField = (button: HTMLElement) =>
-    button.closest('.sz-chat-input')?.querySelector<HTMLElement>('textarea')?.focus();
+  const focusField = (within: HTMLElement) =>
+    within.closest('.sz-chat-input')?.querySelector<HTMLElement>('textarea')?.focus();
 
   // The summary button says what it would read, or why it can't.
   const summaryLabel = t(
@@ -871,7 +871,16 @@ const ChatInput = ({
           onCancel={() => pastFinds.answer(null)}
         />
       ) : null}
-      <div className="sz-field" onDragOver={handleDragOver} onDrop={handleDrop}>
+      <div
+        className="sz-field"
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        // A chip's button is gone once it is pressed (the offered page is attached, a chip is taken
+        // off), and the focus with it: it goes to the field, so the question can be typed at once.
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('.sz-chips button')) focusField(e.currentTarget);
+        }}
+      >
         <AttachmentChips
           attached={attached}
           suggestion={suggestedTab}
