@@ -106,6 +106,7 @@
     "attachVideo": "Dieses Video anhängen",
     "attachmentUnreadable": "Nicht lesbar",
     "attachmentEmpty": "Kaum Text",
+    "attachmentHeld": "Ein Anhang konnte nicht gelesen werden, deshalb wurde nichts gesendet. Entferne ihn und sende erneut.",
     "attachmentTruncated": "Die angehängten Seiten waren lang, daher wurde nur ihr Anfang gesendet.",
     "attachmentTruncatedVideo": "Die angehängten Videos waren lang, daher wurde nur der Anfang ihrer Untertitel gesendet.",
     "askAboutPages": "Frag etwas zu den angehängten Seiten",

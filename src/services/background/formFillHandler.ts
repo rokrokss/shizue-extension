@@ -25,7 +25,7 @@ export async function proposeFormFill(
   form: { title: string; url: string },
   sourceTabId: number
 ): Promise<FormFillProposeResult> {
-  const read = await readTabPage(sourceTabId, true);
+  const read = await readTabPage(sourceTabId);
   // A tab is never an old .hwp file, the one other reason a read fails.
   if ('error' in read) return { success: false, error: read.error === 'hwp' ? 'unreadable' : read.error };
   const source = { ...read.page, text: read.page.text.slice(0, FORM_FILL_SOURCE_CHARS) };

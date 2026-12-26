@@ -106,6 +106,7 @@
     "attachVideo": "Anexar este vídeo",
     "attachmentUnreadable": "Não é possível ler",
     "attachmentEmpty": "Quase sem texto",
+    "attachmentHeld": "Não foi possível ler um anexo, então nada foi enviado. Remova-o e envie novamente.",
     "attachmentTruncated": "As páginas anexadas eram longas, então só o início foi enviado.",
     "attachmentTruncatedVideo": "Os vídeos anexados eram longos, então só o início das legendas foi enviado.",
     "askAboutPages": "Pergunte sobre as páginas anexadas",

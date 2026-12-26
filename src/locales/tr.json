@@ -106,6 +106,7 @@
     "attachVideo": "Bu videoyu ekle",
     "attachmentUnreadable": "Okunamıyor",
     "attachmentEmpty": "Neredeyse hiç metin yok",
+    "attachmentHeld": "Bir ek okunamadığı için gönderilmedi. Eki kaldırıp yeniden gönderin.",
     "attachmentTruncated": "Eklenen sayfalar uzun olduğu için yalnızca başları gönderildi.",
     "attachmentTruncatedVideo": "Eklenen videolar uzun olduğu için yalnızca altyazılarının başı gönderildi.",
     "askAboutPages": "Eklenen sayfalar hakkında soru sor",

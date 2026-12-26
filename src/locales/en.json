@@ -106,6 +106,7 @@
     "attachVideo": "Attach this video",
     "attachmentUnreadable": "Can't be read",
     "attachmentEmpty": "Little text to read",
+    "attachmentHeld": "An attachment couldn't be read, so this wasn't sent. Take it off and send again.",
     "attachmentTruncated": "The attached pages were long, so only their beginning was sent.",
     "attachmentTruncatedVideo": "The attached videos were long, so only the beginning of their captions was sent.",
     "askAboutPages": "Ask about the attached pages",

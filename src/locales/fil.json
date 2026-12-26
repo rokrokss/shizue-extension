@@ -106,6 +106,7 @@
     "attachVideo": "Ilakip ang video na ito",
     "attachmentUnreadable": "Hindi mabasa",
     "attachmentEmpty": "Halos walang teksto",
+    "attachmentHeld": "Hindi mabasa ang isang attachment, kaya hindi ito naipadala. Alisin ito at ipadala ulit.",
     "attachmentTruncated": "Mahaba ang mga nakalakip na pahina, kaya ang simula lang ang naipadala.",
     "attachmentTruncatedVideo": "Mahaba ang mga nakalakip na video, kaya ang simula lang ng caption ang naipadala.",
     "askAboutPages": "Magtanong tungkol sa mga nakalakip na pahina",

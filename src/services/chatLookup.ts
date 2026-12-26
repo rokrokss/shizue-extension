@@ -31,8 +31,7 @@ const HISTORY_DAYS = 90;
 const BARE_MATCH_EXTRA = 10;
 
 // Find in open tabs: the open tabs the chat model picks for the question by their titles and sites,
-// read as attached tabs are, a short page included since the model picked it; one that can't be
-// read is left out.
+// read as attached tabs are; one that can't be read is left out.
 export const findOpenTabPages = async (
   question: string,
   skipUrls: string[],
@@ -52,7 +51,7 @@ export const findOpenTabPages = async (
     typeof index === 'number' && candidates[index] ? [candidates[index]] : []
   );
   const reads = await Promise.all(
-    tabs.map((tab) => (videoKey(tab.url) !== null ? readVideoTab(tab.id) : readTabPage(tab.id, true)))
+    tabs.map((tab) => (videoKey(tab.url) !== null ? readVideoTab(tab.id) : readTabPage(tab.id)))
   );
   return reads.flatMap((read) => ('page' in read ? [read.page] : []));
 };

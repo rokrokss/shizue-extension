@@ -13,14 +13,14 @@ export type PageReadError = 'unreadable' | 'empty' | 'hwp';
 
 export type PageRead = { page: PageText } | { error: PageReadError };
 
-// A page with less text than this (spaces aside) is a canvas app, a media page or an error page,
-// and gives the model nothing to work with.
-const MIN_PAGE_TEXT_CHARS = 200;
+// A PDF with less text than this (spaces aside) is a scan, and gives the model nothing to work
+// with.
+const MIN_PDF_TEXT_CHARS = 200;
 
 // Bigger PDFs are refused rather than loaded into memory.
 const MAX_PDF_BYTES = 50 * 1024 * 1024;
 
-const hasLittleText = (text: string) => text.replace(/\s/g, '').length < MIN_PAGE_TEXT_CHARS;
+const hasLittleText = (text: string) => text.replace(/\s/g, '').length < MIN_PDF_TEXT_CHARS;
 
 // Past the text one message carries a file is cut anyway; this keeps huge logs out of memory.
 const MAX_TEXT_FILE_BYTES = 5 * 1024 * 1024;
@@ -51,7 +51,7 @@ export const isTextFile = (file: File) =>
   file.type === 'application/json' ||
   TEXT_FILE_EXTENSIONS.includes(file.name.split('.').pop()?.toLowerCase() ?? '');
 
-// A short file is fine here, unlike a page: a few lines of code are worth asking about.
+// A short file is fine here, unlike a PDF: a few lines of code are worth asking about.
 export const readTextFile = async (file: File): Promise<PageRead> => {
   if (file.size > MAX_TEXT_FILE_BYTES) return { error: 'unreadable' };
   try {
@@ -93,9 +93,10 @@ export const readPdfPage = async (data: ArrayBuffer, title: string, url: string)
 };
 
 // Reads the tab's top frame as it is now, the same text a page summary reads. Restricted pages,
-// sites the user withheld from Shizue and closed tabs fail as 'unreadable'. `short` takes a page
-// with a few lines, such as a contact note a form is filled from.
-export const readTabPage = async (tabId: number, short = false): Promise<PageRead> => {
+// sites the user withheld from Shizue and closed tabs fail as 'unreadable'. A page with a few
+// lines is read like any other: a form, a list to pick from or a short note is worth asking about,
+// and only a page with no text at all is 'empty'.
+export const readTabPage = async (tabId: number): Promise<PageRead> => {
   try {
     const [injection] = await chrome.scripting.executeScript({
       target: { tabId },
@@ -110,7 +111,7 @@ export const readTabPage = async (tabId: number, short = false): Promise<PageRea
       if (!response.ok) return { error: 'unreadable' };
       return readPdfPage(await response.arrayBuffer(), page.title, page.url);
     }
-    if (short ? !page.text.trim() : hasLittleText(page.text)) return { error: 'empty' };
+    if (!page.text.trim()) return { error: 'empty' };
     return { page };
   } catch {
     return { error: 'unreadable' };

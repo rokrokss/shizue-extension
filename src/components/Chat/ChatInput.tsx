@@ -5,6 +5,7 @@ import TabMentionPicker, { TabMentionPickerHandle } from '@/components/Chat/TabM
 import PastFindsCard from '@/components/Chat/PastFindsCard';
 import ToolsMenu from '@/components/Chat/ToolsMenu';
 import Footer from '@/components/Footer';
+import { BeatLabel } from '@/components/Parts/Beat';
 import Icon from '@/components/Parts/Icon';
 import Mark from '@/components/Parts/Mark';
 import Notice from '@/components/Parts/Notice';
@@ -80,6 +81,17 @@ const mentionAt = (value: string, caret: number) => {
   return match ? { start: caret - match[2].length - 1, query: match[2] } : null;
 };
 
+// A tab that doesn't answer, as a page that never finishes loading, counts as unreadable after this
+// long, so a question isn't held for good. A video's captions get longer: YouTube waits out an ad
+// before it reads them.
+const TAB_READ_TIMEOUT_MS = 30_000;
+const CAPTION_READ_TIMEOUT_MS = 90_000;
+const inTime = (read: Promise<PageRead>, ms: number): Promise<PageRead> =>
+  Promise.race([
+    read,
+    new Promise<PageRead>((resolve) => setTimeout(() => resolve({ error: 'unreadable' }), ms)),
+  ]);
+
 const ChatInput = ({
   chatStatus,
   threadPageUrls,
@@ -137,6 +149,9 @@ const ChatInput = ({
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
   const [attached, setAttached] = useState<AttachedItem[]>([]);
   const [isReadingPages, setIsReadingPages] = useState(false);
+  // The question was held back because an attachment couldn't be read: said in a notice, until the
+  // attachment is taken off or the question is sent again.
+  const [held, setHeld] = useState(false);
   const [captureFailed, setCaptureFailed] = useState(false);
   // The links of the question sent last whose pages couldn't be read.
   const [unreadLinks, setUnreadLinks] = useState<string[]>([]);
@@ -176,6 +191,12 @@ const ChatInput = ({
     finds: PastFinds;
     answer: (send: boolean | null) => void;
   } | null>(null);
+  // A question is on its way: looked up for, waiting at the past finds card, or its tabs being
+  // read. It and what is attached stay as they were sent until it goes.
+  const underWay = Boolean(looking || pastFinds || isReadingPages);
+  // Nothing can be sent yet: that, or an attachment (a video's captions, a file) still being read,
+  // which its chip shows.
+  const notYet = underWay || attached.some((item) => item.loading);
   // The browser agent sends, deletes and pays without asking first. Only with browser control on,
   // and only in this chat: another chat, a new one or the panel opened again starts with it off.
   const [autoApprove, setAutoApprove] = useState(false);
@@ -319,12 +340,12 @@ const ChatInput = ({
     const items = attached;
     const videoMoment = askedMoment();
     setIsReadingPages(true);
-    const results = await Promise.all(
+    const reads = await Promise.all(
       items.map((item): PageRead | Promise<PageRead> =>
         item.tabId !== undefined
           ? item.video
-            ? readAttachedVideo(item)
-            : readTabPage(item.tabId)
+            ? inTime(readAttachedVideo(item), CAPTION_READ_TIMEOUT_MS)
+            : inTime(readTabPage(item.tabId), TAB_READ_TIMEOUT_MS)
           : item.page
           ? { page: item.page }
           : { error: item.error ?? 'unreadable' }
@@ -332,6 +353,14 @@ const ChatInput = ({
     );
     setIsReadingPages(false);
 
+    // A tab with no text to read goes with the question as its title and address, and the model is
+    // told there was none: the question isn't held back for it.
+    const results = reads.map((read, i): PageRead => {
+      const { tabId, title, url, video } = items[i];
+      return 'error' in read && read.error === 'empty' && tabId !== undefined
+        ? { page: { title, url, text: '', ...(video ? { video: true } : {}) } }
+        : read;
+    });
     const pages = results.flatMap((result) => ('page' in result ? [result.page] : []));
     if (pages.length < items.length) {
       setAttached((current) =>
@@ -340,6 +369,7 @@ const ChatInput = ({
           return { ...item, error: result && 'error' in result ? result.error : undefined };
         })
       );
+      setHeld(true);
       return;
     }
     onSubmit(
@@ -361,7 +391,7 @@ const ChatInput = ({
   // pressing the player's CC button and putting it back if the player hasn't fetched them yet), not
   // when the question is sent.
   const attachTab = (tab: chrome.tabs.Tab) => {
-    if (looking || pastFinds) return;
+    if (underWay) return;
     const key = `tab-${tab.id}`;
     const video = videoKey(tab.url) !== null;
     setAttached((current) => [
@@ -376,7 +406,7 @@ const ChatInput = ({
       },
     ]);
     if (!video) return;
-    void readVideoTab(tab.id!).then((result) => {
+    void inTime(readVideoTab(tab.id!), CAPTION_READ_TIMEOUT_MS).then((result) => {
       const page = 'page' in result && result.page.captions ? result.page : undefined;
       setAttached((current) =>
         current.map((item) =>
@@ -460,7 +490,7 @@ const ChatInput = ({
   };
 
   const attachFile = async (file: File) => {
-    if (looking || pastFinds) return;
+    if (underWay) return;
     const key = crypto.randomUUID();
     const pdf = isPdfFile(file);
     setAttached((current) => [
@@ -626,8 +656,8 @@ const ChatInput = ({
   const handleSubmit = async (text: string) => {
     setRecallIndex(null);
     setMention(null);
-    if (looking || pastFinds) return;
-    if (attached.length > 0 && (isReadingPages || attached.some((item) => item.loading))) return;
+    if (notYet) return;
+    setHeld(false);
     const found = await lookUp(text);
     if (found === null) return;
     if (attached.length > 0) return handleSubmitWithPages(text, found);
@@ -742,8 +772,8 @@ const ChatInput = ({
       }
 
       e.preventDefault();
-      // A question is still being looked up for, or waits at the past finds card.
-      if (looking || pastFinds) return;
+      // The question before it is still on its way, or an attachment is still being read.
+      if (notYet) return;
       const currentValue = e.currentTarget.value.trim();
       if (agentWorking && currentValue && uploadedImages.length === 0 && attached.length === 0) {
         onSteerAgent(currentValue);
@@ -854,6 +884,9 @@ const ChatInput = ({
   return (
     <div className="sz-chat-input sz:w-full sz:px-[12px] sz:pt-[8px] sz:pb-[12px] sz:flex sz:flex-col sz:gap-[8px]">
       {summaryFailed && <Notice onClose={() => setSummaryFailed(null)}>{t(summaryFailed)}</Notice>}
+      {held && attached.some((item) => item.error) && (
+        <Notice onClose={() => setHeld(false)}>{t('chat.attachmentHeld')}</Notice>
+      )}
       {captureFailed && <Notice onClose={() => setCaptureFailed(false)}>{t('chat.captureFailed')}</Notice>}
       {brainFailed && <Notice onClose={() => setBrainFailed(null)}>{t(`chat.brainFailed_${brainFailed}`)}</Notice>}
       {unreadLinks.length > 0 && (
@@ -901,7 +934,7 @@ const ChatInput = ({
           contextUsage={contextUsage}
           onAttach={attachTab}
           onRemove={(key) => {
-            if (!looking && !pastFinds) setAttached((current) => current.filter((item) => item.key !== key));
+            if (!underWay) setAttached((current) => current.filter((item) => item.key !== key));
           }}
         />
         {uploadedImages.length > 0 && (
@@ -936,8 +969,8 @@ const ChatInput = ({
           <Input.TextArea
             value={chatInput}
             variant="borderless"
-            // The question and its tabs stay as they were sent while they are looked up.
-            readOnly={Boolean(looking || pastFinds)}
+            // The question and its tabs stay as they were sent while they are looked up and read.
+            readOnly={underWay}
             onChange={(e) => {
               setChatInput(e.target.value);
               setRecallIndex(null);
@@ -1069,7 +1102,8 @@ const ChatInput = ({
               key="send"
               type="button"
               aria-label={t('chat.pastFindsSend')}
-              disabled={nothingToSend || Boolean(looking || pastFinds)}
+              disabled={nothingToSend || notYet}
+              aria-busy={isReadingPages}
               className="sz-send sz-send-button"
               onClick={(e) => {
                 if (e.detail > 1) return;
@@ -1077,7 +1111,10 @@ const ChatInput = ({
                 void handleSubmit(chatInput.trim());
               }}
             >
-              <Icon name="up" width={2} />
+              {/* The square beats in the arrow's place while the attached tabs are read. */}
+              <BeatLabel loading={isReadingPages}>
+                <Icon name="up" width={2} />
+              </BeatLabel>
             </button>
           )}
         </div>

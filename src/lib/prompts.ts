@@ -335,7 +335,7 @@ export const getAttachedPagesPrompt = (question: string, pages: PageAttachment[]
   const blocks = pages.map(
     (page, i) => `===attached page ${i + 1}===
 title: ${page.title}
-${page.url ? `url: ${page.url}\n` : ''}${page.captions ? videoNote(page) : ''}${page.truncated ? "(this page's text was cut to fit)\n" : ''}
+${page.url ? `url: ${page.url}\n` : ''}${page.captions ? videoNote(page) : ''}${page.truncated ? "(this page's text was cut to fit)\n" : ''}${page.text.trim() ? '' : '(no text could be read from this page)\n'}
 ${attachedText(page)}
 ===end of attached page ${i + 1}===`
   );

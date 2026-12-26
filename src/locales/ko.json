@@ -106,6 +106,7 @@
     "attachVideo": "이 영상 첨부",
     "attachmentUnreadable": "읽을 수 없음",
     "attachmentEmpty": "읽을 글이 거의 없음",
+    "attachmentHeld": "읽지 못한 첨부가 있어 보내지 않았습니다. 그 첨부를 떼고 다시 보내세요.",
     "attachmentTruncated": "첨부한 페이지가 길어서 앞부분만 보냈습니다.",
     "attachmentTruncatedVideo": "첨부한 영상이 길어서 자막 앞부분만 보냈습니다.",
     "askAboutPages": "첨부한 페이지에 대해 물어보세요.",

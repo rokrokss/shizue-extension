@@ -106,6 +106,7 @@
     "attachVideo": "この動画を添付",
     "attachmentUnreadable": "読み取れません",
     "attachmentEmpty": "読める文章がほとんどありません",
+    "attachmentHeld": "読み取れない添付があるため、送信しませんでした。その添付を外して、もう一度送信してください。",
     "attachmentTruncated": "添付したページが長いため、冒頭部分だけを送りました。",
     "attachmentTruncatedVideo": "添付した動画が長いため、字幕の冒頭部分だけを送りました。",
     "askAboutPages": "添付したページについて聞いてください",

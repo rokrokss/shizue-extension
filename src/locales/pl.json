@@ -106,6 +106,7 @@
     "attachVideo": "Dołącz ten film",
     "attachmentUnreadable": "Nie można odczytać",
     "attachmentEmpty": "Prawie brak tekstu",
+    "attachmentHeld": "Nie udało się odczytać załącznika, więc nic nie wysłano. Usuń go i wyślij ponownie.",
     "attachmentTruncated": "Dołączone strony były długie, więc wysłano tylko ich początek.",
     "attachmentTruncatedVideo": "Dołączone filmy były długie, więc wysłano tylko początek ich napisów.",
     "askAboutPages": "Zapytaj o dołączone strony",

@@ -459,6 +459,14 @@ test('times in an answer become links, but not in code or existing links', () =>
   assert.equal(linkVideoTimes('[1:75] [12] [a:00]'), '[1:75] [12] [a:00]');
 });
 
+test('an attached page with no text says so to the model', () => {
+  const blank = { title: 'Pick a category', url: 'https://example.com/pick', text: '' };
+  const prompt = getAttachedPagesPrompt('What is this page?', [blank]);
+  assert.match(prompt, /title: Pick a category\nurl: https:\/\/example\.com\/pick\n\(no text could be read from this page\)\n/);
+  const page = { title: 'Page', url: 'https://example.com', text: 'body' };
+  assert.doesNotMatch(getAttachedPagesPrompt('Q?', [page]), /no text could be read/);
+});
+
 test('video captions ask for [12:34] times in answers and summaries', () => {
   const page = { title: 'Page', url: 'https://example.com', text: 'body' };
   const video = { title: 'Talk', url: 'https://www.youtube.com/watch?v=v', text: '[0:00] hi', video: true, captions: true };

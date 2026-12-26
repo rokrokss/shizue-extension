@@ -106,6 +106,7 @@
     "attachVideo": "Allega questo video",
     "attachmentUnreadable": "Non leggibile",
     "attachmentEmpty": "Quasi senza testo",
+    "attachmentHeld": "Impossibile leggere un allegato, quindi non è stato inviato nulla. Rimuovilo e invia di nuovo.",
     "attachmentTruncated": "Le pagine allegate erano lunghe, quindi è stato inviato solo l’inizio.",
     "attachmentTruncatedVideo": "I video allegati erano lunghi, quindi è stato inviato solo l’inizio dei sottotitoli.",
     "askAboutPages": "Chiedi qualcosa sulle pagine allegate",

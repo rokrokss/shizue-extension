@@ -106,6 +106,7 @@
     "attachVideo": "Joindre cette vidéo",
     "attachmentUnreadable": "Illisible",
     "attachmentEmpty": "Presque pas de texte",
+    "attachmentHeld": "Impossible de lire une pièce jointe, donc rien n’a été envoyé. Retirez-la et renvoyez.",
     "attachmentTruncated": "Les pages jointes étaient longues, seul leur début a donc été envoyé.",
     "attachmentTruncatedVideo": "Les vidéos jointes étaient longues, seul le début de leurs sous-titres a donc été envoyé.",
     "askAboutPages": "Posez une question sur les pages jointes",
