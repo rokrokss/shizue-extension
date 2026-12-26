@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.4
+
+- A tab with little or no text can be attached to a question. The question used to stay unsent without a word. Shizue tells the model when a page had no text to read
+- When an attachment couldn't be read, a notice says the question wasn't sent. Take the attachment off and send again
+- While the attached tabs are read, the send button shows that it is working, and it can't be pressed while a video's captions or a file is still being read. A tab that doesn't answer is given up on after 30 seconds
+- You can go on typing after pressing "Attach this page" or taking an attachment off, with no click in the box first
+
 ## v0.7.3
 
 - On a Gemini API key, a chat question that Google turns down as over quota is asked again without web search. Web search is on by default, and the free tier of a Gemini key has no Google Search
