@@ -158,6 +158,21 @@ const countColumns = (row: Element): number => {
   return columns;
 };
 
+// The style of the host's letters. Figma's tags have `font-size: 0`, and only the word inside has a
+// size: a translation with the host's own would have no size either.
+const letterStyle = (host: Element): CSSStyleDeclaration => {
+  const style = window.getComputedStyle(host);
+  if (parseFloat(style.fontSize) > 0) return style;
+  const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const { data, parentElement } = walker.currentNode as Text;
+    if (!data.trim() || !parentElement || parentElement.closest(TAG_NAME)) continue;
+    const letters = window.getComputedStyle(parentElement);
+    if (parseFloat(letters.fontSize) > 0) return letters;
+  }
+  return style;
+};
+
 const WARNING_ICON =
   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.2v.3"/></svg>';
 const RETRY_ICON =
@@ -322,16 +337,21 @@ export class ShizueTranslationOverlay {
     const shown = !this.isLoading && !this.hasError;
     const { opacity = DEFAULT_TRANSLATION_OPACITY, size, color, font } = shown ? look : {};
     const page = window.getComputedStyle(parentElement);
-    style.setProperty(SCALE, String((size ?? 100) / 100));
-    style.fontSize = size ? `${size}%` : '';
+    const letters = letterStyle(parentElement);
+    const letterSize = parseFloat(letters.fontSize);
+    const inherits = parseFloat(page.fontSize) > 0;
+    const scale = (size ?? 100) / 100;
+    style.setProperty(SCALE, String(scale));
+    style.fontSize = !inherits ? `${letterSize * scale}px` : size ? `${size}%` : '';
     style.color = color ? readableColor(color, page.color, colorBehind(parentElement)) : '';
     style.fontFamily = font ? fontFamily(font, page.fontFamily) : '';
     for (const own of this.ownElements) own.style.fontFamily = font ? 'inherit' : '';
     if (!shown) return;
     style.opacity = String(opacity / 100);
     // A line height the page gives in px would stay as it is under larger letters.
-    const line = parseFloat(page.lineHeight) / parseFloat(page.fontSize);
-    style.lineHeight = size && Number.isFinite(line) ? String(line) : '';
+    const line = parseFloat(letters.lineHeight) / letterSize;
+    if (inherits && !size) style.lineHeight = '';
+    else style.lineHeight = Number.isFinite(line) ? String(line) : 'normal';
   }
 
   private hide(on: boolean) {
@@ -341,8 +361,9 @@ export class ShizueTranslationOverlay {
     if (on && !this.hiddenHost) {
       // Read before the host's own text shrinks to nothing.
       const style = window.getComputedStyle(host);
-      el.style.setProperty('--shizue-font-size', style.fontSize);
-      el.style.setProperty('--shizue-line-height', style.lineHeight);
+      const letters = letterStyle(host);
+      el.style.setProperty('--shizue-font-size', letters.fontSize);
+      el.style.setProperty('--shizue-line-height', letters.lineHeight);
       const { maxWidth } = style;
       ensureHostStyle(host);
       host.setAttribute(TRANSLATION_ONLY_ATTR, '');

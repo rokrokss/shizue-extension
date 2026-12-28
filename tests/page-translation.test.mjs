@@ -792,6 +792,54 @@ const contrast = (one, other) => {
 });
 `;
 
+// Figma's release notes: a tag's box has no letters of its own size, and the word inside has one.
+const badgeTest = `
+import { getPageTranslator } from './src/lib/pageTranslator';
+
+const equal = (one, other, message) => { if (one !== other) throw new Error(message + ': ' + one + ', not ' + other); };
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+(async () => {
+  document.getElementById('page').innerHTML = \`
+    <div style="display: flex; flex-wrap: wrap; gap: 4px; font-size: 16px; line-height: 24px">
+      <div id="tag" style="display: inline-block; flex-shrink: 0; font-size: 0; padding: 4px 8px"><span style="font-size: 12px; line-height: 1">New release</span></div>
+      <div id="flat" style="display: inline-block; font-size: 0; line-height: 0"> <span> <span style="font-size: 14px; line-height: 21px">Administration</span></span></div>
+    </div>
+  \`;
+  const check = (id, fontSize, lineHeight, when) => {
+    const overlay = document.querySelector('#' + id + ' > shizue-translation-overlay');
+    const style = getComputedStyle(overlay);
+    equal(style.fontSize, fontSize, id + ' size ' + when);
+    equal(style.lineHeight, lineHeight, id + ' line height ' + when);
+    equal(overlay.offsetWidth > 40 && overlay.offsetHeight >= parseInt(lineHeight), true, id + ' has room ' + when);
+  };
+  const both = async (scale, when) => {
+    await wait(50);
+    check('tag', 12 * scale + 'px', 12 * scale + 'px', when);
+    check('flat', 14 * scale + 'px', 21 * scale + 'px', when);
+  };
+  fixture.mode = 'translationOnly';
+  getPageTranslator().activate('Korean');
+  await wait(1200);
+  await both(1, 'alone');
+  fixture.setLook({ size: 150 });
+  await both(1.5, 'alone and larger');
+  fixture.setMode('bilingual');
+  await both(1.5, 'beside the original and larger');
+  fixture.setLook({});
+  await both(1, 'beside the original');
+  fixture.setMode('translationOnly');
+  await both(1, 'alone again');
+  getPageTranslator().deactivate();
+  equal(document.getElementById('tag').innerText.trim(), 'New release', 'The tag after translation stops');
+  equal(getComputedStyle(document.querySelector('#tag span')).fontSize, '12px', 'Its size after translation stops');
+  document.body.dataset.result = 'passed';
+})().catch((error) => {
+  document.body.dataset.result = 'failed';
+  document.getElementById('result').textContent = error.stack;
+});
+`;
+
 // Bundles a test script with the stubbed extension APIs and runs it on a page in headless Chrome.
 async function runInChrome(script) {
   const directory = await mkdtemp(join(tmpdir(), 'shizue-page-translation-'));
@@ -828,6 +876,9 @@ test('A translation goes under its original in a row or a grid, and neither is s
 
 test('Translations take the size, color, font and opacity picked for them, and stay readable',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(lookTest));
+
+test('A translation shows in a box whose own letters have no size, alone and beside the original',
+  { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(badgeTest));
 
 test('Alt puts a sentence\'s translation right under it and takes it away, and the page\'s text stays whole',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(sentenceTest));
