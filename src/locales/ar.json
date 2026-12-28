@@ -290,7 +290,7 @@
     "translationTonePlain": "كتابي محايد",
     "translationToneHint": "يُستخدم في ترجمة الصفحات. تحتفظ ترجمات الفيديو والاجتماعات بأسلوب كل متحدث.",
     "translationLook": "مظهر الترجمة",
-    "translationLookOriginal": "النص الأصلي",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "هكذا تظهر الترجمة.",
     "translationLookOpacity": "العتامة",
     "translationLookOpacityHint": "دائمًا 100% مع «الترجمة فقط».",
@@ -303,8 +303,7 @@
     "translationLookFont": "الخط",
     "translationLookFontSans": "بلا زوائد",
     "translationLookFontSerif": "بزوائد",
-    "translationLookFontNamed": "إدخال اسم",
-    "translationLookFontName": "اسم خط مثبَّت",
+    "translationLookFontSearch": "البحث في الخطوط",
     "translationLookReset": "إعادة تعيين"
   },
   "layout": {

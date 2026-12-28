@@ -290,7 +290,7 @@
     "translationTonePlain": "neutralny, pisany",
     "translationToneHint": "Dotyczy tłumaczenia stron. Napisy w filmach i spotkaniach zachowują sposób mówienia każdej osoby.",
     "translationLook": "Wygląd tłumaczeń",
-    "translationLookOriginal": "Tekst oryginalny",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Tak wygląda tłumaczenie.",
     "translationLookOpacity": "Krycie",
     "translationLookOpacityHint": "W trybie „Tylko tłumaczenie” zawsze 100%.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Czcionka",
     "translationLookFontSans": "Bezszeryfowa",
     "translationLookFontSerif": "Szeryfowa",
-    "translationLookFontNamed": "Wpisz nazwę",
-    "translationLookFontName": "Nazwa zainstalowanej czcionki",
+    "translationLookFontSearch": "Szukaj czcionek",
     "translationLookReset": "Resetuj"
   },
   "layout": {

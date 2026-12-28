@@ -290,7 +290,7 @@
     "translationTonePlain": "neutro, escrito",
     "translationToneHint": "Aplica-se à tradução de páginas. As legendas de vídeos e reuniões mantêm a forma de falar de cada pessoa.",
     "translationLook": "Aspeto das traduções",
-    "translationLookOriginal": "Texto original",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "É assim que uma tradução aparece.",
     "translationLookOpacity": "Opacidade",
     "translationLookOpacityHint": "Sempre 100% com “Apenas a tradução”.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Tipo de letra",
     "translationLookFontSans": "Sem serifa",
     "translationLookFontSerif": "Com serifa",
-    "translationLookFontNamed": "Introduzir um nome",
-    "translationLookFontName": "Nome de um tipo de letra instalado",
+    "translationLookFontSearch": "Pesquisar tipos de letra",
     "translationLookReset": "Repor"
   },
   "layout": {

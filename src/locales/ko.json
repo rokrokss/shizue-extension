@@ -290,7 +290,7 @@
     "translationTonePlain": "글말",
     "translationToneHint": "페이지 번역에 적용됩니다. 영상·회의 자막은 말하는 사람의 말투를 그대로 살립니다.",
     "translationLook": "번역문 모양",
-    "translationLookOriginal": "원문",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "번역문은 이렇게 보입니다.",
     "translationLookOpacity": "진하기",
     "translationLookOpacityHint": "“번역만” 볼 때는 항상 100%입니다.",
@@ -303,8 +303,7 @@
     "translationLookFont": "글꼴",
     "translationLookFontSans": "고딕체",
     "translationLookFontSerif": "명조체",
-    "translationLookFontNamed": "직접 입력",
-    "translationLookFontName": "설치된 글꼴 이름",
+    "translationLookFontSearch": "글꼴 검색",
     "translationLookReset": "초기화"
   },
   "usage": {

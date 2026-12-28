@@ -1,5 +1,6 @@
 import { Group, PickRow, Row } from '@/components/Parts/Rows';
-import Pick from '@/components/Parts/Pick';
+import Pick, { type PickOption } from '@/components/Parts/Pick';
+import { SANS } from '@/config/antdTheme';
 import { VALUES } from '@/config/values';
 import { useThemeValue, useTranslationLook } from '@/hooks/layout';
 import {
@@ -17,10 +18,10 @@ const OPACITIES = percents([50, 60, 70, 80, 90, 100]);
 const SIZES = percents([80, 90, 100, 110, 120, 130, 150]);
 
 type ColorChoice = 'page' | 'mint' | 'own';
-type FontChoice = 'page' | 'sans-serif' | 'serif' | 'named';
+const GENERIC = ['sans-serif', 'serif'];
 
 // How translations on a page look, over a preview of it. A pick is saved at once; a color being
-// chosen and a font's name being typed after a 500 ms pause, or when the row is folded.
+// chosen after a 500 ms pause, or when the row is folded.
 export default function TranslationLookSettings() {
   const { t } = useTranslation();
   const theme = useThemeValue();
@@ -36,6 +37,20 @@ export default function TranslationLookSettings() {
   };
   useEffect(() => saveNow, []);
 
+  // The fonts on this computer. Firefox and Safari don't tell them.
+  const [fonts, setFonts] = useState<PickOption<string>[]>([]);
+  useEffect(() => {
+    void chrome.fontSettings
+      ?.getFontList()
+      .then((list) =>
+        setFonts(
+          list
+            .map(({ fontId, displayName }) => ({ value: fontId, label: displayName, desc: fontId }))
+            .sort((a, b) => a.label.localeCompare(b.label))
+        )
+      );
+  }, []);
+
   const change = (next: TranslationLook, later = false) => {
     setLook(next);
     pending.current = next;
@@ -46,26 +61,27 @@ export default function TranslationLookSettings() {
 
   const { opacity = DEFAULT_TRANSLATION_OPACITY, size = 100, color, font } = look;
   const colorChoice: ColorChoice = !color ? 'page' : color === 'mint' ? 'mint' : 'own';
-  const fontChoice: FontChoice =
-    font === undefined ? 'page' : font === 'sans-serif' || font === 'serif' ? font : 'named';
   const changed = Object.values(look).some((value) => value !== undefined);
   const { ink, surface } = VALUES[theme];
 
   return (
     <>
+      {/* As on a page: a sentence in another language and its translation under it. */}
       <p>
-        <span className="sz:block">{t('settings.translationLookOriginal')}</span>
-        <span
-          className="sz:block"
-          style={{
-            opacity: opacity / 100,
-            fontSize: `${size}%`,
-            lineHeight: 1.5,
-            color: color && readableColor(color, ink, surface),
-            fontFamily: font && fontFamily(font, 'inherit'),
-          }}
-        >
-          {t('settings.translationLookSample')}
+        <span className="sz:block sz:px-[14px] sz:py-[12px] sz:border sz:border-line sz:rounded-[8px] sz:bg-surface">
+          <span className="sz:block">{t('settings.translationLookOriginal')}</span>
+          <span
+            className="sz:block"
+            style={{
+              opacity: opacity / 100,
+              fontSize: `${size}%`,
+              lineHeight: 1.5,
+              color: color && readableColor(color, ink, surface),
+              fontFamily: font && fontFamily(font, SANS),
+            }}
+          >
+            {t('settings.translationLookSample')}
+          </span>
         </span>
       </p>
       <Group>
@@ -123,31 +139,22 @@ export default function TranslationLookSettings() {
             />
           </span>
         </Row>
-        <PickRow<FontChoice>
+        <PickRow
           label={t('settings.translationLookFont')}
-          value={fontChoice}
+          value={font ?? 'page'}
           options={[
             { value: 'page', label: t('settings.translationLookPage') },
             { value: 'sans-serif', label: t('settings.translationLookFontSans') },
             { value: 'serif', label: t('settings.translationLookFontSerif') },
-            { value: 'named', label: t('settings.translationLookFontNamed') },
+            ...fonts,
+            // Picked on another computer, or not installed any more.
+            ...(font && !GENERIC.includes(font) && !fonts.some(({ value }) => value === font)
+              ? [{ value: font, label: font }]
+              : []),
           ]}
-          onChange={(value) =>
-            change({ ...look, font: value === 'page' ? undefined : value === 'named' ? '' : value })
-          }
+          search={fonts.length > 0 ? t('settings.translationLookFontSearch') : undefined}
+          onChange={(value) => change({ ...look, font: value === 'page' ? undefined : value })}
         />
-        {fontChoice === 'named' ? (
-          <div>
-            <input
-              value={font}
-              aria-label={t('settings.translationLookFontName')}
-              placeholder={t('settings.translationLookFontName')}
-              onChange={(e) => change({ ...look, font: e.target.value }, true)}
-              onBlur={saveNow}
-              className="sz-typed"
-            />
-          </div>
-        ) : null}
       </Group>
       {changed ? (
         <div className="sz-ends">

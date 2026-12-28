@@ -290,7 +290,7 @@
     "translationTonePlain": "нейтральный, письменный",
     "translationToneHint": "Для перевода страниц. Субтитры видео и встреч сохраняют манеру речи каждого говорящего.",
     "translationLook": "Вид перевода",
-    "translationLookOriginal": "Исходный текст",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Так выглядит перевод.",
     "translationLookOpacity": "Непрозрачность",
     "translationLookOpacityHint": "В режиме «Только перевод» всегда 100 %.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Шрифт",
     "translationLookFontSans": "Без засечек",
     "translationLookFontSerif": "С засечками",
-    "translationLookFontNamed": "Ввести название",
-    "translationLookFontName": "Название установленного шрифта",
+    "translationLookFontSearch": "Поиск шрифтов",
     "translationLookReset": "Сбросить"
   },
   "layout": {

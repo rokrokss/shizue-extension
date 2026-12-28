@@ -290,7 +290,7 @@
     "translationTonePlain": "simple, pasulat",
     "translationToneHint": "Para sa pagsasalin ng pahina. Pinananatili ng captions ng video at pulong ang paraan ng pagsasalita ng bawat isa.",
     "translationLook": "Itsura ng salin",
-    "translationLookOriginal": "Orihinal na teksto",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Ganito ang itsura ng salin.",
     "translationLookOpacity": "Opacity",
     "translationLookOpacityHint": "Palaging 100% sa “Salin lang”.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Font",
     "translationLookFontSans": "Sans serif",
     "translationLookFontSerif": "Serif",
-    "translationLookFontNamed": "Ilagay ang pangalan",
-    "translationLookFontName": "Pangalan ng naka-install na font",
+    "translationLookFontSearch": "Maghanap ng font",
     "translationLookReset": "I-reset"
   },
   "layout": {

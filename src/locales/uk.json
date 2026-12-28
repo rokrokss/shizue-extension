@@ -290,7 +290,7 @@
     "translationTonePlain": "нейтральний, письмовий",
     "translationToneHint": "Для перекладу сторінок. Субтитри відео й зустрічей зберігають манеру мовлення кожного мовця.",
     "translationLook": "Вигляд перекладу",
-    "translationLookOriginal": "Оригінальний текст",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Так виглядає переклад.",
     "translationLookOpacity": "Непрозорість",
     "translationLookOpacityHint": "У режимі «Лише переклад» завжди 100 %.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Шрифт",
     "translationLookFontSans": "Без засічок",
     "translationLookFontSerif": "Із засічками",
-    "translationLookFontNamed": "Ввести назву",
-    "translationLookFontName": "Назва встановленого шрифту",
+    "translationLookFontSearch": "Пошук шрифтів",
     "translationLookReset": "Скинути"
   },
   "usage": {

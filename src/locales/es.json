@@ -290,7 +290,7 @@
     "translationTonePlain": "neutro, escrito",
     "translationToneHint": "Se aplica a la traducción de páginas. Los subtítulos de vídeos y reuniones conservan la forma de hablar de cada persona.",
     "translationLook": "Aspecto de las traducciones",
-    "translationLookOriginal": "Texto original",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Así se ve una traducción.",
     "translationLookOpacity": "Opacidad",
     "translationLookOpacityHint": "Siempre 100 % con «Solo traducción».",
@@ -303,8 +303,7 @@
     "translationLookFont": "Fuente",
     "translationLookFontSans": "Sin serifa",
     "translationLookFontSerif": "Con serifa",
-    "translationLookFontNamed": "Escribir un nombre",
-    "translationLookFontName": "Nombre de una fuente instalada",
+    "translationLookFontSearch": "Buscar fuentes",
     "translationLookReset": "Restablecer"
   },
   "layout": {

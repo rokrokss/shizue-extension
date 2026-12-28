@@ -290,7 +290,7 @@
     "translationTonePlain": "yalın, yazı dili",
     "translationToneHint": "Sayfa çevirisi için geçerlidir. Video ve toplantı altyazıları her konuşanın kendi üslubunu korur.",
     "translationLook": "Çevirilerin görünümü",
-    "translationLookOriginal": "Orijinal metin",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Çeviri böyle görünür.",
     "translationLookOpacity": "Opaklık",
     "translationLookOpacityHint": "“Yalnızca çeviri” seçiliyken her zaman %100.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Yazı tipi",
     "translationLookFontSans": "Serifsiz",
     "translationLookFontSerif": "Serifli",
-    "translationLookFontNamed": "Ad gir",
-    "translationLookFontName": "Yüklü bir yazı tipinin adı",
+    "translationLookFontSearch": "Yazı tipi ara",
     "translationLookReset": "Sıfırla"
   },
   "layout": {

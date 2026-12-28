@@ -290,7 +290,7 @@
     "translationTonePlain": "wa kawaida, wa maandishi",
     "translationToneHint": "Inatumika kwa tafsiri ya kurasa. Manukuu ya video na mikutano yanabaki na namna ya kuzungumza ya kila mzungumzaji.",
     "translationLook": "Mwonekano wa tafsiri",
-    "translationLookOriginal": "Maandishi asili",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Hivi ndivyo tafsiri inavyoonekana.",
     "translationLookOpacity": "Ufifi",
     "translationLookOpacityHint": "Daima 100% ukiwa na “Tafsiri pekee”.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Fonti",
     "translationLookFontSans": "Bila serifi",
     "translationLookFontSerif": "Yenye serifi",
-    "translationLookFontNamed": "Weka jina",
-    "translationLookFontName": "Jina la fonti iliyosakinishwa",
+    "translationLookFontSearch": "Tafuta fonti",
     "translationLookReset": "Weka upya"
   },
   "layout": {

@@ -1,6 +1,8 @@
 import Menu from '@/components/Parts/Menu';
 import Value, { Arrow } from '@/components/Parts/Value';
 import type { PopoverProps } from 'antd';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type PickOption<T extends string> = {
   value: T;
@@ -21,6 +23,8 @@ export type PickProps<T extends string> = {
   // A card of its own with the value as its words, for a screen that asks for this one thing.
   wide?: boolean;
   placement?: PopoverProps['placement'];
+  // What the box over a long list says, which finds options by their name and desc.
+  search?: string;
 };
 
 // One of a list: the picked one as a value, which opens the list.
@@ -32,16 +36,32 @@ function Pick<T extends string>({
   disabled,
   wide,
   placement = wide ? 'bottom' : 'bottomRight',
+  search,
 }: PickProps<T>) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
   // Nothing to pick from, as with a local server that has no models.
   const off = disabled || options.length === 0;
   const picked = options.find((option) => option.value === value)?.label ?? label;
+  const sought = query.trim().toLowerCase();
+  const shown = sought
+    ? options.filter((option) =>
+        `${option.label}\n${option.desc ?? ''}`.toLowerCase().includes(sought)
+      )
+    : options;
 
   return (
     <Menu
       placement={placement}
       wide={wide}
-      className={wide ? 'sz:w-[min(320px,calc(100vw-32px))]' : 'sz:min-w-[160px] sz:max-w-[300px]'}
+      className={
+        wide
+          ? 'sz:w-[min(320px,calc(100vw-32px))]'
+          : search
+            ? 'sz:w-[260px]'
+            : 'sz:min-w-[160px] sz:max-w-[300px]'
+      }
+      onOpen={() => setQuery('')}
       trigger={(open) =>
         wide ? (
           <button
@@ -64,7 +84,31 @@ function Pick<T extends string>({
     >
       {(close) => (
         <div role="radiogroup" aria-label={label}>
-          {options.map((option) => (
+          {search ? (
+            <div className="sz:sticky sz:top-0 sz:z-1 sz:pb-[4px] sz:bg-surface">
+              <input
+                type="search"
+                value={query}
+                aria-label={search}
+                placeholder={search}
+                className="sz-typed"
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  e.target.closest('.sz-items')!.scrollTop = 0;
+                }}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' || e.nativeEvent.isComposing || !sought || !shown[0])
+                    return;
+                  onChange(shown[0].value);
+                  close();
+                }}
+              />
+            </div>
+          ) : null}
+          {shown.length === 0 && search ? (
+            <div className="sz-item sz:text-muted">{t('memo.noSearchResults')}</div>
+          ) : null}
+          {shown.map((option) => (
             <button
               key={option.value}
               type="button"

@@ -290,7 +290,7 @@
     "translationTonePlain": "सादा, लिखित",
     "translationToneHint": "पेज अनुवाद पर लागू होता है। वीडियो और मीटिंग कैप्शन हर बोलने वाले का अपना लहजा रखते हैं।",
     "translationLook": "अनुवाद का रूप",
-    "translationLookOriginal": "मूल टेक्स्ट",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "अनुवाद ऐसा दिखता है।",
     "translationLookOpacity": "अपारदर्शिता",
     "translationLookOpacityHint": "“केवल अनुवाद” में हमेशा 100%।",
@@ -303,8 +303,7 @@
     "translationLookFont": "फ़ॉन्ट",
     "translationLookFontSans": "सैन्स सेरिफ़",
     "translationLookFontSerif": "सेरिफ़",
-    "translationLookFontNamed": "नाम लिखें",
-    "translationLookFontName": "इंस्टॉल किए गए फ़ॉन्ट का नाम",
+    "translationLookFontSearch": "फ़ॉन्ट खोजें",
     "translationLookReset": "रीसेट"
   },
   "layout": {

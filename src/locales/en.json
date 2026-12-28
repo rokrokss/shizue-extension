@@ -290,7 +290,7 @@
     "translationTonePlain": "plain, written",
     "translationToneHint": "Applies to page translation. Video and meeting captions keep each speaker's own way of talking.",
     "translationLook": "Look of translations",
-    "translationLookOriginal": "Original text",
+    "translationLookOriginal": "Voici à quoi ressemble une traduction.",
     "translationLookSample": "This is how a translation looks.",
     "translationLookOpacity": "Opacity",
     "translationLookOpacityHint": "Always 100% with “Translation only”.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Font",
     "translationLookFontSans": "Sans serif",
     "translationLookFontSerif": "Serif",
-    "translationLookFontNamed": "Enter a name",
-    "translationLookFontName": "Name of an installed font",
+    "translationLookFontSearch": "Search fonts",
     "translationLookReset": "Reset"
   },
   "usage": {

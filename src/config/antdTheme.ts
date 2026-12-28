@@ -3,7 +3,7 @@ import type { Theme } from '@/hooks/layout';
 import { theme, type ThemeConfig } from 'antd';
 
 // As --font-sans in assets/theme.css.
-const SANS = `'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`;
+export const SANS = `'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`;
 
 // As --color-tip in assets/theme.css.
 export const TIP = '#505362';

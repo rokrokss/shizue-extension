@@ -23,8 +23,8 @@ const ITEMS = ':is(button, [role=checkbox]):not(:disabled, [aria-disabled=true],
 
 // A button and the list it opens. `hint` names a button that is only a symbol; it is off while the
 // list is open and stays off until the pointer comes back, so closing the list doesn't flash it.
-// The keyboard starts on what is picked in the list, moves with the arrows, and goes back to the
-// button with Escape.
+// The keyboard starts in the list's search box or on what is picked, moves with the arrows, and goes
+// back to the button with Escape.
 const Menu = ({
   trigger,
   hint,
@@ -52,6 +52,8 @@ const Menu = ({
   const list = useRef<HTMLDivElement>(null);
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // The arrows and Escape are the input method's while it composes a letter in a search box.
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Escape') {
       e.stopPropagation();
       setOpen(false);
@@ -64,7 +66,8 @@ const Menu = ({
     const items = [...list.current!.querySelectorAll<HTMLElement>(ITEMS)];
     const root = list.current!.getRootNode() as Document | ShadowRoot;
     const at = items.indexOf(root.activeElement as HTMLElement);
-    items[(at + step + items.length) % items.length]?.focus();
+    // Up from the search box, which isn't one of them, goes to the last.
+    items[at < 0 && step < 0 ? items.length - 1 : (at + step + items.length) % items.length]?.focus();
   };
 
   return (
@@ -87,7 +90,10 @@ const Menu = ({
       afterOpenChange={(next) => {
         if (!next) return;
         const first = (which: string) => list.current?.querySelector<HTMLElement>(`${ITEMS}${which}`);
-        (first('[role=radio][aria-checked=true]') ?? first(''))?.focus();
+        const picked = first('[role=radio][aria-checked=true]');
+        const search = list.current?.querySelector<HTMLElement>('[type=search]');
+        (search ?? picked ?? first(''))?.focus();
+        if (search) picked?.scrollIntoView({ block: 'nearest' });
       }}
       content={
         <div style={{ padding: `0 ${EDGE}px` }}>

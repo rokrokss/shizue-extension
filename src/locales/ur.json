@@ -290,7 +290,7 @@
     "translationTonePlain": "سادہ، تحریری",
     "translationToneHint": "صفحے کے ترجمے پر لاگو ہوتا ہے۔ ویڈیو اور میٹنگ کے کیپشن ہر بولنے والے کا اپنا انداز برقرار رکھتے ہیں۔",
     "translationLook": "ترجمے کی شکل",
-    "translationLookOriginal": "اصل متن",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "ترجمہ ایسا نظر آتا ہے۔",
     "translationLookOpacity": "دھندلاپن کی سطح",
     "translationLookOpacityHint": "”صرف ترجمہ“ میں ہمیشہ 100%۔",
@@ -303,8 +303,7 @@
     "translationLookFont": "فونٹ",
     "translationLookFontSans": "سینز سیرف",
     "translationLookFontSerif": "سیرف",
-    "translationLookFontNamed": "نام لکھیں",
-    "translationLookFontName": "انسٹال شدہ فونٹ کا نام",
+    "translationLookFontSearch": "فونٹ تلاش کریں",
     "translationLookReset": "ری سیٹ کریں"
   },
   "layout": {

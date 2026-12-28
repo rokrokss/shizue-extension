@@ -290,7 +290,7 @@
     "translationTonePlain": "书面常体",
     "translationToneHint": "用于网页翻译。视频和会议字幕会保留每位说话者自己的语气。",
     "translationLook": "译文外观",
-    "translationLookOriginal": "原文",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "译文会这样显示。",
     "translationLookOpacity": "不透明度",
     "translationLookOpacityHint": "选择“仅译文”时始终为 100%。",
@@ -303,8 +303,7 @@
     "translationLookFont": "字体",
     "translationLookFontSans": "黑体",
     "translationLookFontSerif": "宋体",
-    "translationLookFontNamed": "输入名称",
-    "translationLookFontName": "已安装字体的名称",
+    "translationLookFontSearch": "搜索字体",
     "translationLookReset": "重置"
   },
   "layout": {

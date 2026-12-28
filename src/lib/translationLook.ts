@@ -9,7 +9,7 @@ export type TranslationLook = {
   size?: number;
   // 'mint' or #rrggbb.
   color?: string;
-  // 'sans-serif', 'serif' or the name of an installed font, empty until it is typed.
+  // 'sans-serif', 'serif' or the name of an installed font.
   font?: string;
 };
 

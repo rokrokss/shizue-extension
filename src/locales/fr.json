@@ -290,7 +290,7 @@
     "translationTonePlain": "neutre, écrit",
     "translationToneHint": "S’applique à la traduction des pages. Les sous-titres de vidéos et de réunions gardent la façon de parler de chacun.",
     "translationLook": "Apparence des traductions",
-    "translationLookOriginal": "Texte d'origine",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Voici à quoi ressemble une traduction.",
     "translationLookOpacity": "Opacité",
     "translationLookOpacityHint": "Toujours 100 % avec « Traduction seule ».",
@@ -303,8 +303,7 @@
     "translationLookFont": "Police",
     "translationLookFontSans": "Sans empattement",
     "translationLookFontSerif": "Avec empattement",
-    "translationLookFontNamed": "Saisir un nom",
-    "translationLookFontName": "Nom d'une police installée",
+    "translationLookFontSearch": "Rechercher une police",
     "translationLookReset": "Réinitialiser"
   },
   "layout": {

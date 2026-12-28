@@ -290,7 +290,7 @@
     "translationTonePlain": "نوشتاری ساده",
     "translationToneHint": "برای ترجمهٔ صفحه به کار می‌رود. زیرنویس ویدیو و جلسه لحن هر گوینده را حفظ می‌کند.",
     "translationLook": "ظاهر ترجمه",
-    "translationLookOriginal": "متن اصلی",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "ترجمه این‌طور دیده می‌شود.",
     "translationLookOpacity": "میزان ماتی",
     "translationLookOpacityHint": "در «فقط ترجمه» همیشه ۱۰۰٪ است.",
@@ -303,8 +303,7 @@
     "translationLookFont": "قلم",
     "translationLookFontSans": "بدون سریف",
     "translationLookFontSerif": "سریف‌دار",
-    "translationLookFontNamed": "وارد کردن نام",
-    "translationLookFontName": "نام یک قلم نصب‌شده",
+    "translationLookFontSearch": "جستجوی قلم‌ها",
     "translationLookReset": "بازنشانی"
   },
   "layout": {

@@ -290,7 +290,7 @@
     "translationTonePlain": "ภาษาเขียนทั่วไป",
     "translationToneHint": "ใช้กับการแปลหน้าเว็บ ส่วนคำบรรยายวิดีโอและการประชุมจะคงน้ำเสียงของผู้พูดแต่ละคนไว้",
     "translationLook": "รูปแบบคำแปล",
-    "translationLookOriginal": "ข้อความต้นฉบับ",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "คำแปลจะแสดงแบบนี้",
     "translationLookOpacity": "ความทึบ",
     "translationLookOpacityHint": "เป็น 100% เสมอเมื่อเลือก “คำแปลเท่านั้น”",
@@ -303,8 +303,7 @@
     "translationLookFont": "แบบอักษร",
     "translationLookFontSans": "ไม่มีเชิง",
     "translationLookFontSerif": "มีเชิง",
-    "translationLookFontNamed": "พิมพ์ชื่อ",
-    "translationLookFontName": "ชื่อแบบอักษรที่ติดตั้งไว้",
+    "translationLookFontSearch": "ค้นหาแบบอักษร",
     "translationLookReset": "รีเซ็ต"
   },
   "layout": {

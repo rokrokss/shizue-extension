@@ -290,7 +290,7 @@
     "translationTonePlain": "trung tính, văn viết",
     "translationToneHint": "Áp dụng cho dịch trang. Phụ đề video và cuộc họp giữ nguyên cách nói của từng người.",
     "translationLook": "Kiểu hiển thị bản dịch",
-    "translationLookOriginal": "Văn bản gốc",
+    "translationLookOriginal": "This is how a translation looks.",
     "translationLookSample": "Bản dịch sẽ trông như thế này.",
     "translationLookOpacity": "Độ đậm",
     "translationLookOpacityHint": "Luôn là 100% khi chọn “Chỉ bản dịch”.",
@@ -303,8 +303,7 @@
     "translationLookFont": "Phông chữ",
     "translationLookFontSans": "Không chân",
     "translationLookFontSerif": "Có chân",
-    "translationLookFontNamed": "Nhập tên",
-    "translationLookFontName": "Tên phông chữ đã cài",
+    "translationLookFontSearch": "Tìm phông chữ",
     "translationLookReset": "Đặt lại"
   },
   "layout": {
