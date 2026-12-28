@@ -711,7 +711,8 @@
       "word": "Kelime"
     },
     "altTranslate": "Alt yerinde çevirir",
-    "altTranslateInfo": "Hiçbir şey seçili değilken Alt (⌥) tuşuna basın; farenin altındaki cümlenin çevirisi sayfada hemen altında görünür. Çeviriyi kaldırmak için aynı yerde yeniden Alt’a basın.",
+    "altTranslateInfo": "Hiçbir şey seçili değilken Alt (⌥) tuşuna basın; farenin altındaki cümle veya kelime sayfada çevrilir: cümlenin çevirisi hemen altında, kelimeninki hemen yanında görünür. Çeviriyi kaldırmak için aynı yerde yeniden Alt’a basın.",
+    "altTranslateUnit": "Neyi çevirir",
     "scope": "Nerede görünsün",
     "scopes": {
       "all": "Her yerde",

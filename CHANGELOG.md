@@ -2,7 +2,8 @@
 
 ## v0.7.5
 
-- Translate a sentence where it stands: turn on "Alt translates in place" in the selection toolbar's settings, and pressing Alt (Option) with nothing selected puts the translation of the sentence under the mouse right below it on the page. Press Alt there again to remove it. In fields, and with text selected, Alt shows the toolbar as before
+- Translate a sentence or a word where it stands: turn on "Alt translates in place" in the selection toolbar's settings, and pressing Alt (Option) with nothing selected puts the translation of the sentence under the mouse right below it on the page. Press Alt there again to remove it. In fields, and with text selected, Alt shows the toolbar as before
+- "What it translates" under that setting changes the sentence to a word, whose translation stands right beside it. The sentence around the word goes to the model too, so the word is translated in the sense it has there
 - Alt takes the whole sentence on pages whose source breaks lines in the middle of it, and before footnote marks such as Wikipedia's [1]. It used to stop there
 
 ## v0.7.4

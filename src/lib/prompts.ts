@@ -619,7 +619,8 @@ ${text}`;
 };
 
 // The page a batch of snippets comes from, so terms and tone fit what the page is about.
-export type PageContext = { title: string; description?: string; site: string };
+// `sentence` is the one around the snippet when that is a single word of it.
+export type PageContext = { title: string; description?: string; site: string; sentence?: string };
 
 const pageContextSection = (context?: PageContext) => {
   if (!context?.title && !context?.description) return '';
@@ -634,6 +635,15 @@ ${lines.join('\n')}
 Use it only to understand the subject, names and terms. Translate only the snippets.
 `;
 };
+
+const wordContextSection = (context?: PageContext) =>
+  context?.sentence
+    ? `
+===The sentence the snippet is a word of===
+${context.sentence}
+Translate only the word, briefly, in the sense it has in this sentence. Never translate the sentence.
+`
+    : '';
 
 export const getHtmlTranslationBatchPrompt = (
   serializedTextBatch: string,
@@ -660,7 +670,7 @@ Translate an array of HTML text snippets into **${targetLanguage}**.
    - Do NOT include any explanatory text, markdown formatting (like \`\`\`json), or anything else outside of the JSON object itself.
 4.  **Maintain Order:** The order of translated snippets in the output "translations" array MUST exactly match the order of the input snippets.
 5.  **Placeholders:** Tokens like {{0}} and {{1}} stand for code, formulas, icons or private values (emails, phone numbers, keys) that must not change. Copy every token exactly as written, once each, to where it belongs in the translated sentence, also inside href and title attributes. Keep every link's href as it is.
-${tone ? `6.  **Tone:** ${toneRule(tone)}\n` : ''}${pageContextSection(context)}
+${tone ? `6.  **Tone:** ${toneRule(tone)}\n` : ''}${pageContextSection(context)}${wordContextSection(context)}
 ===Input HTML Snippets (JSON array)===
 ${serializedTextBatch}
 

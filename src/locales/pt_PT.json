@@ -711,7 +711,8 @@
       "word": "Palavra"
     },
     "altTranslate": "Alt traduz no local",
-    "altTranslateInfo": "Prima Alt (⌥) sem nada selecionado e a frase sob o rato é traduzida logo abaixo, na página. Prima Alt aí de novo para remover a tradução.",
+    "altTranslateInfo": "Prima Alt (⌥) sem nada selecionado e a frase ou palavra sob o rato é traduzida na página: a frase logo abaixo, a palavra mesmo ao lado. Prima Alt aí de novo para remover a tradução.",
+    "altTranslateUnit": "O que traduz",
     "scope": "Onde aparece",
     "scopes": {
       "all": "Em todo o lado",

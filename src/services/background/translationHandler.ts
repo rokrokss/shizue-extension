@@ -58,7 +58,7 @@ interface HtmlTranslationsResult {
 }
 
 // Saved translations are found by model, target language (with its tone, lib/translationTone.ts)
-// and snippet, never by the page.
+// and snippet, never by the page. A single word goes with its sentence, which decides its sense.
 const translationCacheKey = async (model: string, language: string, text: string) => {
   const bytes = new TextEncoder().encode(`${model}\u0000${language}\u0000${text}`);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
@@ -535,7 +535,13 @@ export class TranslationHandler {
       const tone = translationToneFor(targetLanguage, getTranslationTones());
       const language = translationCacheLanguage(targetLanguage, tone);
       const keys = await Promise.all(
-        textBatch.map((text) => translationCacheKey(modelPreset.modelName, language, text))
+        textBatch.map((text) =>
+          translationCacheKey(
+            modelPreset.modelName,
+            language,
+            context?.sentence ? `${text}\u0000${context.sentence}` : text
+          )
+        )
       );
       const translatedTexts: (string | null | undefined)[] = await getCachedTranslations(keys).catch(
         (error) => {

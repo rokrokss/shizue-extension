@@ -25,6 +25,7 @@ import { useAnyModelAvailable } from '@/hooks/models';
 import {
   useSelectionToolbar,
   useSelectionToolbarAltTranslate,
+  useSelectionToolbarAltTranslateUnit,
   useSelectionToolbarAltUnit,
   useSelectionToolbarHiddenSites,
   useSelectionToolbarMode,
@@ -172,6 +173,7 @@ const SelectionToolbar = () => {
   const [scope] = useSelectionToolbarScope();
   const [altUnit] = useSelectionToolbarAltUnit();
   const [altTranslate] = useSelectionToolbarAltTranslate();
+  const [altTranslateUnit] = useSelectionToolbarAltTranslateUnit();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -209,8 +211,9 @@ const SelectionToolbar = () => {
     hiddenSites,
     // Without a model the toolbar shows, whose tools open the side panel to connect one.
     altTranslate: altTranslate && anyModelAvailable,
-    translateSentence: (sentence: Range) =>
-      toggleSentenceTranslation(sentence, targetLanguage, translationLabels(t)),
+    altTranslateUnit,
+    translate: (range: Range, within?: Range) =>
+      toggleSentenceTranslation(range, targetLanguage, translationLabels(t), within),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -236,9 +239,9 @@ const SelectionToolbar = () => {
     // is now, for the text Alt selects under it.
     let lastPoint = { clientX: 0, clientY: 0 };
     let pointer: { clientX: number; clientY: number } | null = null;
-    // The sentence to translate in place once Alt comes up with nothing else pressed: Alt also starts
-    // shortcuts, a Mac's special characters and switching windows.
-    let tapped: Range | null = null;
+    // What to translate in place once Alt comes up with nothing else pressed, a word with the sentence
+    // around it: Alt also starts shortcuts, a Mac's special characters and switching windows.
+    let tapped: { range: Range; within?: Range } | null = null;
     // What Alt shows is always the toolbar, whichever way plain selecting shows it.
     const show = (point: { clientX: number; clientY: number }, alt = false) => {
       const { mode, scope } = settingsRef.current;
@@ -296,17 +299,26 @@ const SelectionToolbar = () => {
           show(lastPoint, true);
           return;
         }
-        // Page translation already shows the page's sentences translated.
+        // Page translation already shows the page translated.
         if (
           !selected &&
           pointer &&
           settingsRef.current.altTranslate &&
           !getPageTranslator().isTranslationActive()
         ) {
-          const found = textAtPoint(pointer.clientX, pointer.clientY, 'sentence');
-          if (found?.kind === 'range' && !editableRoot(found.range) && canTranslateInPlace(found.range)) {
-            if (!event.shiftKey && !event.ctrlKey && !event.metaKey) tapped = found.range;
-            return;
+          const { clientX, clientY } = pointer;
+          const byWord = settingsRef.current.altTranslateUnit === 'word';
+          const sentence = textAtPoint(clientX, clientY, 'sentence');
+          if (sentence?.kind === 'range' && !editableRoot(sentence.range)) {
+            const found = byWord ? textAtPoint(clientX, clientY, 'word') : sentence;
+            // Between two words there is nothing to translate.
+            if (found?.kind !== 'range') return;
+            if (canTranslateInPlace(found.range)) {
+              if (!event.shiftKey && !event.ctrlKey && !event.metaKey) {
+                tapped = { range: found.range, within: byWord ? sentence.range : undefined };
+              }
+              return;
+            }
           }
         }
         if (!selected || phase === 'dot' || phase === 'toolbar') {
@@ -345,7 +357,7 @@ const SelectionToolbar = () => {
       if (!event.isTrusted || event.key !== 'Alt' || !tapped) return;
       // Alt on its own moves the focus to the browser's menu on Windows and Linux.
       event.preventDefault();
-      settingsRef.current.translateSentence(tapped);
+      settingsRef.current.translate(tapped.range, tapped.within);
       tapped = null;
     };
     const onBlur = () => {
@@ -412,12 +424,10 @@ const SelectionToolbar = () => {
     if (!enabled || hiddenSites.includes(location.hostname)) close();
   }, [enabled, hiddenSites, close]);
 
-  // Alt no longer takes the translations it put in the page away, so they go with the setting.
-  useEffect(() => {
-    if (!altTranslate || !enabled || hiddenSites.includes(location.hostname)) {
-      clearSentenceTranslations();
-    }
-  }, [altTranslate, enabled, hiddenSites]);
+  // Alt no longer takes the translations it put in the page away, so they go when the setting changes.
+  const translatesInPlace =
+    altTranslate && enabled && !hiddenSites.includes(location.hostname) && altTranslateUnit;
+  useEffect(() => clearSentenceTranslations, [translatesInPlace]);
 
   useEffect(() => {
     if (!flash) return;

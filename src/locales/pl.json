@@ -711,7 +711,8 @@
       "word": "Słowo"
     },
     "altTranslate": "Alt tłumaczy w miejscu",
-    "altTranslateInfo": "Naciśnij Alt (⌥), gdy nic nie jest zaznaczone, a tłumaczenie zdania pod kursorem pojawi się na stronie tuż pod nim. Naciśnij tam Alt ponownie, aby usunąć tłumaczenie.",
+    "altTranslateInfo": "Naciśnij Alt (⌥), gdy nic nie jest zaznaczone, a zdanie lub słowo pod kursorem zostanie przetłumaczone na stronie: zdanie tuż pod nim, słowo tuż obok. Naciśnij tam Alt ponownie, aby usunąć tłumaczenie.",
+    "altTranslateUnit": "Co tłumaczy",
     "scope": "Gdzie się pokazuje",
     "scopes": {
       "all": "Wszędzie",

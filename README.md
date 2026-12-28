@@ -56,7 +56,7 @@ Shizue provides a free, open-source alternative to commercial services (e.g., [S
   - In a text field, fix the grammar with each change marked, rewrite in another tone, or translate what you wrote. Replace puts the result in the field.
   - Right-click a text field and pick Draft a reply: Shizue reads the mail, comment or chat around the field and drafts an answer in its language. Say what to write to have it drafted again. Insert puts it at the caret, and sending is left to you.
   - Look up a name or term in the page, using only what you've read so far, so nothing ahead is given away.
-  - Press Alt (Option) over text to select the word or sentence under the mouse, or, with "Alt translates in place" on, to translate the sentence right below it on the page. Press it again to remove the translation. Choose how and where the toolbar shows, or turn it off on a site, from its menu.
+  - Press Alt (Option) over text to select the word or sentence under the mouse, or, with "Alt translates in place" on, to translate it in place: a sentence right below it, or a word right beside it. Press it again to remove the translation. Choose how and where the toolbar shows, or turn it off on a site, from its menu.
 
 <p align="center">
   <img src="store/out/screenshot-5-toolbar.png" alt="Translating a sentence and fixing a reply with the selection toolbar" width="640" />

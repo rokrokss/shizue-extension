@@ -711,7 +711,8 @@
       "word": "Mot"
     },
     "altTranslate": "Alt traduit sur place",
-    "altTranslateInfo": "Appuyez sur Alt (⌥) sans rien sélectionner : la phrase sous la souris est traduite juste en dessous, dans la page. Appuyez de nouveau sur Alt au même endroit pour retirer la traduction.",
+    "altTranslateInfo": "Appuyez sur Alt (⌥) sans rien sélectionner : la phrase ou le mot sous la souris est traduit dans la page, une phrase juste en dessous, un mot juste à côté. Appuyez de nouveau sur Alt au même endroit pour retirer la traduction.",
+    "altTranslateUnit": "Ce qui est traduit",
     "scope": "Où l’afficher",
     "scopes": {
       "all": "Partout",

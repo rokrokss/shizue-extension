@@ -204,11 +204,12 @@ export class ShizueTranslationOverlay {
   // The page element hidden behind this translation.
   private hiddenHost: Element | null = null;
 
-  // `sentence`: under one sentence of the page element's text (lib/sentenceTranslator.ts), which
-  // stays on show in every mode.
+  // `inText`: under one sentence of the page element's text, or beside a `word` of it
+  // (lib/sentenceTranslator.ts). The text stays on show in every mode.
   private constructor(
     readonly element: HTMLElement,
-    private readonly sentence: boolean
+    private readonly inText: boolean,
+    private readonly word: boolean
   ) {}
 
   // The page element is as it was before its translation (the page took the translation away).
@@ -223,17 +224,18 @@ export class ShizueTranslationOverlay {
     if (style.getPropertyValue(MAX_WIDTH)) style.removeProperty(MAX_WIDTH);
   }
 
-  // At the end of the element, or for a sentence's translation right after the child it ends with.
+  // At the end of the element, or for a sentence or a word right after the child it ends with.
   static attach(
     parent: Element,
     language: Language | null,
-    sentenceEnd?: ChildNode
+    end?: ChildNode,
+    word = false
   ): ShizueTranslationOverlay {
     watchMode();
-    const overlay = new ShizueTranslationOverlay(document.createElement(TAG_NAME), !!sentenceEnd);
+    const overlay = new ShizueTranslationOverlay(document.createElement(TAG_NAME), !!end, word);
     if (language) Object.assign(overlay.element, translationAttributes(language));
     overlays.set(overlay.element, overlay);
-    if (sentenceEnd) sentenceEnd.after(overlay.element);
+    if (end) end.after(overlay.element);
     else parent.appendChild(overlay.element);
     overlay.placeUnder(parent);
     overlay.render();
@@ -278,7 +280,7 @@ export class ShizueTranslationOverlay {
   applyMode() {
     this.hide(
       translationOnly &&
-        !this.sentence &&
+        !this.inText &&
         !this.isLoading &&
         !this.hasError &&
         this.translatedText.trim() !== '' &&
@@ -311,8 +313,13 @@ export class ShizueTranslationOverlay {
     el.style.visibility = 'visible';
     const parentElement = el.parentElement;
     if (!parentElement) return;
-    if (
-      !this.sentence &&
+    if (this.word) {
+      // The line goes on after it. Only the waiting square needs a box.
+      el.style.display = this.isLoading ? 'inline-block' : 'inline';
+      el.style.verticalAlign = this.isLoading ? 'middle' : '';
+      el.style.margin = '0 0.25em';
+    } else if (
+      !this.inText &&
       TEXT_ELEMENTS.includes(parentElement.tagName) &&
       window.getComputedStyle(parentElement).display === 'inline'
     ) {

@@ -711,7 +711,8 @@
       "word": "Wort"
     },
     "altTranslate": "Alt übersetzt direkt im Text",
-    "altTranslateInfo": "Drücke Alt (⌥), ohne etwas zu markieren: Der Satz unter der Maus wird auf der Seite direkt darunter übersetzt. Drücke dort noch einmal Alt, um die Übersetzung zu entfernen.",
+    "altTranslateInfo": "Drücke Alt (⌥), ohne etwas zu markieren: Der Satz oder das Wort unter der Maus wird auf der Seite übersetzt, ein Satz direkt darunter, ein Wort direkt daneben. Drücke dort noch einmal Alt, um die Übersetzung zu entfernen.",
+    "altTranslateUnit": "Was übersetzt wird",
     "scope": "Wo anzeigen",
     "scopes": {
       "all": "Überall",

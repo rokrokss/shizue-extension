@@ -711,7 +711,8 @@
       "word": "Từ"
     },
     "altTranslate": "Alt dịch ngay tại chỗ",
-    "altTranslateInfo": "Nhấn Alt (⌥) khi chưa chọn gì, câu dưới con trỏ chuột sẽ được dịch ngay bên dưới nó trên trang. Nhấn Alt ở đó lần nữa để bỏ bản dịch.",
+    "altTranslateInfo": "Nhấn Alt (⌥) khi chưa chọn gì, câu hoặc từ dưới con trỏ chuột sẽ được dịch ngay trên trang: bản dịch của câu nằm ngay bên dưới, của từ nằm ngay bên cạnh. Nhấn Alt ở đó lần nữa để bỏ bản dịch.",
+    "altTranslateUnit": "Phạm vi dịch",
     "scope": "Nơi hiển thị",
     "scopes": {
       "all": "Mọi nơi",
