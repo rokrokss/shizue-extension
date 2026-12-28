@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.6
+
+- Tick "Quick translation" in the popup that Alt opens for a word, or turn it on in the selection toolbar's settings, and Chrome's built-in translation translates the word instead of the AI model. It needs no API key and runs on your computer. The sentence's translation stands below the word's, as Chrome doesn't know the context
+- It starts off, and without an AI model it is used by itself. Chrome downloads a language's translation model the first time. For languages Chrome can't translate into (Filipino, Persian, Swahili and Urdu), it isn't shown
+
 ## v0.7.5
 
 - Translate a sentence or a word with one key: turn on "Alt translates right away" in the selection toolbar's settings, and pressing Alt (Option) with nothing selected translates what is under the mouse instead of showing the toolbar. Press Alt there again to remove the translation. In fields, and with text selected, Alt shows the toolbar as before
