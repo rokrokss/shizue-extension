@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.5
+
+- Translate a sentence where it stands: turn on "Alt translates in place" in the selection toolbar's settings, and pressing Alt (Option) with nothing selected puts the translation of the sentence under the mouse right below it on the page. Press Alt there again to remove it. In fields, and with text selected, Alt shows the toolbar as before
+- Alt takes the whole sentence on pages whose source breaks lines in the middle of it, and before footnote marks such as Wikipedia's [1]. It used to stop there
+
 ## v0.7.4
 
 - A tab with little or no text can be attached to a question. The question used to stay unsent without a word. Shizue tells the model when a page had no text to read
