@@ -179,6 +179,8 @@ export const STORAGE_AUTO_TRANSLATE_SITES = 'AUTO_TRANSLATE_SITES';
 export const STORAGE_TRANSLATION_MASK_PRIVATE = 'TRANSLATION_MASK_PRIVATE';
 // The sentence style page translation writes Korean and Japanese in, per language (lib/translationTone.ts).
 export const STORAGE_TRANSLATION_TONE = 'TRANSLATION_TONE';
+// How translations on a page look: opacity, size, color and font (lib/translationLook.ts).
+export const STORAGE_TRANSLATION_LOOK = 'TRANSLATION_LOOK';
 // chrome.storage.session: the tab showing the panel page where there is no side panel, and the page
 // tab it was last opened from.
 export const STORAGE_PANEL_TAB = 'PANEL_TAB';

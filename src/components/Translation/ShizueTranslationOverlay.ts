@@ -1,9 +1,16 @@
-import { STORAGE_PAGE_TRANSLATION_MODE } from '@/config/constants';
+import { STORAGE_PAGE_TRANSLATION_MODE, STORAGE_TRANSLATION_LOOK } from '@/config/constants';
 import { VALUES } from '@/config/values';
 import type { Language } from '@/hooks/language';
 import { restorePlaceholders, TEXT_ELEMENTS } from '@/lib/html';
 import { translationAttributes } from '@/lib/language';
 import type { TranslationFailure } from '@/lib/translationFailure';
+import {
+  colorBehind,
+  DEFAULT_TRANSLATION_OPACITY,
+  fontFamily,
+  readableColor,
+  type TranslationLook,
+} from '@/lib/translationLook';
 import DOMPurify from 'dompurify';
 import type { TFunction } from 'i18next';
 
@@ -34,6 +41,8 @@ export const TRANSLATION_ONLY_ATTR = 'data-shizue-translation-only';
 // A page's `max-width: 65ch` would shrink to nothing with that text, and the translation turn into
 // a column one letter wide, so the width it came to before is kept here.
 const MAX_WIDTH = '--shizue-max-width';
+// How much larger than the original the reader wants translations.
+const SCALE = '--shizue-scale';
 
 // A translation inside a flex row would stand beside its original and share the row's width. In a
 // tight one (a badge, a label with a checkbox) Chinese, Japanese and Korean, which wrap at any
@@ -66,8 +75,8 @@ const HOST_CSS = `
 [${TRANSLATION_ONLY_ATTR}]::marker { font-size: 1rem; }
 [${TRANSLATION_ONLY_ATTR}] > :not(${TAG_NAME}) { display: none !important; }
 [${TRANSLATION_ONLY_ATTR}] > ${TAG_NAME} {
-  font-size: var(--shizue-font-size) !important;
-  line-height: var(--shizue-line-height) !important;
+  font-size: calc(var(--shizue-font-size) * var(${SCALE}, 1)) !important;
+  line-height: calc(var(--shizue-line-height) * var(${SCALE}, 1)) !important;
   opacity: 1 !important;
 }
 ${ROW}[${ROW_ATTR}~='flex'] { display: grid !important; }
@@ -84,7 +93,8 @@ ${rowColumnsCss}
 `;
 
 let translationOnly = false;
-let modeWatched = false;
+let look: TranslationLook = {};
+let settingsWatched = false;
 
 // The words on a translation that failed, in the reader's language (PageTranslator sets them), with
 // the reason when the reader can fix it (lib/translationFailure.ts).
@@ -175,17 +185,27 @@ const setTranslationOnly = (mode: unknown) => {
   document.querySelectorAll(TAG_NAME).forEach((element) => overlays.get(element)?.applyMode());
 };
 
-// Every frame reads the setting itself, and a change applies to translations already on the page.
-const watchMode = () => {
-  if (modeWatched) return;
-  modeWatched = true;
+const setLook = (next: unknown) => {
+  look = (next as TranslationLook | undefined) ?? {};
+  document.querySelectorAll(TAG_NAME).forEach((element) => overlays.get(element)?.updateLook());
+};
+
+// Every frame reads the settings itself, and a change applies to translations already on the page.
+const watchSettings = () => {
+  if (settingsWatched) return;
+  settingsWatched = true;
   void chrome.storage.local
-    .get(STORAGE_PAGE_TRANSLATION_MODE)
-    .then((stored) => setTranslationOnly(stored[STORAGE_PAGE_TRANSLATION_MODE]));
+    .get([STORAGE_PAGE_TRANSLATION_MODE, STORAGE_TRANSLATION_LOOK])
+    .then((stored) => {
+      setTranslationOnly(stored[STORAGE_PAGE_TRANSLATION_MODE]);
+      setLook(stored[STORAGE_TRANSLATION_LOOK]);
+    });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && STORAGE_PAGE_TRANSLATION_MODE in changes) {
+    if (area !== 'local') return;
+    if (STORAGE_PAGE_TRANSLATION_MODE in changes) {
       setTranslationOnly(changes[STORAGE_PAGE_TRANSLATION_MODE].newValue);
     }
+    if (STORAGE_TRANSLATION_LOOK in changes) setLook(changes[STORAGE_TRANSLATION_LOOK].newValue);
   });
 };
 
@@ -199,6 +219,8 @@ export class ShizueTranslationOverlay {
   // The elements the translation's {{n}} placeholders stand for, and whether all came back.
   private atoms: Node[] = [];
   private atomsRestored = true;
+  // The translation's own elements but code: what the atoms brought keeps its fonts.
+  private ownElements: HTMLElement[] = [];
   private onRetry: (() => void) | null = null;
   private failure: TranslationFailure | undefined;
   // The page element hidden behind this translation.
@@ -231,7 +253,7 @@ export class ShizueTranslationOverlay {
     end?: ChildNode,
     word = false
   ): ShizueTranslationOverlay {
-    watchMode();
+    watchSettings();
     const overlay = new ShizueTranslationOverlay(document.createElement(TAG_NAME), !!end, word);
     if (language) Object.assign(overlay.element, translationAttributes(language));
     overlays.set(overlay.element, overlay);
@@ -288,6 +310,30 @@ export class ShizueTranslationOverlay {
     );
   }
 
+  updateLook() {
+    this.applyLook();
+    if (!this.isLoading && !this.hasError) this.keepReadable();
+  }
+
+  // The look the reader picked, on a translation and not on the waiting square or the failure note.
+  private applyLook() {
+    const { style, parentElement } = this.element;
+    if (!parentElement) return;
+    const shown = !this.isLoading && !this.hasError;
+    const { opacity = DEFAULT_TRANSLATION_OPACITY, size, color, font } = shown ? look : {};
+    const page = window.getComputedStyle(parentElement);
+    style.setProperty(SCALE, String((size ?? 100) / 100));
+    style.fontSize = size ? `${size}%` : '';
+    style.color = color ? readableColor(color, page.color, colorBehind(parentElement)) : '';
+    style.fontFamily = font ? fontFamily(font, page.fontFamily) : '';
+    for (const own of this.ownElements) own.style.fontFamily = font ? 'inherit' : '';
+    if (!shown) return;
+    style.opacity = String(opacity / 100);
+    // A line height the page gives in px would stay as it is under larger letters.
+    const line = parseFloat(page.lineHeight) / parseFloat(page.fontSize);
+    style.lineHeight = size && Number.isFinite(line) ? String(line) : '';
+  }
+
   private hide(on: boolean) {
     const el = this.element;
     const host = on ? el.parentElement : this.hiddenHost;
@@ -305,6 +351,8 @@ export class ShizueTranslationOverlay {
     } else if (!on && this.hiddenHost) {
       ShizueTranslationOverlay.showText(host);
       this.hiddenHost = null;
+      // The line height is told from the host's text, which had no size until now.
+      this.applyLook();
     }
   }
 
@@ -347,6 +395,7 @@ export class ShizueTranslationOverlay {
         </style>
         <div class="shizue-waiting"></div>
       `;
+      this.applyLook();
       el.style.lineHeight = 'normal';
       // Under an inherited `white-space: pre-wrap` the template's line breaks render as a blank
       // line that pushes the square out of the 20px box (e.g. cerebras.ai blog paragraphs).
@@ -359,10 +408,10 @@ export class ShizueTranslationOverlay {
     } else {
       el.style.maxHeight = '20px';
       el.innerHTML = sanitizeTranslation(this.translatedText);
+      this.ownElements = Array.from(el.querySelectorAll<HTMLElement>(':not(code, kbd, samp)'));
       this.atomsRestored = restorePlaceholders(el, this.atoms);
-      el.style.lineHeight = '';
       el.style.whiteSpace = '';
-      el.style.opacity = '0.5';
+      this.applyLook();
       this.keepReadable();
 
       const targetHeight = el.scrollHeight + 'px';
@@ -371,7 +420,7 @@ export class ShizueTranslationOverlay {
           el.style.maxHeight = targetHeight;
         }, 0);
         setTimeout(() => {
-          el.style.opacity = '0.5';
+          el.style.opacity = String((look.opacity ?? DEFAULT_TRANSLATION_OPACITY) / 100);
         }, 0);
         setTimeout(() => {
           el.style.overflow = 'visible';
@@ -411,6 +460,7 @@ export class ShizueTranslationOverlay {
       note.append(retry);
     }
     el.append(note);
+    this.applyLook();
     el.style.lineHeight = 'normal';
     el.style.whiteSpace = 'normal';
     el.style.opacity = '1';

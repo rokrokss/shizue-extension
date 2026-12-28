@@ -17,6 +17,7 @@ import {
   STORAGE_THEME,
   STORAGE_TOGGLE_HIDDEN_SITE_LIST,
   STORAGE_TOGGLE_Y_POSITION,
+  STORAGE_TRANSLATION_LOOK,
   STORAGE_TRANSLATION_MASK_PRIVATE,
   STORAGE_USE_YOUTUBE_KEYBOARD_NAVIGATE,
   STORAGE_YOUTUBE_AUTO_ACTIVATE,
@@ -25,6 +26,7 @@ import {
 } from '@/config/constants';
 import type { Language } from '@/hooks/language';
 import { atomWithChromeStorage } from '@/lib/atomWithChromeStorage';
+import type { TranslationLook } from '@/lib/translationLook';
 import { atom, useAtom, useAtomValue } from 'jotai';
 
 export type Theme = 'light' | 'dark';
@@ -179,6 +181,12 @@ export const pageTranslationModeAtom = atomWithChromeStorage<PageTranslationMode
   'bilingual'
 );
 
+// Read by every frame's translations too, like the mode.
+export const translationLookAtom = atomWithChromeStorage<TranslationLook>(
+  STORAGE_TRANSLATION_LOOK,
+  {}
+);
+
 // The sites whose every page is translated as it opens, by hostname like toggleHiddenSiteList.
 export const autoTranslateSitesAtom = atomWithChromeStorage<string[]>(
   STORAGE_AUTO_TRANSLATE_SITES,
@@ -218,5 +226,6 @@ export const useYoutubeAutoActivate = () => useAtom(youtubeAutoActivateAtom);
 export const useNetflixAutoActivate = () => useAtom(netflixAutoActivateAtom);
 export const useToggleHiddenSiteList = () => useAtom(toggleHiddenSiteListAtom);
 export const usePageTranslationMode = () => useAtom(pageTranslationModeAtom);
+export const useTranslationLook = () => useAtom(translationLookAtom);
 export const useAutoTranslateSites = () => useAtom(autoTranslateSitesAtom);
 export const useTranslationMaskPrivate = () => useAtom(translationMaskPrivateAtom);

@@ -29,6 +29,11 @@ fixture.setMode = (mode) => {
   fixture.mode = mode;
   for (const fn of fixture.listeners) fn({ PAGE_TRANSLATION_MODE: { oldValue, newValue: mode } }, 'local');
 };
+fixture.setLook = (look) => {
+  const oldValue = fixture.storage.TRANSLATION_LOOK;
+  fixture.storage.TRANSLATION_LOOK = look;
+  for (const fn of fixture.listeners) fn({ TRANSLATION_LOOK: { oldValue, newValue: look } }, 'local');
+};
 fixture.reply = (texts) => fixture.failWith
   ? { success: false, error: 'Failed for a test.', reason: fixture.failWith }
   : {
@@ -702,6 +707,91 @@ const tests = {
 });
 `;
 
+// The look the reader picked: from the first translation on, on those already there when it changes, and
+// readable wherever they stand.
+const lookTest = `
+import { getPageTranslator } from './src/lib/pageTranslator';
+
+const check = (ok, message) => { if (!ok) throw new Error(message); };
+const equal = (one, other, message) => check(one === other, message + ': ' + one + ', not ' + other);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const rgb = (color) => color.match(/[\\d.]+/g).slice(0, 3).map(Number);
+const luminance = (color) => {
+  const [r, g, b] = rgb(color).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (one, other) => {
+  const [dark, light] = [luminance(one), luminance(other)].sort((a, b) => a - b);
+  return (light + 0.05) / (dark + 0.05);
+};
+
+(async () => {
+  fixture.storage.TRANSLATION_LOOK = { size: 150, opacity: 80, color: '#ffff00', font: 'serif' };
+  document.head.insertAdjacentHTML('beforeend', '<style>#page * { font-family: Arial; }</style>');
+  document.getElementById('page').innerHTML = \`
+    <p id="fixed" style="width: 300px; font-size: 16px; line-height: 24px">A paragraph that is long enough to take <b>several lines</b> with <code>code</code> in a narrow column.</p>
+    <p id="normal" style="font-size: 16px; line-height: normal">The browser picks the height of this line.</p>
+    <div style="background: oklch(0.2 0 0); color: #eeeeee"><p id="dark">A paragraph on a dark ground.</p></div>
+    <div style="background: #555555; color: #ffffff"><p id="gray">A paragraph on a gray ground.</p></div>
+    <div style="background: linear-gradient(#000, #222); color: #eeeeee"><p id="picture">A paragraph over a picture.</p></div>
+    <p id="failed">Fail to translate this paragraph.</p>
+  \`;
+  getPageTranslator().activate('Korean');
+  await wait(1200);
+  const of = (id) => document.querySelector('#' + id + ' > shizue-translation-overlay');
+  const look = (id) => getComputedStyle(of(id));
+  // Headless virtual time doesn't run CSS transitions: read where they end.
+  document.querySelectorAll('shizue-translation-overlay').forEach((el) => { el.style.transition = 'none'; });
+
+  equal(look('fixed').fontSize, '24px', 'Size');
+  equal(look('fixed').lineHeight, '36px', 'A line height fixed in px did not grow with the letters');
+  equal(look('fixed').opacity, '0.8', 'Opacity');
+  equal(look('normal').lineHeight, 'normal', 'Line height left to the browser');
+  equal(getComputedStyle(document.getElementById('fixed')).fontSize, '16px', 'The original changed size');
+  equal(look('fixed').fontFamily, 'serif', 'Font');
+  equal(getComputedStyle(of('fixed').querySelector('b')).fontFamily, 'serif', 'The page kept its font on a bold word');
+  equal(getComputedStyle(of('fixed').querySelector('code')).fontFamily, 'Arial', 'Code changed its font');
+
+  check(contrast(look('fixed').color, 'rgb(255, 255, 255)') >= 4.5, 'Yellow stayed on white: ' + look('fixed').color);
+  equal(look('dark').color, 'rgb(255, 255, 0)', 'Yellow on a dark ground');
+  equal(look('picture').color, 'rgb(255, 255, 0)', 'Yellow over a dark picture');
+  equal(look('failed').color, getComputedStyle(document.getElementById('failed')).color, 'The failure note took the color');
+  equal(look('failed').opacity, '1', 'The failure note is faded');
+
+  fixture.setMode('translationOnly');
+  await wait(50);
+  equal(look('fixed').fontSize, '24px', 'Size alone');
+  equal(look('fixed').lineHeight, '36px', 'Line height alone');
+  equal(look('fixed').opacity, '1', 'Opacity alone');
+  fixture.setLook({ size: 50 });
+  await wait(50);
+  equal(look('fixed').fontSize, '8px', 'A new size alone');
+  fixture.setMode('bilingual');
+  await wait(50);
+  equal(look('fixed').fontSize, '8px', 'Size back beside the original');
+  equal(look('fixed').lineHeight, '12px', 'Line height back beside the original');
+
+  fixture.setLook({ color: 'mint', font: 'No Such Font' });
+  await wait(50);
+  equal(look('fixed').color, 'rgb(11, 122, 110)', 'Mint on white');
+  equal(look('dark').color, 'rgb(90, 214, 200)', 'Mint on a dark ground');
+  check(contrast(look('gray').color, 'rgb(85, 85, 85)') >= 4.5, 'Mint stayed on gray: ' + look('gray').color);
+  equal(look('fixed').fontFamily, '"No Such Font", Arial', 'A font that is not installed');
+
+  fixture.setLook({});
+  await wait(50);
+  equal(look('fixed').fontSize, '16px', 'Size after a reset');
+  equal(look('fixed').lineHeight, '24px', 'Line height after a reset');
+  equal(look('fixed').opacity, '0.5', 'Opacity after a reset');
+  equal(look('fixed').color, getComputedStyle(document.getElementById('fixed')).color, 'Color after a reset');
+  equal(look('fixed').fontFamily, 'Arial', 'Font after a reset');
+  document.body.dataset.result = 'passed';
+})().catch((error) => {
+  document.body.dataset.result = 'failed';
+  document.getElementById('result').textContent = error.stack;
+});
+`;
+
 // Bundles a test script with the stubbed extension APIs and runs it on a page in headless Chrome.
 async function runInChrome(script) {
   const directory = await mkdtemp(join(tmpdir(), 'shizue-page-translation-'));
@@ -735,6 +825,9 @@ test('Batches go three at a time, those on screen first, stop when translation d
 
 test('A translation goes under its original in a row or a grid, and neither is squeezed into a column',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(layoutTest));
+
+test('Translations take the size, color, font and opacity picked for them, and stay readable',
+  { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(lookTest));
 
 test('Alt puts a sentence\'s translation right under it and takes it away, and the page\'s text stays whole',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(sentenceTest));

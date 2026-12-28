@@ -1,4 +1,5 @@
 import { FoldRow, Group, KeptRow, PickRow, SwitchRow } from '@/components/Parts/Rows';
+import TranslationLookSettings from '@/components/Setting/TranslationLookSettings';
 import { useTranslateTargetLanguageValue, useTranslationTones } from '@/hooks/language';
 import { useAutoTranslateSites, useTranslationMaskPrivate } from '@/hooks/layout';
 import { clearCachedTranslations, countCachedTranslations } from '@/lib/indexDB';
@@ -56,6 +57,9 @@ export default function TranslationSettings() {
           ]}
         />
       )}
+      <FoldRow label={t('settings.translationLook')}>
+        <TranslationLookSettings />
+      </FoldRow>
       <SwitchRow
         label={t('settings.maskPrivate')}
         info={t('settings.maskPrivateDescription')}
