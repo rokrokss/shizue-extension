@@ -726,9 +726,8 @@
       "sentence": "句子",
       "word": "词语"
     },
-    "altTranslate": "按 Alt 就地翻译",
-    "altTranslateInfo": "未选中文字时按 Alt（⌥），鼠标所指的句子或单词会在网页中就地翻译：句子的译文显示在正下方，单词的译文显示在旁边。在同一处再按一次即可移除译文。",
-    "altTranslateUnit": "翻译范围",
+    "altTranslate": "按 Alt 直接翻译",
+    "altTranslateInfo": "未选中文字时按 Alt（⌥），会直接显示鼠标所指句子或单词的译文，而不是工具栏：句子的译文在正下方，单词的译文在弹窗中。在同一处再按一次即可移除译文。",
     "scope": "显示位置",
     "scopes": {
       "all": "所有地方",

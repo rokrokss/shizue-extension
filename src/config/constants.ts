@@ -162,14 +162,13 @@ export const STORAGE_NETFLIX_CAPTION_DISPLAY = 'NETFLIX_CAPTION_DISPLAY';
 export const STORAGE_NETFLIX_AUTO_ACTIVATE = 'NETFLIX_AUTO_ACTIVATE';
 export const STORAGE_TOGGLE_HIDDEN_SITE_LIST = 'TOGGLE_HIDDEN_SITE_LIST';
 // The selection toolbar (hooks/selectionToolbar.ts): whether selecting text shows it, how and where,
-// what Alt selects under the mouse, whether it translates text being read in place instead and how much
-// of it, the language text being written is translated into, and the sites it is off on.
+// what Alt selects under the mouse, whether it translates text being read right away, the language text
+// being written is translated into, and the sites it is off on.
 export const STORAGE_SELECTION_TOOLBAR = 'SELECTION_TOOLBAR';
 export const STORAGE_SELECTION_TOOLBAR_MODE = 'SELECTION_TOOLBAR_MODE';
 export const STORAGE_SELECTION_TOOLBAR_SCOPE = 'SELECTION_TOOLBAR_SCOPE';
 export const STORAGE_SELECTION_TOOLBAR_ALT_UNIT = 'SELECTION_TOOLBAR_ALT_UNIT';
 export const STORAGE_SELECTION_TOOLBAR_ALT_TRANSLATE = 'SELECTION_TOOLBAR_ALT_TRANSLATE';
-export const STORAGE_SELECTION_TOOLBAR_ALT_TRANSLATE_UNIT = 'SELECTION_TOOLBAR_ALT_TRANSLATE_UNIT';
 export const STORAGE_SELECTION_WRITE_LANGUAGE = 'SELECTION_WRITE_LANGUAGE';
 export const STORAGE_SELECTION_TOOLBAR_HIDDEN_SITES = 'SELECTION_TOOLBAR_HIDDEN_SITES';
 export const STORAGE_PAGE_TRANSLATION_MODE = 'PAGE_TRANSLATION_MODE';

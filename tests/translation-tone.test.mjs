@@ -69,10 +69,3 @@ test('the page translation prompt asks for the tone only when one is picked', ()
   assert.match(dearu, /だ・である調/);
   assert.ok(dearu.indexOf('**Tone:**') < dearu.indexOf('===The page these snippets come from==='));
 });
-
-test('A single word goes to the model with the sentence it is in', () => {
-  const context = { title: 'Night trains', site: 's' };
-  const word = getHtmlTranslationBatchPrompt('["leaves"]', 'Korean_한국어', { ...context, sentence: 'The last train leaves at midnight.' });
-  assert.match(word, /The sentence the snippet is a word of===\nThe last train leaves at midnight\.\n/);
-  assert.ok(!getHtmlTranslationBatchPrompt('["leaves"]', 'Korean_한국어', context).includes('a word of'));
-});

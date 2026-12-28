@@ -179,6 +179,12 @@ test('A card streams its answer and asks without the persona for text being writ
   assert.equal(call.messages.length, 2, 'a reading card goes with the system message');
   assert.match(call.messages[1].content, /into Japanese_日本語/);
   assert.ok(card.usage, 'token usage is tracked');
+  assert.doesNotMatch(call.messages[1].content, /===the sentence it is in===/);
+
+  card.calls = [];
+  const sentence = 'The last train leaves at midnight.';
+  await open({ task: 'translate', text: 'leaves', title: 'Page', language: 'Japanese_日本語', sentence }).finished();
+  assert.match(card.calls[0].messages[1].content, /===the sentence it is in===\nThe last train leaves at midnight\.\n\n===text to translate===\nleaves$/);
 
   card.calls = [];
   card.script = [{ content: 'I have tested it.' }];

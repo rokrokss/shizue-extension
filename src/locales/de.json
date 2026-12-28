@@ -726,9 +726,8 @@
       "sentence": "Satz",
       "word": "Wort"
     },
-    "altTranslate": "Alt übersetzt direkt im Text",
-    "altTranslateInfo": "Drücke Alt (⌥), ohne etwas zu markieren: Der Satz oder das Wort unter der Maus wird auf der Seite übersetzt, ein Satz direkt darunter, ein Wort direkt daneben. Drücke dort noch einmal Alt, um die Übersetzung zu entfernen.",
-    "altTranslateUnit": "Was übersetzt wird",
+    "altTranslate": "Alt übersetzt sofort",
+    "altTranslateInfo": "Drücke Alt (⌥), ohne etwas zu markieren: Statt der Leiste erscheint die Übersetzung des Satzes oder Wortes unter der Maus, bei einem Satz direkt darunter, bei einem Wort in einem Pop-up. Drücke dort noch einmal Alt, um die Übersetzung zu entfernen.",
     "scope": "Wo anzeigen",
     "scopes": {
       "all": "Überall",

@@ -25,7 +25,6 @@ import { useAnyModelAvailable } from '@/hooks/models';
 import {
   useSelectionToolbar,
   useSelectionToolbarAltTranslate,
-  useSelectionToolbarAltTranslateUnit,
   useSelectionToolbarAltUnit,
   useSelectionToolbarHiddenSites,
   useSelectionToolbarMode,
@@ -56,6 +55,7 @@ import { clamp, keepInWindow, placeToolbar, viewport } from '@/lib/selectionPlac
 import {
   canTranslateInPlace,
   clearSentenceTranslations,
+  sentenceContext,
   toggleSentenceTranslation,
 } from '@/lib/sentenceTranslator';
 import { selectText, type TextAtPoint, textAtPoint } from '@/lib/textAtPoint';
@@ -173,7 +173,6 @@ const SelectionToolbar = () => {
   const [scope] = useSelectionToolbarScope();
   const [altUnit] = useSelectionToolbarAltUnit();
   const [altTranslate] = useSelectionToolbarAltTranslate();
-  const [altTranslateUnit] = useSelectionToolbarAltTranslateUnit();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -211,16 +210,21 @@ const SelectionToolbar = () => {
     hiddenSites,
     // Without a model the toolbar shows, whose tools open the side panel to connect one.
     altTranslate: altTranslate && anyModelAvailable,
-    altTranslateUnit,
-    translate: (range: Range, within?: Range) =>
-      toggleSentenceTranslation(range, targetLanguage, translationLabels(t), within),
+    translate: (range: Range, sentence?: Range) =>
+      sentence
+        ? void translateWord(range, sentence)
+        : toggleSentenceTranslation(range, targetLanguage, translationLabels(t)),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
-  const openRef = useRef<{ selected: Selected | null; phase: Phase }>({ selected, phase });
-  openRef.current = { selected, phase };
+  // The card of a word Alt translates.
+  const wordCard = phase === 'card' && card?.sentence !== undefined;
+  const openRef = useRef({ selected, phase, wordCard });
+  openRef.current = { selected, phase, wordCard };
 
   const close = useCallback(() => {
+    // Alt selected the word, and the next Alt would show the toolbar for it.
+    if (openRef.current.wordCard) window.getSelection()?.removeAllRanges();
     setSelected(null);
     setCard(null);
     setMenu(null);
@@ -239,9 +243,9 @@ const SelectionToolbar = () => {
     // is now, for the text Alt selects under it.
     let lastPoint = { clientX: 0, clientY: 0 };
     let pointer: { clientX: number; clientY: number } | null = null;
-    // What to translate in place once Alt comes up with nothing else pressed, a word with the sentence
-    // around it: Alt also starts shortcuts, a Mac's special characters and switching windows.
-    let tapped: { range: Range; within?: Range } | null = null;
+    // What to translate once Alt comes up with nothing else pressed, a word with the sentence around
+    // it: Alt also starts shortcuts, a Mac's special characters and switching windows.
+    let tapped: { range: Range; sentence?: Range } | null = null;
     // What Alt shows is always the toolbar, whichever way plain selecting shows it.
     const show = (point: { clientX: number; clientY: number }, alt = false) => {
       const { mode, scope } = settingsRef.current;
@@ -294,20 +298,20 @@ const SelectionToolbar = () => {
       // mouse first; with the rabbit or toolbar open, Alt over other text moves the selection
       // there, and over the selection itself opens the toolbar from the rabbit.
       if (event.key === 'Alt' && !event.repeat && showable()) {
-        const { selected, phase } = openRef.current;
+        const { selected, phase, wordCard } = openRef.current;
         if (!selected && readSelection(lastPoint)) {
           show(lastPoint, true);
           return;
         }
         // Page translation already shows the page translated.
         if (
-          !selected &&
+          (!selected || wordCard) &&
           pointer &&
           settingsRef.current.altTranslate &&
           !getPageTranslator().isTranslationActive()
         ) {
           const { clientX, clientY } = pointer;
-          const byWord = settingsRef.current.altTranslateUnit === 'word';
+          const byWord = settingsRef.current.altUnit === 'word';
           const sentence = textAtPoint(clientX, clientY, 'sentence');
           if (sentence?.kind === 'range' && !editableRoot(sentence.range)) {
             const found = byWord ? textAtPoint(clientX, clientY, 'word') : sentence;
@@ -315,7 +319,7 @@ const SelectionToolbar = () => {
             if (found?.kind !== 'range') return;
             if (canTranslateInPlace(found.range)) {
               if (!event.shiftKey && !event.ctrlKey && !event.metaKey) {
-                tapped = { range: found.range, within: byWord ? sentence.range : undefined };
+                tapped = { range: found.range, sentence: byWord ? sentence.range : undefined };
               }
               return;
             }
@@ -357,7 +361,7 @@ const SelectionToolbar = () => {
       if (!event.isTrusted || event.key !== 'Alt' || !tapped) return;
       // Alt on its own moves the focus to the browser's menu on Windows and Linux.
       event.preventDefault();
-      settingsRef.current.translate(tapped.range, tapped.within);
+      settingsRef.current.translate(tapped.range, tapped.sentence);
       tapped = null;
     };
     const onBlur = () => {
@@ -426,7 +430,10 @@ const SelectionToolbar = () => {
 
   // Alt no longer takes the translations it put in the page away, so they go when the setting changes.
   const translatesInPlace =
-    altTranslate && enabled && !hiddenSites.includes(location.hostname) && altTranslateUnit;
+    altTranslate &&
+    altUnit === 'sentence' &&
+    enabled &&
+    !hiddenSites.includes(location.hostname);
   useEffect(() => clearSentenceTranslations, [translatesInPlace]);
 
   useEffect(() => {
@@ -451,6 +458,17 @@ const SelectionToolbar = () => {
     setCardKey((key) => key + 1);
     setMenu(null);
     setPhase('card');
+  };
+
+  // The word's translation stands in a card, as the toolbar's does. Alt over the word again closes it.
+  const translateWord = async (range: Range, sentence: Range) => {
+    if (selected && withinSelection({ kind: 'range', range }, selected)) return close();
+    const context = await sentenceContext(sentence);
+    // The page took the text away while Alt was down.
+    if (range.collapsed) return;
+    selectText({ kind: 'range', range });
+    setSelected({ text: range.toString(), edit: null, range, field: null });
+    openCard({ task: 'translate', sentence: context });
   };
 
   // "Draft a reply" in a field's context menu.

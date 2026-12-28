@@ -727,8 +727,7 @@
       "word": "Salita"
     },
     "altTranslate": "Nagsasalin agad ang Alt",
-    "altTranslateInfo": "Pindutin ang Alt (⌥) nang walang napiling teksto, at isasalin sa page ang pangungusap o salitang nasa ilalim ng mouse: sa mismong ilalim ang sa pangungusap, sa mismong tabi ang sa salita. Pindutin ulit ang Alt doon para alisin ang salin.",
-    "altTranslateUnit": "Ang isinasalin",
+    "altTranslateInfo": "Pindutin ang Alt (⌥) nang walang napiling teksto, at sa halip na toolbar, lalabas ang salin ng pangungusap o salitang nasa ilalim ng mouse: sa mismong ilalim ang sa pangungusap, sa popup ang sa salita. Pindutin ulit ang Alt doon para alisin ang salin.",
     "scope": "Saan lalabas",
     "scopes": {
       "all": "Kahit saan",

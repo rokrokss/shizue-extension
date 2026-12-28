@@ -495,7 +495,9 @@ export const getSelectionActionPrompt = (
   targetLanguage: Language,
   // For an X-ray: the page's passages that mention the selection, numbered [¶1]… (lib/xray.ts), and
   // whether they stop where the reader is.
-  xray?: { passages: string; cut: boolean }
+  xray?: { passages: string; cut: boolean },
+  // For the translation of a single word: the sentence it is in.
+  sentence?: string
 ) => {
   switch (actionType) {
     case 'xraySelection':
@@ -515,7 +517,15 @@ ${pageTitle}
 ===passages that mention it===
 ${xray ? xray.passages || '(It appears nowhere else on the page.)' : "(The page's passages could not be read.)"}`;
     case 'translateSelection':
-      return `Translate the following text into ${targetLanguage}. Keep its line breaks and formatting. Output only the translation, without any explanation.
+      return `Translate the following text into ${targetLanguage}. Keep its line breaks and formatting. Output only the translation, without any explanation.${
+        sentence
+          ? `
+It is a word of the sentence below. Translate only the word, briefly, in the sense it has there. Never translate the sentence.
+
+===the sentence it is in===
+${sentence}`
+          : ''
+      }
 
 ===text to translate===
 ${text}`;
@@ -619,8 +629,7 @@ ${text}`;
 };
 
 // The page a batch of snippets comes from, so terms and tone fit what the page is about.
-// `sentence` is the one around the snippet when that is a single word of it.
-export type PageContext = { title: string; description?: string; site: string; sentence?: string };
+export type PageContext = { title: string; description?: string; site: string };
 
 const pageContextSection = (context?: PageContext) => {
   if (!context?.title && !context?.description) return '';
@@ -635,15 +644,6 @@ ${lines.join('\n')}
 Use it only to understand the subject, names and terms. Translate only the snippets.
 `;
 };
-
-const wordContextSection = (context?: PageContext) =>
-  context?.sentence
-    ? `
-===The sentence the snippet is a word of===
-${context.sentence}
-Translate only the word, briefly, in the sense it has in this sentence. Never translate the sentence.
-`
-    : '';
 
 export const getHtmlTranslationBatchPrompt = (
   serializedTextBatch: string,
@@ -670,7 +670,7 @@ Translate an array of HTML text snippets into **${targetLanguage}**.
    - Do NOT include any explanatory text, markdown formatting (like \`\`\`json), or anything else outside of the JSON object itself.
 4.  **Maintain Order:** The order of translated snippets in the output "translations" array MUST exactly match the order of the input snippets.
 5.  **Placeholders:** Tokens like {{0}} and {{1}} stand for code, formulas, icons or private values (emails, phone numbers, keys) that must not change. Copy every token exactly as written, once each, to where it belongs in the translated sentence, also inside href and title attributes. Keep every link's href as it is.
-${tone ? `6.  **Tone:** ${toneRule(tone)}\n` : ''}${pageContextSection(context)}${wordContextSection(context)}
+${tone ? `6.  **Tone:** ${toneRule(tone)}\n` : ''}${pageContextSection(context)}
 ===Input HTML Snippets (JSON array)===
 ${serializedTextBatch}
 

@@ -512,7 +512,7 @@ run().then(() => { document.body.dataset.result = 'passed'; }, (error) => {
 
 const sentenceTest = `
 import { getPageTranslator } from './src/lib/pageTranslator';
-import { canTranslateInPlace, clearSentenceTranslations, toggleSentenceTranslation } from './src/lib/sentenceTranslator';
+import { canTranslateInPlace, clearSentenceTranslations, sentenceContext, toggleSentenceTranslation } from './src/lib/sentenceTranslator';
 import { textAtPoint } from './src/lib/textAtPoint';
 
 const check = (ok, message) => { if (!ok) throw new Error(message); };
@@ -537,13 +537,12 @@ const rectOf = (words) => {
   }
   throw new Error('Not on the page: ' + words);
 };
-// What Alt does over the words, for the sentence or for the word in their middle.
-const alt = async (words, unit = 'sentence') => {
+// What Alt does over the words.
+const alt = async (words) => {
   const rect = rectOf(words);
-  const at = (unit) => textAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, unit);
-  const found = at(unit);
-  check(found?.kind === 'range', 'No ' + unit + ' at ' + words);
-  toggleSentenceTranslation(found.range, 'Korean_한국어', labels, unit === 'word' ? at('sentence').range : undefined);
+  const found = textAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 'sentence');
+  check(found?.kind === 'range', 'No sentence at ' + words);
+  toggleSentenceTranslation(found.range, 'Korean_한국어', labels);
   await wait(50);
   // A translation unfolds over 0.3 s, and the text under it moves with it.
   page.getAnimations({ subtree: true }).forEach((animation) => animation instanceof CSSTransition && animation.finish());
@@ -653,39 +652,11 @@ const tests = {
     const rect = rectOf('value');
     check(!canTranslateInPlace(textAtPoint(rect.left + 3, rect.top + 3, 'sentence').range), 'Code would be translated');
   },
-  async 'A word has its translation beside it, and the line goes on'() {
-    const p = show('<p style="width: 700px">' + THREE + '</p>');
-    const node = p.firstChild;
-    fixture.contexts.length = 0;
-    await alt('leaves', 'word');
-    equal(fixture.batches.flat().join('|'), 'leaves', 'sent');
-    equal(fixture.contexts[0].sentence, 'The last train leaves at midnight.', 'its sentence');
-    equal(p.innerText, 'The last train leavesKO: leaves at midnight. Nobody waits for it. The station closes after.', 'text');
-    const [word, translation, rest] = ['train', 'KO: leaves', 'at midnight'].map(rectOf);
-    check(Math.abs(word.top - translation.top) < 3 && Math.abs(rest.top - word.top) < 3, 'Not on one line');
-    check(translation.left >= rectOf('train leaves').right && rest.left > translation.right, 'Not beside the word');
-    // Words around it are found as before, and go with the page's own sentence.
-    await alt('train', 'word');
-    await alt('midnight', 'word');
-    equal(fixture.batches.flat().join('|'), 'leaves|train|midnight', 'the next words');
-    equal(fixture.contexts[2].sentence, 'The last train leaves at midnight.', 'the sentence without translations');
-    await alt('KO: train', 'word');
-    await alt('leaves', 'word');
-    equal(overlays().length, 1, 'translations left');
-    await alt('midnight', 'word');
-    check(p.childNodes.length === 1 && p.firstChild === node && node.data === THREE, 'The paragraph is not as it was: ' + p.innerHTML);
-  },
-  async 'A word that ends a link has it after the link, and no private value goes with its sentence'() {
-    const p = show('<p>Ask <a href="/k">the clerk</a> or kim@example.com, then run <code>train --now</code> today.</p>');
-    fixture.contexts.length = 0;
-    await alt('clerk', 'word');
-    check(overlays()[0].previousSibling === p.querySelector('a') && overlays()[0].parentElement === p, 'Not after the link');
-    equal(fixture.contexts[0].sentence, 'Ask the clerk or …, then run … today.', 'its sentence');
-    const row = show('<div style="display: flex; width: 300px"><i style="width: 16px; height: 16px"></i>Send the file</div>');
-    await alt('the', 'word');
-    check(rectOf('KO: the').top >= rectOf('Send').bottom - 1, 'Not under the row');
-    await alt('the', 'word');
-    equal(row.childNodes.length, 2, 'row');
+  async 'The sentence a word is in goes without private values and code'() {
+    show('<p>Ask <a href="/k">the clerk</a> or kim@example.com, then run <code>train --now</code> today. Then wait.</p>');
+    const rect = rectOf('clerk');
+    const { range } = textAtPoint(rect.left + 3, rect.top + 3, 'sentence');
+    equal(await sentenceContext(range), 'Ask the clerk or …, then run … today.', 'its sentence');
   },
   async 'Page translation starts from the page as it was'() {
     const p = show('<p>' + THREE + '</p>');

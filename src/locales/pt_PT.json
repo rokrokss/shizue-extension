@@ -726,9 +726,8 @@
       "sentence": "Frase",
       "word": "Palavra"
     },
-    "altTranslate": "Alt traduz no local",
-    "altTranslateInfo": "Prima Alt (⌥) sem nada selecionado e a frase ou palavra sob o rato é traduzida na página: a frase logo abaixo, a palavra mesmo ao lado. Prima Alt aí de novo para remover a tradução.",
-    "altTranslateUnit": "O que traduz",
+    "altTranslate": "Alt traduz de imediato",
+    "altTranslateInfo": "Prima Alt (⌥) sem nada selecionado e, em vez da barra, aparece a tradução da frase ou palavra sob o rato: a da frase logo abaixo, a da palavra numa janela pop-up. Prima Alt aí de novo para remover a tradução.",
     "scope": "Onde aparece",
     "scopes": {
       "all": "Em todo o lado",

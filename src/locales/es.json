@@ -726,9 +726,8 @@
       "sentence": "Oración",
       "word": "Palabra"
     },
-    "altTranslate": "Alt traduce en el sitio",
-    "altTranslateInfo": "Pulsa Alt (⌥) sin nada seleccionado y la oración o palabra bajo el ratón se traduce en la página: la oración justo debajo, la palabra justo al lado. Pulsa Alt ahí otra vez para quitar la traducción.",
-    "altTranslateUnit": "Qué traduce",
+    "altTranslate": "Alt traduce al momento",
+    "altTranslateInfo": "Pulsa Alt (⌥) sin nada seleccionado y, en lugar de la barra, aparece la traducción de la oración o palabra bajo el ratón: la de la oración justo debajo, la de la palabra en una ventana emergente. Pulsa Alt ahí otra vez para quitar la traducción.",
     "scope": "Dónde aparece",
     "scopes": {
       "all": "En todas partes",

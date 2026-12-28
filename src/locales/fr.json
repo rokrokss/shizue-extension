@@ -726,9 +726,8 @@
       "sentence": "Phrase",
       "word": "Mot"
     },
-    "altTranslate": "Alt traduit sur place",
-    "altTranslateInfo": "Appuyez sur Alt (⌥) sans rien sélectionner : la phrase ou le mot sous la souris est traduit dans la page, une phrase juste en dessous, un mot juste à côté. Appuyez de nouveau sur Alt au même endroit pour retirer la traduction.",
-    "altTranslateUnit": "Ce qui est traduit",
+    "altTranslate": "Alt traduit aussitôt",
+    "altTranslateInfo": "Appuyez sur Alt (⌥) sans rien sélectionner : au lieu de la barre d’outils, la traduction de la phrase ou du mot sous la souris s’affiche, celle d’une phrase juste en dessous, celle d’un mot dans une fenêtre contextuelle. Appuyez de nouveau sur Alt au même endroit pour retirer la traduction.",
     "scope": "Où l’afficher",
     "scopes": {
       "all": "Partout",

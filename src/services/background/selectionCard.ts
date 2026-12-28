@@ -29,7 +29,14 @@ const promptFor = (req: CardRequest) => {
   switch (req.task) {
     case 'translate':
     case 'writeTranslate':
-      return getSelectionActionPrompt('translateSelection', req.text, req.title, language);
+      return getSelectionActionPrompt(
+        'translateSelection',
+        req.text,
+        req.title,
+        language,
+        undefined,
+        req.sentence
+      );
     case 'explain':
       return getSelectionActionPrompt('explainSelection', req.text, req.title, language);
     case 'summarize':

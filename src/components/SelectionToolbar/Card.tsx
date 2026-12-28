@@ -25,7 +25,13 @@ import { xrayOfPage } from '@/lib/xrayPage';
 import { CSSProperties, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type CardSpec = { task: CardTask; style?: RewriteStyle; instruction?: string };
+// `sentence`: the card Alt opens, for the word under the mouse in that sentence.
+export type CardSpec = {
+  task: CardTask;
+  style?: RewriteStyle;
+  instruction?: string;
+  sentence?: string;
+};
 
 export const CARD_WIDTH = 320;
 
@@ -101,7 +107,7 @@ const Card = ({
     text,
     // For a reply the site tells whether it is a mail, a comment or a chat.
     title: replying ? `${document.title} (${location.hostname})` : document.title,
-    ...(translating ? { language } : {}),
+    ...(translating ? { language, sentence: spec.sentence } : {}),
     ...(xray ? { xray } : {}),
     ...(q ? { question: q } : {}),
     ...(spec.style ? { style: spec.style, instruction: spec.instruction } : {}),

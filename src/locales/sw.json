@@ -726,9 +726,8 @@
       "sentence": "Sentensi",
       "word": "Neno"
     },
-    "altTranslate": "Alt hutafsiri papo hapo",
-    "altTranslateInfo": "Bonyeza Alt (⌥) bila kuchagua chochote, na sentensi au neno lililo chini ya kipanya litatafsiriwa kwenye ukurasa: sentensi chini yake, neno kando yake. Bonyeza Alt hapo tena ili kuondoa tafsiri.",
-    "altTranslateUnit": "Kinachotafsiriwa",
+    "altTranslate": "Alt hutafsiri mara moja",
+    "altTranslateInfo": "Bonyeza Alt (⌥) bila kuchagua chochote, na badala ya upau wa zana utaona tafsiri ya sentensi au neno lililo chini ya kipanya: ya sentensi chini yake, ya neno kwenye dirisha ibukizi. Bonyeza Alt hapo tena ili kuondoa tafsiri.",
     "scope": "Mahali",
     "scopes": {
       "all": "Kila mahali",

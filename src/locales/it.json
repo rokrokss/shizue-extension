@@ -726,9 +726,8 @@
       "sentence": "Frase",
       "word": "Parola"
     },
-    "altTranslate": "Alt traduce sul posto",
-    "altTranslateInfo": "Premi Alt (⌥) senza selezionare nulla: la frase o la parola sotto il mouse viene tradotta nella pagina, una frase subito sotto, una parola subito accanto. Premi di nuovo Alt lì per togliere la traduzione.",
-    "altTranslateUnit": "Che cosa traduce",
+    "altTranslate": "Alt traduce subito",
+    "altTranslateInfo": "Premi Alt (⌥) senza selezionare nulla: al posto della barra appare la traduzione della frase o della parola sotto il mouse, quella di una frase subito sotto, quella di una parola in un popup. Premi di nuovo Alt lì per togliere la traduzione.",
     "scope": "Dove appare",
     "scopes": {
       "all": "Ovunque",

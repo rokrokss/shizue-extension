@@ -6,13 +6,13 @@ import {
 } from '@/components/Translation/ShizueTranslationOverlay';
 import { STORAGE_TRANSLATION_MASK_PRIVATE } from '@/config/constants';
 import type { Language } from '@/hooks/language';
-import { PLACEHOLDER_RE, pageContext, PRESERVED_SELECTOR, translationSource } from '@/lib/html';
+import { pageContext, PLACEHOLDER_RE, PRESERVED_SELECTOR, translationSource } from '@/lib/html';
 import { blockOf, isFootnote, isInline } from '@/lib/textAtPoint';
 import { translationService } from '@/services/translationService';
 
-// Alt over text being read, when it is set to translate in place (components/SelectionToolbar, issue
-// #50): the translation goes into the page, right under the sentence or right beside the word, and Alt
-// there again takes it away.
+// Alt over a sentence being read, when it is set to translate in place (components/SelectionToolbar,
+// issue #50): the translation goes into the page right under the sentence, and Alt there again takes
+// it away.
 
 // A block of the page's text with translations in it. For one to stand in the middle of a text node,
 // the node is cut there. The page knows only the first part of it, so once the page changes the
@@ -96,35 +96,17 @@ const cut = ({ cuts }: Block, node: Text, offset: number) => {
   cuts.set(first, { head: first.data, parts });
 };
 
-// The node a word's translation goes after: the text it ends in, cut there when more follows, or the
-// link or emphasis it ends.
-const wordEnd = (range: Range, element: Element, block: Block): ChildNode => {
-  const node = range.endContainer as Text;
-  const parent = node.parentElement as Element;
-  let end: ChildNode = node;
-  if (isRow(parent)) {
-    end = parent;
-  } else if (range.endOffset < node.length) {
-    cut(block, node, range.endOffset);
-    return node;
-  }
-  while (
-    !end.nextSibling &&
-    end.parentElement !== element &&
-    isInline(end.parentElement as Element)
-  ) {
-    end = end.parentElement as Element;
-  }
-  return end;
-};
-
 // The node a sentence's translation goes after: the text it ends in, cut there when more follows, or
 // what closes the sentence (the link or emphasis around it, its footnotes, a line break).
 const sentenceEnd = (range: Range, element: Element, block: Block): ChildNode => {
   const node = range.endContainer as Text;
   const parent = node.parentElement as Element;
   let end: ChildNode = node;
-  if (isRow(parent)) {
+  // Text right in a row or a grid: the translation goes under all of it.
+  if (/(flex|grid)$/.test(getComputedStyle(parent).display)) {
+    if (parent === element) {
+      return Array.from(parent.childNodes).findLast((child) => !blockWith.has(child)) as ChildNode;
+    }
     end = parent;
   } else {
     const rest = node.data.slice(range.endOffset);
@@ -147,21 +129,25 @@ const sentenceEnd = (range: Range, element: Element, block: Block): ChildNode =>
   }
 };
 
-const isRow = (element: Element) => /(flex|grid)$/.test(getComputedStyle(element).display);
-
-// A copy of the text, without the translations in it.
-const copyOf = (range: Range) => {
-  const copy = document.createElement('div');
-  copy.append(range.cloneContents());
-  copy.querySelectorAll(TRANSLATION_TAG).forEach((translation) => translation.remove());
-  return copy;
+// Code isn't translated.
+export const canTranslateInPlace = (range: Range) => {
+  const { commonAncestorContainer: at } = range;
+  const element = at instanceof Element ? at : at.parentElement;
+  return !!element && !element.closest(PRESERVED_SELECTOR);
 };
 
-// The sentence a word is in, as the model reads it to tell the word's sense: what isn't sent for
-// translation is left out of it too.
+// The sentence around a word, for the model to tell the word's sense. What page translation keeps from
+// it is left out: code, and private values unless the user lets them go.
 const MAX_SENTENCE = 1000;
-const sentenceText = (sentence: Element, maskPrivate: boolean) => {
-  const { html } = translationSource(sentence, PRESERVED_SELECTOR, maskPrivate);
+export const sentenceContext = async (sentence: Range) => {
+  const source = document.createElement('div');
+  source.append(sentence.cloneContents());
+  const stored = await chrome.storage.local.get(STORAGE_TRANSLATION_MASK_PRIVATE);
+  const { html } = translationSource(
+    source,
+    PRESERVED_SELECTOR,
+    stored[STORAGE_TRANSLATION_MASK_PRIVATE] !== false
+  );
   const text = new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
   return text
     .replace(new RegExp(PLACEHOLDER_RE.source, 'g'), '…')
@@ -170,19 +156,10 @@ const sentenceText = (sentence: Element, maskPrivate: boolean) => {
     .slice(0, MAX_SENTENCE);
 };
 
-// Code isn't translated.
-export const canTranslateInPlace = (range: Range) => {
-  const { commonAncestorContainer: at } = range;
-  const element = at instanceof Element ? at : at.parentElement;
-  return !!element && !element.closest(PRESERVED_SELECTOR);
-};
-
-// `within` is the sentence around the range when that is a word.
 export const toggleSentenceTranslation = (
   range: Range,
   language: Language,
-  labels: TranslationLabels,
-  within?: Range
+  labels: TranslationLabels
 ) => {
   const at = range.endContainer;
   // The page took the text away while Alt was down.
@@ -194,33 +171,27 @@ export const toggleSentenceTranslation = (
   if (!element) return;
   const block = blocks.get(element) ?? watch(element);
 
-  const source = copyOf(range);
-  const sentence = within && copyOf(within);
-  // Text right in a row or a grid: the translation goes under all of it.
-  const end =
-    isRow(element) && at.parentElement === element
-      ? (Array.from(element.childNodes).findLast((child) => !blockWith.has(child)) as ChildNode)
-      : (within ? wordEnd : sentenceEnd)(range, element, block);
+  const source = document.createElement('div');
+  source.append(range.cloneContents());
+  const end = sentenceEnd(range, element, block);
   if (end.nextSibling && blockWith.has(end.nextSibling)) return dismiss(end.nextSibling);
 
   const request = new AbortController();
-  const overlay = ShizueTranslationOverlay.attach(
-    end.parentElement as Element,
-    language,
-    end,
-    !!within
-  );
+  const overlay = ShizueTranslationOverlay.attach(end.parentElement as Element, language, end);
   blockWith.set(overlay.element, element);
   block.shown.set(overlay.element, { overlay, request });
 
   const translate = async () => {
     overlay.setLoading(true);
     const stored = await chrome.storage.local.get(STORAGE_TRANSLATION_MASK_PRIVATE);
-    const maskPrivate = stored[STORAGE_TRANSLATION_MASK_PRIVATE] !== false;
-    const { html, atoms } = translationSource(source, PRESERVED_SELECTOR, maskPrivate);
+    const { html, atoms } = translationSource(
+      source,
+      PRESERVED_SELECTOR,
+      stored[STORAGE_TRANSLATION_MASK_PRIVATE] !== false
+    );
     const result = await translationService.translateHtmlTextBatch(
       [html],
-      { ...pageContext(), sentence: sentence && sentenceText(sentence, maskPrivate) },
+      pageContext(),
       request.signal
     );
     if (request.signal.aborted) return;

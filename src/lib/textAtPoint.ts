@@ -1,4 +1,3 @@
-import { TRANSLATION_TAG } from '@/components/Translation/ShizueTranslationOverlay';
 import { isTextField } from '@/lib/selectionEdit';
 
 // The sentence or word under the mouse, which pressing Alt selects when no text is selected
@@ -28,9 +27,7 @@ export const segmentAt = (text: string, index: number, unit: TextUnit, locale?: 
   return { start, end: start + trimmed.length };
 };
 
-// A translation Shizue put in the text is a block of its own, also beside a word.
 export const isInline = (element: Element) => {
-  if (element.localName === TRANSLATION_TAG) return false;
   const display = getComputedStyle(element).display;
   return display.startsWith('inline') || display === 'contents';
 };
@@ -59,14 +56,9 @@ const collect = (element: Element, parts: Part[], length = { value: 0 }) => {
   // A line break in the page's source ends no sentence unless the page shows it.
   const breaks = /^(pre|break-spaces)/.test(getComputedStyle(element).whiteSpace);
   for (const child of Array.from(element.childNodes)) {
-    if (child instanceof Text)
-      push(child, breaks ? child.data : child.data.replace(/[\r\n]/g, ' '));
+    if (child instanceof Text) push(child, breaks ? child.data : child.data.replace(/[\r\n]/g, ' '));
     else if (child instanceof HTMLBRElement) push(null, '\n');
-    else if (
-      child instanceof Element &&
-      !SKIPPED.has(child.localName) &&
-      child.localName !== TRANSLATION_TAG
-    ) {
+    else if (child instanceof Element && !SKIPPED.has(child.localName)) {
       if (getComputedStyle(child).display === 'none') continue;
       if (isFootnote(child)) push(null, ' ');
       else if (isInline(child)) collect(child, parts, length);
