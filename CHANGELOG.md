@@ -5,6 +5,7 @@
 - Translate a sentence or a word with one key: turn on "Alt translates right away" in the selection toolbar's settings, and pressing Alt (Option) with nothing selected translates what is under the mouse instead of showing the toolbar. Press Alt there again to remove the translation. In fields, and with text selected, Alt shows the toolbar as before
 - "Alt selects" above that setting picks between the two. A sentence's translation stands right below it on the page, and a word's opens in the toolbar's translation popup. The sentence around the word goes to the model too, so the word is translated in the sense it has there
 - "Alt selects" starts as a sentence, for the toolbar too. It used to start as a word; if you picked one yourself, it stays as you set it
+- Pick how page translations look: their opacity, size, color and font are in Settings → Translation → Look of translations, with a preview. The list has the fonts installed on your computer and a search box, and translations already on the page change with your pick. A color that would be hard to read on the page's background moves toward the page's text color. Until you pick something, translations look as before
 - Alt takes the whole sentence on pages whose source breaks lines in the middle of it, and before footnote marks such as Wikipedia's [1]. It used to stop there
 
 ## v0.7.4
