@@ -25,12 +25,14 @@ import { xrayOfPage } from '@/lib/xrayPage';
 import { CSSProperties, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// `sentence`: the card Alt opens, for the word under the mouse in that sentence.
+// `sentence`: the card Alt opens, for the word under the mouse in that sentence, on a page in
+// `pageLanguage`.
 export type CardSpec = {
   task: CardTask;
   style?: RewriteStyle;
   instruction?: string;
   sentence?: string;
+  pageLanguage?: string;
 };
 
 export const CARD_WIDTH = 320;
@@ -69,6 +71,7 @@ const Card = ({
   characterIndex,
   dark,
   position,
+  chrome: chromeTranslation,
   onClose,
   onContinue,
 }: {
@@ -80,6 +83,8 @@ const Card = ({
   characterIndex: number;
   dark: boolean;
   position: CSSProperties;
+  // Whether Chrome's own translator translates, where it can.
+  chrome?: { on: boolean; onChange: (on: boolean) => void };
   onClose: () => void;
   onContinue: (request: CardRequest, answer: string) => void;
 }) => {
@@ -108,6 +113,7 @@ const Card = ({
     // For a reply the site tells whether it is a mail, a comment or a chat.
     title: replying ? `${document.title} (${location.hostname})` : document.title,
     ...(translating ? { language, sentence: spec.sentence } : {}),
+    ...(chromeTranslation?.on ? { chromeFrom: spec.pageLanguage } : {}),
     ...(xray ? { xray } : {}),
     ...(q ? { question: q } : {}),
     ...(spec.style ? { style: spec.style, instruction: spec.instruction } : {}),
@@ -117,8 +123,8 @@ const Card = ({
 
   useEffect(() => {
     if (spec.task !== 'ask' && !nothingToAnswer) run();
-    // A new language asks again.
-  }, [language]);
+    // A new language or translator asks again.
+  }, [language, chromeTranslation?.on]);
 
   useEffect(() => {
     if (!notice) return;
@@ -196,8 +202,11 @@ const Card = ({
       answer?.thinking ? (
         <ThinkingLabel />
       ) : (
-        <div aria-busy="true">
+        <div aria-busy="true" className="sz:flex sz:items-center sz:gap-[8px] sz:min-h-[22px]">
           <Beat />
+          {answer?.preparing && (
+            <span className="sz:text-[13px] sz:leading-[19px] sz:text-muted">{t('meeting.preparing')}</span>
+          )}
         </div>
       );
   } else if (answer.error && !answer.text) {
@@ -361,6 +370,11 @@ const Card = ({
           <div className="sz:font-bold sz:mb-[4px] sz:break-words">{asked}</div>
         )}
         {body}
+        {answer?.sentence && (
+          <div className="sz:text-[13px] sz:leading-[19px] sz:text-muted sz:mt-[4px] sz:break-words">
+            {answer.sentence}
+          </div>
+        )}
         {notes.map((note) => (
           <div key={note} className="sz:text-[12px] sz:font-medium sz:text-muted sz:mt-[6px]">
             {note}
@@ -465,8 +479,22 @@ const Card = ({
               {notice}
             </span>
           )}
+          {chromeTranslation && (
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={chromeTranslation.on}
+              onClick={() => chromeTranslation.onChange(!chromeTranslation.on)}
+              className="sz:ml-auto sz:min-w-0 sz:min-h-[26px] sz:py-0 sz:px-[6px] sz:border-0 sz:rounded-[4px] sz:flex sz:items-center sz:gap-[6px] sz:bg-transparent sz:hover:bg-under sz:font-sans sz:text-[12px] sz:leading-[14px] sz:text-left sz:text-ink sz:cursor-pointer"
+            >
+              <span className="sz-tick">
+                <Icon name="tick" size={12} width={2.5} />
+              </span>
+              {t('selectionToolbar.altChrome')}
+            </button>
+          )}
           {!writing && (
-            <span className="sz:ml-auto">
+            <span className={chromeTranslation ? '' : 'sz:ml-auto'}>
               <IconButton
                 label={t('selectionToolbar.continueInChat')}
                 onClick={() => answer && onContinue(request(), answer.text)}

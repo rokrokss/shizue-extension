@@ -3,6 +3,7 @@ import { getCurrentLanguage } from '@/entrypoints/background/states/language';
 import { getCurrentTranslateModel } from '@/entrypoints/background/states/models';
 import { whenBackgroundStateReady } from '@/entrypoints/background/states/ready';
 import { browserControlMarkSplitter } from '@/lib/browserAgent';
+import { prepareChromeTranslator, translateOnDevice } from '@/lib/liveCaption/chromeTranslator';
 import { getModelInstance, isLocalModel, localContextLength } from '@/lib/models';
 import {
   getInitialSystemMessage,
@@ -132,6 +133,27 @@ const streamCard = async (
   if (aggregated) await trackStreamingTokenUsage(modelPreset, aggregated);
 };
 
+// A word and its sentence translated by Chrome's own translator, which knows the word alone: the
+// sentence shows which sense it has there. False when Chrome can't translate from the page's language,
+// or the page is in the reader's own: the model answers then.
+const translateWithChrome = async (
+  req: CardRequest,
+  from: string,
+  post: (message: object) => void
+) => {
+  const language = req.language ?? getCurrentLanguage();
+  // Said again each second, which also keeps the worker from stopping while the model downloads.
+  const waiting = setInterval(() => post({ preparing: true }), 1000);
+  await prepareChromeTranslator(from, language).finally(() => clearInterval(waiting));
+  const texts = [req.text, ...(req.sentence && req.sentence !== req.text ? [req.sentence] : [])];
+  const translated = await translateOnDevice(from, language, texts);
+  if (!translated || translated === texts) return false;
+  const [word, sentence] = translated;
+  post({ delta: word });
+  if (sentence) post({ sentence });
+  return true;
+};
+
 export const selectionCardPortListeners = () => {
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== PORT_SELECTION_CARD) return;
@@ -157,7 +179,9 @@ export const selectionCardPortListeners = () => {
       }
       await whenBackgroundStateReady();
       try {
-        await streamCard(msg, post, controller.signal);
+        if (!msg.chromeFrom || !(await translateWithChrome(msg, msg.chromeFrom, post))) {
+          await streamCard(msg, post, controller.signal);
+        }
         post({ done: true });
       } catch (error) {
         if (controller.signal.aborted) return;

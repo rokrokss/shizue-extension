@@ -728,6 +728,8 @@
     },
     "altTranslate": "Alt od razu tłumaczy",
     "altTranslateInfo": "Naciśnij Alt (⌥), gdy nic nie jest zaznaczone, a zamiast paska pojawi się tłumaczenie zdania lub słowa pod kursorem: zdania tuż pod nim, słowa w wyskakującym okienku. Naciśnij tam Alt ponownie, aby usunąć tłumaczenie.",
+    "altChrome": "Szybkie tłumaczenie",
+    "altChromeInfo": "Zamiast modelu AI słowo tłumaczy na Twoim komputerze wbudowane tłumaczenie Chrome, a pod spodem widać przetłumaczone zdanie: szybko i bez klucza API. Nie zna kontekstu, więc może podać inne znaczenie słowa. Za pierwszym razem Chrome pobiera model tłumaczenia danego języka.",
     "scope": "Gdzie się pokazuje",
     "scopes": {
       "all": "Wszędzie",

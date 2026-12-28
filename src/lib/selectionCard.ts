@@ -30,8 +30,10 @@ export type CardRequest = {
   title: string;
   // translate and writeTranslate: the language to write.
   language?: Language;
-  // translate, for the word under the mouse that Alt translates: the sentence it is in.
+  // translate, for the word under the mouse that Alt translates: the sentence it is in, and the
+  // language of the page's text when Chrome's own translator is to translate them.
   sentence?: string;
+  chromeFrom?: string;
   // lookup: the page's passages that mention the text, and whether they stop where the reader is.
   xray?: { passages: string; cut: boolean };
   // ask: the question. reply: what the user wants to say, if they said.

@@ -728,6 +728,8 @@
     },
     "altTranslate": "Nagsasalin agad ang Alt",
     "altTranslateInfo": "Pindutin ang Alt (⌥) nang walang napiling teksto, at sa halip na toolbar, lalabas ang salin ng pangungusap o salitang nasa ilalim ng mouse: sa mismong ilalim ang sa pangungusap, sa popup ang sa salita. Pindutin ulit ang Alt doon para alisin ang salin.",
+    "altChrome": "Mabilis na pagsasalin",
+    "altChromeInfo": "Sa halip na AI model, ang built-in na pagsasalin ng Chrome ang nagsasalin ng salita sa computer mo, at nasa ilalim nito ang salin ng pangungusap: mabilis at walang kailangang API key. Hindi nito alam ang konteksto, kaya maaaring ibang kahulugan ng salita ang lumabas. Sa unang gamit, dina-download ng Chrome ang translation model ng wika.",
     "scope": "Saan lalabas",
     "scopes": {
       "all": "Kahit saan",

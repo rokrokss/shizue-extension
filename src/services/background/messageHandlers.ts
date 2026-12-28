@@ -1,4 +1,5 @@
 import {
+  MESSAGE_CAN_CHROME_TRANSLATE,
   MESSAGE_CANCEL_NOT_STARTED_MESSAGE,
   MESSAGE_FETCH_YOUTUBE_PLAYER,
   MESSAGE_FETCH_LINK_PREVIEW,
@@ -41,6 +42,7 @@ import {
 import { openPanel, togglePanel } from '@/entrypoints/background/sidepanel';
 import { DRAG_FREE_CSS, setDragFreeInFrame } from '@/lib/dragFree';
 import { addWord, createMemo, db, getLatestMessageForThread, loadThread } from '@/lib/indexDB';
+import { canChromeTranslateInto } from '@/lib/liveCaption/chromeTranslator';
 import { parsePlayerResponse } from '@/lib/youtube';
 import { getChatModelHandler } from '@/services/background/chatModelHandler';
 import {
@@ -391,6 +393,10 @@ async function handleTranslateImage(msg: any, sendResponse: (response?: any) => 
 }
 
 // A link's preview card (components/Toggle/LinkPreview.tsx): its page, then its key lines.
+async function handleCanChromeTranslate(msg: any, sendResponse: (response?: any) => void) {
+  sendResponse(await canChromeTranslateInto(msg.language));
+}
+
 async function handleFetchLinkPreview(msg: any, sendResponse: (response?: any) => void) {
   sendResponse(await fetchLinkPreview(String(msg.url ?? '')));
 }
@@ -501,6 +507,7 @@ export const messageHandlers = {
   [MESSAGE_AGENT_STOP]: handleAgentStop,
   [MESSAGE_AGENT_RESUME]: handleAgentResume,
   [MESSAGE_FORM_FILL_PROPOSE]: handleFormFillPropose,
+  [MESSAGE_CAN_CHROME_TRANSLATE]: handleCanChromeTranslate,
   [MESSAGE_LOOKUP_WORD]: handleLookupWord,
   [MESSAGE_SAVE_WORD]: handleSaveWord,
   [MESSAGE_SAVE_MEMO]: handleSaveMemo,

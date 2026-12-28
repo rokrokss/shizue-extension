@@ -68,6 +68,9 @@ export const MESSAGE_READ_TAB_VIDEO_TRANSCRIPT = 'read_tab_video_transcript';
 // Caption overlay → background: a clicked word's meaning, and saving it to the word list.
 export const MESSAGE_LOOKUP_WORD = 'lookup_word';
 export const MESSAGE_SAVE_WORD = 'save_word';
+// Whether Chrome's own translator writes a language. Asked of the background, as pages without https
+// have no translator of their own.
+export const MESSAGE_CAN_CHROME_TRANSLATE = 'can_chrome_translate';
 // A youtube-nocookie.com embed → background: the video's player data from its youtube.com watch page.
 export const MESSAGE_FETCH_YOUTUBE_PLAYER = 'fetch_youtube_player';
 // A frame with a captioned <video> asks for the caption script (entrypoints/track-detector.content).
@@ -162,13 +165,15 @@ export const STORAGE_NETFLIX_CAPTION_DISPLAY = 'NETFLIX_CAPTION_DISPLAY';
 export const STORAGE_NETFLIX_AUTO_ACTIVATE = 'NETFLIX_AUTO_ACTIVATE';
 export const STORAGE_TOGGLE_HIDDEN_SITE_LIST = 'TOGGLE_HIDDEN_SITE_LIST';
 // The selection toolbar (hooks/selectionToolbar.ts): whether selecting text shows it, how and where,
-// what Alt selects under the mouse, whether it translates text being read right away, the language text
-// being written is translated into, and the sites it is off on.
+// what Alt selects under the mouse, whether it translates text being read right away, whether Chrome's
+// own translator does that for a word, the language text being written is translated into, and the
+// sites it is off on.
 export const STORAGE_SELECTION_TOOLBAR = 'SELECTION_TOOLBAR';
 export const STORAGE_SELECTION_TOOLBAR_MODE = 'SELECTION_TOOLBAR_MODE';
 export const STORAGE_SELECTION_TOOLBAR_SCOPE = 'SELECTION_TOOLBAR_SCOPE';
 export const STORAGE_SELECTION_TOOLBAR_ALT_UNIT = 'SELECTION_TOOLBAR_ALT_UNIT';
 export const STORAGE_SELECTION_TOOLBAR_ALT_TRANSLATE = 'SELECTION_TOOLBAR_ALT_TRANSLATE';
+export const STORAGE_SELECTION_TOOLBAR_ALT_CHROME = 'SELECTION_TOOLBAR_ALT_CHROME';
 export const STORAGE_SELECTION_WRITE_LANGUAGE = 'SELECTION_WRITE_LANGUAGE';
 export const STORAGE_SELECTION_TOOLBAR_HIDDEN_SITES = 'SELECTION_TOOLBAR_HIDDEN_SITES';
 export const STORAGE_PAGE_TRANSLATION_MODE = 'PAGE_TRANSLATION_MODE';

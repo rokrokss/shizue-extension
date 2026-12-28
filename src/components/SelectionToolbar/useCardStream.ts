@@ -7,6 +7,10 @@ export type CardAnswer = {
   text: string;
   // The model is thinking before it writes.
   thinking: boolean;
+  // Chrome downloads its translation model, once for a language.
+  preparing: boolean;
+  // Under a word Chrome translated: its sentence, translated too.
+  sentence?: string;
   done: boolean;
   error?: string;
   errorCode?: string;
@@ -14,7 +18,13 @@ export type CardAnswer = {
   truncated: boolean;
 };
 
-const EMPTY: CardAnswer = { text: '', thinking: false, done: false, truncated: false };
+const EMPTY: CardAnswer = {
+  text: '',
+  thinking: false,
+  preparing: false,
+  done: false,
+  truncated: false,
+};
 
 // A card's answer, streamed from the background (services/background/selectionCard.ts). A new
 // request, or the card closing, stops the one before.
@@ -48,6 +58,8 @@ export const useCardStream = () => {
         if (message.delta)
           update((prev) => ({ ...prev, thinking: false, text: prev.text + message.delta }));
         else if (message.thinking) update((prev) => ({ ...prev, thinking: true }));
+        else if (message.preparing) update((prev) => ({ ...prev, preparing: true }));
+        else if (message.sentence) update((prev) => ({ ...prev, sentence: message.sentence }));
         else if (message.contextTruncated) update((prev) => ({ ...prev, truncated: true }));
         else if (message.done) {
           update((prev) => ({ ...prev, thinking: false, done: true }));

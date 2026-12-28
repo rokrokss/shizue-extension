@@ -728,6 +728,8 @@
     },
     "altTranslate": "Alt translates right away",
     "altTranslateInfo": "Press Alt (⌥) with nothing selected, and the sentence or word under the mouse is translated instead of showing the toolbar: a sentence right below it on the page, a word in a popup. Press Alt there again to remove the translation.",
+    "altChrome": "Quick translation",
+    "altChromeInfo": "A word is translated by Chrome’s built-in translation on your computer, with its sentence below: quick, and with no API key. It doesn’t know the context, so a word can get another of its senses. Chrome downloads a language’s translation model the first time.",
     "scope": "Where",
     "scopes": {
       "all": "Everywhere",

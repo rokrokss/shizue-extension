@@ -728,6 +728,8 @@
     },
     "altTranslate": "Alt hutafsiri mara moja",
     "altTranslateInfo": "Bonyeza Alt (⌥) bila kuchagua chochote, na badala ya upau wa zana utaona tafsiri ya sentensi au neno lililo chini ya kipanya: ya sentensi chini yake, ya neno kwenye dirisha ibukizi. Bonyeza Alt hapo tena ili kuondoa tafsiri.",
+    "altChrome": "Tafsiri ya haraka",
+    "altChromeInfo": "Badala ya modeli ya AI, tafsiri iliyojengwa ndani ya Chrome hutafsiri neno kwenye kompyuta yako na kuonyesha tafsiri ya sentensi chini yake: ni ya haraka na haihitaji ufunguo wa API. Haijui muktadha, kwa hiyo inaweza kutoa maana nyingine ya neno. Mara ya kwanza, Chrome hupakua modeli ya tafsiri ya lugha hiyo.",
     "scope": "Mahali",
     "scopes": {
       "all": "Kila mahali",

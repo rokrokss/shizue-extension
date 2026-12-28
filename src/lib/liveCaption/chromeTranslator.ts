@@ -7,8 +7,10 @@ import { debugLog } from '@/logs';
 // an LLM gets, and drops clauses more often.
 
 type ChromeTranslator = { translate: (text: string) => Promise<string> };
+type LanguagePair = { sourceLanguage: string; targetLanguage: string };
 type TranslatorStatic = {
-  create: (options: { sourceLanguage: string; targetLanguage: string }) => Promise<ChromeTranslator>;
+  availability: (pair: LanguagePair) => Promise<string>;
+  create: (pair: LanguagePair) => Promise<ChromeTranslator>;
 };
 
 // Looked up on each call, like the speech recognizer: tests install a stand-in after this loads.
@@ -44,6 +46,17 @@ const LANGUAGE_TAGS: Record<Language, string> = {
   Thai_ภาษาไทย: 'th',
 };
 
+// Whether it translates into the language at all, asked from English or, into English, from Spanish.
+export const canChromeTranslateInto = async (target: Language): Promise<boolean> => {
+  if (!isChromeTranslatorSupported()) return false;
+  const targetLanguage = LANGUAGE_TAGS[target];
+  const sourceLanguage = targetLanguage === 'en' ? 'es' : 'en';
+  const availability = await translatorClass()!
+    .availability({ sourceLanguage, targetLanguage })
+    .catch(() => 'unavailable');
+  return availability !== 'unavailable';
+};
+
 // The stream's language, a speech recognition tag ('en-US', 'cmn-Hans-CN'), as BCP 47.
 const sourceTag = (speechLanguage: string) => {
   if (speechLanguage.startsWith('cmn-Hans')) return 'zh';
@@ -67,8 +80,8 @@ const pairOf = (speechLanguage: string, target: Language) => {
   return { source, target: targetTag, key: `${source}>${targetTag}` };
 };
 
-// Downloading a model needs a recent click, so call this from one (activating, or changing the
-// language or engine). A pair that failed is tried again.
+// Downloading a model from a page needs a recent click, so call this from one (activating, or changing
+// the language or engine). The background needs none. A pair that failed is tried again.
 export const prepareChromeTranslator = (speechLanguage: string, target: Language): Promise<void> => {
   const pair = pairOf(speechLanguage, target);
   if (pair.source === pair.target || ready.has(pair.key)) return Promise.resolve();

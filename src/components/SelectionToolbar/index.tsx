@@ -24,6 +24,7 @@ import { useThemeValue } from '@/hooks/layout';
 import { useAnyModelAvailable } from '@/hooks/models';
 import {
   useSelectionToolbar,
+  useSelectionToolbarAltChrome,
   useSelectionToolbarAltTranslate,
   useSelectionToolbarAltUnit,
   useSelectionToolbarHiddenSites,
@@ -55,6 +56,7 @@ import { clamp, keepInWindow, placeToolbar, viewport } from '@/lib/selectionPlac
 import {
   canTranslateInPlace,
   clearSentenceTranslations,
+  languageAround,
   sentenceContext,
   toggleSentenceTranslation,
 } from '@/lib/sentenceTranslator';
@@ -173,6 +175,7 @@ const SelectionToolbar = () => {
   const [scope] = useSelectionToolbarScope();
   const [altUnit] = useSelectionToolbarAltUnit();
   const [altTranslate] = useSelectionToolbarAltTranslate();
+  const altChrome = useSelectionToolbarAltChrome();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [writeLanguage, setWriteLanguage] = useSelectionWriteLanguage();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -208,8 +211,9 @@ const SelectionToolbar = () => {
     scope,
     altUnit,
     hiddenSites,
-    // Without a model the toolbar shows, whose tools open the side panel to connect one.
-    altTranslate: altTranslate && anyModelAvailable,
+    // Without a model or Chrome's translator the toolbar shows, whose tools open the side panel to
+    // connect a model.
+    altTranslate: altTranslate && (anyModelAvailable || altChrome.on),
     translate: (range: Range, sentence?: Range) =>
       sentence
         ? void translateWord(range, sentence)
@@ -448,7 +452,7 @@ const SelectionToolbar = () => {
 
   const openCard = (spec: CardSpec) => {
     // Without a model to answer, the side panel shows how to connect one, as the toggle does.
-    if (!anyModelAvailable) {
+    if (!anyModelAvailable && !(spec.sentence !== undefined && altChrome.on)) {
       openPanel();
       close();
       return;
@@ -463,12 +467,15 @@ const SelectionToolbar = () => {
   // The word's translation stands in a card, as the toolbar's does. Alt over the word again closes it.
   const translateWord = async (range: Range, sentence: Range) => {
     if (selected && withinSelection({ kind: 'range', range }, selected)) return close();
-    const context = await sentenceContext(sentence);
+    const [context, language] = await Promise.all([
+      sentenceContext(sentence),
+      languageAround(sentence),
+    ]);
     // The page took the text away while Alt was down.
     if (range.collapsed) return;
     selectText({ kind: 'range', range });
     setSelected({ text: range.toString(), edit: null, range, field: null });
-    openCard({ task: 'translate', sentence: context });
+    openCard({ task: 'translate', sentence: context, pageLanguage: language });
   };
 
   // "Draft a reply" in a field's context menu.
@@ -817,6 +824,15 @@ const SelectionToolbar = () => {
           characterIndex={characterIndex}
           dark={dark}
           position={place}
+          chrome={
+            card.sentence !== undefined && altChrome.offered
+              ? {
+                  on: altChrome.on,
+                  // Without a model there is no other translator: the side panel connects one.
+                  onChange: anyModelAvailable ? altChrome.setOn : openPanel,
+                }
+              : undefined
+          }
           onClose={close}
           onContinue={continueInChat}
         />

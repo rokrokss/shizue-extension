@@ -728,6 +728,8 @@
     },
     "altTranslate": "Alt übersetzt sofort",
     "altTranslateInfo": "Drücke Alt (⌥), ohne etwas zu markieren: Statt der Leiste erscheint die Übersetzung des Satzes oder Wortes unter der Maus, bei einem Satz direkt darunter, bei einem Wort in einem Pop-up. Drücke dort noch einmal Alt, um die Übersetzung zu entfernen.",
+    "altChrome": "Schnellübersetzung",
+    "altChromeInfo": "Statt des KI-Modells übersetzt die integrierte Chrome-Übersetzung das Wort auf deinem Computer und zeigt darunter den übersetzten Satz: schnell und ohne API-Schlüssel. Sie kennt den Zusammenhang nicht, daher kann eine andere Bedeutung des Wortes erscheinen. Beim ersten Mal lädt Chrome das Übersetzungsmodell der Sprache.",
     "scope": "Wo anzeigen",
     "scopes": {
       "all": "Überall",

@@ -1,11 +1,12 @@
 import { Group, KeptRow, PickRow, SwitchRow } from '@/components/Parts/Rows';
 import { useSelectedProvider } from '@/components/Setting/providers';
 import { type Language, useTranslateTargetLanguage } from '@/hooks/language';
-import { useModelOptions, useTranslateModel } from '@/hooks/models';
+import { useAnyModelAvailable, useModelOptions, useTranslateModel } from '@/hooks/models';
 import {
   type SelectionToolbarMode,
   type SelectionToolbarScope,
   useSelectionToolbar,
+  useSelectionToolbarAltChrome,
   useSelectionToolbarAltTranslate,
   useSelectionToolbarAltUnit,
   useSelectionToolbarHiddenSites,
@@ -28,6 +29,8 @@ const SelectionToolbarSettings = ({ compact }: { compact?: boolean }) => {
   const [scope, setScope] = useSelectionToolbarScope();
   const [altUnit, setAltUnit] = useSelectionToolbarAltUnit();
   const [altTranslate, setAltTranslate] = useSelectionToolbarAltTranslate();
+  const altChrome = useSelectionToolbarAltChrome();
+  const anyModelAvailable = useAnyModelAvailable();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [translateModel, setTranslateModel] = useTranslateModel();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -69,6 +72,16 @@ const SelectionToolbarSettings = ({ compact }: { compact?: boolean }) => {
         onChange={setAltTranslate}
         disabled={!enabled}
       />
+      {altChrome.offered ? (
+        <SwitchRow
+          label={t('selectionToolbar.altChrome')}
+          info={t('selectionToolbar.altChromeInfo')}
+          checked={altChrome.on}
+          onChange={altChrome.setOn}
+          // Without a model there is no other translator.
+          disabled={!enabled || !anyModelAvailable}
+        />
+      ) : null}
       <PickRow<SelectionToolbarScope>
         label={t('selectionToolbar.scope')}
         value={scope}

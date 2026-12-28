@@ -8,6 +8,7 @@ import { STORAGE_TRANSLATION_MASK_PRIVATE } from '@/config/constants';
 import type { Language } from '@/hooks/language';
 import { pageContext, PLACEHOLDER_RE, PRESERVED_SELECTOR, translationSource } from '@/lib/html';
 import { blockOf, isFootnote, isInline } from '@/lib/textAtPoint';
+import { detectLanguage } from '@/lib/textLanguage';
 import { translationService } from '@/services/translationService';
 
 // Alt over a sentence being read, when it is set to translate in place (components/SelectionToolbar,
@@ -154,6 +155,20 @@ export const sentenceContext = async (sentence: Range) => {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, MAX_SENTENCE);
+};
+
+// The language of the page's text there, for Chrome's translator. Few words tell little, so they are
+// read with what stands around them.
+const ENOUGH_TO_TELL = 200;
+export const languageAround = async (range: Range) => {
+  const known = await detectLanguage(range.toString());
+  if (known) return known;
+  let around = blockOf(range.endContainer) as HTMLElement | null;
+  while (around?.parentElement && (around.innerText ?? '').length < ENOUGH_TO_TELL) {
+    around = around.parentElement;
+  }
+  const { languages } = await chrome.i18n.detectLanguage((around?.innerText ?? '').slice(0, 2000));
+  return languages[0]?.language ?? (document.documentElement.lang || 'en');
 };
 
 export const toggleSentenceTranslation = (
