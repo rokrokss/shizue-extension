@@ -7,6 +7,7 @@
 - "Alt selects" starts as a sentence, for the toolbar too. It used to start as a word; if you picked one yourself, it stays as you set it
 - Pick how page translations look: their opacity, size, color and font are in Settings → Translation → Look of translations, with a preview. The list has the fonts installed on your computer and a search box, and translations already on the page change with your pick. A color that would be hard to read on the page's background moves toward the page's text color. Until you pick something, translations look as before
 - Alt takes the whole sentence on pages whose source breaks lines in the middle of it, and before footnote marks such as Wikipedia's [1]. It used to stop there
+- Page translation shows in small tags such as those in Figma's release notes, whose box gives its own text no size. With "Translation only" the tags were left empty, and beside the original they looked skipped
 
 ## v0.7.4
 
