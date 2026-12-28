@@ -27,10 +27,22 @@ export const segmentAt = (text: string, index: number, unit: TextUnit, locale?: 
   return { start, end: start + trimmed.length };
 };
 
-const isInline = (element: Element) => {
+export const isInline = (element: Element) => {
   const display = getComputedStyle(element).display;
   return display.startsWith('inline') || display === 'contents';
 };
+
+// The block whose text the node is part of.
+export const blockOf = (node: Node) => {
+  let block = node.parentElement;
+  while (block && block !== document.body && isInline(block)) block = block.parentElement;
+  return block;
+};
+
+// A note's mark, such as Wikipedia's [1]: it is no part of the sentence it follows, which would
+// otherwise end inside its brackets.
+export const isFootnote = (element: Element) =>
+  element.localName === 'sup' && /^\s*\[.*\]\s*$/s.test(element.textContent ?? '');
 
 const SKIPPED = new Set(['script', 'style', 'noscript', 'template', 'textarea', 'select']);
 
@@ -41,12 +53,15 @@ const collect = (element: Element, parts: Part[], length = { value: 0 }) => {
     parts.push({ node, start: length.value, text });
     length.value += text.length;
   };
+  // A line break in the page's source ends no sentence unless the page shows it.
+  const breaks = /^(pre|break-spaces)/.test(getComputedStyle(element).whiteSpace);
   for (const child of Array.from(element.childNodes)) {
-    if (child instanceof Text) push(child, child.data);
+    if (child instanceof Text) push(child, breaks ? child.data : child.data.replace(/[\r\n]/g, ' '));
     else if (child instanceof HTMLBRElement) push(null, '\n');
     else if (child instanceof Element && !SKIPPED.has(child.localName)) {
       if (getComputedStyle(child).display === 'none') continue;
-      if (isInline(child)) collect(child, parts, length);
+      if (isFootnote(child)) push(null, ' ');
+      else if (isInline(child)) collect(child, parts, length);
       else push(null, '\n');
     }
   }
@@ -96,8 +111,7 @@ export const textAtPoint = (x: number, y: number, unit: TextUnit): TextAtPoint |
       : -1;
   if (index < 0) return null;
 
-  let block = node.parentElement;
-  while (block && block !== document.body && isInline(block)) block = block.parentElement;
+  const block = blockOf(node);
   if (!block) return null;
   const parts = collect(block, []);
   const part = parts.find((p) => p.node === node);

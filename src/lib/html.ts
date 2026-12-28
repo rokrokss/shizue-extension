@@ -1,4 +1,17 @@
+import type { PageContext } from '@/lib/prompts';
 import { splitSensitive } from '@/lib/sensitiveText';
+
+// What the page is about, for the prompt: read for each batch, since a single-page app changes it.
+export const pageContext = (): PageContext => {
+  const description = document
+    .querySelector<HTMLMetaElement>('meta[name="description"], meta[property="og:description"]')
+    ?.content?.trim();
+  return {
+    title: document.title.trim().slice(0, 200),
+    description: description ? description.slice(0, 300) : undefined,
+    site: location.hostname,
+  };
+};
 
 export const TEXT_ELEMENTS = [
   'SPAN',

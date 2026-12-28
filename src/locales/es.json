@@ -710,6 +710,8 @@
       "sentence": "Oración",
       "word": "Palabra"
     },
+    "altTranslate": "Alt traduce en el sitio",
+    "altTranslateInfo": "Pulsa Alt (⌥) sin nada seleccionado y la oración bajo el ratón se traduce justo debajo, en la página. Pulsa Alt ahí otra vez para quitar la traducción.",
     "scope": "Dónde aparece",
     "scopes": {
       "all": "En todas partes",

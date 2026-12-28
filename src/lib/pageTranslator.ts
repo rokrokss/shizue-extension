@@ -9,9 +9,15 @@ import {
   STORAGE_TRANSLATION_MASK_PRIVATE,
 } from '@/config/constants';
 import { Language } from '@/hooks/language';
-import { PRESERVED_SELECTOR, TEXT_ELEMENTS, translatableText, translationSource } from '@/lib/html';
+import {
+  pageContext,
+  PRESERVED_SELECTOR,
+  TEXT_ELEMENTS,
+  translatableText,
+  translationSource,
+} from '@/lib/html';
 import { isLocalModel } from '@/lib/modelRegistry';
-import type { PageContext } from '@/lib/prompts';
+import { clearSentenceTranslations } from '@/lib/sentenceTranslator';
 import { SiteRule, siteRule, UI_SELECTOR } from '@/lib/siteRules';
 import { isInLanguage } from '@/lib/textLanguage';
 import type { TranslationFailure } from '@/lib/translationFailure';
@@ -87,6 +93,8 @@ export class PageTranslator {
     if (!this.cachedTranslations.has(targetLanguage)) {
       this.cachedTranslations.set(targetLanguage, new Map());
     }
+    // A paragraph with one in it would count as translated.
+    clearSentenceTranslations();
     this.startObserving();
     this.translateVisibleElements();
     if (window === window.top) this.syncFrames();
@@ -368,18 +376,6 @@ export class PageTranslator {
     this.processTranslationQueue();
   };
 
-  // What the page is about, for the prompt: read for each batch, since a single-page app changes it.
-  private pageContext(): PageContext {
-    const description = document
-      .querySelector<HTMLMetaElement>('meta[name="description"], meta[property="og:description"]')
-      ?.content?.trim();
-    return {
-      title: document.title.trim().slice(0, 200),
-      description: description ? description.slice(0, 300) : undefined,
-      site: location.hostname,
-    };
-  }
-
   private createTranslationBatches(
     items: { element: Element; text: string }[]
   ): { elements: Element[]; texts: string[] }[] {
@@ -546,7 +542,7 @@ export class PageTranslator {
     try {
       const translatedTextResult = await translationService.translateHtmlTextBatch(
         validTextsForApi,
-        this.pageContext(),
+        pageContext(),
         controller.signal
       );
 

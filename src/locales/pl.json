@@ -710,6 +710,8 @@
       "sentence": "Zdanie",
       "word": "Słowo"
     },
+    "altTranslate": "Alt tłumaczy w miejscu",
+    "altTranslateInfo": "Naciśnij Alt (⌥), gdy nic nie jest zaznaczone, a tłumaczenie zdania pod kursorem pojawi się na stronie tuż pod nim. Naciśnij tam Alt ponownie, aby usunąć tłumaczenie.",
     "scope": "Gdzie się pokazuje",
     "scopes": {
       "all": "Wszędzie",

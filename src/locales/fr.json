@@ -710,6 +710,8 @@
       "sentence": "Phrase",
       "word": "Mot"
     },
+    "altTranslate": "Alt traduit sur place",
+    "altTranslateInfo": "Appuyez sur Alt (⌥) sans rien sélectionner : la phrase sous la souris est traduite juste en dessous, dans la page. Appuyez de nouveau sur Alt au même endroit pour retirer la traduction.",
     "scope": "Où l’afficher",
     "scopes": {
       "all": "Partout",

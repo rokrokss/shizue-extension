@@ -3,6 +3,7 @@ import Face from '@/components/Character/Face';
 import Icon, { type IconName } from '@/components/Parts/Icon';
 import Notice from '@/components/Parts/Notice';
 import { PickRow, SwitchRow } from '@/components/Parts/Rows';
+import { translationLabels } from '@/components/Translation/ShizueTranslationOverlay';
 import {
   MESSAGE_CONTEXT_MENU_DESCRIBE_IMAGE,
   MESSAGE_CONTEXT_MENU_EXTRACT_IMAGE_TEXT,
@@ -375,13 +376,7 @@ const Toggle = () => {
     if (isTranslationActive) {
       getPageTranslator().deactivate();
     } else {
-      getPageTranslator().activate(targetLanguage as Language, {
-        failed: t('pageTranslation.failed'),
-        retry: t('pageTranslation.retry'),
-        key: t('pageTranslation.failedKey'),
-        limit: t('pageTranslation.failedLimit'),
-        connection: t('pageTranslation.failedConnection'),
-      });
+      getPageTranslator().activate(targetLanguage as Language, translationLabels(t));
     }
 
     setIsTranslationActive(!isTranslationActive);

@@ -710,6 +710,8 @@
       "sentence": "Câu",
       "word": "Từ"
     },
+    "altTranslate": "Alt dịch ngay tại chỗ",
+    "altTranslateInfo": "Nhấn Alt (⌥) khi chưa chọn gì, câu dưới con trỏ chuột sẽ được dịch ngay bên dưới nó trên trang. Nhấn Alt ở đó lần nữa để bỏ bản dịch.",
     "scope": "Nơi hiển thị",
     "scopes": {
       "all": "Mọi nơi",

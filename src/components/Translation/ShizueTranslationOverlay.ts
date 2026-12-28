@@ -5,6 +5,7 @@ import { restorePlaceholders, TEXT_ELEMENTS } from '@/lib/html';
 import { translationAttributes } from '@/lib/language';
 import type { TranslationFailure } from '@/lib/translationFailure';
 import DOMPurify from 'dompurify';
+import type { TFunction } from 'i18next';
 
 // Translations are LLM output derived from page content, so a prompt injection on the page could
 // return active HTML. Keep only inline formatting, and the paragraphs of an element a site rule
@@ -23,6 +24,7 @@ const sanitizeTranslation = (html: string) =>
   });
 
 const TAG_NAME = 'shizue-translation-overlay';
+export const TRANSLATION_TAG = TAG_NAME;
 const overlays = new WeakMap<Element, ShizueTranslationOverlay>();
 
 // "Translation only" hides the original with CSS and never removes it: the page element gets this
@@ -94,6 +96,14 @@ let labels: TranslationLabels = { failed: 'Not translated', retry: 'Try again' }
 export const setTranslationLabels = (next: TranslationLabels | undefined) => {
   if (next) labels = next;
 };
+
+export const translationLabels = (t: TFunction): TranslationLabels => ({
+  failed: t('pageTranslation.failed'),
+  retry: t('pageTranslation.retry'),
+  key: t('pageTranslation.failedKey'),
+  limit: t('pageTranslation.failedLimit'),
+  connection: t('pageTranslation.failedConnection'),
+});
 
 // The rules for page elements go into each tree holding a translation that needs them: shadow roots
 // don't see the document's styles.
@@ -194,7 +204,12 @@ export class ShizueTranslationOverlay {
   // The page element hidden behind this translation.
   private hiddenHost: Element | null = null;
 
-  private constructor(readonly element: HTMLElement) {}
+  // `sentence`: under one sentence of the page element's text (lib/sentenceTranslator.ts), which
+  // stays on show in every mode.
+  private constructor(
+    readonly element: HTMLElement,
+    private readonly sentence: boolean
+  ) {}
 
   // The page element is as it was before its translation (the page took the translation away).
   static showOriginal(host: Element) {
@@ -208,12 +223,18 @@ export class ShizueTranslationOverlay {
     if (style.getPropertyValue(MAX_WIDTH)) style.removeProperty(MAX_WIDTH);
   }
 
-  static attach(parent: Element, language: Language | null): ShizueTranslationOverlay {
+  // At the end of the element, or for a sentence's translation right after the child it ends with.
+  static attach(
+    parent: Element,
+    language: Language | null,
+    sentenceEnd?: ChildNode
+  ): ShizueTranslationOverlay {
     watchMode();
-    const overlay = new ShizueTranslationOverlay(document.createElement(TAG_NAME));
+    const overlay = new ShizueTranslationOverlay(document.createElement(TAG_NAME), !!sentenceEnd);
     if (language) Object.assign(overlay.element, translationAttributes(language));
     overlays.set(overlay.element, overlay);
-    parent.appendChild(overlay.element);
+    if (sentenceEnd) sentenceEnd.after(overlay.element);
+    else parent.appendChild(overlay.element);
     overlay.placeUnder(parent);
     overlay.render();
     return overlay;
@@ -257,6 +278,7 @@ export class ShizueTranslationOverlay {
   applyMode() {
     this.hide(
       translationOnly &&
+        !this.sentence &&
         !this.isLoading &&
         !this.hasError &&
         this.translatedText.trim() !== '' &&
@@ -290,6 +312,7 @@ export class ShizueTranslationOverlay {
     const parentElement = el.parentElement;
     if (!parentElement) return;
     if (
+      !this.sentence &&
       TEXT_ELEMENTS.includes(parentElement.tagName) &&
       window.getComputedStyle(parentElement).display === 'inline'
     ) {

@@ -58,16 +58,18 @@ export const SwitchRow = ({
   info,
   checked,
   onChange,
+  disabled,
 }: {
   label: string;
   info?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  disabled?: boolean;
 }) => {
   const id = useId();
   return (
     <Row label={label} info={info} htmlFor={id}>
-      <Switch id={id} checked={checked} onChange={onChange} />
+      <Switch id={id} checked={checked} onChange={onChange} disabled={disabled} />
     </Row>
   );
 };

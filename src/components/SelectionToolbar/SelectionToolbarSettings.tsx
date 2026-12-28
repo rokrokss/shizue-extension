@@ -6,6 +6,7 @@ import {
   type SelectionToolbarMode,
   type SelectionToolbarScope,
   useSelectionToolbar,
+  useSelectionToolbarAltTranslate,
   useSelectionToolbarAltUnit,
   useSelectionToolbarHiddenSites,
   useSelectionToolbarMode,
@@ -26,6 +27,7 @@ const SelectionToolbarSettings = ({ compact }: { compact?: boolean }) => {
   const [mode, setMode] = useSelectionToolbarMode();
   const [scope, setScope] = useSelectionToolbarScope();
   const [altUnit, setAltUnit] = useSelectionToolbarAltUnit();
+  const [altTranslate, setAltTranslate] = useSelectionToolbarAltTranslate();
   const [hiddenSites, setHiddenSites] = useSelectionToolbarHiddenSites();
   const [translateModel, setTranslateModel] = useTranslateModel();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -59,6 +61,13 @@ const SelectionToolbarSettings = ({ compact }: { compact?: boolean }) => {
           value,
           label: t(`selectionToolbar.altUnits.${value}`),
         }))}
+      />
+      <SwitchRow
+        label={t('selectionToolbar.altTranslate')}
+        info={t('selectionToolbar.altTranslateInfo')}
+        checked={altTranslate}
+        onChange={setAltTranslate}
+        disabled={!enabled}
       />
       <PickRow<SelectionToolbarScope>
         label={t('selectionToolbar.scope')}

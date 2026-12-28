@@ -710,6 +710,8 @@
       "sentence": "句子",
       "word": "詞語"
     },
+    "altTranslate": "按 Alt 就地翻譯",
+    "altTranslateInfo": "未選取文字時按 Alt（⌥），滑鼠所指的句子會在網頁中就地翻譯，譯文顯示在原句正下方。在同一句上再按一次即可移除譯文。",
     "scope": "顯示位置",
     "scopes": {
       "all": "所有地方",

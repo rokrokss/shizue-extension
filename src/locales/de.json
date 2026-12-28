@@ -710,6 +710,8 @@
       "sentence": "Satz",
       "word": "Wort"
     },
+    "altTranslate": "Alt übersetzt direkt im Text",
+    "altTranslateInfo": "Drücke Alt (⌥), ohne etwas zu markieren: Der Satz unter der Maus wird auf der Seite direkt darunter übersetzt. Drücke dort noch einmal Alt, um die Übersetzung zu entfernen.",
     "scope": "Wo anzeigen",
     "scopes": {
       "all": "Überall",

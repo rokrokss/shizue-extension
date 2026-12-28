@@ -1,5 +1,6 @@
 import {
   STORAGE_SELECTION_TOOLBAR,
+  STORAGE_SELECTION_TOOLBAR_ALT_TRANSLATE,
   STORAGE_SELECTION_TOOLBAR_ALT_UNIT,
   STORAGE_SELECTION_TOOLBAR_HIDDEN_SITES,
   STORAGE_SELECTION_TOOLBAR_MODE,
@@ -40,6 +41,13 @@ export const selectionToolbarAltUnitAtom = atomWithChromeStorage<TextUnit>(
   'word'
 );
 
+// Whether pressing Alt over text being read, with none selected, translates the sentence under the
+// mouse in place (lib/sentenceTranslator.ts) and shows no toolbar.
+export const selectionToolbarAltTranslateAtom = atomWithChromeStorage<boolean>(
+  STORAGE_SELECTION_TOOLBAR_ALT_TRANSLATE,
+  false
+);
+
 // The language a field's translate card translates writing into: the one picked in it last time.
 export const selectionWriteLanguageAtom = atomWithChromeStorage<Language>(
   STORAGE_SELECTION_WRITE_LANGUAGE,
@@ -55,6 +63,7 @@ export const useSelectionToolbar = () => useAtom(selectionToolbarAtom);
 export const useSelectionToolbarMode = () => useAtom(selectionToolbarModeAtom);
 export const useSelectionToolbarScope = () => useAtom(selectionToolbarScopeAtom);
 export const useSelectionToolbarAltUnit = () => useAtom(selectionToolbarAltUnitAtom);
+export const useSelectionToolbarAltTranslate = () => useAtom(selectionToolbarAltTranslateAtom);
 export const useSelectionWriteLanguage = () => useAtom(selectionWriteLanguageAtom);
 export const useSelectionWriteLanguageValue = () => useAtomValue(selectionWriteLanguageAtom);
 export const useSelectionToolbarHiddenSites = () => useAtom(selectionToolbarHiddenSitesAtom);

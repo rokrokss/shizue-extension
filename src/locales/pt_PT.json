@@ -710,6 +710,8 @@
       "sentence": "Frase",
       "word": "Palavra"
     },
+    "altTranslate": "Alt traduz no local",
+    "altTranslateInfo": "Prima Alt (⌥) sem nada selecionado e a frase sob o rato é traduzida logo abaixo, na página. Prima Alt aí de novo para remover a tradução.",
     "scope": "Onde aparece",
     "scopes": {
       "all": "Em todo o lado",

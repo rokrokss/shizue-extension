@@ -710,6 +710,8 @@
       "sentence": "Pangungusap",
       "word": "Salita"
     },
+    "altTranslate": "Nagsasalin agad ang Alt",
+    "altTranslateInfo": "Pindutin ang Alt (⌥) nang walang napiling teksto, at isasalin sa mismong ilalim nito sa page ang pangungusap na nasa ilalim ng mouse. Pindutin ulit ang Alt doon para alisin ang salin.",
     "scope": "Saan lalabas",
     "scopes": {
       "all": "Kahit saan",

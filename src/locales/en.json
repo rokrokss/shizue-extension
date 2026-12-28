@@ -710,6 +710,8 @@
       "sentence": "Sentence",
       "word": "Word"
     },
+    "altTranslate": "Alt translates in place",
+    "altTranslateInfo": "Press Alt (⌥) with nothing selected, and the sentence under the mouse is translated right below it on the page. Press Alt there again to remove the translation.",
     "scope": "Where",
     "scopes": {
       "all": "Everywhere",

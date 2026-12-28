@@ -710,6 +710,8 @@
       "sentence": "문장",
       "word": "단어"
     },
+    "altTranslate": "Alt로 바로 아래에 번역",
+    "altTranslateInfo": "선택한 글이 없을 때 Alt(⌥)를 누르면 마우스 아래 문장이 페이지에서 바로 밑에 번역됩니다. 같은 문장에서 다시 누르면 번역이 사라집니다.",
     "scope": "보이는 곳",
     "scopes": {
       "all": "모든 곳",

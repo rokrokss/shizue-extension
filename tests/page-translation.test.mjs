@@ -505,6 +505,166 @@ run().then(() => { document.body.dataset.result = 'passed'; }, (error) => {
 });
 `;
 
+const sentenceTest = `
+import { getPageTranslator } from './src/lib/pageTranslator';
+import { canTranslateInPlace, clearSentenceTranslations, toggleSentenceTranslation } from './src/lib/sentenceTranslator';
+import { textAtPoint } from './src/lib/textAtPoint';
+
+const check = (ok, message) => { if (!ok) throw new Error(message); };
+const equal = (actual, expected, message) =>
+  check(actual === expected, message + ': ' + JSON.stringify(actual) + ' is not ' + JSON.stringify(expected));
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const page = document.getElementById('page');
+const TAG = 'shizue-translation-overlay';
+const overlays = () => Array.from(document.querySelectorAll(TAG));
+const labels = { failed: 'Not translated', retry: 'Try again' };
+
+// Where the words are on the screen.
+const rectOf = (words) => {
+  const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const { data } = walker.currentNode;
+    if (!data.includes(words)) continue;
+    const range = document.createRange();
+    range.setStart(walker.currentNode, data.indexOf(words));
+    range.setEnd(walker.currentNode, data.indexOf(words) + words.length);
+    return range.getBoundingClientRect();
+  }
+  throw new Error('Not on the page: ' + words);
+};
+// What Alt does over the words.
+const alt = async (words) => {
+  const rect = rectOf(words);
+  const found = textAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 'sentence');
+  check(found?.kind === 'range', 'No sentence at ' + words);
+  toggleSentenceTranslation(found.range, 'Korean_한국어', labels);
+  await wait(50);
+};
+const show = (html) => { clearSentenceTranslations(); page.innerHTML = html; fixture.batches.length = 0; return page.firstElementChild; };
+// The lines of the block in order, translations included.
+const linesOf = (element) => element.innerText.split('\\n').map((line) => line.trim()).filter(Boolean);
+const THREE = 'The last train leaves at midnight. Nobody waits for it. The station closes after.';
+
+const tests = {
+  async 'A sentence in the middle of a paragraph has its translation right under it'() {
+    const p = show('<p>' + THREE + '</p>');
+    const node = p.firstChild;
+    await alt('waits');
+    equal(fixture.batches.flat().join('|'), 'Nobody waits for it.', 'sent');
+    equal(linesOf(p).join('|'), 'The last train leaves at midnight. Nobody waits for it.|KO: Nobody waits for it.|The station closes after.', 'lines');
+    check(rectOf('KO: Nobody').top >= rectOf('waits').bottom - 1, 'The translation is not under its sentence');
+    check(rectOf('The station').top >= rectOf('KO: Nobody').bottom - 1, 'The rest is not under the translation');
+    // Alt before and after it, in what was cut.
+    await alt('train');
+    await alt('station');
+    equal(linesOf(p).join('|'), ['The last train leaves at midnight.', 'KO: The last train leaves at midnight.', 'Nobody waits for it.',
+      'KO: Nobody waits for it.', 'The station closes after.', 'KO: The station closes after.'].join('|'), 'all three');
+    // Again, on the sentence or on its translation, takes each away.
+    await alt('train');
+    await alt('KO: Nobody');
+    equal(linesOf(p).join('|'), 'The last train leaves at midnight. Nobody waits for it. The station closes after.|KO: The station closes after.', 'one left');
+    await alt('station');
+    equal(p.childNodes.length, 1, 'text nodes');
+    check(p.firstChild === node && node.data === THREE, 'The paragraph is not as it was: ' + p.innerHTML);
+  },
+  async 'Source line breaks, links and footnotes stay in the sentence'() {
+    const p = show('<p>The last train\\n  leaves at <a href="/m"><em>midnight.</em></a><sup><a href="#1"><span>[</span>1<span>]</span></a></sup><sup>[a]</sup> Nobody waits.</p>');
+    await alt('train');
+    check(/^The last train\\s+leaves at <a href="\\/m"><em>midnight.<\\/em><\\/a>$/.test(fixture.batches.flat()[0]), 'sent: ' + fixture.batches.flat());
+    equal(overlays()[0].previousSibling.textContent, '[a]', 'The translation comes after the footnotes');
+    check(overlays()[0].parentElement === p, 'The translation is in the link');
+    await alt('Nobody');
+    equal(fixture.batches.flat()[1], 'Nobody waits.', 'the sentence after a footnote');
+    await alt('train');
+    equal(overlays().length, 1, 'translations left');
+  },
+  async 'A line break the page keeps doesn\\'t leave an empty line'() {
+    const lineHeight = 20;
+    const p = show('<p style="white-space: pre-wrap; line-height: 20px">First line.\\nSecond line.</p>');
+    await alt('First');
+    equal(Math.round(rectOf('Second').top - rectOf('KO: First').top), lineHeight, 'pre-wrap');
+    const br = show('<p style="line-height: 20px">First line.<br>Second line.</p>');
+    await alt('First');
+    equal(Math.round(rectOf('Second').top - rectOf('KO: First').top), lineHeight, 'br');
+  },
+  async 'Text in a row has it under the row, and the row is put back'() {
+    const row = show('<div style="display: flex; gap: 6px; width: 300px"><i style="width: 16px; height: 16px"></i>Send the file</div>');
+    await alt('Send');
+    check(rectOf('KO: Send').top >= rectOf('Send the file').bottom - 1, 'Not under the row');
+    await alt('Send');
+    equal(getComputedStyle(row).display, 'flex', 'display');
+    equal(overlays().length, 0, 'translations');
+  },
+  async 'Once the page changes the text, no old text or translation stays'() {
+    const p = show('<p>' + THREE + '</p>');
+    const node = p.firstChild;
+    await alt('train');
+    await alt('waits');
+    // As React does to a text node among others.
+    node.data = 'A new text. Of two sentences.';
+    await wait(50);
+    equal(p.textContent, 'A new text. Of two sentences.', 'new text');
+    await alt('two sentences');
+    node.remove();
+    await wait(50);
+    equal(p.textContent, '', 'removed');
+    equal(node.data, 'A new text. Of two sentences.', 'the node removed');
+    // Changes that leave the text alone, or are elsewhere, change nothing.
+    const other = show('<p>' + THREE + '</p>');
+    await alt('waits');
+    other.className = 'read';
+    page.append('Elsewhere');
+    await wait(50);
+    equal(overlays().length, 1, 'translations');
+  },
+  async 'Leaving a request on its way stops it, and a failed one can be tried again'() {
+    const p = show('<p>' + THREE + '</p>');
+    fixture.hold = true;
+    await alt('waits');
+    check(fixture.requests.at(-1).open, 'Not asked');
+    await alt('waits');
+    check(!fixture.requests.at(-1).open, 'The request went on');
+    equal(p.innerHTML, THREE, 'paragraph');
+    fixture.hold = false;
+    show('<p>Fail this one. Then go on.</p>');
+    await alt('Fail');
+    check(overlays()[0].textContent.includes('Not translated'), 'No note: ' + overlays()[0].textContent);
+    fixture.fixed = true;
+    overlays()[0].querySelector('button').click();
+    await wait(50);
+    equal(overlays()[0].textContent, 'KO: Fail this one.', 'tried again');
+  },
+  async 'The original stays in translation only mode, private values stay here, and code is left alone'() {
+    fixture.setMode('translationOnly');
+    const p = show('<p>Write to kim@example.com today. Then wait.</p>');
+    await alt('Write');
+    equal(fixture.batches.flat()[0], 'Write to {{0}} today.', 'sent');
+    equal(linesOf(p).join('|'), 'Write to kim@example.com today.|KO: Write to kim@example.com today.|Then wait.', 'lines');
+    fixture.setMode('bilingual');
+    show('<pre><code>const value = 1;</code></pre>');
+    const rect = rectOf('value');
+    check(!canTranslateInPlace(textAtPoint(rect.left + 3, rect.top + 3, 'sentence').range), 'Code would be translated');
+  },
+  async 'Page translation starts from the page as it was'() {
+    const p = show('<p>' + THREE + '</p>');
+    await alt('waits');
+    getPageTranslator().activate('Korean_한국어', labels);
+    await wait(800);
+    equal(linesOf(p).join('|'), THREE + '|KO: ' + THREE, 'lines');
+    getPageTranslator().deactivate();
+    equal(p.innerHTML, THREE, 'paragraph');
+  },
+};
+(async () => {
+  for (const [name, run] of Object.entries(tests)) {
+    try { await run(); } catch (error) { throw new Error(name + '\\n' + error.stack); }
+  }
+})().then(() => { document.body.dataset.result = 'passed'; }, (error) => {
+  document.body.dataset.result = 'failed';
+  document.getElementById('result').textContent = error.stack;
+});
+`;
+
 // Bundles a test script with the stubbed extension APIs and runs it on a page in headless Chrome.
 async function runInChrome(script) {
   const directory = await mkdtemp(join(tmpdir(), 'shizue-page-translation-'));
@@ -538,6 +698,9 @@ test('Batches go three at a time, those on screen first, stop when translation d
 
 test('A translation goes under its original in a row or a grid, and neither is squeezed into a column',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(layoutTest));
+
+test('Alt puts a sentence\'s translation right under it and takes it away, and the page\'s text stays whole',
+  { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(sentenceTest));
 
 test('Private values are found without catching dates, versions or plain numbers', async () => {
   const { splitSensitive } = await import('../src/lib/sensitiveText.ts');
