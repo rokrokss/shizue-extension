@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.7
+
+- Pick the weight, line spacing and letter spacing of page translations: they are behind "More" in Settings → Translation → Look of translations. Each can be a little more or more than the page has, so a heading's translation stays heavier than a paragraph's. Until you pick something, translations look as before
+- A font without a medium weight shows "Slightly bolder" as its regular one. Letters that join, as in Arabic, Persian and Urdu, aren't spaced apart
+
 ## v0.7.6
 
 - Tick "Quick translation" in the popup that Alt opens for a word, or turn it on in the selection toolbar's settings, and Chrome's built-in translation translates the word instead of the AI model. It needs no API key and runs on your computer. The sentence's translation stands below the word's, as Chrome doesn't know the context

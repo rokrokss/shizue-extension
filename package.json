@@ -1,7 +1,7 @@
 {
   "name": "shizue",
   "displayName": "Shizue",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "An AI assistant in Chrome's side panel",
   "repository": {
     "type": "git",
