@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.8
+
+- Pick who translates a page and how its words are translated: both are in Settings → Translation → Role and terms. The role is a news reporter, a technology reporter, a researcher or a literary translator, or what you write yourself. A term is always translated the way you wrote it, and one without a translation stays as it is. Until you set something, pages are translated as before
+- Each site can have its own role and terms, which hold for its subdomains too. "Role and terms for this site" in the floating button's translation settings opens them for the page you are on. A site without a role has the one of all sites, and the terms of all sites are used there as well
+- They apply to page translation and to the sentences Alt translates on the page. Terms are kept for each target language, and only those that appear in the text are sent to the model. On a page that is already translated, remove the translation and translate it again
+
 ## v0.7.7
 
 - Pick the weight, line spacing and letter spacing of page translations: they are behind "More" in Settings → Translation → Look of translations. Each can be a little more or more than the page has, so a heading's translation stays heavier than a paragraph's. Until you pick something, translations look as before
