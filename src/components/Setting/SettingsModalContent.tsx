@@ -38,10 +38,13 @@ import { effortWithin } from '@/lib/reasoning';
 import { lazy, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+// Where the settings start, unfolded: at the AI provider, or at a site's translation role and terms.
+export type SettingsStart = { atProvider?: boolean; guideSite?: string };
+
 // recharts loads only when its line first unfolds, not with the preloaded settings.
 const TokenUsageSettings = lazy(() => import('@/components/Setting/TokenUsageSettings'));
 
-const SettingsList = ({ atProvider }: { atProvider?: boolean }) => {
+const SettingsList = ({ atProvider, guideSite }: SettingsStart) => {
   const { t } = useTranslation();
   const { lang, setLang } = useLanguage();
   const [targetLanguage, setTargetLanguage] = useTranslateTargetLanguage();
@@ -179,7 +182,7 @@ const SettingsList = ({ atProvider }: { atProvider?: boolean }) => {
           options={languageOptions(t)}
           onChange={setTargetLanguage}
         />
-        <TranslationSettings />
+        <TranslationSettings guideSite={guideSite} />
       </Group>
 
       <Group
@@ -220,12 +223,11 @@ const SettingsList = ({ atProvider }: { atProvider?: boolean }) => {
   );
 };
 
-// `atProvider` starts at the AI provider, unfolded.
-const SettingsModalContent = ({ onClose, atProvider }: { onClose: () => void; atProvider?: boolean }) => {
+const SettingsModalContent = ({ onClose, ...start }: { onClose: () => void } & SettingsStart) => {
   const { t } = useTranslation();
   return (
     <PanelPage title={t('settings.title')} onBack={onClose}>
-      <SettingsList atProvider={atProvider} />
+      <SettingsList {...start} />
     </PanelPage>
   );
 };

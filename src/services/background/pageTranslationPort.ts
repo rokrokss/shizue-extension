@@ -2,6 +2,8 @@ import { PORT_PAGE_TRANSLATION } from '@/config/constants';
 import { whenBackgroundStateReady } from '@/entrypoints/background/states/ready';
 import { getTranslationHandler } from '@/services/background/translationHandler';
 
+const siteOfTab = (url: string | undefined) => (url ? new URL(url).hostname : undefined);
+
 // A batch of a page's paragraphs arrives over its own port as `{texts, context}`, and its
 // BatchTranslationResult goes back as one message. The page disconnects when it no longer wants
 // the batch (translation turned off, the page closed or left), which stops the model's request.
@@ -19,7 +21,7 @@ export const pageTranslationPortListeners = () => {
       await whenBackgroundStateReady();
       const result = await getTranslationHandler().translateHtmlTextBatch(
         msg?.texts,
-        msg?.context,
+        msg?.context && { ...msg.context, tabSite: siteOfTab(port.sender?.tab?.url) },
         controller.signal
       );
       if (controller.signal.aborted) return;

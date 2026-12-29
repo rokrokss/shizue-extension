@@ -1,7 +1,8 @@
+import Icon from '@/components/Parts/Icon';
 import Menu from '@/components/Parts/Menu';
 import Value, { Arrow } from '@/components/Parts/Value';
 import type { PopoverProps } from 'antd';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type PickOption<T extends string> = {
@@ -10,6 +11,8 @@ export type PickOption<T extends string> = {
   // Said after the name, as a language's own name for itself.
   desc?: string;
   disabled?: boolean;
+  // Goes on to add one to the list: under a line, with a plus.
+  adds?: boolean;
 };
 
 export type PickProps<T extends string> = {
@@ -109,25 +112,28 @@ function Pick<T extends string>({
             <div className="sz-item sz:text-muted">{t('memo.noSearchResults')}</div>
           ) : null}
           {shown.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={option.value === value}
-              disabled={option.disabled}
-              className={`sz-item ${option.value === value ? 'sz-item-picked' : ''}`}
-              onClick={() => {
-                onChange(option.value);
-                close();
-              }}
-            >
-              <span>
-                {option.label}
-                {option.desc && option.desc !== option.label ? (
-                  <span className="sz:ml-[6px] sz:text-[12px] sz:text-muted">{option.desc}</span>
-                ) : null}
-              </span>
-            </button>
+            <Fragment key={option.value}>
+              {option.adds ? <div className="sz-apart" /> : null}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={option.value === value}
+                disabled={option.disabled}
+                className={`sz-item ${option.value === value ? 'sz-item-picked' : ''}`}
+                onClick={() => {
+                  onChange(option.value);
+                  close();
+                }}
+              >
+                {option.adds ? <Icon name="plus" size={16} /> : null}
+                <span>
+                  {option.label}
+                  {option.desc && option.desc !== option.label ? (
+                    <span className="sz:ml-[6px] sz:text-[12px] sz:text-muted">{option.desc}</span>
+                  ) : null}
+                </span>
+              </button>
+            </Fragment>
           ))}
         </div>
       )}

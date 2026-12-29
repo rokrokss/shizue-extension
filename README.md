@@ -47,6 +47,7 @@ Shizue provides a free, open-source alternative to commercial services (e.g., [S
 ### 🌐 Bilingual Reading:
   - View web content in two languages side-by-side, aiding in language learning or comprehension of foreign-language texts.
   - Pick the opacity, size, color, font, weight, and spacing of translations in Settings → Translation → Look of translations.
+  - Give the translator a role (news reporter, technology reporter, researcher, literary translator, or your own instructions) and fix how terms are translated, for all sites or for one, in Settings → Translation → Role and terms.
 
 <p align="center">
   <img src="store/out/screenshot-4-translate.png" alt="Bilingual page translation" width="640" />

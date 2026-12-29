@@ -629,7 +629,8 @@ ${text}`;
 };
 
 // The page a batch of snippets comes from, so terms and tone fit what the page is about.
-export type PageContext = { title: string; description?: string; site: string };
+// `tabSite` is the site of the tab, which a frame's own `site` can differ from.
+export type PageContext = { title: string; description?: string; site: string; tabSite?: string };
 
 const pageContextSection = (context?: PageContext) => {
   if (!context?.title && !context?.description) return '';
@@ -649,7 +650,9 @@ export const getHtmlTranslationBatchPrompt = (
   serializedTextBatch: string,
   targetLanguage: Language,
   context?: PageContext,
-  tone?: TranslationTone
+  tone?: TranslationTone,
+  // The reader's role and terms (guideSection in lib/translationGuide.ts).
+  guide = ''
 ) => {
   debugLog('getHtmlTranslationBatchPrompt', targetLanguage);
   return `You are an expert HTML translator.
@@ -670,7 +673,7 @@ Translate an array of HTML text snippets into **${targetLanguage}**.
    - Do NOT include any explanatory text, markdown formatting (like \`\`\`json), or anything else outside of the JSON object itself.
 4.  **Maintain Order:** The order of translated snippets in the output "translations" array MUST exactly match the order of the input snippets.
 5.  **Placeholders:** Tokens like {{0}} and {{1}} stand for code, formulas, icons or private values (emails, phone numbers, keys) that must not change. Copy every token exactly as written, once each, to where it belongs in the translated sentence, also inside href and title attributes. Keep every link's href as it is.
-${tone ? `6.  **Tone:** ${toneRule(tone)}\n` : ''}${pageContextSection(context)}
+${tone ? `6.  **Tone:** ${toneRule(tone)}\n` : ''}${guide}${pageContextSection(context)}
 ===Input HTML Snippets (JSON array)===
 ${serializedTextBatch}
 

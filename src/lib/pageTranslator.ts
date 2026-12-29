@@ -6,6 +6,7 @@ import {
 import {
   MESSAGE_TRANSLATE_FRAMES,
   STORAGE_TRANSLATE_MODEL,
+  STORAGE_TRANSLATION_GUIDE,
   STORAGE_TRANSLATION_MASK_PRIVATE,
 } from '@/config/constants';
 import { Language } from '@/hooks/language';
@@ -53,6 +54,8 @@ export class PageTranslator {
   private framesTimeout: ReturnType<typeof setTimeout> | null = null;
 
   private cachedTranslations: Map<string, Map<string, string>> = new Map();
+  // The role and terms they were made with, as stored.
+  private guides: string | undefined;
   // The code, formulas and private values each element's {{n}} placeholders stand for.
   private atoms: WeakMap<Element, Node[]> = new WeakMap();
   // Elements whose translation failed, with the text sent: the reader can try them again.
@@ -83,8 +86,12 @@ export class PageTranslator {
     this.labels = labels;
     setTranslationLabels(labels);
     this.settingsLoaded = chrome.storage.local
-      .get([STORAGE_TRANSLATION_MASK_PRIVATE, STORAGE_TRANSLATE_MODEL])
+      .get([STORAGE_TRANSLATION_MASK_PRIVATE, STORAGE_TRANSLATE_MODEL, STORAGE_TRANSLATION_GUIDE])
       .then((stored) => {
+        // Changed since translation was last on: the page is translated anew.
+        const guides = JSON.stringify(stored[STORAGE_TRANSLATION_GUIDE]);
+        if (guides !== this.guides) this.cachedTranslations.forEach((texts) => texts.clear());
+        this.guides = guides;
         this.maskPrivate = stored[STORAGE_TRANSLATION_MASK_PRIVATE] !== false;
         const model = stored[STORAGE_TRANSLATE_MODEL];
         this.concurrency = typeof model === 'string' && isLocalModel(model) ? 1 : 3;

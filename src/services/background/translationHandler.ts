@@ -1,4 +1,5 @@
 import {
+  getTranslationGuides,
   getTranslationTargetLanguage,
   getTranslationTones,
 } from '@/entrypoints/background/states/language';
@@ -30,6 +31,7 @@ import { warmUpChatGPT } from '@/services/background/chatgpt';
 import { rateLimitWaitMs } from '@/lib/rateLimit';
 import { trackTokenUsage } from '@/lib/tokenUsageTracker';
 import { TranslationFailure, translationFailure } from '@/lib/translationFailure';
+import { guideCacheKey, guideSection, pageGuide } from '@/lib/translationGuide';
 import { translationCacheLanguage, translationToneFor } from '@/lib/translationTone';
 import { parseWordMeaning, WORD_MEANING_JSON_SCHEMA, WordMeaning } from '@/lib/wordLookup';
 import { VideoMetadata } from '@/lib/youtube';
@@ -57,13 +59,17 @@ interface HtmlTranslationsResult {
   error?: string;
 }
 
-// Saved translations are found by model, target language (with its tone, lib/translationTone.ts)
-// and snippet, never by the page.
+// Saved translations are found by model, target language (with its tone, lib/translationTone.ts, and
+// the role and terms it followed, lib/translationGuide.ts) and snippet, never by the page.
 const translationCacheKey = async (model: string, language: string, text: string) => {
   const bytes = new TextEncoder().encode(`${model}\u0000${language}\u0000${text}`);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
 };
+
+// The role and terms of the page's site. A frame has those of the page around it.
+const guideOf = (context: PageContext | undefined, targetLanguage: Language) =>
+  pageGuide(context?.tabSite ?? context?.site ?? '', getTranslationGuides(), targetLanguage);
 
 export interface YoutubeCaptionRequest {
   lines: string[];
@@ -534,8 +540,11 @@ export class TranslationHandler {
       const targetLanguage = getTranslationTargetLanguage();
       const tone = translationToneFor(targetLanguage, getTranslationTones());
       const language = translationCacheLanguage(targetLanguage, tone);
+      const guide = guideOf(context, targetLanguage);
       const keys = await Promise.all(
-        textBatch.map((text) => translationCacheKey(modelPreset.modelName, language, text))
+        textBatch.map((text) =>
+          translationCacheKey(modelPreset.modelName, language + guideCacheKey(guide, text), text)
+        )
       );
       const translatedTexts: (string | null | undefined)[] = await getCachedTranslations(keys).catch(
         (error) => {
@@ -633,7 +642,8 @@ export class TranslationHandler {
       serializedTextBatch,
       targetLanguage,
       context,
-      tone
+      tone,
+      guideSection(guideOf(context, targetLanguage), textBatch)
     );
 
     const llm = getModelInstance({

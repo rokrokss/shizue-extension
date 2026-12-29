@@ -102,6 +102,16 @@ export async function initFormFillContent(tabId: number, frameId: number) {
   });
 }
 
+// A site's translation role and terms in the settings, from the page's overlay menu.
+export async function initTranslationGuideContent(guideSite: string) {
+  const prevGlobalState = await readStorage<GlobalState>(STORAGE_GLOBAL_STATE);
+  await setStorage(STORAGE_GLOBAL_STATE, {
+    ...(prevGlobalState ?? {}),
+    actionType: 'translationGuide',
+    guideSite,
+  });
+}
+
 // The word list, from the caption word popup's link.
 export async function initWordsPageContent() {
   const prevGlobalState = await readStorage<GlobalState>(STORAGE_GLOBAL_STATE);

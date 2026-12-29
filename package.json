@@ -32,7 +32,7 @@
     "test:image-translation": "node --experimental-strip-types --test tests/image-translation.test.mjs",
     "test:youtube-captions": "node --experimental-strip-types --test tests/youtube-captions.test.mjs tests/youtube-controls.test.mjs",
     "test:page-translation": "node --experimental-strip-types --test tests/page-translation.test.mjs",
-    "test:translation-tone": "node --experimental-strip-types --test tests/translation-tone.test.mjs",
+    "test:translation-tone": "node --experimental-strip-types --test tests/translation-tone.test.mjs tests/translation-guide.test.mjs",
     "test:office-files": "node --experimental-strip-types --test tests/office-files.test.mjs",
     "test:selection-toolbar": "node --experimental-strip-types --test --test-concurrency=1 tests/selection-toolbar.test.mjs tests/reply-draft.test.mjs",
     "postinstall": "wxt prepare"

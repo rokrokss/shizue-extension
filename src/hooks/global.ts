@@ -16,6 +16,7 @@ export type ActionType =
   | 'browserControl'
   | 'fillForm'
   | 'words'
+  | 'translationGuide'
   // From the selection toolbar: the selected text attached to the chat box, and a card's answer
   // continued in a new chat.
   | 'attachSelection'
@@ -45,6 +46,8 @@ export type GlobalState = {
   // The form to fill from another tab: the tab and frame of the right-clicked field.
   formFillTabId?: number;
   formFillFrameId?: number;
+  // The site whose translation role and terms the settings open on.
+  guideSite?: string;
 };
 
 export const defaultGlobalState: GlobalState = {
@@ -88,6 +91,10 @@ export const continueConversationAtom = atom<BrainConversation | null>(null);
 // Set when a form field's menu asks to fill its form from another tab; the chat shows the form fill
 // card for it (components/FormFill/FormFillCard.tsx) and clears it when the card closes.
 export const formFillRequestAtom = atom<{ tabId: number; frameId: number; at: number } | null>(null);
+
+// Set when a page's menu asks for its site's translation role and terms; the chat opens the settings
+// there and clears it when they close.
+export const guideSiteRequestAtom = atom<{ site: string; at: number } | null>(null);
 
 export const actionTypeAtom = atom(
   (get) => get(resolvedGlobalStateAtom)?.actionType ?? 'chat',

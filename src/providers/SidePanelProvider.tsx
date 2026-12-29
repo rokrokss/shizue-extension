@@ -9,6 +9,7 @@ import {
   browserControlRequestedAtom,
   continueSelectionAtom,
   formFillRequestAtom,
+  guideSiteRequestAtom,
   sidePanelHydratedAtom,
   threadIdAtom,
   updateGlobalStateAtom,
@@ -61,6 +62,7 @@ const SidePanelProvider = ({
       imageUrl: undefined,
       formFillTabId: undefined,
       formFillFrameId: undefined,
+      guideSite: undefined,
     });
   }, [updateGlobalState]);
 
@@ -85,10 +87,16 @@ const SidePanelProvider = ({
       if (initData?.actionType === 'fillForm') {
         // A card over the chat, not a message, so a running answer doesn't hold it back.
         await rollbackActionType();
+        store.set(guideSiteRequestAtom, null);
         const { formFillTabId, formFillFrameId } = initData;
         if (formFillTabId !== undefined) {
           store.set(formFillRequestAtom, { tabId: formFillTabId, frameId: formFillFrameId ?? 0, at: Date.now() });
         }
+        if (isOutsideChat()) navigate('/');
+      } else if (initData?.actionType === 'translationGuide') {
+        // The settings stand over the chat too.
+        await rollbackActionType();
+        if (initData.guideSite) store.set(guideSiteRequestAtom, { site: initData.guideSite, at: Date.now() });
         if (isOutsideChat()) navigate('/');
       } else if (isChatWaiting(store.get(chatStatusAtom))) {
         debugLog('SidePanelProvider: [getInitData] skip initData while a chat is running');

@@ -390,6 +390,20 @@ async function run() {
   }
   translator.deactivate();
 
+  // On again with nothing changed, the page asks for nothing; after the role or terms changed, for all.
+  const asked = fixture.requests.length;
+  translator.activate('Korean_한국어', labels);
+  await wait(800);
+  check(fixture.requests.length === asked, 'Translated again with nothing changed');
+  translator.deactivate();
+  fixture.storage.TRANSLATION_GUIDE = { all: { role: 'news' } };
+  translator.activate('Korean_한국어', labels);
+  await wait(800);
+  check(fixture.requests.slice(asked).flatMap((request) => request.texts).some((text) => text.startsWith('P20')),
+    'Not translated again with another role');
+  translator.deactivate();
+  fixture.storage = {};
+
   // A failure the reader can fix says why, and trying again still works.
   window.scrollTo(0, 0);
   fixture.failWith = 'key';

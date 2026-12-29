@@ -7,7 +7,7 @@ import SettingsModal from '@/components/Setting/SettingsModal';
 import { isSelectionActionType, MESSAGE_LOAD_THREAD, MESSAGE_REMEMBER_THREAD } from '@/config/constants';
 import { useAutoMemoryValue } from '@/hooks/autoMemory';
 import { chatStatusAtom, createThreadMessageCountAtom, isChatIdle, isChatWaiting, switchThreadAtom } from '@/hooks/chat';
-import { ActionType, browserControlRequestedAtom, formFillRequestAtom, threadIdAtom } from '@/hooks/global';
+import { ActionType, browserControlRequestedAtom, formFillRequestAtom, guideSiteRequestAtom, threadIdAtom } from '@/hooks/global';
 import { useChromePortStream } from '@/hooks/portStream';
 import { convertFilesToBase64Array } from '@/lib/imageUtils';
 import {
@@ -191,8 +191,12 @@ const Chat = () => {
     setIsSettingsOpen(true);
   };
 
+  // A page's menu: its site's translation role and terms, in the settings.
+  const [guideSiteRequest, setGuideSiteRequest] = useAtom(guideSiteRequestAtom);
+
   const closeSettings = () => {
     setIsSettingsOpen(false);
+    setGuideSiteRequest(null);
   };
 
   const addAIMessage = () => {
@@ -955,6 +959,10 @@ const Chat = () => {
         <PanelPage title={t('formFill.title')} onBack={closeFormFill}>
           <FormFillCard key={formFillRequest.at} request={formFillRequest} onClose={closeFormFill} />
         </PanelPage>
+      )}
+      {/* Over whatever is open, as it was just asked for. */}
+      {guideSiteRequest && (
+        <SettingsModal key={guideSiteRequest.at} onClose={closeSettings} guideSite={guideSiteRequest.site} />
       )}
     </div>
   );

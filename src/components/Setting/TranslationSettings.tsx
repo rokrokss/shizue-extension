@@ -1,6 +1,7 @@
 import { FoldRow, Group, KeptRow, PickRow, SwitchRow } from '@/components/Parts/Rows';
+import TranslationGuideSettings from '@/components/Setting/TranslationGuideSettings';
 import TranslationLookSettings from '@/components/Setting/TranslationLookSettings';
-import { useTranslateTargetLanguageValue, useTranslationTones } from '@/hooks/language';
+import { useTranslateTargetLanguageValue, useTranslationGuides, useTranslationTones } from '@/hooks/language';
 import { useAutoTranslateSites, useTranslationMaskPrivate } from '@/hooks/layout';
 import { clearCachedTranslations, countCachedTranslations } from '@/lib/indexDB';
 import {
@@ -17,13 +18,16 @@ import { useTranslation } from 'react-i18next';
 // Page translation keeps emails, phone numbers, card numbers and API keys from the AI (on by
 // default), and saves its translations for 30 days so a page read again costs nothing. Into
 // Korean or Japanese it can also keep one sentence style. The sites set to always translate, from
-// the floating button's menu, can be taken off here. Lines for a card.
-export default function TranslationSettings() {
+// the floating button's menu, can be taken off here. Lines for a card. `guideSite` starts at that
+// site's role and terms, unfolded.
+export default function TranslationSettings({ guideSite }: { guideSite?: string }) {
   const { t, i18n } = useTranslation();
   const [maskPrivate, setMaskPrivate] = useTranslationMaskPrivate();
   const [saved, setSaved] = useState<number | null>(null);
   const targetLanguage = useTranslateTargetLanguageValue();
   const [tones, setTones] = useTranslationTones();
+  const [guides] = useTranslationGuides();
+  const guideSites = Object.keys(guides.sites ?? {}).length;
   const [autoSites, setAutoSites] = useAutoTranslateSites();
   const toneCode = toneLanguage(targetLanguage);
 
@@ -59,6 +63,13 @@ export default function TranslationSettings() {
       )}
       <FoldRow label={t('settings.translationLook')}>
         <TranslationLookSettings />
+      </FoldRow>
+      <FoldRow
+        label={t('settings.translationGuide')}
+        value={guideSites > 0 ? t('settings.translationGuideSites', { number: guideSites }) : undefined}
+        startsOpen={guideSite !== undefined}
+      >
+        <TranslationGuideSettings startsAt={guideSite} />
       </FoldRow>
       <SwitchRow
         label={t('settings.maskPrivate')}

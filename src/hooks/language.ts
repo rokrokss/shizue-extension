@@ -1,11 +1,13 @@
 import {
   STORAGE_LANGUAGE,
   STORAGE_TRANSLATE_TARGET_LANGUAGE,
+  STORAGE_TRANSLATION_GUIDE,
   STORAGE_TRANSLATION_TONE,
 } from '@/config/constants';
 import i18n from '@/i18n';
 import { determineAppLanguage, getI8NLanguage } from '@/lib/language';
 import { atomWithChromeStorage } from '@/lib/atomWithChromeStorage';
+import type { TranslationGuides } from '@/lib/translationGuide';
 import type { TranslationTones } from '@/lib/translationTone';
 import { useAtom, useAtomValue } from 'jotai';
 
@@ -72,4 +74,12 @@ export const translationTonesAtom = atomWithChromeStorage<TranslationTones>(
 );
 
 export const useTranslationTones = () => useAtom(translationTonesAtom);
+
+// Page translation's role and terms, for all sites and single ones.
+export const translationGuidesAtom = atomWithChromeStorage<TranslationGuides>(
+  STORAGE_TRANSLATION_GUIDE,
+  {}
+);
+
+export const useTranslationGuides = () => useAtom(translationGuidesAtom);
 export const useTranslateTargetLanguage = () => useAtom(targetLanguageAtom);

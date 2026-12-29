@@ -2,6 +2,7 @@ import { Waiting } from '@/components/Parts/Beat';
 import PanelPage from '@/components/Parts/PanelPage';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { SettingsStart } from './SettingsModalContent';
 
 type SettingsModule = typeof import('./SettingsModalContent');
 
@@ -23,8 +24,7 @@ export function preloadSettings() {
   void loadSettings().catch(() => { /* Opening settings can retry a failed preload. */ });
 }
 
-// atProvider: starts at the AI provider, unfolded.
-export default function SettingsModal({ onClose, atProvider }: { onClose: () => void; atProvider?: boolean }) {
+export default function SettingsModal({ onClose, ...start }: { onClose: () => void } & SettingsStart) {
   const { t } = useTranslation();
   const [Content, setContent] = useState(() => loadedContent);
   const [error, setError] = useState<unknown>();
@@ -43,7 +43,7 @@ export default function SettingsModal({ onClose, atProvider }: { onClose: () => 
   // Render as soon as the import resolves, including an early click before
   // preload. React.lazy would add a Suspense fallback delay to this code load.
   return Content ? (
-    <Content onClose={onClose} atProvider={atProvider} />
+    <Content onClose={onClose} {...start} />
   ) : (
     <PanelPage title={t('settings.title')} onBack={onClose}>
       <Waiting />

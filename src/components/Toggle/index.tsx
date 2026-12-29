@@ -16,7 +16,7 @@ import {
   SelectionActionType,
   SUMMARY_PAGE_TEXT_MAX_CHARS,
 } from '@/config/constants';
-import { Language, useTranslateTargetLanguage } from '@/hooks/language';
+import { Language, useTranslateTargetLanguage, useTranslationGuides } from '@/hooks/language';
 import {
   PageTranslationMode,
   useAutoTranslateSites,
@@ -40,10 +40,12 @@ import {
   initBrowserControlContent,
   initExtractImageTextContent,
   initSelectionActionContent,
+  initTranslationGuideContent,
 } from '@/lib/initPanelData';
 import { languageOptions } from '@/lib/language';
 import { TranslateModel } from '@/lib/modelRegistry';
 import { getPageTranslator } from '@/lib/pageTranslator';
+import { guideSite, pageGuide, roleName, siteName } from '@/lib/translationGuide';
 import { debugLog } from '@/logs';
 import { PDF_UNREADABLE } from '@/services/pageSummary';
 import { panelService } from '@/services/panelService';
@@ -100,8 +102,9 @@ const Item = ({
   </button>
 );
 
-// How tall the menu gets; with less room than this over the button, it opens under it.
-const MENU_HEIGHT = 178;
+// How tall the menu gets with the translation settings beside it; with less room than this over the
+// button, it opens under it.
+const MENU_HEIGHT = 218;
 
 // How tall the ways to hide the button get; with this room under the button, they open there.
 const HIDE_HEIGHT = 98;
@@ -130,6 +133,7 @@ const Toggle = () => {
   const [translateModel, setTranslateModel] = useTranslateModel();
   const [pageTranslationMode, setPageTranslationMode] = usePageTranslationMode();
   const [autoTranslateSites, setAutoTranslateSites] = useAutoTranslateSites();
+  const [translationGuides] = useTranslationGuides();
   const [motionDivId, setMotionDivId] = useState(0);
   const modelOptions = useModelOptions();
   const anyModelAvailable = useAnyModelAvailable();
@@ -339,6 +343,16 @@ const Toggle = () => {
     await initBrowserControlContent();
     void chrome.runtime.sendMessage({ action: MESSAGE_UPDATE_PANEL_INIT_DATA }).catch((err) => {
       debugLog('handleBrowserControlClick: Panel not opened yet', err);
+    });
+  };
+
+  // Opens the panel on this site's translation role and terms, in its settings.
+  const handleTranslationGuideClick = async () => {
+    setPanelOpen();
+    const hostname = getCurrentDomain();
+    await initTranslationGuideContent(guideSite(hostname, translationGuides) ?? siteName(hostname));
+    void chrome.runtime.sendMessage({ action: MESSAGE_UPDATE_PANEL_INIT_DATA }).catch((err) => {
+      debugLog('handleTranslationGuideClick: Panel not opened yet', err);
     });
   };
 
@@ -583,6 +597,16 @@ const Toggle = () => {
                         checked={isAutoTranslateSite}
                         onChange={handleAutoTranslateSite}
                       />
+                      {/* A file on this computer has no site. */}
+                      {getCurrentDomain() && (
+                        <button type="button" className="sz-item" onClick={closing(handleTranslationGuideClick)}>
+                          <span className="sz:flex-1 sz:min-w-0">{t('settings.translationGuideSite')}</span>
+                          <span className="sz-small sz:max-w-[45%] sz:text-right">
+                            {t(roleName(pageGuide(getCurrentDomain(), translationGuides, targetLanguage).role))}
+                          </span>
+                          <Icon name="next" size={14} />
+                        </button>
+                      )}
                     </div>
                   </ConfigProvider>
                 </div>
