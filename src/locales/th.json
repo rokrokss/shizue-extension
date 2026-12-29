@@ -304,6 +304,15 @@
     "translationLookFontSans": "ไม่มีเชิง",
     "translationLookFontSerif": "มีเชิง",
     "translationLookFontSearch": "ค้นหาแบบอักษร",
+    "translationLookMore": "เพิ่มเติม",
+    "translationLookWeight": "ความหนา",
+    "translationLookWeightHint": "หากแบบอักษรไม่มีความหนานี้ จะแสดงด้วยความหนาที่ใกล้เคียงที่สุดที่มี",
+    "translationLookBolder": "หนาขึ้นเล็กน้อย",
+    "translationLookBold": "หนาขึ้น",
+    "translationLookLineHeight": "ระยะห่างบรรทัด",
+    "translationLookLetterSpacing": "ระยะห่างตัวอักษร",
+    "translationLookWider": "กว้างขึ้นเล็กน้อย",
+    "translationLookWide": "กว้างขึ้น",
     "translationLookReset": "รีเซ็ต"
   },
   "layout": {

@@ -304,6 +304,15 @@
     "translationLookFontSans": "Sin serifa",
     "translationLookFontSerif": "Con serifa",
     "translationLookFontSearch": "Buscar fuentes",
+    "translationLookMore": "Más",
+    "translationLookWeight": "Grosor",
+    "translationLookWeightHint": "Si la fuente no tiene un grosor, se muestra el más parecido que tenga.",
+    "translationLookBolder": "Un poco más grueso",
+    "translationLookBold": "Más grueso",
+    "translationLookLineHeight": "Interlineado",
+    "translationLookLetterSpacing": "Espacio entre letras",
+    "translationLookWider": "Un poco más amplio",
+    "translationLookWide": "Más amplio",
     "translationLookReset": "Restablecer"
   },
   "layout": {

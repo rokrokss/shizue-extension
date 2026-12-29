@@ -304,6 +304,15 @@
     "translationLookFontSans": "بلا زوائد",
     "translationLookFontSerif": "بزوائد",
     "translationLookFontSearch": "البحث في الخطوط",
+    "translationLookMore": "المزيد",
+    "translationLookWeight": "السُّمك",
+    "translationLookWeightHint": "إذا لم يتوفر السُّمك في الخط، يظهر أقرب سُمك متوفر فيه.",
+    "translationLookBolder": "أسمك قليلًا",
+    "translationLookBold": "أسمك",
+    "translationLookLineHeight": "تباعد الأسطر",
+    "translationLookLetterSpacing": "تباعد الأحرف",
+    "translationLookWider": "أوسع قليلًا",
+    "translationLookWide": "أوسع",
     "translationLookReset": "إعادة تعيين"
   },
   "layout": {

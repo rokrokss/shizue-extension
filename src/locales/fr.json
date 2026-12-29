@@ -304,6 +304,15 @@
     "translationLookFontSans": "Sans empattement",
     "translationLookFontSerif": "Avec empattement",
     "translationLookFontSearch": "Rechercher une police",
+    "translationLookMore": "Plus",
+    "translationLookWeight": "Graisse",
+    "translationLookWeightHint": "Une graisse absente de la police s’affiche avec la plus proche qu’elle possède.",
+    "translationLookBolder": "Un peu plus gras",
+    "translationLookBold": "Plus gras",
+    "translationLookLineHeight": "Interligne",
+    "translationLookLetterSpacing": "Espacement des lettres",
+    "translationLookWider": "Un peu plus large",
+    "translationLookWide": "Plus large",
     "translationLookReset": "Réinitialiser"
   },
   "layout": {

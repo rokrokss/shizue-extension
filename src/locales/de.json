@@ -304,6 +304,15 @@
     "translationLookFontSans": "Serifenlos",
     "translationLookFontSerif": "Mit Serifen",
     "translationLookFontSearch": "Schriftarten suchen",
+    "translationLookMore": "Mehr",
+    "translationLookWeight": "Schriftstärke",
+    "translationLookWeightHint": "Fehlt der Schriftart eine Stärke, erscheint die nächstliegende.",
+    "translationLookBolder": "Etwas fetter",
+    "translationLookBold": "Fetter",
+    "translationLookLineHeight": "Zeilenabstand",
+    "translationLookLetterSpacing": "Zeichenabstand",
+    "translationLookWider": "Etwas weiter",
+    "translationLookWide": "Weiter",
     "translationLookReset": "Zurücksetzen"
   },
   "layout": {

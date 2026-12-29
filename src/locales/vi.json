@@ -304,6 +304,15 @@
     "translationLookFontSans": "Không chân",
     "translationLookFontSerif": "Có chân",
     "translationLookFontSearch": "Tìm phông chữ",
+    "translationLookMore": "Thêm",
+    "translationLookWeight": "Độ đậm",
+    "translationLookWeightHint": "Nếu phông chữ không có độ đậm này, độ đậm gần nhất của phông sẽ được dùng.",
+    "translationLookBolder": "Đậm hơn một chút",
+    "translationLookBold": "Đậm hơn",
+    "translationLookLineHeight": "Giãn dòng",
+    "translationLookLetterSpacing": "Giãn chữ",
+    "translationLookWider": "Rộng hơn một chút",
+    "translationLookWide": "Rộng hơn",
     "translationLookReset": "Đặt lại"
   },
   "layout": {

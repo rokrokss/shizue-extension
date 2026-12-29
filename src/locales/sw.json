@@ -304,6 +304,15 @@
     "translationLookFontSans": "Bila serifi",
     "translationLookFontSerif": "Yenye serifi",
     "translationLookFontSearch": "Tafuta fonti",
+    "translationLookMore": "Zaidi",
+    "translationLookWeight": "Unene",
+    "translationLookWeightHint": "Ikiwa fonti haina unene huu, unene wa karibu zaidi ilio nao huonyeshwa.",
+    "translationLookBolder": "Nene kidogo",
+    "translationLookBold": "Nene zaidi",
+    "translationLookLineHeight": "Nafasi kati ya mistari",
+    "translationLookLetterSpacing": "Nafasi kati ya herufi",
+    "translationLookWider": "Pana kidogo",
+    "translationLookWide": "Pana zaidi",
     "translationLookReset": "Weka upya"
   },
   "layout": {

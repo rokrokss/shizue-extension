@@ -11,9 +11,19 @@ export type TranslationLook = {
   color?: string;
   // 'sans-serif', 'serif' or the name of an installed font.
   font?: string;
+  // Added to the original's weight, so a heading's translation stays heavier than a paragraph's.
+  weight?: number;
+  // In percent of the original's.
+  lineHeight?: number;
+  // Added to the original's, in hundredths of an em.
+  letterSpacing?: number;
 };
 
 export const DEFAULT_TRANSLATION_OPACITY = 50;
+
+// What a line height the page leaves to the browser counts as when lines are set further apart: it
+// has no number, and fonts for Chinese, Japanese and Korean come to about this.
+export const NORMAL_LINE_HEIGHT = 1.4;
 
 type Rgb = [red: number, green: number, blue: number];
 

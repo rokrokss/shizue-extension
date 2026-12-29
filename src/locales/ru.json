@@ -304,6 +304,15 @@
     "translationLookFontSans": "Без засечек",
     "translationLookFontSerif": "С засечками",
     "translationLookFontSearch": "Поиск шрифтов",
+    "translationLookMore": "Ещё",
+    "translationLookWeight": "Насыщенность",
+    "translationLookWeightHint": "Если в шрифте нет такой насыщенности, используется ближайшая из имеющихся.",
+    "translationLookBolder": "Чуть жирнее",
+    "translationLookBold": "Жирнее",
+    "translationLookLineHeight": "Межстрочный интервал",
+    "translationLookLetterSpacing": "Межбуквенный интервал",
+    "translationLookWider": "Чуть шире",
+    "translationLookWide": "Шире",
     "translationLookReset": "Сбросить"
   },
   "layout": {

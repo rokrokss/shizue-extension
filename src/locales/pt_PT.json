@@ -304,6 +304,15 @@
     "translationLookFontSans": "Sem serifa",
     "translationLookFontSerif": "Com serifa",
     "translationLookFontSearch": "Pesquisar tipos de letra",
+    "translationLookMore": "Mais",
+    "translationLookWeight": "Espessura",
+    "translationLookWeightHint": "Se o tipo de letra não tiver uma espessura, aparece a mais próxima que tiver.",
+    "translationLookBolder": "Um pouco mais grossa",
+    "translationLookBold": "Mais grossa",
+    "translationLookLineHeight": "Espaço entre linhas",
+    "translationLookLetterSpacing": "Espaço entre letras",
+    "translationLookWider": "Um pouco mais largo",
+    "translationLookWide": "Mais largo",
     "translationLookReset": "Repor"
   },
   "layout": {

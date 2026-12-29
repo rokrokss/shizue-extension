@@ -304,6 +304,15 @@
     "translationLookFontSans": "सैन्स सेरिफ़",
     "translationLookFontSerif": "सेरिफ़",
     "translationLookFontSearch": "फ़ॉन्ट खोजें",
+    "translationLookMore": "और",
+    "translationLookWeight": "मोटाई",
+    "translationLookWeightHint": "जो मोटाई फ़ॉन्ट में नहीं है, उसकी जगह फ़ॉन्ट की सबसे नज़दीकी मोटाई दिखती है।",
+    "translationLookBolder": "थोड़ा मोटा",
+    "translationLookBold": "ज़्यादा मोटा",
+    "translationLookLineHeight": "पंक्तियों की दूरी",
+    "translationLookLetterSpacing": "अक्षरों की दूरी",
+    "translationLookWider": "थोड़ी ज़्यादा",
+    "translationLookWide": "ज़्यादा",
     "translationLookReset": "रीसेट"
   },
   "layout": {

@@ -304,6 +304,15 @@
     "translationLookFontSans": "Без засічок",
     "translationLookFontSerif": "Із засічками",
     "translationLookFontSearch": "Пошук шрифтів",
+    "translationLookMore": "Більше",
+    "translationLookWeight": "Насиченість",
+    "translationLookWeightHint": "Якщо у шрифті немає такої насиченості, використовується найближча з наявних.",
+    "translationLookBolder": "Трохи жирніше",
+    "translationLookBold": "Жирніше",
+    "translationLookLineHeight": "Міжрядковий інтервал",
+    "translationLookLetterSpacing": "Міжлітерний інтервал",
+    "translationLookWider": "Трохи ширше",
+    "translationLookWide": "Ширше",
     "translationLookReset": "Скинути"
   },
   "usage": {

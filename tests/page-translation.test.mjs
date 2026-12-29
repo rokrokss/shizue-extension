@@ -702,6 +702,7 @@ const contrast = (one, other) => {
   document.getElementById('page').innerHTML = \`
     <p id="fixed" style="width: 300px; font-size: 16px; line-height: 24px">A paragraph that is long enough to take <b>several lines</b> with <code>code</code> in a narrow column.</p>
     <p id="normal" style="font-size: 16px; line-height: normal">The browser picks the height of this line.</p>
+    <h2 id="heading" style="font-size: 20px; font-weight: 700; letter-spacing: 1px">A heading with spaced letters</h2>
     <div style="background: oklch(0.2 0 0); color: #eeeeee"><p id="dark">A paragraph on a dark ground.</p></div>
     <div style="background: #555555; color: #ffffff"><p id="gray">A paragraph on a gray ground.</p></div>
     <div style="background: linear-gradient(#000, #222); color: #eeeeee"><p id="picture">A paragraph over a picture.</p></div>
@@ -749,8 +750,41 @@ const contrast = (one, other) => {
   check(contrast(look('gray').color, 'rgb(85, 85, 85)') >= 4.5, 'Mint stayed on gray: ' + look('gray').color);
   equal(look('fixed').fontFamily, '"No Such Font", Arial', 'A font that is not installed');
 
+  const px = (value, other, message) => check(Math.abs(parseFloat(value) - other) < 0.05, message + ': ' + value + ', not ' + other + 'px');
+  fixture.setLook({ weight: 100, lineHeight: 130, letterSpacing: 5 });
+  await wait(50);
+  equal(look('fixed').fontWeight, '500', 'Weight');
+  equal(look('heading').fontWeight, '800', 'A heading is heavier still');
+  px(look('fixed').letterSpacing, 0.8, 'Letter spacing');
+  px(look('heading').letterSpacing, 2, 'Letter spacing over what the page has');
+  equal(getComputedStyle(document.getElementById('heading')).letterSpacing, '1px', 'The original changed its letter spacing');
+  px(look('fixed').lineHeight, 31.2, 'Line height');
+  px(look('normal').lineHeight, 29.12, 'Line height over one left to the browser');
+  equal(look('failed').letterSpacing, 'normal', 'The failure note is spaced');
+  fixture.setMode('translationOnly');
+  await wait(50);
+  px(look('fixed').lineHeight, 31.2, 'A picked line height alone');
+  px(look('normal').lineHeight, 29.12, 'A picked line height alone, over one left to the browser');
+  equal(look('heading').fontWeight, '800', 'Weight alone');
+  fixture.setLook({ weight: 300, size: 150, lineHeight: 130 });
+  await wait(50);
+  equal(look('heading').fontWeight, '900', 'The heaviest there is');
+  px(look('fixed').lineHeight, 46.8, 'Line height with a size, alone');
+  px(look('normal').lineHeight, 43.68, 'Line height with a size, alone, over one left to the browser');
+  fixture.setLook({ size: 150 });
+  await wait(50);
+  equal(look('normal').lineHeight, 'normal', 'Line height left to the browser again, alone');
+  fixture.setLook({ size: 150, lineHeight: 130 });
+  fixture.setMode('bilingual');
+  await wait(50);
+  px(look('fixed').lineHeight, 46.8, 'Line height with a size, back beside the original');
+  px(look('normal').lineHeight, 43.68, 'Line height with a size, back beside the original, over one left to the browser');
+
   fixture.setLook({});
   await wait(50);
+  equal(look('fixed').fontWeight, '400', 'Weight after a reset');
+  equal(look('fixed').letterSpacing, 'normal', 'Letter spacing after a reset');
+  equal(look('normal').lineHeight, 'normal', 'Line height left to the browser after a reset');
   equal(look('fixed').fontSize, '16px', 'Size after a reset');
   equal(look('fixed').lineHeight, '24px', 'Line height after a reset');
   equal(look('fixed').opacity, '0.5', 'Opacity after a reset');
@@ -845,7 +879,7 @@ test('Batches go three at a time, those on screen first, stop when translation d
 test('A translation goes under its original in a row or a grid, and neither is squeezed into a column',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(layoutTest));
 
-test('Translations take the size, color, font and opacity picked for them, and stay readable',
+test('Translations take the size, color, font, opacity, weight and spacing picked for them, and stay readable',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, () => runInChrome(lookTest));
 
 test('A translation shows in a box whose own letters have no size, alone and beside the original',

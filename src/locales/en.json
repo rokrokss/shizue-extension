@@ -304,6 +304,15 @@
     "translationLookFontSans": "Sans serif",
     "translationLookFontSerif": "Serif",
     "translationLookFontSearch": "Search fonts",
+    "translationLookMore": "More",
+    "translationLookWeight": "Weight",
+    "translationLookWeightHint": "A weight the font doesn't have shows as the closest one it has.",
+    "translationLookBolder": "Slightly bolder",
+    "translationLookBold": "Bolder",
+    "translationLookLineHeight": "Line spacing",
+    "translationLookLetterSpacing": "Letter spacing",
+    "translationLookWider": "Slightly wider",
+    "translationLookWide": "Wider",
     "translationLookReset": "Reset"
   },
   "usage": {

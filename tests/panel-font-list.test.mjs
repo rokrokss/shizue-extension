@@ -45,7 +45,7 @@ const FONTS = [
   { fontId: 'Arial Black', displayName: 'Arial Black' },
   { fontId: 'Arial', displayName: 'Arial' },
 ];
-const value = () => [...document.querySelectorAll('.sz-value')].find((button) => button.getAttribute('aria-label').startsWith('settings.translationLookFont:'));
+const value = (of = 'Font') => [...document.querySelectorAll('.sz-value')].find((button) => button.getAttribute('aria-label').startsWith('settings.translationLook' + of + ':'));
 const options = () => [...document.querySelectorAll('[role=radio]')].filter((option) => option.getClientRects().length);
 const names = () => options().map((option) => option.querySelector('span').firstChild.data).join('|');
 const search = () => document.querySelector('input[type=search]');
@@ -126,6 +126,25 @@ const OWN = 'settings.translationLookPage|settings.translationLookFontSans|setti
   await open();
   await becomes(() => names(), OWN, 'The picks without a list of fonts');
   await becomes(() => search(), null, 'Three picks need no search');
+
+  await show({}, undefined);
+  equal(value('Weight'), undefined, 'Weight and spacing start folded');
+  [...document.querySelectorAll('[aria-expanded]')].find((row) => row.textContent === 'settings.translationLookMore').click();
+  for (const [of, pick] of [['Weight', 'Bolder'], ['LineHeight', 'Wide'], ['LetterSpacing', 'Wider']]) {
+    await becomes(() => value(of)?.textContent, 'settings.translationLookPage', of + ' starts as the page has it');
+    value(of).click();
+    await becomes(() => options().some((option) => option.textContent === 'settings.translationLook' + pick), true, of + ' unfolds');
+    options().find((option) => option.textContent === 'settings.translationLook' + pick).click();
+    await becomes(() => options().length, 0, of + ' folds again');
+  }
+  equal(JSON.stringify(fixture.look), '{"weight":100,"lineHeight":130,"letterSpacing":5}', 'Weight and spacing saved');
+  const spaced = getComputedStyle([...document.querySelectorAll('p span')].find((line) => line.textContent === 'settings.translationLookSample'));
+  equal(spaced.fontWeight, '500', 'The weight of the preview');
+  equal(spaced.letterSpacing, '0.8px', 'The letter spacing of the preview');
+  value('Weight').click();
+  await becomes(() => options().length, 3, 'The weights unfold again');
+  options()[0].click();
+  await becomes(() => JSON.stringify(fixture.look), '{"lineHeight":130,"letterSpacing":5}', 'Back to the weight of the page');
   document.body.dataset.result = 'passed';
 })().catch((error) => {
   document.body.dataset.result = 'failed';
@@ -133,7 +152,7 @@ const OWN = 'settings.translationLookPage|settings.translationLookFontSans|setti
 });
 `;
 
-test('The font of translations is picked from the installed fonts, found by either of their names',
+test('The font of translations is picked from the installed fonts, found by either of their names, and weight and spacing behind "More"',
   { skip: !chrome && 'Chrome unavailable; set CHROME_BIN', timeout: 60000 }, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'shizue-font-list-'));
     let browser;

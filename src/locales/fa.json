@@ -304,6 +304,15 @@
     "translationLookFontSans": "بدون سریف",
     "translationLookFontSerif": "سریف‌دار",
     "translationLookFontSearch": "جستجوی قلم‌ها",
+    "translationLookMore": "بیشتر",
+    "translationLookWeight": "ضخامت",
+    "translationLookWeightHint": "اگر قلم این ضخامت را نداشته باشد، نزدیک‌ترین ضخامت موجود در آن نشان داده می‌شود.",
+    "translationLookBolder": "کمی ضخیم‌تر",
+    "translationLookBold": "ضخیم‌تر",
+    "translationLookLineHeight": "فاصلهٔ خطوط",
+    "translationLookLetterSpacing": "فاصلهٔ حروف",
+    "translationLookWider": "کمی بازتر",
+    "translationLookWide": "بازتر",
     "translationLookReset": "بازنشانی"
   },
   "layout": {

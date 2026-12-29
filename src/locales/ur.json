@@ -304,6 +304,15 @@
     "translationLookFontSans": "سینز سیرف",
     "translationLookFontSerif": "سیرف",
     "translationLookFontSearch": "فونٹ تلاش کریں",
+    "translationLookMore": "مزید",
+    "translationLookWeight": "موٹائی",
+    "translationLookWeightHint": "جو موٹائی فونٹ میں نہیں، اس کی جگہ فونٹ کی قریب ترین موٹائی نظر آتی ہے۔",
+    "translationLookBolder": "تھوڑا موٹا",
+    "translationLookBold": "زیادہ موٹا",
+    "translationLookLineHeight": "سطروں کا فاصلہ",
+    "translationLookLetterSpacing": "حروف کا فاصلہ",
+    "translationLookWider": "تھوڑا زیادہ",
+    "translationLookWide": "زیادہ",
     "translationLookReset": "ری سیٹ کریں"
   },
   "layout": {

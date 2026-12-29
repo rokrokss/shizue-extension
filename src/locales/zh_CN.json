@@ -304,6 +304,15 @@
     "translationLookFontSans": "黑体",
     "translationLookFontSerif": "宋体",
     "translationLookFontSearch": "搜索字体",
+    "translationLookMore": "更多",
+    "translationLookWeight": "粗细",
+    "translationLookWeightHint": "字体没有的粗细会以该字体中最接近的粗细显示。",
+    "translationLookBolder": "稍粗",
+    "translationLookBold": "更粗",
+    "translationLookLineHeight": "行距",
+    "translationLookLetterSpacing": "字距",
+    "translationLookWider": "稍宽",
+    "translationLookWide": "更宽",
     "translationLookReset": "重置"
   },
   "layout": {

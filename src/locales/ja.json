@@ -304,6 +304,15 @@
     "translationLookFontSans": "ゴシック体",
     "translationLookFontSerif": "明朝体",
     "translationLookFontSearch": "フォントを検索",
+    "translationLookMore": "詳細",
+    "translationLookWeight": "太さ",
+    "translationLookWeightHint": "フォントにない太さは、そのフォントでいちばん近い太さで表示されます。",
+    "translationLookBolder": "少し太く",
+    "translationLookBold": "太く",
+    "translationLookLineHeight": "行間",
+    "translationLookLetterSpacing": "字間",
+    "translationLookWider": "少し広く",
+    "translationLookWide": "広く",
     "translationLookReset": "リセット"
   },
   "layout": {

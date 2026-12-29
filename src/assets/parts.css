@@ -54,6 +54,8 @@
   .sz-rows > [aria-expanded='true'] > svg { transform: rotate(180deg); }
   /* What a row unfolds under itself, in the same card: lines, words and buttons as wide as the card. */
   .sz-rows > .sz-fold { --sz-line: color-mix(in srgb, var(--sz-ink) 11%, var(--sz-surface)); display: block; min-height: 0; padding: 0; overflow: hidden; background: color-mix(in srgb, var(--sz-ink) 3%, var(--sz-surface)); }
+  /* One inside another is a step darker, or its lines would look like those around it. */
+  .sz-fold .sz-fold { --sz-line: color-mix(in srgb, var(--sz-ink) 15%, var(--sz-surface)); background: color-mix(in srgb, var(--sz-ink) 7%, var(--sz-surface)); }
   .sz-fold > * + * { border-top: 1px solid var(--sz-line); }
   .sz-fold > :is(p, .sz-ends) { padding: 10px 16px; }
   .sz-fold > .sz-group { gap: 0; }

@@ -1,4 +1,4 @@
-import { Group, PickRow, Row } from '@/components/Parts/Rows';
+import { FoldRow, Group, PickRow, Row } from '@/components/Parts/Rows';
 import Pick, { type PickOption } from '@/components/Parts/Pick';
 import { SANS } from '@/config/antdTheme';
 import { VALUES } from '@/config/values';
@@ -16,6 +16,13 @@ const percents = (values: number[]) =>
   values.map((value) => ({ value: String(value), label: `${value}%` }));
 const OPACITIES = percents([50, 60, 70, 80, 90, 100]);
 const SIZES = percents([80, 90, 100, 110, 120, 130, 150]);
+
+// Behind "More": what is picked less often, a little or more of it than the page has.
+const MORE = [
+  { of: 'weight', label: 'Weight', picks: { Bolder: 100, Bold: 300 } },
+  { of: 'lineHeight', label: 'LineHeight', picks: { Wider: 115, Wide: 130 } },
+  { of: 'letterSpacing', label: 'LetterSpacing', picks: { Wider: 5, Wide: 10 } },
+] as const;
 
 type ColorChoice = 'page' | 'mint' | 'own';
 const GENERIC = ['sans-serif', 'serif'];
@@ -59,7 +66,15 @@ export default function TranslationLookSettings() {
     else saveNow();
   };
 
-  const { opacity = DEFAULT_TRANSLATION_OPACITY, size = 100, color, font } = look;
+  const {
+    opacity = DEFAULT_TRANSLATION_OPACITY,
+    size = 100,
+    color,
+    font,
+    weight,
+    lineHeight = 100,
+    letterSpacing,
+  } = look;
   const colorChoice: ColorChoice = !color ? 'page' : color === 'mint' ? 'mint' : 'own';
   const changed = Object.values(look).some((value) => value !== undefined);
   const { ink, surface } = VALUES[theme];
@@ -75,9 +90,11 @@ export default function TranslationLookSettings() {
             style={{
               opacity: opacity / 100,
               fontSize: `${size}%`,
-              lineHeight: 1.5,
+              lineHeight: (1.5 * lineHeight) / 100,
               color: color && readableColor(color, ink, surface),
               fontFamily: font && fontFamily(font, SANS),
+              fontWeight: weight && 400 + weight,
+              letterSpacing: letterSpacing && `${letterSpacing / 100}em`,
             }}
           >
             {t('settings.translationLookSample')}
@@ -155,6 +172,28 @@ export default function TranslationLookSettings() {
           search={fonts.length > 0 ? t('settings.translationLookFontSearch') : undefined}
           onChange={(value) => change({ ...look, font: value === 'page' ? undefined : value })}
         />
+        <FoldRow label={t('settings.translationLookMore')}>
+          <Group>
+            {MORE.map(({ of, label, picks }) => (
+              <PickRow
+                key={of}
+                label={t(`settings.translationLook${label}`)}
+                info={of === 'weight' ? t('settings.translationLookWeightHint') : undefined}
+                value={String(look[of] ?? 'page')}
+                options={[
+                  { value: 'page', label: t('settings.translationLookPage') },
+                  ...Object.entries(picks).map(([name, value]) => ({
+                    value: String(value),
+                    label: t(`settings.translationLook${name}`),
+                  })),
+                ]}
+                onChange={(value) =>
+                  change({ ...look, [of]: value === 'page' ? undefined : Number(value) })
+                }
+              />
+            ))}
+          </Group>
+        </FoldRow>
       </Group>
       {changed ? (
         <div className="sz-ends">

@@ -304,6 +304,15 @@
     "translationLookFontSans": "고딕체",
     "translationLookFontSerif": "명조체",
     "translationLookFontSearch": "글꼴 검색",
+    "translationLookMore": "자세히",
+    "translationLookWeight": "굵기",
+    "translationLookWeightHint": "글꼴에 없는 굵기는 그 글꼴에서 가장 가까운 굵기로 보입니다.",
+    "translationLookBolder": "조금 굵게",
+    "translationLookBold": "굵게",
+    "translationLookLineHeight": "행간",
+    "translationLookLetterSpacing": "자간",
+    "translationLookWider": "조금 넓게",
+    "translationLookWide": "넓게",
     "translationLookReset": "초기화"
   },
   "usage": {

@@ -304,6 +304,15 @@
     "translationLookFontSans": "Senza grazie",
     "translationLookFontSerif": "Con grazie",
     "translationLookFontSearch": "Cerca nei caratteri",
+    "translationLookMore": "Altro",
+    "translationLookWeight": "Spessore",
+    "translationLookWeightHint": "Se il carattere non ha uno spessore, viene mostrato il più vicino che ha.",
+    "translationLookBolder": "Un po’ più spesso",
+    "translationLookBold": "Più spesso",
+    "translationLookLineHeight": "Interlinea",
+    "translationLookLetterSpacing": "Spazio tra le lettere",
+    "translationLookWider": "Un po’ più ampio",
+    "translationLookWide": "Più ampio",
     "translationLookReset": "Ripristina"
   },
   "layout": {

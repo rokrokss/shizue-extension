@@ -304,6 +304,15 @@
     "translationLookFontSans": "স্যান্স সেরিফ",
     "translationLookFontSerif": "সেরিফ",
     "translationLookFontSearch": "ফন্ট খুঁজুন",
+    "translationLookMore": "আরও",
+    "translationLookWeight": "পুরুত্ব",
+    "translationLookWeightHint": "ফন্টে যে পুরুত্ব নেই, তার বদলে ফন্টের সবচেয়ে কাছের পুরুত্ব দেখা যায়।",
+    "translationLookBolder": "একটু মোটা",
+    "translationLookBold": "আরও মোটা",
+    "translationLookLineHeight": "লাইনের ব্যবধান",
+    "translationLookLetterSpacing": "অক্ষরের ব্যবধান",
+    "translationLookWider": "একটু বেশি",
+    "translationLookWide": "আরও বেশি",
     "translationLookReset": "রিসেট করুন"
   },
   "layout": {

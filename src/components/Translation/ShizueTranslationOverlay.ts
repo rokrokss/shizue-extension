@@ -8,6 +8,7 @@ import {
   colorBehind,
   DEFAULT_TRANSLATION_OPACITY,
   fontFamily,
+  NORMAL_LINE_HEIGHT,
   readableColor,
   type TranslationLook,
 } from '@/lib/translationLook';
@@ -43,6 +44,10 @@ export const TRANSLATION_ONLY_ATTR = 'data-shizue-translation-only';
 const MAX_WIDTH = '--shizue-max-width';
 // How much larger than the original the reader wants translations.
 const SCALE = '--shizue-scale';
+// How much further apart than the original's the reader wants its lines, and what a line height left
+// to the browser counts as then.
+const LINES = '--shizue-lines';
+const NORMAL_LINE = '--shizue-normal-line';
 
 // A translation inside a flex row would stand beside its original and share the row's width. In a
 // tight one (a badge, a label with a checkbox) Chinese, Japanese and Korean, which wrap at any
@@ -76,7 +81,7 @@ const HOST_CSS = `
 [${TRANSLATION_ONLY_ATTR}] > :not(${TAG_NAME}) { display: none !important; }
 [${TRANSLATION_ONLY_ATTR}] > ${TAG_NAME} {
   font-size: calc(var(--shizue-font-size) * var(${SCALE}, 1)) !important;
-  line-height: calc(var(--shizue-line-height) * var(${SCALE}, 1)) !important;
+  line-height: calc(var(--shizue-line-height) * var(${SCALE}, 1) * var(${LINES}, 1)) !important;
   opacity: 1 !important;
 }
 ${ROW}[${ROW_ATTR}~='flex'] { display: grid !important; }
@@ -333,7 +338,15 @@ export class ShizueTranslationOverlay {
     const { style, parentElement } = this.element;
     if (!parentElement) return;
     const shown = !this.isLoading && !this.hasError;
-    const { opacity = DEFAULT_TRANSLATION_OPACITY, size, color, font } = shown ? look : {};
+    const {
+      opacity = DEFAULT_TRANSLATION_OPACITY,
+      size,
+      color,
+      font,
+      weight,
+      lineHeight,
+      letterSpacing,
+    } = shown ? look : {};
     const page = window.getComputedStyle(parentElement);
     const letters = letterStyle(parentElement);
     const letterSize = parseFloat(letters.fontSize);
@@ -344,12 +357,20 @@ export class ShizueTranslationOverlay {
     style.color = color ? readableColor(color, page.color, colorBehind(parentElement)) : '';
     style.fontFamily = font ? fontFamily(font, page.fontFamily) : '';
     for (const own of this.ownElements) own.style.fontFamily = font ? 'inherit' : '';
+    style.fontWeight = weight ? String(Math.min(900, Number(page.fontWeight) + weight)) : '';
+    style.letterSpacing = letterSpacing
+      ? `calc(${parseFloat(page.letterSpacing) || 0}px + ${letterSpacing / 100}em)`
+      : '';
+    const lines = (lineHeight ?? 100) / 100;
+    style.setProperty(LINES, String(lines));
+    style.setProperty(NORMAL_LINE, lineHeight ? String(NORMAL_LINE_HEIGHT) : '');
     if (!shown) return;
     style.opacity = String(opacity / 100);
     // A line height the page gives in px would stay as it is under larger letters.
-    const line = parseFloat(letters.lineHeight) / letterSize;
-    if (inherits && !size) style.lineHeight = '';
-    else style.lineHeight = Number.isFinite(line) ? String(line) : 'normal';
+    let line = parseFloat(letters.lineHeight) / letterSize;
+    if (lineHeight && !Number.isFinite(line)) line = NORMAL_LINE_HEIGHT;
+    if (inherits && !size && !lineHeight) style.lineHeight = '';
+    else style.lineHeight = Number.isFinite(line) ? String(line * lines) : 'normal';
   }
 
   private hide(on: boolean) {
@@ -361,7 +382,12 @@ export class ShizueTranslationOverlay {
       const style = window.getComputedStyle(host);
       const letters = letterStyle(host);
       el.style.setProperty('--shizue-font-size', letters.fontSize);
-      el.style.setProperty('--shizue-line-height', letters.lineHeight);
+      el.style.setProperty(
+        '--shizue-line-height',
+        letters.lineHeight === 'normal'
+          ? `calc(var(--shizue-font-size) * var(${NORMAL_LINE}))`
+          : letters.lineHeight
+      );
       const { maxWidth } = style;
       ensureHostStyle(host);
       host.setAttribute(TRANSLATION_ONLY_ATTR, '');

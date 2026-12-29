@@ -304,6 +304,15 @@
     "translationLookFontSans": "Bezszeryfowa",
     "translationLookFontSerif": "Szeryfowa",
     "translationLookFontSearch": "Szukaj czcionek",
+    "translationLookMore": "Więcej",
+    "translationLookWeight": "Grubość",
+    "translationLookWeightHint": "Jeśli czcionka nie ma danej grubości, widać najbliższą, jaką ma.",
+    "translationLookBolder": "Nieco grubiej",
+    "translationLookBold": "Grubiej",
+    "translationLookLineHeight": "Odstęp między wierszami",
+    "translationLookLetterSpacing": "Odstęp między literami",
+    "translationLookWider": "Nieco szerzej",
+    "translationLookWide": "Szerzej",
     "translationLookReset": "Resetuj"
   },
   "layout": {

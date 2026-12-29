@@ -304,6 +304,15 @@
     "translationLookFontSans": "Serifsiz",
     "translationLookFontSerif": "Serifli",
     "translationLookFontSearch": "Yazı tipi ara",
+    "translationLookMore": "Daha fazla",
+    "translationLookWeight": "Kalınlık",
+    "translationLookWeightHint": "Yazı tipinde olmayan bir kalınlık, o yazı tipindeki en yakın kalınlıkla gösterilir.",
+    "translationLookBolder": "Biraz daha kalın",
+    "translationLookBold": "Daha kalın",
+    "translationLookLineHeight": "Satır aralığı",
+    "translationLookLetterSpacing": "Harf aralığı",
+    "translationLookWider": "Biraz daha geniş",
+    "translationLookWide": "Daha geniş",
     "translationLookReset": "Sıfırla"
   },
   "layout": {

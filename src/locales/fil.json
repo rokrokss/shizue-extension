@@ -304,6 +304,15 @@
     "translationLookFontSans": "Sans serif",
     "translationLookFontSerif": "Serif",
     "translationLookFontSearch": "Maghanap ng font",
+    "translationLookMore": "Higit pa",
+    "translationLookWeight": "Kapal",
+    "translationLookWeightHint": "Kapag walang ganitong kapal ang font, ang pinakamalapit na mayroon ito ang ipapakita.",
+    "translationLookBolder": "Bahagyang mas makapal",
+    "translationLookBold": "Mas makapal",
+    "translationLookLineHeight": "Pagitan ng mga linya",
+    "translationLookLetterSpacing": "Pagitan ng mga titik",
+    "translationLookWider": "Bahagyang mas malawak",
+    "translationLookWide": "Mas malawak",
     "translationLookReset": "I-reset"
   },
   "layout": {
