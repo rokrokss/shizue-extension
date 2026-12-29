@@ -244,11 +244,11 @@ test('A card streams its answer and asks without the persona for text being writ
   assert.ok(!closed.sent.some((m) => m.done || m.error));
 });
 
-test("Chrome's translator answers for a word and its sentence, and the model where it can't", async () => {
+test("Chrome's translator answers for a word, and the model where it can't", async () => {
   const open = await background();
   const card = globalThis.__card;
   card.script = [{ content: '출발합니다' }];
-  const words = { leaves: '낙엽', 'It leaves at midnight.': '자정에 출발합니다.' };
+  const words = { leaves: '낙엽' };
   globalThis.self = globalThis;
   globalThis.Translator = {
     create: async ({ sourceLanguage }) => {
@@ -266,7 +266,6 @@ test("Chrome's translator answers for a word and its sentence, and the model whe
     };
     assert.deepEqual(await open({ ...word, chromeFrom: 'en-US' }).finished(), [
       { delta: '낙엽' },
-      { sentence: '자정에 출발합니다.' },
       { done: true },
     ]);
     assert.equal(card.calls.length, 0, 'no model is asked');

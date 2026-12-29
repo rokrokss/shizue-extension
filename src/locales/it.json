@@ -738,7 +738,7 @@
     "altTranslate": "Alt traduce subito",
     "altTranslateInfo": "Premi Alt (⌥) senza selezionare nulla: al posto della barra appare la traduzione della frase o della parola sotto il mouse, quella di una frase subito sotto, quella di una parola in un popup. Premi di nuovo Alt lì per togliere la traduzione.",
     "altChrome": "Traduzione rapida",
-    "altChromeInfo": "Al posto del modello di IA, la traduzione integrata di Chrome traduce la parola sul tuo computer e mostra sotto la frase tradotta: è veloce e non richiede una chiave API. Non conosce il contesto, quindi può dare un altro significato della parola. La prima volta Chrome scarica il modello di traduzione della lingua.",
+    "altChromeInfo": "Al posto del modello di IA, la traduzione integrata di Chrome traduce la parola sul tuo computer: è veloce e non richiede una chiave API. Non conosce il contesto, quindi può dare un altro significato della parola. La prima volta Chrome scarica il modello di traduzione della lingua.",
     "scope": "Dove appare",
     "scopes": {
       "all": "Ovunque",

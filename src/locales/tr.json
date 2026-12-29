@@ -738,7 +738,7 @@
     "altTranslate": "Alt hemen çevirir",
     "altTranslateInfo": "Hiçbir şey seçili değilken Alt (⌥) tuşuna basın; araç çubuğu yerine farenin altındaki cümle veya kelimenin çevirisi görünür: cümleninki hemen altında, kelimeninki açılır pencerede. Çeviriyi kaldırmak için aynı yerde yeniden Alt’a basın.",
     "altChrome": "Hızlı çeviri",
-    "altChromeInfo": "Kelimeyi yapay zekâ modeli yerine Chrome’un yerleşik çevirisi bilgisayarınızda çevirir ve altında cümlenin çevirisini gösterir: hızlıdır, API anahtarı gerekmez. Bağlamı bilmediği için kelimenin başka bir anlamı çıkabilir. Chrome, her dil için ilk kullanımda çeviri modelini indirir.",
+    "altChromeInfo": "Kelimeyi yapay zekâ modeli yerine Chrome’un yerleşik çevirisi bilgisayarınızda çevirir: hızlıdır, API anahtarı gerekmez. Bağlamı bilmediği için kelimenin başka bir anlamı çıkabilir. Chrome, her dil için ilk kullanımda çeviri modelini indirir.",
     "scope": "Nerede görünsün",
     "scopes": {
       "all": "Her yerde",

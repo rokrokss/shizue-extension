@@ -738,7 +738,7 @@
     "altTranslate": "Alt traduz na hora",
     "altTranslateInfo": "Pressione Alt (⌥) sem nada selecionado e, em vez da barra, aparece a tradução da frase ou palavra sob o mouse: a da frase logo abaixo, a da palavra em um pop-up. Pressione Alt ali de novo para remover a tradução.",
     "altChrome": "Tradução rápida",
-    "altChromeInfo": "Em vez do modelo de IA, a tradução integrada do Chrome traduz a palavra no seu computador e mostra abaixo a frase traduzida: é rápida e não precisa de chave de API. Ela não conhece o contexto, então pode dar outro sentido da palavra. Na primeira vez, o Chrome baixa o modelo de tradução do idioma.",
+    "altChromeInfo": "Em vez do modelo de IA, a tradução integrada do Chrome traduz a palavra no seu computador: é rápida e não precisa de chave de API. Ela não conhece o contexto, então pode dar outro sentido da palavra. Na primeira vez, o Chrome baixa o modelo de tradução do idioma.",
     "scope": "Onde aparece",
     "scopes": {
       "all": "Em todo lugar",

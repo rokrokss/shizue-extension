@@ -738,7 +738,7 @@
     "altTranslate": "Alt dịch ngay",
     "altTranslateInfo": "Nhấn Alt (⌥) khi chưa chọn gì, bản dịch của câu hoặc từ dưới con trỏ chuột sẽ hiện ra thay cho thanh công cụ: của câu nằm ngay bên dưới, của từ nằm trong cửa sổ bật lên. Nhấn Alt ở đó lần nữa để bỏ bản dịch.",
     "altChrome": "Dịch nhanh",
-    "altChromeInfo": "Thay cho mô hình AI, tính năng dịch tích hợp của Chrome dịch từ ngay trên máy tính của bạn và hiện bản dịch của câu bên dưới: nhanh và không cần khóa API. Tính năng này không biết ngữ cảnh nên có thể đưa ra nghĩa khác của từ. Lần đầu dùng một ngôn ngữ, Chrome sẽ tải mô hình dịch.",
+    "altChromeInfo": "Thay cho mô hình AI, tính năng dịch tích hợp của Chrome dịch từ ngay trên máy tính của bạn: nhanh và không cần khóa API. Tính năng này không biết ngữ cảnh nên có thể đưa ra nghĩa khác của từ. Lần đầu dùng một ngôn ngữ, Chrome sẽ tải mô hình dịch.",
     "scope": "Nơi hiển thị",
     "scopes": {
       "all": "Mọi nơi",

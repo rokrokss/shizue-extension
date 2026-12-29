@@ -133,9 +133,9 @@ const streamCard = async (
   if (aggregated) await trackStreamingTokenUsage(modelPreset, aggregated);
 };
 
-// A word and its sentence translated by Chrome's own translator, which knows the word alone: the
-// sentence shows which sense it has there. False when Chrome can't translate from the page's language,
-// or the page is in the reader's own: the model answers then.
+// A word translated by Chrome's own translator, which knows the word alone and not its sentence. False
+// when Chrome can't translate from the page's language, or the page is in the reader's own: the model
+// answers then.
 const translateWithChrome = async (
   req: CardRequest,
   from: string,
@@ -145,12 +145,10 @@ const translateWithChrome = async (
   // Said again each second, which also keeps the worker from stopping while the model downloads.
   const waiting = setInterval(() => post({ preparing: true }), 1000);
   await prepareChromeTranslator(from, language).finally(() => clearInterval(waiting));
-  const texts = [req.text, ...(req.sentence && req.sentence !== req.text ? [req.sentence] : [])];
+  const texts = [req.text];
   const translated = await translateOnDevice(from, language, texts);
   if (!translated || translated === texts) return false;
-  const [word, sentence] = translated;
-  post({ delta: word });
-  if (sentence) post({ sentence });
+  post({ delta: translated[0] });
   return true;
 };
 

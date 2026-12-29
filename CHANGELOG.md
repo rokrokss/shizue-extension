@@ -4,6 +4,7 @@
 
 - Pick the weight, line spacing and letter spacing of page translations: they are behind "More" in Settings → Translation → Look of translations. Each can be a little more or more than the page has, so a heading's translation stays heavier than a paragraph's. Until you pick something, translations look as before
 - A font without a medium weight shows "Slightly bolder" as its regular one. Letters that join, as in Arabic, Persian and Urdu, aren't spaced apart
+- "Quick translation" shows the word's translation alone, without its sentence's below. To have the word translated as the sentence means it, untick it and the AI model answers
 
 ## v0.7.6
 

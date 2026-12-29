@@ -9,8 +9,6 @@ export type CardAnswer = {
   thinking: boolean;
   // Chrome downloads its translation model, once for a language.
   preparing: boolean;
-  // Under a word Chrome translated: its sentence, translated too.
-  sentence?: string;
   done: boolean;
   error?: string;
   errorCode?: string;
@@ -59,7 +57,6 @@ export const useCardStream = () => {
           update((prev) => ({ ...prev, thinking: false, text: prev.text + message.delta }));
         else if (message.thinking) update((prev) => ({ ...prev, thinking: true }));
         else if (message.preparing) update((prev) => ({ ...prev, preparing: true }));
-        else if (message.sentence) update((prev) => ({ ...prev, sentence: message.sentence }));
         else if (message.contextTruncated) update((prev) => ({ ...prev, truncated: true }));
         else if (message.done) {
           update((prev) => ({ ...prev, thinking: false, done: true }));

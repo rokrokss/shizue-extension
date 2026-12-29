@@ -370,11 +370,6 @@ const Card = ({
           <div className="sz:font-bold sz:mb-[4px] sz:break-words">{asked}</div>
         )}
         {body}
-        {answer?.sentence && (
-          <div className="sz:text-[13px] sz:leading-[19px] sz:text-muted sz:mt-[4px] sz:break-words">
-            {answer.sentence}
-          </div>
-        )}
         {notes.map((note) => (
           <div key={note} className="sz:text-[12px] sz:font-medium sz:text-muted sz:mt-[6px]">
             {note}
