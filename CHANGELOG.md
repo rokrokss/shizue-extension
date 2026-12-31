@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.9
+
+- The greeting in a new chat is smaller, so it stays on two lines when the side panel is at its narrowest. In French and Italian, whose sentences are longer, it can still take three
+
 ## v0.7.8
 
 - Pick who translates a page and how its words are translated: both are in Settings → Translation → Role and terms. The role is a news reporter, a technology reporter, a researcher or a literary translator, or what you write yourself. A term is always translated the way you wrote it, and one without a translation stays as it is. Until you set something, pages are translated as before
