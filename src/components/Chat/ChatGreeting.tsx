@@ -97,7 +97,7 @@ const ChatGreeting = () => {
     <div className="sz-chat-greeting-container sz:flex sz:flex-col sz:items-center sz:justify-center sz:gap-[32px] sz:min-h-full sz:w-full sz:max-w-[480px] sz:px-[16px] sz:py-[16px]">
       <div className="sz-chat-greeting sz:flex sz:items-end sz:justify-center sz:gap-[14px]">
         <Animal name="standing" scale={3} />
-        <div className="sz-chat-greeting-message sz:font-pixel sz:text-[18px] sz:leading-[24px] sz:font-bold">
+        <div className="sz-chat-greeting-message sz:font-pixel sz:text-[20px] sz:leading-[28px] sz:font-bold">
           <div>{t('chat.greeting')}</div>
           <div>{t('chat.main_0')}</div>
         </div>
