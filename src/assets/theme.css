@@ -23,7 +23,8 @@
   /* Under a tooltip's white words in either look: gray, as near black is hard on the eyes. */
   --color-tip: #505362;
   /* Text, then code, keys and model ids in the system's fixed-width face, then the greeting beside the rabbit in
-     the apps' face of squares, twelve squares to its size: shown at 24, a square is two pixels. Times and counts
+     the apps' face of squares, twelve squares to its size: shown at 24, a square is two pixels, and at 18, as the
+     chat's greeting is to fit the narrowest side panel, one and a half (three on a 2x screen). Times and counts
      are in the text's face with digits as wide as each other (tabular-nums). */
   --font-sans: 'Shizue Pretendard', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-mono: var(--sz-mono);
