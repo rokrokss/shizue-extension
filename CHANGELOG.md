@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.10
+
+- The rabbit in the logo has two ears of the same width, in the browser icon, the selection toolbar and the floating button
+- The greeting in a new chat is a little larger than in v0.7.9, and still fits the side panel at its narrowest in the same languages
+
 ## v0.7.9
 
 - The greeting in a new chat is smaller, so it stays on two lines when the side panel is at its narrowest. In French and Italian, whose sentences are longer, it can still take three
