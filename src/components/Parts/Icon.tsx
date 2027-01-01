@@ -74,9 +74,9 @@ const TICKS: Partial<Record<IconName, { d: string; width: number }>> = {
 
 const Icon = ({ name, size = 20, width = 1.75 }: { name: IconName; size?: number | string; width?: number }) =>
   name === 'shizue' ? (
-    // The logo's squares are whole pixels at 14, wherever it is shown; it stands in the middle of the symbol's room.
+    // The logo's squares are whole pixels at 13, wherever it is shown; it stands in the middle of the symbol's room.
     <span aria-hidden className="sz:inline-flex sz:items-center sz:justify-center" style={{ width: size, height: size }}>
-      <RabbitIcon className="sz:w-[14px] sz:h-[14px] sz:block" />
+      <RabbitIcon className="sz:w-[13px] sz:h-[13px] sz:block" />
     </span>
   ) : (
   <svg

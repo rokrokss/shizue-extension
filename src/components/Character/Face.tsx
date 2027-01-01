@@ -4,7 +4,7 @@ import { evenScale } from '@/components/Character/evenScale';
 // The floating button's figures as marks: the face alone, from the front, in the colors of the shaded
 // figures (assets/character) and lit from the upper left as they are. A letter is a color: b the
 // outline where the light falls and a in the shade, h, w, s and t the fur from light to dark, f the
-// eyes; the others are the animal's own. The rabbit, last, is the logo, as wide as the others.
+// eyes; the others are the animal's own. The rabbit, last, is the logo, a square narrower than the others.
 interface FaceDrawing {
   colors: Record<string, string>;
   rows: string[];
@@ -440,7 +440,7 @@ const FACES = {
 
 const WIDTH = 14;
 const HEIGHT = 12;
-const RABBIT_SIZE = 14;
+const RABBIT_SIZE = 13;
 
 // The figures' own order (CharacterPickToggle), so that one index is the same animal in both.
 const ORDER = [...(Object.keys(FACES) as (keyof typeof FACES)[]), 'rabbit' as const];
